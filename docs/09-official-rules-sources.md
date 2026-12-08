@@ -138,8 +138,8 @@ warorgan-converter official mfm-extract --input ./cache/official-pdfs/death-guar
 
 The report keeps page numbers and raw matched snippets for unit model-count tiers, detachment DP,
 and other point-like entries. Unit tiers also retain MFM requisition conditions such as first/second
-unit and third-plus unit costs. These conditional costs are flagged for manual review during BSData
-reconciliation rather than compared as ordinary model-count tiers. These are **review candidates**, not authoritative imported values:
+unit and third-plus unit costs, mapped to WarOrgan's `UnitCount` ceilings (2 and 3 respectively).
+Reconciliation compares both model count and unit-count ceiling. These are **review candidates**, not authoritative imported values:
 PDF text order can vary by layout, and unit names/tiers must be matched to the BSData catalogue.
 No candidate is merged into a WarOrgan roster automatically. Ambiguous or missing matches must be
 reported for manual review before the points source can be treated as validated.
@@ -172,7 +172,7 @@ warorgan-converter official mfm-diff --previous ./cache/official-pdfs/death-guar
 
 The report classifies unit model-count tiers and detachment DP as `added`, `removed`,
 `changed`, `unchanged` or `ambiguous`, and preserves source page references and requisition
-conditions. Duplicate normalized keys are marked ambiguous rather than guessed. This is a read-only
+conditions, including the `UnitCount` ceiling. Duplicate normalized keys are marked ambiguous rather than guessed. This is a read-only
 comparison only: it does not apply values to BSData or WarOrgan. The output must be reviewed against
 the PDF before any import step is designed. Wargear costs are not yet covered by this comparison.
 
