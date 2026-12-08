@@ -42,8 +42,9 @@ public static class MfmPointsExtractor
             var lines = text.Split('\n', StringSplitOptions.TrimEntries);
             var inUnitCosts = false;
             string? currentUnitName = null;
-            foreach (var line in lines)
+            for (var lineIndex = 0; lineIndex < lines.Length; lineIndex++)
             {
+                var line = lines[lineIndex];
                 if (!inUnitCosts && line.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase))
                 {
                     currentUnitName = lines.TakeWhile(x => !x.Equals(line, StringComparison.OrdinalIgnoreCase))
@@ -64,7 +65,7 @@ public static class MfmPointsExtractor
 
                 if (currentUnitName is not null && line.Contains("model", StringComparison.OrdinalIgnoreCase))
                 {
-                    var window = lines.SkipWhile(x => !ReferenceEquals(x, line)).Take(3).ToArray();
+                    var window = lines.Skip(lineIndex).Take(3).ToArray();
                     var label = ModelLabel.Match(line);
                     var modelCount = label.Success
                         ? (label.Groups["count"].Success ? label.Groups["count"].Value : label.Groups["countAfter"].Value)
