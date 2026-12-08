@@ -77,7 +77,7 @@ public class MfmPointsDiffTests
 
         var result = MfmPointsDiff.Compare(previous, current);
 
-        Assert.Contains(result.Rows, x => x.Status == "removed" && x.UnitCount == 2 && x.Points == 100);
+        Assert.Contains(result.Rows, x => x.Status == "removed" && x.UnitCount == 2 && x.PreviousPoints == 100);
         Assert.Contains(result.Rows, x => x.Status == "added" && x.UnitCount == 3 && x.Points == 110);
     }
 
