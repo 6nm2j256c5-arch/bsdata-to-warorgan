@@ -19,6 +19,7 @@ public static class MfmBsDataReconciler
                 Models = candidate.Models,
                 MfmPoints = candidate.Points,
                 CostCondition = candidate.CostCondition,
+                UnitCount = candidate.UnitCount,
                 PageNumber = candidate.PageNumber,
                 RawMatch = candidate.RawMatch
             };
@@ -38,14 +39,8 @@ public static class MfmBsDataReconciler
                 var match = matches[0];
                 row.BsDataFaction = match.Faction;
                 row.BsDataName = match.Unit.DisplayName;
-                if (candidate.CostCondition != "standard")
-                {
-                    row.Status = "manual-review-requisition";
-                    row.Note = "MFM applies a requisition threshold; BSData comparison is not sufficient to validate this conditional cost.";
-                    report.Rows.Add(row);
-                    continue;
-                }
-                var point = match.Unit.Points.FirstOrDefault(x => x.ModelCount == candidate.Models);
+                var point = match.Unit.Points.FirstOrDefault(x =>
+                    x.ModelCount == candidate.Models && x.UnitCount == candidate.UnitCount);
                 if (point is null)
                 {
                     row.Status = "matched-no-tier";
@@ -89,6 +84,7 @@ public sealed class MfmReconciliationRow
     public int Models { get; set; }
     public int MfmPoints { get; set; }
     public string CostCondition { get; set; } = "standard";
+    public int? UnitCount { get; set; }
     public int PageNumber { get; set; }
     public string RawMatch { get; set; } = "";
     public string Status { get; set; } = "";
