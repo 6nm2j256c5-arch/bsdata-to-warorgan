@@ -42,6 +42,7 @@ public static class MfmPointsExtractor
             var lines = text.Split('\n', StringSplitOptions.TrimEntries);
             var inUnitCosts = false;
             string? currentUnitName = null;
+            var costCondition = "standard";
             for (var lineIndex = 0; lineIndex < lines.Length; lineIndex++)
             {
                 var line = lines[lineIndex];
@@ -59,6 +60,16 @@ public static class MfmPointsExtractor
                 if (line.Equals("DETACHMENTS", StringComparison.OrdinalIgnoreCase))
                 {
                     inUnitCosts = false;
+                    continue;
+                }
+                if (line.StartsWith("YOUR 1ST TO 2ND UNIT", StringComparison.OrdinalIgnoreCase))
+                {
+                    costCondition = "first-second";
+                    continue;
+                }
+                if (line.StartsWith("YOUR 3RD + UNIT", StringComparison.OrdinalIgnoreCase))
+                {
+                    costCondition = "third-plus";
                     continue;
                 }
                 if (!inUnitCosts || line.Length == 0) continue;
@@ -105,6 +116,7 @@ public static class MfmPointsExtractor
                                 Name = currentUnitName,
                                 Models = models,
                                 Points = points,
+                                CostCondition = costCondition,
                                 PageNumber = page.PageNumber,
                                 RawMatch = string.Join(" | ", window).Trim()
                             });
@@ -117,10 +129,14 @@ public static class MfmPointsExtractor
                 if (heading.Length >= 3 && heading.Length <= 90 &&
                     heading.Any(char.IsLetter) &&
                     heading.Where(char.IsLetter).All(char.IsUpper) &&
-                    !heading.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase) &&
+                    !heading.StartsWith("YOUR ", StringComparison.OrdinalIgnoreCase) &&
                     !heading.Equals("LEADER", StringComparison.OrdinalIgnoreCase) &&
-                    !heading.Equals("UNITS", StringComparison.OrdinalIgnoreCase))
+                    !heading.Equals("UNITS", StringComparison.OrdinalIgnoreCase) &&
+                    !heading.Equals("WARGEAR OPTIONS", StringComparison.OrdinalIgnoreCase))
+                {
                     currentUnitName = heading;
+                    costCondition = "standard";
+                }
             }
 
             var detachmentSection = After(text, "DETACHMENTS");
@@ -206,6 +222,7 @@ public sealed class MfmUnitPointCandidate
     public string Name { get; set; } = "";
     public int Models { get; set; }
     public int Points { get; set; }
+    public string CostCondition { get; set; } = "standard";
     public int PageNumber { get; set; }
     public string RawMatch { get; set; } = "";
 }
