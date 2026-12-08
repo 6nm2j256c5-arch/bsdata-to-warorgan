@@ -39,7 +39,7 @@ public class MfmDeathGuardIntegrationTests
         Assert.Equal(mfm.UnitTiers.Count, report.Rows.Count);
         Assert.Equal(
             [
-                "matched-different", "unmatched", "unmatched",
+                "matched-different", "matched-different", "matched-no-tier",
                 "matched-no-tier", "matched-no-tier", "matched-no-tier",
                 "matched-different", "matched-no-tier", "matched-no-tier",
                 "matched-different", "matched-different"
