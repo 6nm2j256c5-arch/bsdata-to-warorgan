@@ -108,8 +108,9 @@ The downloader accepts HTTPS URLs only from `warhammer-community.com` subdomains
 the response is actually a PDF, stores files outside the repository by default, and writes
 `official-pdf-index.json` with version metadata, retrieval time, byte count and SHA-256.
 The manifest and cache remain user-local; do not commit actual PDFs or the populated manifest
-with direct asset URLs. PDF text extraction and structured MFM/Faction Pack parsing are the next
-implementation stage and are not yet provided by this downloader.
+with direct asset URLs. Page-aware PDF text extraction and an initial MFM points-candidate parser
+are now implemented as separate CLI stages. The MFM parser output remains review-only: it does not
+yet update WarOrgan points, and faction-pack rule extraction is not implemented.
 
 
 ## Page-aware PDF text extraction
