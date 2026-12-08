@@ -55,7 +55,17 @@ warorgan-converter convert --bsdata "C:\path\to\bsdata-repo" --output "C:\path\t
 | `--dataset-version <a.b.c.d>` | no | Version number, default `1.0.0.0`. Increase it whenever you generate an updated dataset for yourself. |
 | `--faction <name>` | no | Which catalogue to convert: its name, its short name (the part after the category prefix) or its file name. Repeat the option for several. Without it, every army catalogue is converted into one dataset (library catalogues are used as sources, not converted; the two titan catalogues, a separate game's armies, are skipped unless you name them). |
 
-To include Wahapedia stratagems, download the published 11th-edition CSV export into the local cache, then pass that folder to `convert`:\n\n```\nwarorgan-converter cache download\nwarorgan-converter cache status\nwarorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> --wahapedia-csv \"%LOCALAPPDATA%\\bsdata-to-warorgan\\cache\\wahapedia\"\n```\n\nThe cache is outside the repository. The downloader checks `robots.txt`, waits between requests, and stops on HTTP 403/429. Wahapedia asks users to mention the source; generated dataset README includes attribution. The export contains copyrighted game content: keep the generated ZIP private and for personal use.\n\nOther commands, for looking at the data without writing a dataset:
+To include Wahapedia stratagems, download the published 11th-edition CSV export into the local cache, then pass that folder to `convert`:
+
+```
+warorgan-converter cache download
+warorgan-converter cache status
+warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> --wahapedia-csv \"%LOCALAPPDATA%\\bsdata-to-warorgan\\cache\\wahapedia\"
+```
+
+The cache is outside the repository. The downloader checks `robots.txt`, waits between requests, and stops on HTTP 403/429. Wahapedia asks users to mention the source; generated dataset README includes attribution. The export contains copyrighted game content: keep the generated ZIP private and for personal use.
+
+Other commands, for looking at the data without writing a dataset:
 
 ```
 warorgan-converter survey  --bsdata <folder> [--faction <name>]...            # unit count per catalogue
