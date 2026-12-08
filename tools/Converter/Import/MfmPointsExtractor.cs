@@ -109,6 +109,14 @@ public static class MfmPointsExtractor
                         models = nextLineNumbers.First();
                         points = nextLineNumbers.Last();
                     }
+                    else if (nextLineNumbers.Length == 1 && lineIndex > 0)
+                    {
+                        var previousLineNumbers = Number.Matches(lines[lineIndex - 1]).Select(m => m.Value)
+                            .Select(x => int.TryParse(x, out var n) ? n : 0)
+                            .Where(x => x > 0 && x <= 9999).ToArray();
+                        models = previousLineNumbers.Length == 1 ? previousLineNumbers[0] : 0;
+                        points = models > 0 ? nextLineNumbers[0] : 0;
+                    }
                     else
                     {
                         models = 0;
