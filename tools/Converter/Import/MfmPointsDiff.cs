@@ -21,6 +21,7 @@ public static class MfmPointsDiff
                 Name = x.Name,
                 Models = x.Models,
                 Points = x.Points,
+                CostCondition = x.CostCondition,
                 PageNumber = x.PageNumber,
                 RawMatch = x.RawMatch
             }),
@@ -63,7 +64,7 @@ public static class MfmPointsDiff
         List<MfmPointsDiffRow> output)
     {
         static string Key(MfmPointsDiffRow row) =>
-            $"{row.Kind}|{Normalize(row.Name)}|{row.Models?.ToString() ?? "-"}";
+            $"{row.Kind}|{Normalize(row.Name)}|{row.Models?.ToString() ?? "-"}|{row.CostCondition}";
 
         var oldGroups = previousRows.GroupBy(Key).ToDictionary(x => x.Key, x => x.ToList());
         var newGroups = currentRows.GroupBy(Key).ToDictionary(x => x.Key, x => x.ToList());
@@ -101,6 +102,7 @@ public static class MfmPointsDiff
                 Kind = current.Kind,
                 Name = current.Name,
                 Models = current.Models,
+                CostCondition = current.CostCondition,
                 PreviousPoints = oldRow?.Points,
                 Points = newRow?.Points,
                 PreviousPageNumber = oldRow?.PageNumber,
@@ -134,6 +136,7 @@ public sealed class MfmPointsDiffRow
     public string Kind { get; set; } = "";
     public string Name { get; set; } = "";
     public int? Models { get; set; }
+    public string CostCondition { get; set; } = "standard";
     public int? PreviousPoints { get; set; }
     public int? Points { get; set; }
     public int? PreviousPageNumber { get; set; }
