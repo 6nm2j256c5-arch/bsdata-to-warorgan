@@ -1,0 +1,83 @@
+name: Build WarOrgan 11e dataset (four factions)
+
+on:
+  push:
+    branches:
+      - build-11e-four-factions
+
+permissions:
+  contents: read
+
+concurrency:
+  group: warorgan-11e-four-factions
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out converter and pinned WarOrgan.Data submodule
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Check out 11th-edition BSData export
+        uses: actions/checkout@v4
+        with:
+          repository: wn-mitch/40kdc-data
+          ref: 468bce2cdd46bacd5478290dea261376bae97fef
+          path: upstream
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run converter tests
+        run: dotnet test bsdata-to-warorgan.slnx --configuration Release
+
+      - name: Convert the four requested factions
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p "${RUNNER_TEMP}/warorgan-output"
+          dotnet run --project tools/Converter/Converter.csproj --configuration Release -- \
+            convert \
+            --bsdata "${GITHUB_WORKSPACE}/upstream/bsdata/json" \
+            --output "${RUNNER_TEMP}/warorgan-output" \
+            --dataset-id "WH40K-11E" \
+            --dataset-version "1.0.0.0" \
+            --faction "Chaos - Chaos Knights" \
+            --faction "Chaos - Death Guard" \
+            --faction "Orks" \
+            --faction "Imperium - Adeptus Custodes" \
+            2>&1 | tee "${RUNNER_TEMP}/warorgan-build.log"
+
+      - name: Verify archive and record provenance
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "${RUNNER_TEMP}/warorgan-output/WH40K-11E.zip"
+          unzip -t "${RUNNER_TEMP}/warorgan-output/WH40K-11E.zip"
+          sha256sum "${RUNNER_TEMP}/warorgan-output/WH40K-11E.zip" > "${RUNNER_TEMP}/warorgan-output/SHA256SUMS.txt"
+          cat > "${RUNNER_TEMP}/warorgan-output/BUILD-PROVENANCE.txt" <<'EOF'
+          Dataset: WH40K-11E
+          Edition: Warhammer 40,000 11th edition
+          Upstream data: wn-mitch/40kdc-data
+          Upstream commit: 468bce2cdd46bacd5478290dea261376bae97fef
+          Source format: BSData JSON export
+          WarOrgan converter: this repository, branch build-11e-four-factions
+          WarOrgan.Data: pinned git submodule revision from this repository
+          Factions: Chaos Knights; Death Guard; Orks; Adeptus Custodes
+          EOF
+          cp "${RUNNER_TEMP}/warorgan-build.log" "${RUNNER_TEMP}/warorgan-output/BUILD-LOG.txt"
+
+      - name: Upload dataset artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WH40K-11E-four-factions
+          path: ${{ runner.temp }}/warorgan-output/*
+          if-no-files-found: error
+          retention-days: 7
