@@ -1,0 +1,72 @@
+# Official Warhammer 40,000 rules sources
+
+This document records the official reference material supplied for the 11th-edition dataset work.
+The repository is public, so **do not commit the supplied PDF files or extracted copyrighted rule text**.
+Keep source PDFs in a local/private build cache; commit only source metadata, conversion code, and
+non-infringing validation reports.
+
+## Sources received
+
+| Source | Version / status shown in the file | Intended use |
+|---|---|---|
+| Core Rules | PDF supplied 2026-12-08; no version label recorded here | Reference for universal rules and terminology; not a source for faction-specific datasheets or points |
+| Death Guard Faction Pack | v1.3; legal for matched play from 2026-09-30 | Supplementary detachments, detachment rules, stratagems, enhancements, datasheets, FAQs/rules updates |
+| Chaos Knights Faction Pack | v1.2; legal for matched play from 2026-08-26 | Supplementary detachments, detachment rules, stratagems, enhancements, Imperial Armour datasheets, FAQs/rules updates |
+| Death Guard Munitorum Field Manual | v1.6 | Unit, wargear, enhancement and detachment point values; leader/support attachment information |
+| Chaos Knights Munitorum Field Manual | v1.6 | Unit, wargear, enhancement and detachment point values; leader/support attachment information |
+| Adeptus Custodes Munitorum Field Manual | v1.6 | Unit, wargear, enhancement and detachment point values; leader/support attachment information |
+| Orks Munitorum Field Manual | v1.6 | Unit, wargear, enhancement and detachment point values; leader/support attachment information |
+
+The supplied set therefore covers four factions for initial points-source checks. It contains two Faction
+Packs (Death Guard and Chaos Knights), not four. Adeptus Custodes and Orks currently have MFM files only.
+
+## Source precedence and data ownership
+
+1. **BSData remains the primary structured source** for unit composition, models, wargear options,
+   profiles, keywords, leader associations and catalogue relationships.
+2. **Wahapedia CSV remains a supplementary structured source** for the fields already supported by
+   the current importer, and is the planned source for broader rule tables after the downloader is expanded.
+3. **Munitorum Field Manual is the official points cross-check/source** for the point values and detachment
+   point costs it explicitly lists. It must not be treated as a complete datasheet source.
+4. **Faction Packs supplement faction rules** that are absent from BSData, including detachments,
+   stratagems, enhancements, additional datasheets and rules updates. They must be parsed into the
+   existing WarOrgan model where representable; unsupported clauses must be reported, not silently dropped.
+5. **Core Rules are a reference source** for universal rules. Do not duplicate the whole rulebook into
+   each faction dataset. Add only the structured universal rule definitions needed by the target model.
+
+If two sources disagree, retain source provenance and report the conflict. Do not silently overwrite
+BSData fields with PDF text. Points from an older MFM must be marked with that source version/date and
+must not be described as current without checking the latest official publication.
+
+## Integration design
+
+- Add a source registry for official downloads with faction, document type, version, effective date,
+  official landing page, retrieval timestamp and SHA-256.
+- Download PDFs into a cache outside the Git working tree (for example
+  `$XDG_CACHE_HOME/bsdata-to-warorgan/official-pdfs` or a workflow temporary directory).
+- Extract PDF text and page images in CI; preserve page numbers and extraction warnings.
+- Parse the MFM into normalized point records (unit name, size/model-count tier, points, wargear cost,
+  requisition threshold, leader/support text, detachment name and DP).
+- Parse Faction Packs into normalized records for detachments, rules, stratagems, enhancements,
+  datasheets and rules updates. Preserve source page references.
+- Merge only fields that have a direct target-model mapping. Generate a conflict/unmapped report for
+  anything ambiguous or unsupported.
+- Keep Core Rules as a separately versioned reference input; only map universal rules that the
+  WarOrgan dataset actually needs.
+- Add regression fixtures based on small, manually transcribed examples with page references; do not
+  check in complete official PDFs or large copied blocks of their text.
+
+## Initial validation scope
+
+Use the supplied sources to validate the four available faction MFM extracts:
+Death Guard, Chaos Knights, Adeptus Custodes and Orks.
+Use the Death Guard and Chaos Knights Faction Packs to test faction-rule extraction first.
+Do not claim complete Faction Pack coverage for Adeptus Custodes or Orks until their packs are supplied
+or downloaded from the official source.
+
+## Official source portal
+
+- [Warhammer 40,000 downloads](https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/)
+
+The portal is the discovery point for the latest official files. Record the exact file version and
+effective date from each downloaded document; do not rely on a hard-coded PDF URL remaining stable.
