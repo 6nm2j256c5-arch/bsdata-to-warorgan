@@ -35,9 +35,15 @@ public class MfmDeathGuardIntegrationTests
         var originalPoints = roster.Units.ToDictionary(
             unit => unit.DisplayName,
             unit => unit.Points.Select(point => (point.ModelCount, point.Cost)).ToArray());
+        var pointsBefore = roster.Units
+            .SelectMany(unit => unit.Points.Select(point => $"{unit.DisplayName}:{point.ModelCount}:{point.Cost}"))
+            .Order(StringComparer.Ordinal).ToArray();
         var report = MfmBsDataReconciler.Reconcile(
             mfm,
             roster.Units.Select(unit => ("Chaos - Death Guard", unit)));
+        var pointsAfter = roster.Units
+            .SelectMany(unit => unit.Points.Select(point => $"{unit.DisplayName}:{point.ModelCount}:{point.Cost}"))
+            .Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(mfm.UnitTiers.Count, report.Rows.Count);
         Assert.All(report.Rows, row =>
