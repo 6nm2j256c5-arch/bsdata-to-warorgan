@@ -157,3 +157,19 @@ ambiguous matches, missing names, missing model-count tiers, equal points and di
 Only exact normalized names are matched; no fuzzy guess is promoted to a match. The operation is
 read-only and never overwrites BSData or WarOrgan point values. A differing value requires review
 of source versions, page evidence and BSData modifiers before any later import is considered.
+
+
+## Read-only comparison between MFM versions
+
+When a new MFM arrives, extract it to a new page-text JSON and run the candidate parser as usual.
+Keep the previous candidate JSON as the baseline, then compare the two reports:
+
+```bash
+warorgan-converter official mfm-diff --previous ./cache/official-pdfs/death-guard-mfm-v1.5.candidates.json --current ./cache/official-pdfs/death-guard-mfm-v1.6.candidates.json --output ./cache/official-pdfs/death-guard-mfm.diff.json
+```
+
+The report classifies unit model-count tiers and detachment DP as `added`, `removed`,
+`changed`, `unchanged` or `ambiguous`, and preserves source page references. Duplicate normalized
+keys are marked ambiguous rather than guessed. This is a read-only comparison only: it does not
+apply values to BSData or WarOrgan. The output must be reviewed against the PDF before any import
+step is designed. Wargear costs and requisition thresholds are not yet covered by this comparison.
