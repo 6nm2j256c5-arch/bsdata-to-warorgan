@@ -125,3 +125,18 @@ warorgan-converter official extract --file ./cache/official-pdfs/death-guard-fac
 The JSON output is a local intermediate artifact. It is not a dataset import and does not yet
 interpret MFM point tables or Faction Pack rules. Those parsers must be validated against page
 references before any extracted values are merged into WarOrgan.
+
+
+## Munitorum Field Manual candidate extraction
+
+After page-aware text extraction, run the MFM candidate parser:
+
+```bash
+warorgan-converter official mfm-extract --input ./cache/official-pdfs/death-guard-mfm.text.json --output ./cache/official-pdfs/death-guard-mfm.candidates.json
+```
+
+The report keeps page numbers and raw matched snippets for unit model-count tiers, detachment DP,
+and other point-like entries. These are **review candidates**, not authoritative imported values:
+PDF text order can vary by layout, and unit names/tiers must be matched to the BSData catalogue.
+No candidate is merged into a WarOrgan roster automatically. Ambiguous or missing matches must be
+reported for manual review before the points source can be treated as validated.
