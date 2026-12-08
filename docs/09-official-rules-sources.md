@@ -137,8 +137,9 @@ warorgan-converter official mfm-extract --input ./cache/official-pdfs/death-guar
 ```
 
 The report keeps page numbers and raw matched snippets for unit model-count tiers, detachment DP,
-and other point-like entries. Unit tiers also retain MFM requisition conditions such as first/second
-unit and third-plus unit costs, mapped to WarOrgan's `UnitCount` ceilings (2 and 3 respectively).
+and other point-like entries. Unit tiers also retain MFM requisition conditions such as first-only, second-plus, first-to-second,
+and third-plus costs. These map to WarOrgan's `UnitCount` ceilings using the end of a stated range
+or the starting index of a plus tier (for example, first-to-second = 2 and third-plus = 3).
 Reconciliation compares both model count and unit-count ceiling. These are **review candidates**, not authoritative imported values:
 PDF text order can vary by layout, and unit names/tiers must be matched to the BSData catalogue.
 No candidate is merged into a WarOrgan roster automatically. Ambiguous or missing matches must be
