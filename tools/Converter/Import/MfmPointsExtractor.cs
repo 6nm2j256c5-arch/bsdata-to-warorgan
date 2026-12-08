@@ -11,9 +11,10 @@ namespace WarOrganConverter.Import;
 public static class MfmPointsExtractor
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
-    private static readonly Regex UnitTier = new(
-        @"(?<models>\d+)\s+models?[^\r\n]*?(?<points>\d{1,4})\s*pts\b",
+    private static readonly Regex ModelLabel = new(
+        @"(?<count>\\d+)\\s*\\.?\\s*models?\\b|models?\\s*(?<countAfter>\\d+)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex Number = new(@"\\d{1,4}", RegexOptions.Compiled);
     private static readonly Regex Detachment = new(
         @"(?<name>[A-Z][A-Z0-9’' -]{2,}?)\s+(?<dp>\d+)\s*DP\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -61,18 +62,33 @@ public static class MfmPointsExtractor
                 }
                 if (!inUnitCosts || line.Length == 0) continue;
 
-                var tierMatch = UnitTier.Match(line);
-                if (tierMatch.Success && currentUnitName is not null)
+                if (currentUnitName is not null && line.Contains("model", StringComparison.OrdinalIgnoreCase))
                 {
-                    report.UnitTiers.Add(new MfmUnitPointCandidate
+                    var window = lines.SkipWhile(x => !ReferenceEquals(x, line)).Take(3).ToArray();
+                    var label = ModelLabel.Match(line);
+                    var modelCount = label.Success
+                        ? (label.Groups["count"].Success ? label.Groups["count"].Value : label.Groups["countAfter"].Value)
+                        : window.Skip(1).SelectMany(x => Number.Matches(x).Select(m => m.Value)).FirstOrDefault();
+
+                    if (int.TryParse(modelCount, out var models) && models > 0)
                     {
-                        Name = currentUnitName,
-                        Models = int.Parse(tierMatch.Groups["models"].Value),
-                        Points = int.Parse(tierMatch.Groups["points"].Value),
-                        PageNumber = page.PageNumber,
-                        RawMatch = tierMatch.Value.Trim()
-                    });
-                    continue;
+                        var numericValues = window.SelectMany(x => Number.Matches(x).Select(m => m.Value))
+                            .Select(x => int.TryParse(x, out var n) ? n : 0)
+                            .Where(x => x > 0 && x <= 9999).ToArray();
+                        var points = numericValues.LastOrDefault();
+                        if (points > 0)
+                        {
+                            report.UnitTiers.Add(new MfmUnitPointCandidate
+                            {
+                                Name = currentUnitName,
+                                Models = models,
+                                Points = points,
+                                PageNumber = page.PageNumber,
+                                RawMatch = string.Join(" | ", window).Trim()
+                            });
+                            continue;
+                        }
+                    }
                 }
 
                 var heading = Clean(line);
