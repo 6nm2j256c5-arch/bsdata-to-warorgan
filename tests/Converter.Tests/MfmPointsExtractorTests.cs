@@ -68,7 +68,8 @@ public class MfmPointsExtractorTests
                     {
                         PageNumber = 6,
                         Text = """
-                            FOETID BLOAT-DRONE
+                            FOETID BLOAT-DRONE WITH HEAVY
+                            BLIGHT LAUNCHER
                             YOUR 1ST TO 2ND UNITS COST
                             .1.model
                             .........................................100
@@ -104,7 +105,7 @@ public class MfmPointsExtractorTests
                 [(1, 100, "first-second"), (1, 110, "third-plus"),
                  (5, 90, "standard"), (7, 125, "standard"), (10, 175, "standard"), (1, 50, "standard")],
                 result.UnitTiers.Select(x => (x.Models, x.Points, x.CostCondition)));
-            Assert.Equal("FOETID BLOAT-DRONE", result.UnitTiers[0].Name);
+            Assert.Equal("FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER", result.UnitTiers[0].Name);
             Assert.Equal("PLAGUE MARINES", result.UnitTiers[2].Name);
             Assert.Equal("PLAGUE SURGEON", result.UnitTiers[5].Name);
             Assert.All(result.UnitTiers, x => Assert.Equal(6, x.PageNumber));
