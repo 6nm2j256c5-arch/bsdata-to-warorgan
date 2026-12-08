@@ -116,7 +116,10 @@ public static class MfmPointsExtractor
                 var heading = Clean(line);
                 if (heading.Length >= 3 && heading.Length <= 90 &&
                     heading.Any(char.IsLetter) &&
-                    heading.Where(char.IsLetter).All(char.IsUpper))
+                    heading.Where(char.IsLetter).All(char.IsUpper) &&
+                    !heading.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase) &&
+                    !heading.Equals("LEADER", StringComparison.OrdinalIgnoreCase) &&
+                    !heading.Equals("UNITS", StringComparison.OrdinalIgnoreCase))
                     currentUnitName = heading;
             }
 
