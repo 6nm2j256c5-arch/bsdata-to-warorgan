@@ -20,7 +20,7 @@ The existing WarOrgan model already supports:
 - `Stratagem{Name, Category, CPCost, Phase, When, Target, Effect, Restrictions, Options}`.
 - `DataSetFeatures.Stratagems` to enable the viewer.
 
-The importer reads the pipe-delimited CSV export, maps `faction_id` through `Factions.csv`, and matches faction and detachment names against the BSData rosters. Unmatched factions or detachments are reported; they are not guessed. Current implementation extracts the WHEN, TARGET, EFFECT and RESTRICTIONS sections as plain text. Structured optional +CP modes (`StratagemOption`) and validation of phase/category normalisation remain open.
+The importer reads the pipe-delimited CSV export, maps `faction_id` through `Factions.csv`, and matches faction and detachment names against the BSData rosters. Unmatched factions or detachments are reported; they are not guessed. Current implementation extracts the WHEN, TARGET, EFFECT and RESTRICTIONS sections as plain text and maps labelled +CP blocks to `StratagemOption`. The shape is covered by synthetic tests; validation against the live export and any other option patterns remain open.
 
 ## Local cache and acquisition
 
@@ -69,7 +69,8 @@ Wahapedia's export page recommends attribution. Generated dataset README files m
 
 - [ ] Download the real 11th-edition workbook and required CSVs through the downloader; confirm the workbook relationship layout.
 - [ ] Verify current core stratagem count, faction coverage, CP costs, categories and phases against the live export.
-- [ ] Implement and test structured optional +CP modes as `StratagemOption` entries.
+- [x] Implement and synthetically test labelled optional +CP blocks as `StratagemOption` entries.
+- [ ] Validate option extraction against all real export patterns, including unlabelled “Or” alternatives.
 - [ ] Check all faction and detachment name variants against the BSData catalogues; resolve only documented aliases and report all other mismatches.
 - [ ] Run the complete converter on the full BSData 11th-edition catalogue set and pass WarOrgan builder validation.
 - [ ] Import the generated ZIP into WarOrgan and spot-check core and detachment stratagems in the app.
