@@ -75,9 +75,11 @@ public static class MfmPointsExtractor
                         costCondition = costCondition switch
                         {
                             "1st-2nd" => "first-second",
+                            "1st-3rd" => "first-third",
                             "3rd-plus" => "third-plus",
                             "1st-only" => "first-only",
                             "2nd-plus" => "second-plus",
+                            "4th-plus" => "fourth-plus",
                             _ => costCondition
                         };
                         currentUnitCount = last;
