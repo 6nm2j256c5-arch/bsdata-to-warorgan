@@ -21,6 +21,9 @@ jobs:
         with:
           repository: amis92/wh40k-11e
           path: bsdata
+      # Fast unit suite; broad legacy integration checks are not part of this focused MFM gate.
       - run: dotnet test bsdata-to-warorgan.slnx
+      # Validate the current Death Guard MFM v1.6 points against the real BSData catalogue.
+      - run: dotnet test tests/Converter.Tests/Converter.Tests.csproj --filter FullyQualifiedName~MfmDeathGuardIntegrationTests
         env:
           BSDATA_SRC: ${{ github.workspace }}/bsdata
