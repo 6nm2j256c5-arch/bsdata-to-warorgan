@@ -141,3 +141,19 @@ and other point-like entries. These are **review candidates**, not authoritative
 PDF text order can vary by layout, and unit names/tiers must be matched to the BSData catalogue.
 No candidate is merged into a WarOrgan roster automatically. Ambiguous or missing matches must be
 reported for manual review before the points source can be treated as validated.
+
+
+## Read-only MFM to BSData reconciliation
+
+After creating the MFM candidate JSON, compare it with one BSData catalogue without changing
+the catalogue or dataset:
+
+```bash
+warorgan-converter official mfm-reconcile --input ./cache/official-pdfs/death-guard-mfm.candidates.json --bsdata ./cache/bsdata --faction "Chaos - Death Guard" --output ./cache/official-pdfs/death-guard-mfm.reconciliation.json
+```
+
+Use the exact catalogue name reported by `survey`. The report distinguishes exact name matches,
+ambiguous matches, missing names, missing model-count tiers, equal points and differing points.
+Only exact normalized names are matched; no fuzzy guess is promoted to a match. The operation is
+read-only and never overwrites BSData or WarOrgan point values. A differing value requires review
+of source versions, page evidence and BSData modifiers before any later import is considered.
