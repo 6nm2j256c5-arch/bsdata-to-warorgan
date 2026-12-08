@@ -12,7 +12,7 @@ public static class MfmBsDataReconciler
         var report = new MfmReconciliationReport { SourceFile = mfm.SourceFile };
         foreach (var candidate in mfm.UnitTiers)
         {
-            var matches = units.Where(x => Normalize(x.Unit.DisplayName) == Normalize(candidate.Name)).ToList();
+            var matches = units.Where(x => Normalize(x.Unit.DisplayName ?? string.Empty) == Normalize(candidate.Name)).ToList();
             var row = new MfmReconciliationRow
             {
                 MfmName = candidate.Name,
