@@ -55,15 +55,15 @@ warorgan-converter convert --bsdata "C:\path\to\bsdata-repo" --output "C:\path\t
 | `--dataset-version <a.b.c.d>` | no | Version number, default `1.0.0.0`. Increase it whenever you generate an updated dataset for yourself. |
 | `--faction <name>` | no | Which catalogue to convert: its name, its short name (the part after the category prefix) or its file name. Repeat the option for several. Without it, every army catalogue is converted into one dataset (library catalogues are used as sources, not converted; the two titan catalogues, a separate game's armies, are skipped unless you name them). |
 
-To include Wahapedia stratagems, download the published 11th-edition CSV export into the local cache, then pass that folder to `convert`:
+For a full local build of all in-scope 11th-edition factions, including the Wahapedia stratagem export, open this repository in GitHub Codespaces and run:
 
-```
-warorgan-converter cache download
-warorgan-converter cache status
-warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> --wahapedia-csv \"%LOCALAPPDATA%\\bsdata-to-warorgan\\cache\\wahapedia\"
+```bash
+./scripts/build-dataset.sh <dataset-id>
 ```
 
-The cache is outside the repository. The downloader checks `robots.txt`, waits between requests, and stops on HTTP 403/429. Wahapedia asks users to mention the source; generated dataset README includes attribution. The export contains copyrighted game content: keep the generated ZIP private and for personal use.
+The script checks for .NET 10, clones or updates `BSData/wh40k-11e`, initialises the `WarOrgan.Data` submodule, runs tests, downloads the published Wahapedia CSV export into the local cache, and creates the WarOrgan ZIP in `../warorgan-output`. The dataset ID is deliberately required; choose one that does not collide with another dataset already imported into WarOrgan. You can override the BSData folder with a second argument, and the output/cache folders with `WARORGAN_OUTPUT_DIR` and `WAHAPEDIA_CACHE_DIR`.
+
+The cache and generated ZIP stay outside the Git repository. The downloader checks `robots.txt`, waits between requests, and stops on HTTP 403/429. Wahapedia recommends attribution; the generated dataset README credits the source. Keep the ZIP private and for personal use.
 
 Other commands, for looking at the data without writing a dataset:
 
