@@ -12,7 +12,32 @@ public static class WahapediaCsvDownloader
     private const string BaseUrl = "https://wahapedia.ru/wh40k11ed/";
     private const string ExportPage = "https://wahapedia.ru/wh40k11ed/the-rules/data-export/";
     private const string SpecUrl = BaseUrl + "Export%20Data%20Specs.xlsx";
-    private static readonly string[] RequiredFiles = ["Factions.csv", "Stratagems.csv", "Last_update.csv"];
+    private static readonly string[] RequiredFiles =
+    [
+        "Factions.csv",
+        "Datasheets.csv",
+        "Datasheets_abilities.csv",
+        "Datasheets_keywords.csv",
+        "Datasheets_models.csv",
+        "Datasheets_options.csv",
+        "Datasheets_wargear.csv",
+        "Datasheets_unit_composition.csv",
+        "Datasheets_models_cost.csv",
+        "Datasheets_stratagems.csv",
+        "Datasheets_enhancements.csv",
+        "Datasheets_detachment_abilities.csv",
+        "Datasheets_leader.csv",
+        "Stratagems.csv",
+        "Abilities.csv",
+        "Enhancements.csv",
+        "Enhancements_wargear.csv",
+        "Detachment_abilities.csv",
+        "Detachments.csv",
+        "Detachments_chapter_dp.csv",
+        "Last_update.csv"
+    ];
+
+    public static IReadOnlyList<string> SupportedFiles => RequiredFiles;
 
     public static string DefaultCacheDirectory =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
