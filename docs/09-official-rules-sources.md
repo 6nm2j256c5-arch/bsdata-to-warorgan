@@ -70,3 +70,43 @@ or downloaded from the official source.
 
 The portal is the discovery point for the latest official files. Record the exact file version and
 effective date from each downloaded document; do not rely on a hard-coded PDF URL remaining stable.
+
+
+## Current downloader interface
+
+The converter now has an `official` cache command. It accepts a small JSON manifest whose
+`downloadUrl` values are copied from the current official Warhammer Community download portal.
+This deliberately avoids hard-coding unstable asset URLs or scraping around the portal.
+
+Example manifest entry (replace the empty `downloadUrl` with the exact current PDF asset URL):
+
+```json
+[
+  {
+    "id": "death-guard-mfm",
+    "title": "Death Guard Munitorum Field Manual",
+    "faction": "Death Guard",
+    "documentType": "Munitorum Field Manual",
+    "version": "1.6",
+    "effectiveDate": null,
+    "landingPage": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
+    "downloadUrl": ""
+  }
+]
+```
+
+Commands:
+
+```bash
+warorgan-converter official download --manifest official-sources.json
+warorgan-converter official status
+warorgan-converter official download --manifest official-sources.json --refresh
+warorgan-converter official clear --yes
+```
+
+The downloader accepts HTTPS URLs only from `warhammer-community.com` subdomains, checks that
+the response is actually a PDF, stores files outside the repository by default, and writes
+`official-pdf-index.json` with version metadata, retrieval time, byte count and SHA-256.
+The manifest and cache remain user-local; do not commit actual PDFs or the populated manifest
+with direct asset URLs. PDF text extraction and structured MFM/Faction Pack parsing are the next
+implementation stage and are not yet provided by this downloader.
