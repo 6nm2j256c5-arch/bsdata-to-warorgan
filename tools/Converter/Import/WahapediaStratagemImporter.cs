@@ -60,6 +60,7 @@ public static class WahapediaStratagemImporter
         }
 
         var imported = 0;
+        var coreImported = 0;
         foreach (var row in selected.Values)
         {
             var name = Value(row, "name");
@@ -71,6 +72,7 @@ public static class WahapediaStratagemImporter
             {
                 definition.CoreStratagems.Add(stratagem);
                 imported++;
+                coreImported++;
                 continue;
             }
 
@@ -95,7 +97,7 @@ public static class WahapediaStratagemImporter
 
         if (imported > 0)
             definition.Features |= DataSetFeatures.Stratagems;
-        warnings.Add($"Wahapedia: imported {definition.CoreStratagems.Count} core and {imported - definition.CoreStratagems.Count} detachment stratagems from local CSV export.");
+        warnings.Add($"Wahapedia: imported {coreImported} core and {imported - coreImported} detachment stratagems from local CSV export.");
         return imported;
     }
 
