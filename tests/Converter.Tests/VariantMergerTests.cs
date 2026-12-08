@@ -112,4 +112,41 @@ public class VariantMergerTests
         Assert.Equal(["reaper"], option.Replaces);
         Assert.Equal(["isolator"], Assert.Single(option.Options).Items);
     }
+
+    [Fact]
+    public void Identical_choices_are_deduplicated_without_merging_distinct_choices()
+    {
+        var gear = new WarOrgan.Model.Unit.Wargear.ModelWargear
+        {
+            Options =
+            [
+                new WarOrgan.Model.Unit.Wargear.WargearOption
+                {
+                    Replaces = ["choppa"],
+                    Options =
+                    [
+                        new WarOrgan.Model.Unit.Wargear.WargearChoice { Items = ["power klaw", "slugga"] },
+                        new WarOrgan.Model.Unit.Wargear.WargearChoice { Items = ["slugga", "power klaw"] },
+                        new WarOrgan.Model.Unit.Wargear.WargearChoice { Items = ["big choppa"] },
+                    ]
+                }
+            ]
+        };
+        var unit = new WarOrgan.Model.Unit.Unit
+        {
+            Id = "TEST",
+            DisplayName = "Test",
+            UnitComposition = new WarOrgan.Model.Unit.Wargear.UnitComposition
+            {
+                ModelCompositions = [new WarOrgan.Model.Unit.Wargear.ModelComposition { ModelName = "Nob", Wargear = [gear] }]
+            }
+        };
+        var comp = new CompositionExtractor.Result([], 0, 0, new(), new());
+
+        VariantMerger.Merge(unit, comp, []);
+
+        Assert.Equal(2, gear.Options.Single().Options.Count);
+        Assert.Contains(gear.Options.Single().Options, c => c.Items.Order().SequenceEqual(new[] { "power klaw", "slugga" }));
+        Assert.Contains(gear.Options.Single().Options, c => c.Items.SequenceEqual(new[] { "big choppa" }));
+    }
 }
