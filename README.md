@@ -161,7 +161,7 @@ Every phase of the converter ships with tests; see [docs/05-plan](docs/05-plan.m
 | Dataset definition, ability lists, validation with the WarOrgan builder, zip | done |
 | Allies (units imported from another faction's catalogue become an ally entry; include both catalogues in one conversion) | done; allied points caps and ally-only prices are not converted |
 | Stratagems (optional Wahapedia 11e CSV export, local cache) | importer and cache commands added; real export validation pending |
-| Settings file and cache commands | planned |
+| Settings file | planned |
 
 Every army catalogue of the first target (thirty-four) converts, together or one by one, and passes the builder's validation and the stricter integration checks. Three of
 them (Orks, Necrons, Leagues of Votann) have been checked by hand in the app; the others have not been checked unit by unit.
