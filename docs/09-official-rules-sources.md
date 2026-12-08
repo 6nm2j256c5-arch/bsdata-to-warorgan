@@ -24,8 +24,9 @@ Packs (Death Guard and Chaos Knights), not four. Adeptus Custodes and Orks curre
 
 1. **BSData remains the primary structured source** for unit composition, models, wargear options,
    profiles, keywords, leader associations and catalogue relationships.
-2. **Wahapedia CSV remains a supplementary structured source** for the fields already supported by
-   the current importer, and is the planned source for broader rule tables after the downloader is expanded.
+2. **Wahapedia CSV remains a supplementary structured source**. The downloader now retrieves the full
+   21-file 11th-edition export set; current import logic still consumes only a subset, so the remaining
+   datasheet, ability, wargear, enhancement and detachment tables are not yet integrated.
 3. **Munitorum Field Manual is the official points cross-check/source** for the point values and detachment
    point costs it explicitly lists. It must not be treated as a complete datasheet source.
 4. **Faction Packs supplement faction rules** that are absent from BSData, including detachments,
@@ -71,6 +72,16 @@ or downloaded from the official source.
 The portal is the discovery point for the latest official files. Record the exact file version and
 effective date from each downloaded document; do not rely on a hard-coded PDF URL remaining stable.
 
+
+
+## Wahapedia CSV export cache
+
+The Wahapedia downloader now reads the export workbook and downloads all 21 CSV files listed by the
+11th-edition specification, including datasheets, abilities, keywords, models, options, wargear,
+unit composition, model costs, stratagems, enhancements, detachment abilities, leaders and the
+last-update marker. The files are cached locally with URL, retrieval time, SHA-256 and byte count in
+`cache-index.json`. This expands the download stage only; it does not claim that every CSV table is
+already mapped into the WarOrgan model. The current stratagem importer remains a partial consumer.
 
 ## Current downloader interface
 
