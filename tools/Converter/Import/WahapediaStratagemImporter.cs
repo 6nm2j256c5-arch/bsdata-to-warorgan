@@ -1,0 +1,186 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using WarOrgan.Model.DataSet;
+using WarOrgan.Model.Faction;
+
+namespace WarOrganConverter.Import;
+
+/// <summary>
+/// Imports the 11th-edition stratagem export supplied by Wahapedia.
+/// The CSV files are user-local inputs; no game text is stored in this repository.
+/// </summary>
+public static class WahapediaStratagemImporter
+{
+    private static readonly string[] OutOfScopePrefixes =
+        ["Boarding Actions", "Combat Patrol", "Crusade", "Legends", "Unaligned Forces", "Unbound Adversaries"];
+
+    public static int ImportDirectory(
+        string directory,
+        DataSetDefinition definition,
+        IReadOnlyList<FactionRoster> rosters,
+        ICollection<string> warnings)
+    {
+        var factionsPath = Path.Combine(directory, "Factions.csv");
+        var stratagemsPath = Path.Combine(directory, "Stratagems.csv");
+        if (!File.Exists(factionsPath) || !File.Exists(stratagemsPath))
+            throw new FileNotFoundException($"Wahapedia cache must contain Factions.csv and Stratagems.csv: {directory}");
+
+        var factionIds = ParsePipeCsv(File.ReadAllText(factionsPath))
+            .Where(r => Value(r, "id").Length > 0 && Value(r, "name").Length > 0)
+            .ToDictionary(r => Value(r, "id"), r => Value(r, "name"), StringComparer.Ordinal);
+
+        var rows = ParsePipeCsv(File.ReadAllText(stratagemsPath));
+        var selected = new Dictionary<string, Dictionary<string, string>>(StringComparer.OrdinalIgnoreCase);
+        foreach (var row in rows)
+        {
+            var name = Value(row, "name");
+            var type = Value(row, "type");
+            if (name.Length == 0 || !type.Contains("Stratagem", StringComparison.OrdinalIgnoreCase)) continue;
+            if (OutOfScopePrefixes.Any(p => type.StartsWith(p, StringComparison.OrdinalIgnoreCase))) continue;
+
+            var factionId = Value(row, "faction_id");
+            var factionName = factionId.Length == 0 ? "Core" :
+                factionIds.TryGetValue(factionId, out var mapped) ? mapped : "";
+            if (factionName.Length == 0)
+            {
+                warnings.Add($"Wahapedia: faction id '{factionId}' for '{name}' is not in Factions.csv");
+                continue;
+            }
+
+            // Only the current Core Stratagem category belongs in DataSetDefinition.CoreStratagems.
+            // Older Core – Battle Tactic entries and mission-pack material are intentionally not merged.
+            if (factionName == "Core" && !type.Trim().Equals("Core Stratagem", StringComparison.OrdinalIgnoreCase)) continue;
+            if (factionName != "Core" && Value(row, "detachment").Length == 0) continue;
+
+            var detachment = Value(row, "detachment");
+            var key = $"{Normalize(factionName)}|{Normalize(detachment)}|{Normalize(name)}";
+            if (!selected.TryGetValue(key, out var old) || StringComparer.Ordinal.Compare(Value(row, "id"), Value(old, "id")) > 0)
+                selected[key] = row;
+        }
+
+        var rosterByName = rosters.ToDictionary(r => Normalize(r.Name), StringComparer.Ordinal);
+        var imported = 0;
+        foreach (var row in selected.Values)
+        {
+            var name = Value(row, "name");
+            var factionId = Value(row, "faction_id");
+            var factionName = factionId.Length == 0 ? "Core" : factionIds[factionId];
+            var stratagem = BuildStratagem(row);
+
+            if (factionName == "Core")
+            {
+                definition.CoreStratagems.Add(stratagem);
+                imported++;
+                continue;
+            }
+
+            var roster = rosters.FirstOrDefault(r => Normalize(r.Name) == Normalize(factionName));
+            if (roster is null)
+            {
+                warnings.Add($"Wahapedia: faction '{factionName}' has stratagem '{name}', but no matching roster was generated");
+                continue;
+            }
+
+            var detachmentName = Value(row, "detachment");
+            var target = roster.Detachments.FirstOrDefault(d => Normalize(d.Name) == Normalize(detachmentName));
+            if (target is null)
+            {
+                warnings.Add($"Wahapedia: detachment '{detachmentName}' for '{factionName}' has no exact match in BSData; stratagem '{name}' was skipped");
+                continue;
+            }
+
+            target.Stratagems.Add(stratagem);
+            imported++;
+        }
+
+        if (imported > 0)
+            definition.Features |= DataSetFeatures.Stratagems;
+        warnings.Add($"Wahapedia: imported {definition.CoreStratagems.Count} core and {imported - definition.CoreStratagems.Count} detachment stratagems from local CSV export.");
+        return imported;
+    }
+
+    public static List<Dictionary<string, string>> ParsePipeCsv(string csv)
+    {
+        var normalized = csv.TrimStart('\uFEFF').Replace("\r\n", "\n").Replace('\r', '\n');
+        var headerEnd = normalized.IndexOf('\n');
+        if (headerEnd < 0) return [];
+
+        var headers = normalized[..headerEnd].Split('|').Select(h => h.Trim()).ToArray();
+        if (headers.Length > 0 && headers[^1].Length == 0) headers = headers[..^1];
+        if (headers.Length == 0) return [];
+
+        var tokens = normalized[(headerEnd + 1)..].Split('|');
+        var result = new List<Dictionary<string, string>>();
+        for (var start = 0; start + headers.Length <= tokens.Length; start += headers.Length)
+        {
+            var fields = tokens.Skip(start).Take(headers.Length).Select(v => v.Trim()).ToArray();
+            if (fields.All(string.IsNullOrEmpty)) continue;
+            result.Add(headers.Select((header, i) => (header, value: fields[i]))
+                .ToDictionary(x => x.header, x => x.value, StringComparer.OrdinalIgnoreCase));
+        }
+        return result;
+    }
+
+    private static Stratagem BuildStratagem(IReadOnlyDictionary<string, string> row)
+    {
+        var description = Value(row, "description");
+        var sections = ExtractSections(description);
+        return new Stratagem
+        {
+            Name = WebUtility.HtmlDecode(Value(row, "name")).Trim(),
+            Category = Category(Value(row, "type")),
+            CPCost = int.TryParse(Value(row, "cp_cost"), out var cp) ? cp : 0,
+            Phase = Value(row, "phase") is { Length: > 0 } phase ? phase : "Any phase",
+            When = sections.TryGetValue("WHEN", out var when) ? when : "Unknown",
+            Target = sections.TryGetValue("TARGET", out var target) ? target : null,
+            Effect = sections.TryGetValue("EFFECT", out var effect) ? effect : PlainText(description),
+            Restrictions = sections.TryGetValue("RESTRICTIONS", out var restrictions) ? restrictions : null
+        };
+    }
+
+    private static Dictionary<string, string> ExtractSections(string html)
+    {
+        var source = Regex.Replace(html, @"<b>\s*(WHEN|TARGET|EFFECT|RESTRICTIONS?)\s*</b>\s*:", "$1:", RegexOptions.IgnoreCase);
+        var matches = Regex.Matches(source, @"(?i)(WHEN|TARGET|EFFECT|RESTRICTIONS?)\s*:");
+        var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < matches.Count; i++)
+        {
+            var match = matches[i];
+            var start = match.Index + match.Length;
+            var end = i + 1 < matches.Count ? matches[i + 1].Index : source.Length;
+            var label = match.Groups[1].Value.ToUpperInvariant();
+            if (label == "RESTRICTION") label = "RESTRICTIONS";
+            var text = PlainText(source[start..end]);
+            if (text.Length > 0) result[label] = text;
+        }
+        return result;
+    }
+
+    private static string PlainText(string html)
+    {
+        var text = Regex.Replace(html, @"<\s*br\s*/?\s*>|</\s*(?:p|div|li|ul|ol)\s*>", "\n", RegexOptions.IgnoreCase);
+        text = Regex.Replace(text, @"<[^>]+>", " ");
+        text = WebUtility.HtmlDecode(text).Replace('\u00A0', ' ');
+        text = Regex.Replace(text, @"[ \t]+", " ");
+        text = Regex.Replace(text, @"\s*\n\s*", "\n");
+        text = Regex.Replace(text, @"\n{2,}", "\n");
+        return text.Trim();
+    }
+
+    private static string Category(string type)
+    {
+        var split = Regex.Split(type.Trim(), @"\s+[–-]\s+");
+        return split.Length > 1 ? split[^1].Trim() : type.Trim();
+    }
+
+    private static string Normalize(string value)
+    {
+        var normalized = value.Normalize(NormalizationForm.FormKC)
+            .Replace('’', '\'').Replace('‘', '\'')
+            .Replace('‑', '-').Replace('–', '-').Replace('—', '-');
+        return Regex.Replace(normalized, @"[^\p{L}\p{N}]+", "").ToUpperInvariant();
+    }
+
+    private static string Value(IReadOnlyDictionary<string, string> row, string key) =>
+        row.TryGetValue(key, out var value) ? value.Trim() : "";
+}
