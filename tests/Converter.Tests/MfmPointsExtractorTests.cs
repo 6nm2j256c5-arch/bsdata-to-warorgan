@@ -129,14 +129,19 @@ public class MfmPointsExtractorTests
 
             Assert.Equal(
                 [(1, 100, "first-second"), (1, 110, "third-plus"),
-                 (5, 90, "standard"), (7, 125, "standard"), (10, 175, "standard"), (1, 50, "standard")],
+                 (5, 90, "standard"), (7, 125, "standard"), (10, 175, "standard"), (1, 50, "standard"),
+                 (1, 375, "standard"), (1, 95, "standard"), (2, 190, "standard"),
+                 (10, 65, "standard"), (20, 130, "standard"), (1, 90, "standard")],
                 result.UnitTiers.Select(x => (x.Models, x.Points, x.CostCondition)));
             Assert.Equal("FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER", result.UnitTiers[0].Name);
             Assert.Equal("PLAGUE MARINES", result.UnitTiers[2].Name);
             Assert.Equal("PLAGUE SURGEON", result.UnitTiers[5].Name);
             Assert.Contains(result.UnitTiers, x => x.Name == "MORTARION" && x.Models == 1 && x.Points == 375);
+            Assert.Contains(result.UnitTiers, x => x.Name == "MORTARION" && x.Models == 1 && x.Points == 375);
+            Assert.Contains(result.UnitTiers, x => x.Name == "MYPHITIC BLIGHT-HAULERS" && x.Models == 1 && x.Points == 95);
             Assert.Contains(result.UnitTiers, x => x.Name == "MYPHITIC BLIGHT-HAULERS" && x.Models == 2 && x.Points == 190);
             Assert.Contains(result.UnitTiers, x => x.Name == "POXWALKERS" && x.Models == 10 && x.Points == 65);
+            Assert.Contains(result.UnitTiers, x => x.Name == "POXWALKERS" && x.Models == 20 && x.Points == 130);
             Assert.Contains(result.UnitTiers, x => x.Name == "TYPHUS" && x.Models == 1 && x.Points == 90);
             Assert.All(result.UnitTiers, x => Assert.Equal(6, x.PageNumber));
         }
