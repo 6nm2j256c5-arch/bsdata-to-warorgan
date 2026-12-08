@@ -47,7 +47,7 @@ public static class MfmPointsExtractor
                 var line = lines[lineIndex];
                 if (!inUnitCosts && line.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase))
                 {
-                    currentUnitName = lines.TakeWhile(x => !x.Equals(line, StringComparison.OrdinalIgnoreCase))
+                    currentUnitName ??= lines.TakeWhile(x => !x.Equals(line, StringComparison.OrdinalIgnoreCase))
                         .Reverse()
                         .Select(Clean)
                         .FirstOrDefault(x => x.Length >= 3 && x.Length <= 90 &&
