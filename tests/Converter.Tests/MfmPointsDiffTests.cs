@@ -50,6 +50,38 @@ public class MfmPointsDiffTests
     }
 
     [Fact]
+    public void Treats_a_changed_requisition_threshold_as_a_removed_and_added_tier()
+    {
+        var previous = new MfmPointsReport
+        {
+            UnitTiers =
+            [
+                new MfmUnitPointCandidate
+                {
+                    Name = "FOETID BLOAT-DRONE", Models = 1, Points = 100,
+                    CostCondition = "first-second", UnitCount = 2
+                }
+            ]
+        };
+        var current = new MfmPointsReport
+        {
+            UnitTiers =
+            [
+                new MfmUnitPointCandidate
+                {
+                    Name = "FOETID BLOAT-DRONE", Models = 1, Points = 110,
+                    CostCondition = "third-plus", UnitCount = 3
+                }
+            ]
+        };
+
+        var result = MfmPointsDiff.Compare(previous, current);
+
+        Assert.Contains(result.Rows, x => x.Status == "removed" && x.UnitCount == 2 && x.Points == 100);
+        Assert.Contains(result.Rows, x => x.Status == "added" && x.UnitCount == 3 && x.Points == 110);
+    }
+
+    [Fact]
     public void Marks_duplicate_normalized_keys_as_ambiguous()
     {
         var previous = new MfmPointsReport
