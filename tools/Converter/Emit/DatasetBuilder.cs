@@ -7,6 +7,7 @@ using WarOrgan.Model.Faction;
 using WarOrgan.Model.Unit;
 using WarOrganConverter.Extract;
 using WarOrganConverter.Load;
+using WarOrganConverter.Import;
 using WarOrganConverter.Resolve;
 
 namespace WarOrganConverter.Emit;
@@ -15,7 +16,8 @@ public sealed record BuildSettings(
     string DataSetId,
     Version Version,
     string OutputPath,
-    IReadOnlyList<string> Catalogues);
+    IReadOnlyList<string> Catalogues,
+    string? WahapediaCsvPath = null);
 
 public sealed class BuildReport
 {
@@ -111,6 +113,9 @@ public static class DatasetBuilder
         var present = rosters.SelectMany(r => r.Units).SelectMany(u => u.Keywords).ToHashSet(StringComparer.Ordinal);
         definition.CategoryKeywords = CategoryOrder.Where(present.Contains).Select(k => new CategoryKeyword(k)).ToList();
         foreach (var t in unmatched.Distinct()) report.Warnings.Add($"no rule text found for ability or keyword '{t}'");
+
+        if (!string.IsNullOrWhiteSpace(settings.WahapediaCsvPath))
+            WahapediaStratagemImporter.ImportDirectory(settings.WahapediaCsvPath, definition, rosters, report.Warnings);
 
         var info = new DataSetInfo(settings.DataSetId, settings.Version, DataSetInfo.CurrentDataSetFormatVersion, DateTime.UtcNow);
         var model = new DatasetBuildModel(info, definition, rosters.Select(r => new FactionRosterEntry(r)).ToList(), []);
