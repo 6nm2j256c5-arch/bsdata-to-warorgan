@@ -12,6 +12,15 @@ public class MfmDeathGuardIntegrationTests
     {
         var db = BsdDatabase.Load(IntegrationTests.Source!);
         var warnings = new List<string>();
+        foreach (var id in new[] { "8467-b3a2-2597-de0d", "7c30-1e92-2faa-eb03", "35b2-7490-1a7b-cd99", "f5ac-4f37-fe7b-36b6" })
+        {
+            var entry = db.ById[id].Node;
+            var composition = new CompositionExtractor(db).Extract(entry, warnings);
+            var costs = string.Join(",", WarOrganConverter.Load.BsdDatabase.Arr(entry, "costs").Select(x => $"{WarOrganConverter.Load.BsdDatabase.Str(x, "typeId")}={x["value"]}"));
+            var sourceCosts = string.Join(";", composition.Sources.Values.Select(m => $"{WarOrganConverter.Load.BsdDatabase.Str(m, "name")}:{string.Join(",", WarOrganConverter.Load.BsdDatabase.Arr(m, "costs").Select(x => $"{WarOrganConverter.Load.BsdDatabase.Str(x, "typeId")}={x["value"]}"))}"));
+            Console.WriteLine($"ENTRY {WarOrganConverter.Load.BsdDatabase.Str(entry, "name")} type={WarOrganConverter.Load.BsdDatabase.Str(entry, "type")} costs=[{costs}] children={WarOrganConverter.Load.BsdDatabase.Arr(entry, "selectionEntries").Count()}/{WarOrganConverter.Load.BsdDatabase.Arr(entry, "selectionEntryGroups").Count()}/{WarOrganConverter.Load.BsdDatabase.Arr(entry, "entryLinks").Count()} composition={composition.MinModels}-{composition.MaxModels} models={string.Join(",", composition.Models.Select(m => m.ModelName))} sourceCosts=[{sourceCosts}]");
+        }
+
         var roster = RosterExtractor.Extract(db, "Chaos - Death Guard.json", warnings);
         var mfm = new MfmPointsReport
         {
