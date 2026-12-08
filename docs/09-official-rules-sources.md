@@ -139,6 +139,11 @@ interpret MFM point tables or Faction Pack rules. Those parsers must be validate
 references before any extracted values are merged into WarOrgan.
 
 
+**Pagination limitation:** the supplied MFM files are one-page screenshot PDFs containing the full document text.
+The extractor therefore records PDF page 1 for these captures; that is not the original MFM printed page
+number. Do not treat those page references as original-page provenance. For page-accurate audit trails,
+the pipeline must use the official live MFM source or a genuinely paginated original document.
+
 ## Munitorum Field Manual candidate extraction
 
 After page-aware text extraction, run the MFM candidate parser:
