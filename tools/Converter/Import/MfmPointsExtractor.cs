@@ -46,7 +46,9 @@ public static class MfmPointsExtractor
             for (var lineIndex = 0; lineIndex < lines.Length; lineIndex++)
             {
                 var line = lines[lineIndex];
-                if (line.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase))
+                if (line.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase) ||
+                    line.StartsWith("YOUR 1ST TO 2ND UNIT", StringComparison.OrdinalIgnoreCase) ||
+                    line.StartsWith("YOUR 3RD + UNIT", StringComparison.OrdinalIgnoreCase))
                 {
                     if (!inUnitCosts)
                     {
@@ -58,22 +60,16 @@ public static class MfmPointsExtractor
                                 !x.Equals("UNITS", StringComparison.OrdinalIgnoreCase));
                         inUnitCosts = true;
                     }
-                    costCondition = "standard";
+                    costCondition = line.StartsWith("YOUR 1ST TO 2ND UNIT", StringComparison.OrdinalIgnoreCase)
+                        ? "first-second"
+                        : line.StartsWith("YOUR 3RD + UNIT", StringComparison.OrdinalIgnoreCase)
+                            ? "third-plus"
+                            : "standard";
                     continue;
                 }
                 if (line.Equals("DETACHMENTS", StringComparison.OrdinalIgnoreCase))
                 {
                     inUnitCosts = false;
-                    continue;
-                }
-                if (line.StartsWith("YOUR 1ST TO 2ND UNIT", StringComparison.OrdinalIgnoreCase))
-                {
-                    costCondition = "first-second";
-                    continue;
-                }
-                if (line.StartsWith("YOUR 3RD + UNIT", StringComparison.OrdinalIgnoreCase))
-                {
-                    costCondition = "third-plus";
                     continue;
                 }
                 if (!inUnitCosts || line.Length == 0) continue;
