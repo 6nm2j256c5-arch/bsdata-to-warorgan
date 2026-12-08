@@ -32,6 +32,9 @@ public class MfmDeathGuardIntegrationTests
             ]
         };
 
+        var originalPoints = roster.Units.ToDictionary(
+            unit => unit.DisplayName,
+            unit => unit.Points.Select(point => (point.ModelCount, point.Cost)).ToArray());
         var report = MfmBsDataReconciler.Reconcile(
             mfm,
             roster.Units.Select(unit => ("Chaos - Death Guard", unit)));
@@ -52,7 +55,7 @@ public class MfmDeathGuardIntegrationTests
             row.MfmName == "POXWALKERS" && row.Models == 10 &&
             row.MfmPoints == 65 && row.Status == "matched-no-tier");
         Assert.All(roster.Units, unit =>
-            Assert.Equal(unit.Points.Select(point => point.Cost).ToArray(),
-                roster.Units.Single(x => x.DisplayName == unit.DisplayName).Points.Select(point => point.Cost).ToArray()));
+            Assert.Equal(originalPoints[unit.DisplayName],
+                unit.Points.Select(point => (point.ModelCount, point.Cost)).ToArray()));
     }
 }
