@@ -19,6 +19,20 @@ public class MfmDeathGuardIntegrationTests
             var costs = string.Join(",", WarOrganConverter.Load.BsdDatabase.Arr(entry, "costs").Select(x => $"{WarOrganConverter.Load.BsdDatabase.Str(x, "typeId")}={x["value"]}"));
             var sourceCosts = string.Join(";", composition.Sources.Values.Select(m => $"{WarOrganConverter.Load.BsdDatabase.Str(m, "name")}:{string.Join(",", WarOrganConverter.Load.BsdDatabase.Arr(m, "costs").Select(x => $"{WarOrganConverter.Load.BsdDatabase.Str(x, "typeId")}={x["value"]}"))}"));
             Console.WriteLine($"ENTRY {WarOrganConverter.Load.BsdDatabase.Str(entry, "name")} type={WarOrganConverter.Load.BsdDatabase.Str(entry, "type")} costs=[{costs}] children={WarOrganConverter.Load.BsdDatabase.Arr(entry, "selectionEntries").Count()}/{WarOrganConverter.Load.BsdDatabase.Arr(entry, "selectionEntryGroups").Count()}/{WarOrganConverter.Load.BsdDatabase.Arr(entry, "entryLinks").Count()} composition={composition.MinModels}-{composition.MaxModels} models={string.Join(",", composition.Models.Select(m => m.ModelName))} sourceCosts=[{sourceCosts}]");
+            var pointField = PointsExtractor.PtsTypeId;
+            var pointModifiers = string.Join(";", WarOrganConverter.Load.BsdDatabase.Arr(entry, "modifiers")
+                .Where(m => WarOrganConverter.Load.BsdDatabase.Str(m, "field") == pointField)
+                .Select(m => $"direct:{WarOrganConverter.Load.BsdDatabase.Str(m, "type")}={m["value"]}"));
+            var pointGroups = string.Join(";", WarOrganConverter.Load.BsdDatabase.Arr(entry, "modifierGroups")
+                .SelectMany(g => WarOrganConverter.Load.BsdDatabase.Arr(g, "modifiers"))
+                .Where(m => WarOrganConverter.Load.BsdDatabase.Str(m, "field") == pointField)
+                .Select(m => $"group:{WarOrganConverter.Load.BsdDatabase.Str(m, "type")}={m["value"]}"));
+            var childInfo = string.Join(";", WarOrganConverter.Load.BsdDatabase.Arr(entry, "selectionEntries")
+                .Concat(WarOrganConverter.Load.BsdDatabase.Arr(entry, "selectionEntryGroups"))
+                .Concat(WarOrganConverter.Load.BsdDatabase.Arr(entry, "entryLinks"))
+                .Select(x => $"{WarOrganConverter.Load.BsdDatabase.Str(x, "name")}[{WarOrganConverter.Load.BsdDatabase.Str(x, "type")}]:{string.Join(",", WarOrganConverter.Load.BsdDatabase.Arr(x, "constraints").Select(k => $"{WarOrganConverter.Load.BsdDatabase.Str(k, "type")}:{WarOrganConverter.Load.BsdDatabase.Str(k, "field")}:{k["value"]}:{WarOrganConverter.Load.BsdDatabase.Str(k, "scope")}"))}"));
+            var directPoints = new PointsExtractor().Extract(entry, WarOrganConverter.Load.BsdDatabase.Str(entry, "name") ?? "", composition.MinModels, composition.MaxModels);
+            Console.WriteLine($"DETAIL {WarOrganConverter.Load.BsdDatabase.Str(entry, "name")} modifiers=[{pointModifiers}] groups=[{pointGroups}] childInfo=[{childInfo}] directPts=[{string.Join(",", directPoints.Points.Select(p => $"{p.ModelCount}:{p.Cost}"))}] unsupported=[{string.Join(",", directPoints.Unsupported)}]");
         }
 
         var roster = RosterExtractor.Extract(db, "Chaos - Death Guard.json", warnings);
