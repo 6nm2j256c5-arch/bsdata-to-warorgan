@@ -45,10 +45,10 @@ public class MfmDeathGuardIntegrationTests
             .Order(StringComparer.Ordinal).ToArray();
 
         Assert.Equal(mfm.UnitTiers.Count, report.Rows.Count);
-        Assert.All(report.Rows, row => Assert.Contains(row.Status,
-            ["matched-equal", "matched-different", "matched-no-tier"]));
-        var hauler = Assert.Single(report.Rows.Where(row =>
-            row.MfmName == "MYPHITIC BLIGHT-HAULERS" && row.Models == 1));
+        var allowedStatuses = new[] { "matched-equal", "matched-different", "matched-no-tier" };
+        Assert.All(report.Rows, row => Assert.Contains(row.Status, allowedStatuses));
+        var hauler = Assert.Single(report.Rows, row =>
+            row.MfmName == "MYPHITIC BLIGHT-HAULERS" && row.Models == 1);
         Assert.Contains("hauler", hauler.BsDataName ?? "", StringComparison.OrdinalIgnoreCase);
         Assert.Equal(pointsBefore, pointsAfter);
     }
