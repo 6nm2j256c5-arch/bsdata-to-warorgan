@@ -43,8 +43,14 @@ public static class MfmPointsExtractor
             string? currentUnitName = null;
             foreach (var line in lines)
             {
-                if (line.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase))
+                if (!inUnitCosts && line.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase))
                 {
+                    currentUnitName = lines.TakeWhile(x => !x.Equals(line, StringComparison.OrdinalIgnoreCase))
+                        .Reverse()
+                        .Select(Clean)
+                        .FirstOrDefault(x => x.Length >= 3 && x.Length <= 90 &&
+                            x.Any(char.IsLetter) && x.Where(char.IsLetter).All(char.IsUpper) &&
+                            !x.Equals("UNITS", StringComparison.OrdinalIgnoreCase));
                     inUnitCosts = true;
                     continue;
                 }
