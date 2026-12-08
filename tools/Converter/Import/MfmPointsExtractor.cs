@@ -116,7 +116,7 @@ public static class MfmPointsExtractor
         {
             var candidate = Clean(line);
             if (candidate.Length < 3 || candidate.Length > 90) continue;
-            if (candidate.Equals("UNITS", StringComparison.OrdinalIgnoreCase)) continue;
+            if (candidate.Equals("UNITS", StringComparison.OrdinalIgnoreCase) || candidate.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase) || candidate.Equals("DETACHMENTS", StringComparison.OrdinalIgnoreCase)) continue;
             if (candidate.All(c => char.IsUpper(c) || !char.IsLetter(c))) return candidate;
         }
         return null;
