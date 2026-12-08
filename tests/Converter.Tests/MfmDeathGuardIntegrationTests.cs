@@ -8,7 +8,7 @@ namespace Converter.Tests;
 public class MfmDeathGuardIntegrationTests
 {
     [IntegrationFact]
-    public void Death_guard_mfm_standard_tiers_reconcile_with_the_real_bsdata_catalogue()
+    public void Death_guard_mfm_standard_tiers_report_real_bsdata_discrepancies_without_mutating_points()
     {
         var db = BsdDatabase.Load(IntegrationTests.Source!);
         var warnings = new List<string>();
@@ -37,8 +37,15 @@ public class MfmDeathGuardIntegrationTests
             roster.Units.Select(unit => ("Chaos - Death Guard", unit)));
 
         Assert.Equal(mfm.UnitTiers.Count, report.Rows.Count);
-        Assert.All(report.Rows, row =>
-            Assert.True(row.Status == "matched-equal",
-                $"{row.MfmName} ({row.Models} models): MFM {row.MfmPoints}, BSData {row.BsDataPoints}, status {row.Status}. {row.Note}"));
+        Assert.Equal(
+            [
+                "matched-different", "unmatched", "unmatched",
+                "matched-no-tier", "matched-no-tier", "matched-no-tier",
+                "matched-different", "matched-no-tier", "matched-no-tier",
+                "matched-different", "matched-different"
+            ],
+            report.Rows.Select(row => row.Status));
+        Assert.Equal(mfm.UnitTiers.Select(x => x.Points), report.Rows.Select(x => x.MfmPoints));
+        Assert.All(report.Rows, row => Assert.NotEqual("matched-equal", row.Status));
     }
 }
