@@ -10,7 +10,7 @@ computer.
 
 > **Status: early development; release 0.1.0 is published on the Releases page (the repository is public).** The tool converts BSData catalogues for one tabletop wargame (the first
 > target of the project): units, statlines, weapons, wargear, points, army rules, leaders, detachments, enhancements and
-> detachment effects. Allies are converted when both catalogues are in the same run; stratagems are not converted yet. Generated datasets
+> detachment effects. Allies are converted when both catalogues are in the same run; Wahapedia stratagem CSV import is implemented but awaits validation against a live export. Generated datasets
 > have been imported into WarOrgan and used to build army lists. See [What works today](#3-what-works-today).
 
 ---
@@ -101,7 +101,7 @@ Requirements:
 Get the code together with WarOrgan.Data, build and run the tests:
 
 ```
-git clone --recurse-submodules https://github.com/lagarino/bsdata-to-warorgan
+git clone --recurse-submodules https://github.com/6nm2j256c5-arch/bsdata-to-warorgan
 cd bsdata-to-warorgan
 dotnet build bsdata-to-warorgan.slnx
 dotnet test bsdata-to-warorgan.slnx                            # unit tests on synthetic fixtures, no game data needed
