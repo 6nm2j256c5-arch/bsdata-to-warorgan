@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text;
 using System.Text.RegularExpressions;
 using WarOrgan.Model.DataSet;
 using WarOrgan.Model.Faction;
@@ -58,7 +59,6 @@ public static class WahapediaStratagemImporter
                 selected[key] = row;
         }
 
-        var rosterByName = rosters.ToDictionary(r => Normalize(r.Name), StringComparer.Ordinal);
         var imported = 0;
         foreach (var row in selected.Values)
         {
