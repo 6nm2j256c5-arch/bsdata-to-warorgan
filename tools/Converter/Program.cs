@@ -106,6 +106,31 @@ if (command == "official")
         Console.WriteLine($"Review report saved: {Path.GetFullPath(output)}");
         return 0;
     }
+    if (action == "mfm-diff")
+    {
+        var previousPath = Opt("--previous");
+        var currentPath = Opt("--current");
+        var output = Opt("--output");
+        if (previousPath is null || currentPath is null || output is null)
+        {
+            Console.Error.WriteLine("official mfm-diff needs --previous <old-candidates.json> --current <new-candidates.json> --output <diff.json>.");
+            return 2;
+        }
+        var previous = JsonSerializer.Deserialize<MfmPointsReport>(await File.ReadAllTextAsync(previousPath),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            ?? throw new InvalidDataException("Previous MFM candidate report is empty or invalid.");
+        var current = JsonSerializer.Deserialize<MfmPointsReport>(await File.ReadAllTextAsync(currentPath),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            ?? throw new InvalidDataException("Current MFM candidate report is empty or invalid.");
+        var diff = MfmPointsDiff.Compare(previous, current);
+        await File.WriteAllTextAsync(output, JsonSerializer.Serialize(diff, new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine($"Compared {previous.SourceFile} with {current.SourceFile}: " +
+            $"changed {diff.Rows.Count(x => x.Status == "changed")}; added {diff.Rows.Count(x => x.Status == "added")}; " +
+            $"removed {diff.Rows.Count(x => x.Status == "removed")}; unchanged {diff.Rows.Count(x => x.Status == "unchanged")}; " +
+            $"ambiguous {diff.Rows.Count(x => x.Status == "ambiguous")}.");
+        Console.WriteLine($"Read-only diff saved: {Path.GetFullPath(output)}");
+        return 0;
+    }
     if (action == "mfm-reconcile")
     {
         var input = Opt("--input");
