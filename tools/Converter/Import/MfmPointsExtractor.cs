@@ -12,13 +12,13 @@ public static class MfmPointsExtractor
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
     private static readonly Regex UnitTier = new(
-        @"(?<models>\\d+)\\s*models?\\b(?<middle>[^\\n]{0,180}?)\\b(?<points>\\d{1,4})\\s*\\.?\\s*pts\\b",
+        @"(?<models>\d+)\s*models?\b(?<middle>[^\n]{0,180}?)\b(?<points>\d{1,4})\s*\.?\s*pts\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex Detachment = new(
-        @"(?<name>[A-Z][A-Z0-9’' -]{2,}?)\\s+(?<dp>\\d+)\\s*DP\\b",
+        @"(?<name>[A-Z][A-Z0-9’' -]{2,}?)\s+(?<dp>\d+)\s*DP\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex Cost = new(
-        @"(?<name>[A-Za-z][A-Za-z0-9’'’ -]{2,}?)\\s+(?<points>\\d{1,4})\\s*\\.?\\s*pts\\b",
+        @"(?<name>[A-Za-z][A-Za-z0-9’'’ -]{2,}?)\s+(?<points>\d{1,4})\s*\.?\s*pts\b",
         RegexOptions.Compiled);
 
     public static MfmPointsReport Extract(string pageTextJsonPath)
@@ -92,7 +92,7 @@ public static class MfmPointsExtractor
     }
 
     private static string Normalize(string value) =>
-        Regex.Replace(value.Replace('\u00a0', ' '), @"[ \\t]+", " ").Trim();
+        Regex.Replace(value.Replace('\u00a0', ' '), @"[ \t]+", " ").Trim();
 
     private static string? Between(string value, string start, string end)
     {
@@ -123,7 +123,7 @@ public static class MfmPointsExtractor
     }
 
     private static string Clean(string value) =>
-        Regex.Replace(value, @"[.\\s]+", " ").Trim(' ', '.', ':', '…');
+        Regex.Replace(value, @"[.\s]+", " ").Trim(' ', '.', ':', '…');
 }
 
 public sealed class MfmPointsReport
