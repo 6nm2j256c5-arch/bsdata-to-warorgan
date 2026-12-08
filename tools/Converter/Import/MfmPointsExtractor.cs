@@ -38,23 +38,42 @@ public static class MfmPointsExtractor
         foreach (var page in source.Pages)
         {
             var text = Normalize(page.Text);
-            var unitSection = Between(text, "YOUR UNIT COSTS", "DETACHMENTS");
-            if (unitSection is not null)
+            var lines = text.Split('\n', StringSplitOptions.TrimEntries);
+            var inUnitCosts = false;
+            string? currentUnitName = null;
+            foreach (var line in lines)
             {
-                foreach (Match match in UnitTier.Matches(unitSection))
+                if (line.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase))
                 {
-                    var prefix = unitSection[..match.Index];
-                    var name = LastHeading(prefix);
-                    if (name is null) continue;
+                    inUnitCosts = true;
+                    continue;
+                }
+                if (line.Equals("DETACHMENTS", StringComparison.OrdinalIgnoreCase))
+                {
+                    inUnitCosts = false;
+                    continue;
+                }
+                if (!inUnitCosts || line.Length == 0) continue;
+
+                var tierMatch = UnitTier.Match(line);
+                if (tierMatch.Success && currentUnitName is not null)
+                {
                     report.UnitTiers.Add(new MfmUnitPointCandidate
                     {
-                        Name = name,
-                        Models = int.Parse(match.Groups["models"].Value),
-                        Points = int.Parse(match.Groups["points"].Value),
+                        Name = currentUnitName,
+                        Models = int.Parse(tierMatch.Groups["models"].Value),
+                        Points = int.Parse(tierMatch.Groups["points"].Value),
                         PageNumber = page.PageNumber,
-                        RawMatch = match.Value.Trim()
+                        RawMatch = tierMatch.Value.Trim()
                     });
+                    continue;
                 }
+
+                var heading = Clean(line);
+                if (heading.Length >= 3 && heading.Length <= 90 &&
+                    heading.Any(char.IsLetter) &&
+                    heading.Where(char.IsLetter).All(char.IsUpper))
+                    currentUnitName = heading;
             }
 
             var detachmentSection = After(text, "DETACHMENTS");
