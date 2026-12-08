@@ -80,9 +80,10 @@ public sealed class BsdDatabase
                 return null;
             if (bool.TryParse(value, out var boolean))
                 return JsonValue.Create(boolean);
-            if (long.TryParse(value, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var integer))
-                return JsonValue.Create(integer);
-            if (decimal.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number))
+            // The converter's numeric readers consume BSData values through TryGetValue<double>.
+            // Store YAML numbers as doubles as well; JsonValue<long>/JsonValue<decimal> do not
+            // satisfy TryGetValue<double>, which silently turned points and constraints into zero.
+            if (double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number))
                 return JsonValue.Create(number);
             return JsonValue.Create(value);
         }
