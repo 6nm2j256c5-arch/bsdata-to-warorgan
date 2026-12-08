@@ -69,14 +69,21 @@ public static class MfmPointsExtractor
                     var label = ModelLabel.Match(line);
                     var modelCount = label.Success
                         ? (label.Groups["count"].Success ? label.Groups["count"].Value : label.Groups["countAfter"].Value)
-                        : window.Skip(1).SelectMany(x => Number.Matches(x).Select(m => m.Value)).FirstOrDefault();
+                        : null;
 
                     if (int.TryParse(modelCount, out var models) && models > 0)
                     {
-                        var numericValues = window.SelectMany(x => Number.Matches(x).Select(m => m.Value))
+                        var inlineNumbers = Number.Matches(line).Select(m => m.Value)
                             .Select(x => int.TryParse(x, out var n) ? n : 0)
                             .Where(x => x > 0 && x <= 9999).ToArray();
-                        var points = numericValues.LastOrDefault();
+                        var followingLineNumbers = lineIndex + 1 < lines.Length
+                            ? Number.Matches(lines[lineIndex + 1]).Select(m => m.Value)
+                                .Select(x => int.TryParse(x, out var n) ? n : 0)
+                                .Where(x => x > 0 && x <= 9999).ToArray()
+                            : Array.Empty<int>();
+                        var points = inlineNumbers.Length > 1
+                            ? inlineNumbers.Last()
+                            : followingLineNumbers.LastOrDefault();
                         if (points > 0)
                         {
                             report.UnitTiers.Add(new MfmUnitPointCandidate
