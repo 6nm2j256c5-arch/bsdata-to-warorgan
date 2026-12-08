@@ -12,7 +12,7 @@ public static class MfmPointsExtractor
 {
     private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
     private static readonly Regex ModelLabel = new(
-        @"(?<count>\d+)\s*\.?\s*models?\b|models?\s*(?<countAfter>\d+)",
+        @"(?<count>\\d+)[\\s.]*models?\\b|models?[\\s.]*(?<countAfter>\\d+)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex Number = new(@"\d{1,4}", RegexOptions.Compiled);
     private static readonly Regex Detachment = new(
