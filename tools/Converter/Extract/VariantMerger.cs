@@ -87,6 +87,7 @@ public static class VariantMerger
 
         MakeNamesUnique(unit, warnings, unitName);
         MergeOverlappingOptions(unit);
+        RemoveDuplicateChoices(unit);
     }
 
     /// <summary>
@@ -109,6 +110,23 @@ public static class VariantMerger
                 same.Max = same.Max is null || option.Max is null ? null : Math.Max(same.Max.Value, option.Max.Value);
             }
             gear.Options = merged;
+        }
+    }
+
+
+    /// <summary>
+    /// BSData can expose the same selectable loadout through more than one linked entry.
+    /// WarOrgan rejects duplicate choices within one option, so retain one copy of each
+    /// semantically identical choice (item order does not change the choice).
+    /// </summary>
+    private static void RemoveDuplicateChoices(Unit unit)
+    {
+        foreach (var option in unit.UnitComposition.ModelCompositions.SelectMany(m => m.Wargear).SelectMany(w => w.Options))
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            option.Options = option.Options
+                .Where(choice => seen.Add(string.Join("\\u001f", choice.Items.OrderBy(item => item, StringComparer.Ordinal))))
+                .ToList();
         }
     }
 
