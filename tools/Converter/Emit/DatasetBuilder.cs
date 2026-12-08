@@ -180,7 +180,7 @@ public static class DatasetBuilder
     private static string ReadmeText(DatasetBuildModel model, string source)
     {
         var wahapediaCredit = model.Definition.Features.HasFlag(DataSetFeatures.Stratagems)
-            ? "\\nStratagem source: Wahapedia 11th Edition Data Export (https://wahapedia.ru/wh40k11ed/the-rules/data-export/). Wahapedia recommends attribution.\\n"
+            ? "\nStratagem source: Wahapedia 11th Edition Data Export (https://wahapedia.ru/wh40k11ed/the-rules/data-export/). Wahapedia recommends attribution.\n"
             : "";
         return $"""
             # {model.Info.Id}
