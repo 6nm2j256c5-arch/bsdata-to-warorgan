@@ -77,6 +77,20 @@ if (command == "official")
         Console.WriteLine(OfficialPdfDownloader.Status(cache));
         return 0;
     }
+    if (action == "extract")
+    {
+        var pdf = Opt("--file");
+        var output = Opt("--output");
+        if (pdf is null || output is null)
+        {
+            Console.Error.WriteLine("official extract needs --file <local.pdf> --output <page-text.json>.");
+            return 2;
+        }
+        var report = OfficialPdfTextExtractor.Extract(pdf, output);
+        Console.WriteLine($"Extracted {report.PagesWithText}/{report.PageCount} pages with text; {report.PagesWithoutText} pages need OCR review.");
+        Console.WriteLine($"Page-aware text saved: {Path.GetFullPath(output)}");
+        return report.PagesWithText > 0 ? 0 : 1;
+    }
     if (action == "status")
     {
         Console.WriteLine(OfficialPdfDownloader.Status(cache));
@@ -93,7 +107,7 @@ if (command == "official")
         Console.WriteLine("Official PDF cache cleared.");
         return 0;
     }
-    Console.Error.WriteLine("Usage: warorgan-converter official download --manifest <json> [--cache <folder>] [--refresh]");
+    Console.Error.WriteLine("Usage: warorgan-converter official download --manifest <json> [--cache <folder>] [--refresh]\n       warorgan-converter official extract --file <local.pdf> --output <page-text.json>");
     Console.Error.WriteLine("       warorgan-converter official status|clear [--cache <folder>] [--yes]");
     return 2;
 }
