@@ -50,4 +50,58 @@ public class MfmPointsExtractorTests
             Directory.Delete(dir, recursive: true);
         }
     }
+
+    [Fact]
+    public void Extracts_realistic_pdf_text_when_model_counts_and_points_are_on_separate_lines()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "mfm-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var input = Path.Combine(dir, "pages.json");
+            File.WriteAllText(input, JsonSerializer.Serialize(new OfficialPdfTextReport
+            {
+                SourceFile = "death-guard-mfm-v1.6.pdf",
+                Pages =
+                [
+                    new OfficialPdfTextPage
+                    {
+                        PageNumber = 6,
+                        Text = """
+                            PLAGUE MARINES
+                            YOUR UNIT COSTS
+                            .5. models
+                            ........................................90
+                            . . . .pts
+                            . . models
+                            7   ....................................125
+                            . . . .pts
+                            . . . models
+                            10  ....................................175
+                            . . . .pts
+                            PLAGUE SURGEON
+                            YOUR UNIT COSTS
+                            1. .model
+                            .........................................50
+                            . . . .pts
+                            """
+                    }
+                ]
+            }));
+
+            var result = MfmPointsExtractor.Extract(input);
+
+            Assert.Equal(
+                [(5, 90), (7, 125), (10, 175), (1, 50)],
+                result.UnitTiers.Select(x => (x.Models, x.Points)));
+            Assert.Equal("PLAGUE MARINES", result.UnitTiers[0].Name);
+            Assert.Equal("PLAGUE SURGEON", result.UnitTiers[3].Name);
+            Assert.All(result.UnitTiers, x => Assert.Equal(6, x.PageNumber));
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
 }
