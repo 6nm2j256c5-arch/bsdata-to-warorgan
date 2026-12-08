@@ -30,7 +30,7 @@ if [[ ! -d "$BSDATA_DIR/.git" ]]; then
     echo "Pass a different folder as the second argument." >&2
     exit 2
   fi
-  git clone https://github.com/BSData/wh40k-11e.git "$BSDATA_DIR"
+  git clone https://github.com/amis92/wh40k-11e.git "$BSDATA_DIR"
 else
   git -C "$BSDATA_DIR" pull --ff-only
 fi
