@@ -57,6 +57,9 @@ public class WahapediaStratagemImporterTests
             var faction = Assert.Single(roster.Detachments.Single().Stratagems);
             Assert.Equal("Green Tide", faction.Name);
             Assert.Equal("Shooting phase.", faction.When);
+            Assert.Equal("Improve the attack.", faction.Effect);
+            var option = Assert.Single(faction.Options!);
+            Assert.Equal(("Into the Fray", "Extra attack.", 1), (option.Title, option.Text, option.CPCost));
             Assert.Empty(warnings.Where(w => w.Contains("skipped", StringComparison.OrdinalIgnoreCase)));
         }
         finally
