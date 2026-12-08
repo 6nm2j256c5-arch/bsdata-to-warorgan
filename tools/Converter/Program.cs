@@ -4,13 +4,14 @@ using WarOrgan.Model.DataSet;
 using WarOrganConverter.Emit;
 using WarOrganConverter.Extract;
 using WarOrganConverter.Load;
+using WarOrganConverter.Import;
 using WarOrganConverter.Resolve;
 
 // Usage:
 //   warorgan-converter survey  --bsdata <folder> [--faction <catalogue name>]...
 //   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>]
 //   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--wahapedia-csv <folder>]
-// (cache commands follow in later phases, see docs/05-plan.md)
+//   warorgan-converter cache download|status|clear [--cache <folder>] [--refresh] [--yes]
 var argsList = args.ToList();
 string? Opt(string name)
 {
@@ -30,6 +31,35 @@ if (command is "--version" or "version")
         .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion ?? "unknown";
     Console.WriteLine($"warorgan-converter {version}");
     return 0;
+}
+if (command == "cache")
+{
+    var action = argsList.Skip(1).FirstOrDefault();
+    var cache = Opt("--cache") ?? WahapediaCsvDownloader.DefaultCacheDirectory;
+    if (action == "download")
+    {
+        await WahapediaCsvDownloader.DownloadAsync(cache, argsList.Contains("--refresh"));
+        Console.WriteLine(WahapediaCsvDownloader.Status(cache));
+        return 0;
+    }
+    if (action == "status")
+    {
+        Console.WriteLine(WahapediaCsvDownloader.Status(cache));
+        return 0;
+    }
+    if (action == "clear")
+    {
+        if (!argsList.Contains("--yes"))
+        {
+            Console.Error.WriteLine("cache clear deletes the local Wahapedia cache. Repeat with --yes to confirm.");
+            return 2;
+        }
+        WahapediaCsvDownloader.Clear(cache);
+        Console.WriteLine("Wahapedia cache cleared.");
+        return 0;
+    }
+    Console.Error.WriteLine("Usage: warorgan-converter cache download|status|clear [--cache <folder>] [--refresh] [--yes]");
+    return 2;
 }
 if (command is not ("survey" or "extract" or "convert"))
 {
