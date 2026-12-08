@@ -91,6 +91,21 @@ if (command == "official")
         Console.WriteLine($"Page-aware text saved: {Path.GetFullPath(output)}");
         return report.PagesWithText > 0 ? 0 : 1;
     }
+    if (action == "mfm-extract")
+    {
+        var input = Opt("--input");
+        var output = Opt("--output");
+        if (input is null || output is null)
+        {
+            Console.Error.WriteLine("official mfm-extract needs --input <page-text.json> --output <candidates.json>.");
+            return 2;
+        }
+        var report = MfmPointsExtractor.Extract(input);
+        await File.WriteAllTextAsync(output, JsonSerializer.Serialize(report, new JsonSerializerOptions { WriteIndented = true }));
+        Console.WriteLine($"Found {report.UnitTiers.Count} unit-tier candidates, {report.Detachments.Count} detachment candidates and {report.OtherCosts.Count} other cost candidates.");
+        Console.WriteLine($"Review report saved: {Path.GetFullPath(output)}");
+        return 0;
+    }
     if (action == "status")
     {
         Console.WriteLine(OfficialPdfDownloader.Status(cache));
@@ -107,7 +122,7 @@ if (command == "official")
         Console.WriteLine("Official PDF cache cleared.");
         return 0;
     }
-    Console.Error.WriteLine("Usage: warorgan-converter official download --manifest <json> [--cache <folder>] [--refresh]\n       warorgan-converter official extract --file <local.pdf> --output <page-text.json>");
+    Console.Error.WriteLine("Usage: warorgan-converter official download --manifest <json> [--cache <folder>] [--refresh]\n       warorgan-converter official extract --file <local.pdf> --output <page-text.json>\n       warorgan-converter official mfm-extract --input <page-text.json> --output <candidates.json>");
     Console.Error.WriteLine("       warorgan-converter official status|clear [--cache <folder>] [--yes]");
     return 2;
 }
