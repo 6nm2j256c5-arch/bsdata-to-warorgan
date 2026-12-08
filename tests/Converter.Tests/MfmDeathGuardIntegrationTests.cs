@@ -35,6 +35,13 @@ public class MfmDeathGuardIntegrationTests
         var originalPoints = roster.Units.ToDictionary(
             unit => unit.DisplayName,
             unit => unit.Points.Select(point => (point.ModelCount, point.Cost)).ToArray());
+        foreach (var unit in roster.Units.Where(u =>
+            new[] { "PLAGUE MARINES", "POXWALKERS", "MYPHITIC BLIGHT-HAULER", "MORTARION" }
+                .Contains(u.DisplayName.ToUpperInvariant())))
+        {
+            Console.WriteLine($"DIAG {unit.DisplayName} models={string.Join(",", unit.UnitComposition.ModelCompositions.Select(m => $"{m.ModelName}:{m.Limit?.Min}-{m.Limit?.Max}"))} points={string.Join(",", unit.Points.Select(p => $"{p.ModelCount}:{p.Cost}:copies={p.UnitCount?.ToString() ?? "-"}"))}");
+        }
+
         var pointsBefore = roster.Units
             .SelectMany(unit => unit.Points.Select(point => $"{unit.DisplayName}:{point.ModelCount}:{point.Cost}"))
             .Order(StringComparer.Ordinal).ToArray();
