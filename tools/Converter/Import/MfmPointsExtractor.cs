@@ -43,9 +43,15 @@ public static class MfmPointsExtractor
             var inUnitCosts = false;
             string? currentUnitName = null;
             var costCondition = "standard";
+            var previousLineWasHeading = false;
             for (var lineIndex = 0; lineIndex < lines.Length; lineIndex++)
             {
                 var line = lines[lineIndex];
+                if (line.Length == 0)
+                {
+                    previousLineWasHeading = false;
+                    continue;
+                }
                 if (line.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase) ||
                     line.StartsWith("YOUR 1ST TO 2ND UNIT", StringComparison.OrdinalIgnoreCase) ||
                     line.StartsWith("YOUR 3RD + UNIT", StringComparison.OrdinalIgnoreCase))
@@ -65,14 +71,20 @@ public static class MfmPointsExtractor
                         : line.StartsWith("YOUR 3RD + UNIT", StringComparison.OrdinalIgnoreCase)
                             ? "third-plus"
                             : "standard";
+                    previousLineWasHeading = false;
                     continue;
                 }
                 if (line.Equals("DETACHMENTS", StringComparison.OrdinalIgnoreCase))
                 {
                     inUnitCosts = false;
+                    previousLineWasHeading = false;
                     continue;
                 }
-                if (!inUnitCosts || line.Length == 0) continue;
+                if (!inUnitCosts)
+                {
+                    previousLineWasHeading = false;
+                    continue;
+                }
 
                 if (currentUnitName is not null && line.Contains("model", StringComparison.OrdinalIgnoreCase))
                 {
@@ -134,8 +146,15 @@ public static class MfmPointsExtractor
                     !heading.Equals("UNITS", StringComparison.OrdinalIgnoreCase) &&
                     !heading.Equals("WARGEAR OPTIONS", StringComparison.OrdinalIgnoreCase))
                 {
-                    currentUnitName = heading;
+                    currentUnitName = previousLineWasHeading && currentUnitName is not null
+                        ? currentUnitName + " " + heading
+                        : heading;
                     costCondition = "standard";
+                    previousLineWasHeading = true;
+                }
+                else
+                {
+                    previousLineWasHeading = false;
                 }
             }
 
