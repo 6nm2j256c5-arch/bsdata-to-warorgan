@@ -110,9 +110,9 @@ if (command == "official")
     {
         var input = Opt("--input");
         var output = Opt("--output");
-        var bsdata = Opt("--bsdata") ?? Environment.GetEnvironmentVariable("BSDATA_SRC");
+        var mfmBsDataPath = Opt("--bsdata") ?? Environment.GetEnvironmentVariable("BSDATA_SRC");
         var faction = Opt("--faction");
-        if (input is null || output is null || bsdata is null || faction is null)
+        if (input is null || output is null || mfmBsDataPath is null || faction is null)
         {
             Console.Error.WriteLine("official mfm-reconcile needs --input <candidates.json> --bsdata <folder> --faction <BSData catalogue name> --output <report.json>.");
             return 2;
@@ -120,14 +120,14 @@ if (command == "official")
         var mfm = JsonSerializer.Deserialize<MfmPointsReport>(await File.ReadAllTextAsync(input),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("MFM candidate report is empty or invalid.");
-        var db = BsdDatabase.Load(bsdata);
+        var mfmDb = BsdDatabase.Load(mfmBsDataPath);
         var matches = new List<(string Faction, WarOrgan.Model.Unit.Unit Unit)>();
-        foreach (var (file, root) in db.Roots.Where(kv => BsdDatabase.Str(kv.Value, "type") != "gameSystem" &&
+        foreach (var (file, root) in mfmDb.Roots.Where(kv => BsdDatabase.Str(kv.Value, "type") != "gameSystem" &&
                      !Scope.IsExcludedFile(kv.Key) &&
                      string.Equals(BsdDatabase.Str(kv.Value, "name"), faction, StringComparison.OrdinalIgnoreCase)))
         {
             var warnings = new List<string>();
-            var roster = RosterExtractor.Extract(db, file, warnings);
+            var roster = RosterExtractor.Extract(mfmDb, file, warnings);
             matches.AddRange(roster.Units.Select(unit => (faction, unit)));
         }
         if (matches.Count == 0)
