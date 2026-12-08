@@ -1,0 +1,60 @@
+name: Build personal WarOrgan dataset
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset_id:
+        description: Dataset ID for the WarOrgan ZIP
+        required: true
+        default: WH40K-11E
+        type: string
+      source_ref:
+        description: Converter branch to build
+        required: true
+        default: wahapedia-integration
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: personal-warorgan-dataset
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out converter and WarOrgan.Data submodule
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Build and validate dataset
+        env:
+          WARORGAN_OUTPUT_DIR: ${{ runner.temp }}/warorgan-output
+          WAHAPEDIA_CACHE_DIR: ${{ runner.temp }}/wahapedia-cache
+        run: |
+          chmod +x scripts/build-dataset.sh
+          ./scripts/build-dataset.sh "${{ inputs.dataset_id }}"
+
+      - name: Verify ZIP exists
+        run: |
+          test -n "$(find "${{ runner.temp }}/warorgan-output" -maxdepth 1 -type f -name '*.zip' -print -quit)"
+          ls -lh "${{ runner.temp }}/warorgan-output"/*.zip
+
+      - name: Upload private build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WH40K-11E-dataset
+          path: ${{ runner.temp }}/warorgan-output/*.zip
+          if-no-files-found: error
+          retention-days: 1
