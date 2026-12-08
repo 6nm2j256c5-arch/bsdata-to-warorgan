@@ -94,6 +94,32 @@ public class MfmPointsExtractorTests
                             1. .model
                             .........................................50
                             . . . .pts
+                            MORTARION
+                            YOUR UNIT COSTS
+                            .1.model
+                            .........................................375
+                            . . . .pts
+                            MYPHITIC BLIGHT-HAULERS
+                            YOUR UNIT COSTS
+                            .1.model
+                            .........................................95
+                            . . . .pts
+                            .2. models
+                            .........................................190
+                            . . . .pts
+                            POXWALKERS
+                            YOUR UNIT COSTS
+                            .10. . .models
+                            .........................................65
+                            .20
+                            . . .models
+                            .........................................130
+                            . . . .pts
+                            TYPHUS
+                            YOUR UNIT COSTS
+                            .1.model
+                            .........................................90
+                            . . . .pts
                             """
                     }
                 ]
