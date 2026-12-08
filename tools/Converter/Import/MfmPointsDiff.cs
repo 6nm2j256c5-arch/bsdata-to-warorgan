@@ -33,6 +33,7 @@ public static class MfmPointsDiff
                 Models = x.Models,
                 Points = x.Points,
                 CostCondition = x.CostCondition,
+                UnitCount = x.UnitCount,
                 PageNumber = x.PageNumber,
                 RawMatch = x.RawMatch
             }),
