@@ -34,7 +34,7 @@ public class WahapediaStratagemImporterTests
             File.WriteAllText(Path.Combine(dir, "Stratagems.csv"), """
                 faction_id|name|id|type|cp_cost|legend|turn|phase|detachment|detachment_id|description|
                 |Command Re-roll|000000001|Core Stratagem|1|Flavour|Either player's turn|Any phase|||<b>WHEN:</b> Any phase.<br><b>TARGET:</b> One unit.<br><b>EFFECT:</b> Re-roll the roll.|
-                faction-1|Green Tide|000000002|Epic Deed Stratagem|1|Flavour|Your turn|Shooting phase|War Horde|det-1|<b>WHEN:</b> Shooting phase.<br><b>TARGET:</b> One unit.<br><b>EFFECT:</b> Improve the attack.|
+                faction-1|Green Tide|000000002|Epic Deed Stratagem|1|Flavour|Your turn|Shooting phase|War Horde|det-1|<b>WHEN:</b> Shooting phase.<br><b>TARGET:</b> One unit.<br><b>EFFECT:</b> Improve the attack.<div class="str11Text2"><span class="str11CP2">+1CP</span><span class="redPad">Into the Fray:</span> Extra attack.</div>|
                 """);
 
             var roster = new FactionRoster
