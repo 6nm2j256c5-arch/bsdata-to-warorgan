@@ -110,3 +110,18 @@ the response is actually a PDF, stores files outside the repository by default, 
 The manifest and cache remain user-local; do not commit actual PDFs or the populated manifest
 with direct asset URLs. PDF text extraction and structured MFM/Faction Pack parsing are the next
 implementation stage and are not yet provided by this downloader.
+
+
+## Page-aware PDF text extraction
+
+The converter includes PdfPig (Apache-2.0) for local PDF text extraction. It preserves page numbers
+and records pages with no extractable text so that scanned/image-only pages can be sent for OCR
+review rather than silently treated as empty.
+
+```bash
+warorgan-converter official extract --file ./cache/official-pdfs/death-guard-faction-pack.pdf --output ./cache/official-pdfs/death-guard-faction-pack.text.json
+```
+
+The JSON output is a local intermediate artifact. It is not a dataset import and does not yet
+interpret MFM point tables or Faction Pack rules. Those parsers must be validated against page
+references before any extracted values are merged into WarOrgan.
