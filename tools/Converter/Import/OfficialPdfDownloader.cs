@@ -47,13 +47,22 @@ public static class OfficialPdfDownloader
         client.DefaultRequestHeaders.UserAgent.ParseAdd(
             "bsdata-to-warorgan/0.1.1 (+https://github.com/6nm2j256c5-arch/bsdata-to-warorgan; personal-use)");
 
+        var priorIndexPath = Path.Combine(cacheDirectory, "official-pdf-index.json");
+        var priorIndex = File.Exists(priorIndexPath)
+            ? JsonSerializer.Deserialize<OfficialPdfCacheIndex>(await File.ReadAllTextAsync(priorIndexPath, cancellationToken), JsonOptions)
+            : null;
         var records = new List<OfficialPdfCacheRecord>();
         foreach (var source in manifest)
         {
             cancellationToken.ThrowIfCancellationRequested();
             var fileName = $"{SafeName(source.Id)}.pdf";
             var path = Path.Combine(cacheDirectory, fileName);
-            if (!refresh && File.Exists(path) && new FileInfo(path).Length > 0)
+            var prior = priorIndex?.Sources.FirstOrDefault(x => x.Id.Equals(source.Id, StringComparison.OrdinalIgnoreCase));
+            var sourceUnchanged = prior is not null &&
+                prior.Version == source.Version &&
+                prior.DownloadUrl == source.DownloadUrl &&
+                prior.FileName == fileName;
+            if (!refresh && sourceUnchanged && File.Exists(path) && new FileInfo(path).Length > 0)
             {
                 var existing = await File.ReadAllBytesAsync(path, cancellationToken);
                 records.Add(ToRecord(source, fileName, existing, File.GetLastWriteTimeUtc(path)));
@@ -63,6 +72,9 @@ public static class OfficialPdfDownloader
             using var response = await client.GetAsync(
                 source.DownloadUrl!, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
             response.EnsureSuccessStatusCode();
+            var finalUri = response.RequestMessage?.RequestUri;
+            if (finalUri is null || finalUri.Scheme != Uri.UriSchemeHttps || !IsOfficialHost(finalUri.Host))
+                throw new InvalidOperationException($"Download for '{source.Id}' redirected outside the official Warhammer Community domain.");
             var mediaType = response.Content.Headers.ContentType?.MediaType;
             var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
             if (bytes.Length < 5 || !bytes.AsSpan(0, 5).SequenceEqual("%PDF-"u8))
