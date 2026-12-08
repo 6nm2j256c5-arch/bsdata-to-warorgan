@@ -65,8 +65,15 @@ public static class MfmBsDataReconciler
         return report;
     }
 
-    private static string Normalize(string value) =>
-        new(value.Where(char.IsLetterOrDigit).Select(char.ToUpperInvariant).ToArray());
+    private static string Normalize(string value)
+    {
+        var normalized = new string(value.Where(char.IsLetterOrDigit)
+            .Select(char.ToUpperInvariant).ToArray());
+        // The MFM prints this datasheet in plural form; the BSData catalogue uses singular.
+        return normalized == "MYPHITICBLIGHTHAULERS"
+            ? "MYPHITICBLIGHTHAULER"
+            : normalized;
+    }
 }
 
 public sealed class MfmReconciliationReport
