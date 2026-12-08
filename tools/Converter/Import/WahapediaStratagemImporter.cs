@@ -125,17 +125,51 @@ public static class WahapediaStratagemImporter
     {
         var description = Value(row, "description");
         var sections = ExtractSections(description);
+        var effectHtml = sections.TryGetValue("EFFECT", out var rawEffect) ? rawEffect : description;
+        var options = ExtractOptions(effectHtml, out effectHtml);
         return new Stratagem
         {
             Name = WebUtility.HtmlDecode(Value(row, "name")).Trim(),
             Category = Category(Value(row, "type")),
             CPCost = int.TryParse(Value(row, "cp_cost"), out var cp) ? cp : 0,
             Phase = Value(row, "phase") is { Length: > 0 } phase ? phase : "Any phase",
-            When = sections.TryGetValue("WHEN", out var when) ? when : "Unknown",
-            Target = sections.TryGetValue("TARGET", out var target) ? target : null,
-            Effect = sections.TryGetValue("EFFECT", out var effect) ? effect : PlainText(description),
-            Restrictions = sections.TryGetValue("RESTRICTIONS", out var restrictions) ? restrictions : null
+            When = sections.TryGetValue("WHEN", out var when) ? PlainText(when) : "Unknown",
+            Target = sections.TryGetValue("TARGET", out var target) ? PlainText(target) : null,
+            Effect = PlainText(effectHtml),
+            Restrictions = sections.TryGetValue("RESTRICTIONS", out var restrictions) ? PlainText(restrictions) : null,
+            Options = options.Count > 0 ? options : null
         };
+    }
+
+    private static List<StratagemOption> ExtractOptions(string html, out string remaining)
+    {
+        remaining = html;
+        var options = new List<StratagemOption>();
+        var blocks = Regex.Matches(html,
+            @"<div[^>]*class=[""'][^""']*str11Text2[^""']*[""'][^>]*>(?<body>.*?)</div>",
+            RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        foreach (Match block in blocks)
+        {
+            var body = block.Groups["body"].Value;
+            var cp = Regex.Match(body, @"\+(?<cost>\d+)\s*CP", RegexOptions.IgnoreCase);
+            var titleMatch = Regex.Match(body,
+                @"<span[^>]*class=[""'][^""']*redPad[^""']*[""'][^>]*>(?<title>.*?)</span>",
+                RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            var title = titleMatch.Success ? PlainText(titleMatch.Groups["title"].Value).Trim().TrimEnd(':') : "Additional option";
+            var text = Regex.Replace(body,
+                @"<span[^>]*class=[""'][^""']*(?:redPad|str11CP2)[^""']*[""'][^>]*>.*?</span>",
+                " ", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+            text = PlainText(text);
+            if (text.Length == 0) text = title;
+            options.Add(new StratagemOption
+            {
+                Title = title,
+                Text = text,
+                CPCost = int.TryParse(cp.Groups["cost"].Value, out var extra) ? extra : 0
+            });
+            remaining = remaining.Replace(block.Value, "", StringComparison.Ordinal);
+        }
+        return options;
     }
 
     private static Dictionary<string, string> ExtractSections(string html)
@@ -150,7 +184,7 @@ public static class WahapediaStratagemImporter
             var end = i + 1 < matches.Count ? matches[i + 1].Index : source.Length;
             var label = match.Groups[1].Value.ToUpperInvariant();
             if (label == "RESTRICTION") label = "RESTRICTIONS";
-            var text = PlainText(source[start..end]);
+            var text = source[start..end].Trim();
             if (text.Length > 0) result[label] = text;
         }
         return result;
