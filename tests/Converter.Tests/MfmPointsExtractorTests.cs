@@ -120,6 +120,24 @@ public class MfmPointsExtractorTests
                             .1.model
                             .........................................90
                             . . . .pts
+                            KNIGHT TYRANT
+                            YOUR 1ST UNIT COSTS
+                            .1.model
+                            .........................................390
+                            . . . .pts
+                            YOUR 2ND + UNIT COSTS
+                            .1.model
+                            .........................................410
+                            . . . .pts
+                            VENATARI WITH KINETIC DESTROYERS
+                            YOUR 1ST TO 2ND UNITS COST
+                            .3.models
+                            .........................................255
+                            . . . .pts
+                            YOUR 3RD + UNIT COSTS
+                            .3.models
+                            .........................................280
+                            . . . .pts
                             """
                     }
                 ]
@@ -131,10 +149,13 @@ public class MfmPointsExtractorTests
                 [(1, 100, "first-second"), (1, 110, "third-plus"),
                  (5, 90, "standard"), (7, 125, "standard"), (10, 175, "standard"), (1, 50, "standard"),
                  (1, 375, "standard"), (1, 95, "standard"), (2, 190, "standard"),
-                 (10, 65, "standard"), (20, 130, "standard"), (1, 90, "standard")],
+                 (10, 65, "standard"), (20, 130, "standard"), (1, 90, "standard"),
+                 (1, 390, "first-only"), (1, 410, "second-plus"),
+                 (3, 255, "first-second"), (3, 280, "third-plus")],
                 result.UnitTiers.Select(x => (x.Models, x.Points, x.CostCondition)));
             Assert.Equal([2, 3], result.UnitTiers.Take(2).Select(x => x.UnitCount));
-            Assert.All(result.UnitTiers.Skip(2), x => Assert.Null(x.UnitCount));
+            Assert.All(result.UnitTiers.Skip(2).Take(10), x => Assert.Null(x.UnitCount));
+            Assert.Equal([1, 2, 2, 3], result.UnitTiers.TakeLast(4).Select(x => x.UnitCount));
             Assert.Equal("FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER", result.UnitTiers[0].Name);
             Assert.Equal("PLAGUE MARINES", result.UnitTiers[2].Name);
             Assert.Equal("PLAGUE SURGEON", result.UnitTiers[5].Name);
