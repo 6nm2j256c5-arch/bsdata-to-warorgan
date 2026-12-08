@@ -31,6 +31,7 @@ public static class MfmPointsDiff
                 Name = x.Name,
                 Models = x.Models,
                 Points = x.Points,
+                CostCondition = x.CostCondition,
                 PageNumber = x.PageNumber,
                 RawMatch = x.RawMatch
             }),
