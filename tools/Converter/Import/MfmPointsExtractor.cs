@@ -58,12 +58,7 @@ public static class MfmPointsExtractor
                 {
                     if (!inUnitCosts)
                     {
-                        currentUnitName ??= lines.TakeWhile(x => !x.Equals(line, StringComparison.OrdinalIgnoreCase))
-                            .Reverse()
-                            .Select(Clean)
-                            .FirstOrDefault(x => x.Length >= 3 && x.Length <= 90 &&
-                                x.Any(char.IsLetter) && x.Where(char.IsLetter).All(char.IsUpper) &&
-                                !x.Equals("UNITS", StringComparison.OrdinalIgnoreCase));
+                        currentUnitName ??= HeadingBefore(lines, lineIndex);
                         inUnitCosts = true;
                     }
                     costCondition = line.StartsWith("YOUR 1ST TO 2ND UNIT", StringComparison.OrdinalIgnoreCase)
@@ -221,6 +216,25 @@ public static class MfmPointsExtractor
             if (candidate.All(c => char.IsUpper(c) || !char.IsLetter(c))) return candidate;
         }
         return null;
+    }
+
+    private static string? HeadingBefore(string[] lines, int markerIndex)
+    {
+        var parts = new List<string>();
+        for (var i = markerIndex - 1; i >= 0 && parts.Count < 3; i--)
+        {
+            var candidate = Clean(lines[i]);
+            if (candidate.Length == 0 || candidate.Length > 90 ||
+                candidate.StartsWith("YOUR ", StringComparison.OrdinalIgnoreCase) ||
+                candidate.Equals("LEADER", StringComparison.OrdinalIgnoreCase) ||
+                candidate.Equals("UNITS", StringComparison.OrdinalIgnoreCase) ||
+                candidate.Equals("WARGEAR OPTIONS", StringComparison.OrdinalIgnoreCase) ||
+                !candidate.Any(char.IsLetter) ||
+                !candidate.Where(char.IsLetter).All(char.IsUpper))
+                break;
+            parts.Insert(0, candidate);
+        }
+        return parts.Count == 0 ? null : string.Join(" ", parts);
     }
 
     private static string Clean(string value) =>
