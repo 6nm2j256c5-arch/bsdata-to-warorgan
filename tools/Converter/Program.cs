@@ -61,9 +61,46 @@ if (command == "cache")
     Console.Error.WriteLine("Usage: warorgan-converter cache download|status|clear [--cache <folder>] [--refresh] [--yes]");
     return 2;
 }
+if (command == "official")
+{
+    var action = argsList.Skip(1).FirstOrDefault();
+    var cache = Opt("--cache") ?? OfficialPdfDownloader.DefaultCacheDirectory;
+    if (action == "download")
+    {
+        var manifest = Opt("--manifest");
+        if (manifest is null)
+        {
+            Console.Error.WriteLine("official download needs --manifest <json> with official PDF URLs from the Warhammer Community downloads portal.");
+            return 2;
+        }
+        await OfficialPdfDownloader.DownloadAsync(manifest, cache, argsList.Contains("--refresh"));
+        Console.WriteLine(OfficialPdfDownloader.Status(cache));
+        return 0;
+    }
+    if (action == "status")
+    {
+        Console.WriteLine(OfficialPdfDownloader.Status(cache));
+        return 0;
+    }
+    if (action == "clear")
+    {
+        if (!argsList.Contains("--yes"))
+        {
+            Console.Error.WriteLine("official clear deletes the local official PDF cache. Repeat with --yes to confirm.");
+            return 2;
+        }
+        OfficialPdfDownloader.Clear(cache);
+        Console.WriteLine("Official PDF cache cleared.");
+        return 0;
+    }
+    Console.Error.WriteLine("Usage: warorgan-converter official download --manifest <json> [--cache <folder>] [--refresh]");
+    Console.Error.WriteLine("       warorgan-converter official status|clear [--cache <folder>] [--yes]");
+    return 2;
+}
+
 if (command is not ("survey" or "extract" or "convert"))
 {
-    Console.WriteLine("Usage: warorgan-converter survey|extract|convert --bsdata <folder> [--faction <catalogue name>]...");
+    Console.WriteLine("Usage: warorgan-converter survey|extract|convert --bsdata <folder> [--faction <catalogue name>]...\n       warorgan-converter official download|status|clear ...");
     Console.WriteLine("  convert also needs --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--wahapedia-csv <folder>]");
     return command == "help" ? 0 : 2;
 }
