@@ -15,6 +15,9 @@ public static class MfmPointsExtractor
         @"(?<count>\d+)[\s.]*models?\b|models?[\s.]*(?<countAfter>\d+)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex Number = new(@"\d{1,4}", RegexOptions.Compiled);
+    private static readonly Regex Requisition = new(
+        @"^YOUR\s+(?<start>\d+)(?:ST|ND|RD|TH)?(?:\s+TO\s+(?<end>\d+)(?:ST|ND|RD|TH)?)?(?<plus>\s*\+)?\s+UNITS?\s+COSTS?$",
+        RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex Detachment = new(
         @"(?<name>[A-Z][A-Z0-9’' -]{2,}?)\s+(?<dp>\d+)\s*DP\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
@@ -43,6 +46,7 @@ public static class MfmPointsExtractor
             var inUnitCosts = false;
             string? currentUnitName = null;
             var costCondition = "standard";
+            int? currentUnitCount = null;
             var previousLineWasHeading = false;
             for (var lineIndex = 0; lineIndex < lines.Length; lineIndex++)
             {
@@ -52,20 +56,37 @@ public static class MfmPointsExtractor
                     previousLineWasHeading = false;
                     continue;
                 }
-                if (line.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase) ||
-                    line.StartsWith("YOUR 1ST TO 2ND UNIT", StringComparison.OrdinalIgnoreCase) ||
-                    line.StartsWith("YOUR 3RD + UNIT", StringComparison.OrdinalIgnoreCase))
+                if (line.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase) || Requisition.IsMatch(line))
                 {
-                    if (!inUnitCosts)
+                    currentUnitName = HeadingBefore(lines, lineIndex) ?? currentUnitName;
+                    inUnitCosts = true;
+                    var threshold = Requisition.Match(line);
+                    if (threshold.Success)
                     {
-                        currentUnitName ??= HeadingBefore(lines, lineIndex);
-                        inUnitCosts = true;
+                        var first = int.Parse(threshold.Groups["start"].Value);
+                        var last = threshold.Groups["end"].Success
+                            ? int.Parse(threshold.Groups["end"].Value)
+                            : first;
+                        costCondition = threshold.Groups["end"].Success
+                            ? Ordinal(first) + "-" + Ordinal(last)
+                            : threshold.Groups["plus"].Success
+                                ? Ordinal(first) + "-plus"
+                                : Ordinal(first) + "-only";
+                        costCondition = costCondition switch
+                        {
+                            "1st-2nd" => "first-second",
+                            "3rd-plus" => "third-plus",
+                            "1st-only" => "first-only",
+                            "2nd-plus" => "second-plus",
+                            _ => costCondition
+                        };
+                        currentUnitCount = last;
                     }
-                    costCondition = line.StartsWith("YOUR 1ST TO 2ND UNIT", StringComparison.OrdinalIgnoreCase)
-                        ? "first-second"
-                        : line.StartsWith("YOUR 3RD + UNIT", StringComparison.OrdinalIgnoreCase)
-                            ? "third-plus"
-                            : "standard";
+                    else
+                    {
+                        costCondition = "standard";
+                        currentUnitCount = null;
+                    }
                     previousLineWasHeading = false;
                     continue;
                 }
@@ -132,8 +153,7 @@ public static class MfmPointsExtractor
                                 Models = models,
                                 Points = points,
                                 CostCondition = costCondition,
-                                UnitCount = costCondition == "first-second" ? 2
-                                    : costCondition == "third-plus" ? 3 : null,
+                                UnitCount = currentUnitCount,
                                 PageNumber = page.PageNumber,
                                 RawMatch = string.Join(" | ", window).Trim()
                             });
@@ -227,6 +247,14 @@ public static class MfmPointsExtractor
         }
         return null;
     }
+
+    private static string Ordinal(int value) => value switch
+    {
+        1 => "1st",
+        2 => "2nd",
+        3 => "3rd",
+        _ => value + "th"
+    };
 
     private static string? HeadingBefore(string[] lines, int markerIndex)
     {
