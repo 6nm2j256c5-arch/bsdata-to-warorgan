@@ -46,15 +46,19 @@ public static class MfmPointsExtractor
             for (var lineIndex = 0; lineIndex < lines.Length; lineIndex++)
             {
                 var line = lines[lineIndex];
-                if (!inUnitCosts && line.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase))
+                if (line.Equals("YOUR UNIT COSTS", StringComparison.OrdinalIgnoreCase))
                 {
-                    currentUnitName ??= lines.TakeWhile(x => !x.Equals(line, StringComparison.OrdinalIgnoreCase))
-                        .Reverse()
-                        .Select(Clean)
-                        .FirstOrDefault(x => x.Length >= 3 && x.Length <= 90 &&
-                            x.Any(char.IsLetter) && x.Where(char.IsLetter).All(char.IsUpper) &&
-                            !x.Equals("UNITS", StringComparison.OrdinalIgnoreCase));
-                    inUnitCosts = true;
+                    if (!inUnitCosts)
+                    {
+                        currentUnitName ??= lines.TakeWhile(x => !x.Equals(line, StringComparison.OrdinalIgnoreCase))
+                            .Reverse()
+                            .Select(Clean)
+                            .FirstOrDefault(x => x.Length >= 3 && x.Length <= 90 &&
+                                x.Any(char.IsLetter) && x.Where(char.IsLetter).All(char.IsUpper) &&
+                                !x.Equals("UNITS", StringComparison.OrdinalIgnoreCase));
+                        inUnitCosts = true;
+                    }
+                    costCondition = "standard";
                     continue;
                 }
                 if (line.Equals("DETACHMENTS", StringComparison.OrdinalIgnoreCase))
