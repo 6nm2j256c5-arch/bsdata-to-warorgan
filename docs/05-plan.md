@@ -38,7 +38,7 @@ Deliverable (delivered): [08-phase1-findings](08-phase1-findings.md), updates to
 
 ## Phase 2 - Stratagem source: Wahapedia (decision D12; method O11 open)
 
-Follow [06-stratagems](06-stratagems.md): obtain real Wahapedia HTML, write and verify a parser, define the in-memory stratagem schema and the phase-normalisation table, and match detachments by name against BSData. **Nothing from Wahapedia is stored in this repo** (D5); the converter reads it from a user-supplied location at run time, and the dataset README credits Wahapedia.
+Follow [06-stratagems](06-stratagems.md): use the current 11th-edition Wahapedia Data Export workbook and its linked CSV files, verify the live export, finish structured optional-CP mode parsing, normalise phases/categories, and match detachments by name against BSData. **Nothing from Wahapedia is stored in this repo** (D5); the converter downloads to a persistent local cache or reads user-supplied CSVs, and the dataset README credits Wahapedia.
 
 ## Phase 3 - Converter design and skeleton
 
