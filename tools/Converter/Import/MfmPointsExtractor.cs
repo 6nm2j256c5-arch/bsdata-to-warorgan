@@ -132,6 +132,8 @@ public static class MfmPointsExtractor
                                 Models = models,
                                 Points = points,
                                 CostCondition = costCondition,
+                                UnitCount = costCondition == "first-second" ? 2
+                                    : costCondition == "third-plus" ? 3 : null,
                                 PageNumber = page.PageNumber,
                                 RawMatch = string.Join(" | ", window).Trim()
                             });
@@ -264,6 +266,7 @@ public sealed class MfmUnitPointCandidate
     public int Models { get; set; }
     public int Points { get; set; }
     public string CostCondition { get; set; } = "standard";
+    public int? UnitCount { get; set; }
     public int PageNumber { get; set; }
     public string RawMatch { get; set; } = "";
 }
