@@ -133,6 +133,8 @@ public class MfmPointsExtractorTests
                  (1, 375, "standard"), (1, 95, "standard"), (2, 190, "standard"),
                  (10, 65, "standard"), (20, 130, "standard"), (1, 90, "standard")],
                 result.UnitTiers.Select(x => (x.Models, x.Points, x.CostCondition)));
+            Assert.Equal([2, 3], result.UnitTiers.Take(2).Select(x => x.UnitCount));
+            Assert.All(result.UnitTiers.Skip(2), x => Assert.Null(x.UnitCount));
             Assert.Equal("FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER", result.UnitTiers[0].Name);
             Assert.Equal("PLAGUE MARINES", result.UnitTiers[2].Name);
             Assert.Equal("PLAGUE SURGEON", result.UnitTiers[5].Name);
