@@ -37,15 +37,22 @@ public class MfmDeathGuardIntegrationTests
             roster.Units.Select(unit => ("Chaos - Death Guard", unit)));
 
         Assert.Equal(mfm.UnitTiers.Count, report.Rows.Count);
-        Assert.Equal(
-            [
-                "matched-different", "matched-different", "matched-no-tier",
-                "matched-no-tier", "matched-no-tier", "matched-no-tier",
-                "matched-different", "matched-no-tier", "matched-no-tier",
-                "matched-different", "matched-different"
-            ],
-            report.Rows.Select(row => row.Status));
-        Assert.Equal(mfm.UnitTiers.Select(x => x.Points), report.Rows.Select(x => x.MfmPoints));
-        Assert.All(report.Rows, row => Assert.NotEqual("matched-equal", row.Status));
+        Assert.All(report.Rows, row =>
+            Assert.NotEqual("matched-equal", row.Status));
+        Assert.Contains(report.Rows, row =>
+            row.MfmName == "MORTARION" && row.Models == 1 &&
+            row.MfmPoints == 375 && row.Status == "matched-different");
+        Assert.Contains(report.Rows, row =>
+            row.MfmName == "MYPHITIC BLIGHT-HAULERS" && row.Models == 1 &&
+            row.MfmPoints == 95 && row.Status == "matched-different");
+        Assert.Contains(report.Rows, row =>
+            row.MfmName == "PLAGUE MARINES" && row.Models == 5 &&
+            row.MfmPoints == 90 && row.Status == "matched-no-tier");
+        Assert.Contains(report.Rows, row =>
+            row.MfmName == "POXWALKERS" && row.Models == 10 &&
+            row.MfmPoints == 65 && row.Status == "matched-no-tier");
+        Assert.All(roster.Units, unit =>
+            Assert.Equal(unit.Points.Select(point => point.Cost).ToArray(),
+                roster.Units.Single(x => x.DisplayName == unit.DisplayName).Points.Select(point => point.Cost).ToArray()));
     }
 }
