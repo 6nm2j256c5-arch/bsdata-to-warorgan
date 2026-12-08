@@ -196,20 +196,14 @@ the PDF before any import step is designed. Wargear costs are not yet covered by
 
 ## First live Death Guard reconciliation
 
-The first focused live check uses the supplied Death Guard MFM v1.6 PDF and the current
-`amis92/wh40k-11e` BSData catalogue. It is intentionally a discrepancy report, not a pass/fail
-claim that the two sources agree. The current converter output shows:
+The focused live check uses the supplied Death Guard MFM v1.6 PDF and the current
+`amis92/wh40k-11e` BSData catalogue. Early runs found missing BSData point tiers, zero extracted
+point values and the singular/plural Myphitic Blight-hauler naming difference. The BSData catalogue
+has since changed during this work, and some formerly differing entries now reconcile as equal.
+Therefore the exact status counts are deliberately not hard-coded in the integration test.
 
-- Mortarion, Plague Surgeon, Tallyman and Typhus have zero extracted BSData point values.
-- Myphitic Blight-hauler is named singular in BSData; the reconciler now recognizes the MFM plural
-  spelling. The BSData one-model value currently differs from the MFM value, and the two-model tier
-  is absent from the extracted BSData unit.
-- Plague Marines and Poxwalkers match by name, but the expected MFM model-count tiers are absent
-  from the extracted BSData points.
-
-These results indicate that the current BSData points/composition extraction is not yet a reliable
-source for the official MFM values. The reconciler preserves each MFM candidate and flags
-`matched-different`, `matched-no-tier` or `unmatched`; it does not overwrite catalogue values.
-Do not treat the current catalogue as synchronized until the underlying BSData points extraction
-and the MFM report have been reviewed together. The focused integration test locks these observed
-discrepancies against the live Death Guard catalogue so that changes upstream are visible.
+The reconciler preserves each MFM candidate and reports `matched-equal`, `matched-different`,
+`matched-no-tier`, `unmatched` or `ambiguous` as appropriate. It does not overwrite catalogue
+values. The focused integration test checks that all selected Death Guard candidates resolve to a
+single catalogue entry, that the MFM/BSData comparison completes, and that no BSData points are
+mutated. Re-run the report against the current catalogue before treating the sources as synchronized.
