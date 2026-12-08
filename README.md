@@ -58,7 +58,7 @@ warorgan-converter convert --bsdata "C:\path\to\bsdata-repo" --output "C:\path\t
 For a full local build of all in-scope 11th-edition factions, including the Wahapedia stratagem export, open this repository in GitHub Codespaces and run:
 
 ```bash
-./scripts/build-dataset.sh <dataset-id>
+bash scripts/build-dataset.sh <dataset-id>
 ```
 
 The script checks for .NET 10, clones or updates `BSData/wh40k-11e`, initialises the `WarOrgan.Data` submodule, runs tests, downloads the published Wahapedia CSV export into the local cache, and creates the WarOrgan ZIP in `../warorgan-output`. The dataset ID is deliberately required; choose one that does not collide with another dataset already imported into WarOrgan. You can override the BSData folder with a second argument, and the output/cache folders with `WARORGAN_OUTPUT_DIR` and `WAHAPEDIA_CACHE_DIR`.
