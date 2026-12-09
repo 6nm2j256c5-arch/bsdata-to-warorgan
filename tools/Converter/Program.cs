@@ -261,9 +261,20 @@ if (command == "official")
             Console.Error.WriteLine($"No BSData catalogue found for faction '{faction}'. Use the exact catalogue name shown by the survey command.");
             return 2;
         }
+        if (Opt("--wahapedia-csv") is { } wahapediaCsv)
+        {
+            var importWarnings = new List<string>();
+            WahapediaDetachmentImporter.ImportDirectory(wahapediaCsv, [selectedRoster], importWarnings);
+            detachmentMatches = selectedRoster.Detachments.Select(detachment => (factionDisplayName, detachment)).ToList();
+            foreach (var warning in importWarnings) Console.WriteLine("Wahapedia: " + warning);
+        }
         var reconciliation = MfmBsDataReconciler.Reconcile(mfm, matches);
-        var detachmentReconciliation = MfmDetachmentReconciler.Reconcile(mfm, detachmentMatches);
-        reconciliation.Detachments.AddRange(detachmentReconciliation.Rows);
+        if (Opt("--wahapedia-csv") is not null)
+        {
+            var detachmentReconciliation = MfmDetachmentReconciler.Reconcile(mfm, detachmentMatches);
+            reconciliation.Detachments.AddRange(detachmentReconciliation.Rows);
+        }
+        await File.WriteAllTextAsync(output, JsonSerializer.Serialize(reconciliation, new JsonSerializerOptions { WriteIndented = true }));
         if (argsList.Contains("--apply-check"))
         {
             var candidateDirectory = Path.GetDirectoryName(Path.GetFullPath(input))!;
@@ -272,7 +283,6 @@ if (command == "official")
             Console.WriteLine($"In-memory MFM apply check passed: {applied} point tiers mapped; no dataset file was written.");
             foreach (var warning in applyWarnings) Console.WriteLine("Warning: " + warning);
         }
-        await File.WriteAllTextAsync(output, JsonSerializer.Serialize(reconciliation, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine($"Reconciled {reconciliation.Rows.Count} MFM unit tiers against {matches.Count} BSData units.");
         Console.WriteLine($"Units — equal: {reconciliation.Rows.Count(x => x.Status == "matched-equal")}; different: {reconciliation.Rows.Count(x => x.Status == "matched-different")}; unmatched: {reconciliation.Rows.Count(x => x.Status == "unmatched")}; ambiguous: {reconciliation.Rows.Count(x => x.Status == "ambiguous")}; no tier: {reconciliation.Rows.Count(x => x.Status == "matched-no-tier")}.");
         Console.WriteLine($"Detachments — equal: {reconciliation.Detachments.Count(x => x.Status == "matched-equal")}; different: {reconciliation.Detachments.Count(x => x.Status == "matched-different")}; unmatched: {reconciliation.Detachments.Count(x => x.Status == "unmatched")}; ambiguous: {reconciliation.Detachments.Count(x => x.Status == "ambiguous")}.");
