@@ -90,49 +90,108 @@ public static class WahapediaUnitCompositionImporter
                 }
 
                 var matchedForUnit = 0;
-                var matchedModelNames = new HashSet<string>(StringComparer.Ordinal);
-                foreach (var range in ranges)
+                var matchedModels = new HashSet<ModelComposition>();
+
+                // If the BSData catalogue deliberately models a mixed composition
+                // as one generic model type, combine the named Wahapedia parts.
+                // For example, Cultist Mob is described as one Champion plus
+                // 9-19 Cultists, while its BSData template has one generic Cultist
+                // model entry representing the whole squad.
+                if (unit.UnitComposition.ModelCompositions.Count == 1 && ranges.Count > 1)
                 {
-                    var modelMatches = unit.UnitComposition.ModelCompositions
-                        .Where(model => NormalizeModelName(model.ModelName) == NormalizeModelName(range.ModelName))
-                        .ToList();
-
-                    // Some BSData templates label a single composition entry by the
-                    // unit rather than by Wahapedia's model name. A one-to-one
-                    // single-entry match is safe; never apply this fallback when
-                    // multiple source ranges or target model types exist.
-                    if (modelMatches.Count == 0 &&
-                        unit.UnitComposition.ModelCompositions.Count == 1 &&
-                        ranges.Count == 1)
-                    {
-                        modelMatches = unit.UnitComposition.ModelCompositions.ToList();
-                    }
-
-                    if (modelMatches.Count != 1)
-                    {
-                        warnings.Add($"Wahapedia unit composition: model '{range.ModelName}' in '{unit.DisplayName}' matched {modelMatches.Count} BSData model-composition entries. Source descriptions: {DescribeRows(rows)}");
-                        continue;
-                    }
-
-                    var model = modelMatches[0];
+                    var model = unit.UnitComposition.ModelCompositions[0];
                     model.Limit ??= new ModelCountLimits();
-                    model.Limit.Min = range.Min;
-                    model.Limit.Max = range.Max;
-                    matchedModelNames.Add(NormalizeModelName(model.ModelName));
+                    model.Limit.Min = ranges.Sum(range => range.Min);
+                    model.Limit.Max = ranges.Sum(range => range.Max);
+                    matchedModels.Add(model);
                     matchedForUnit++;
                     updated++;
+                }
+                else
+                {
+                    foreach (var range in ranges)
+                    {
+                        var modelMatches = unit.UnitComposition.ModelCompositions
+                            .Where(model => NormalizeModelName(model.ModelName, roster.Name, unit.DisplayName) ==
+                                            NormalizeModelName(range.ModelName, roster.Name, unit.DisplayName))
+                            .ToList();
+
+                        // Some BSData templates label a single composition entry by the
+                        // unit rather than by Wahapedia's model name. A one-to-one
+                        // single-entry match is safe; never apply this fallback when
+                        // multiple source ranges or target model types exist.
+                        if (modelMatches.Count == 0 &&
+                            unit.UnitComposition.ModelCompositions.Count == 1 &&
+                            ranges.Count == 1)
+                        {
+                            modelMatches = unit.UnitComposition.ModelCompositions.ToList();
+                        }
+
+                        if (modelMatches.Count != 1)
+                        {
+                            warnings.Add($"Wahapedia unit composition: model '{range.ModelName}' in '{unit.DisplayName}' matched {modelMatches.Count} BSData model-composition entries. Source descriptions: {DescribeRows(rows)}");
+                            continue;
+                        }
+
+                        var model = modelMatches[0];
+
+                        // Wahapedia sometimes reports the total squad size under the
+                        // ordinary model name, while BSData splits out a mandatory
+                        // fixed-count leader. Preserve the split only when its existing
+                        // BSData limits add up exactly to the Wahapedia total.
+                        var fixedAdditionalModels = unit.UnitComposition.ModelCompositions
+                            .Where(other => !ReferenceEquals(other, model) && !matchedModels.Contains(other))
+                            .Where(other => other.Limit is not null &&
+                                            other.Limit.Min > 0 &&
+                                            other.Limit.Min == other.Limit.Max)
+                            .ToList();
+                        var existingMin = model.Limit?.Min ?? -1;
+                        var existingMax = model.Limit?.Max ?? -1;
+                        var aggregateMin = existingMin + fixedAdditionalModels.Sum(other => other.Limit!.Min);
+                        var aggregateMax = existingMax + fixedAdditionalModels.Sum(other => other.Limit!.Max);
+                        var isAlreadySplitAggregate = fixedAdditionalModels.Count > 0 &&
+                            existingMin >= 0 && existingMax >= existingMin &&
+                            aggregateMin == range.Min && aggregateMax == range.Max;
+
+                        if (!isAlreadySplitAggregate)
+                        {
+                            model.Limit ??= new ModelCountLimits();
+                            model.Limit.Min = range.Min;
+                            model.Limit.Max = range.Max;
+                        }
+
+                        matchedModels.Add(model);
+                        if (isAlreadySplitAggregate)
+                        {
+                            foreach (var additional in fixedAdditionalModels)
+                                matchedModels.Add(additional);
+                        }
+                        matchedForUnit++;
+                        updated++;
+                    }
                 }
 
                 var parsedSourceModels = string.Join(", ", ranges.Select(range =>
                     $"{range.Min}-{range.Max} {range.ModelName}"));
                 if (matchedForUnit == 0)
                     warnings.Add($"Wahapedia unit composition: no model limits were updated for '{roster.Name}: {unit.DisplayName}'. Parsed source models: {parsedSourceModels}. Source descriptions: {DescribeRows(rows)}.");
+
+                // A BSData model that Wahapedia does not list separately is retained
+                // when the catalogue already supplies valid non-zero limits. Examples
+                // include Makari, Runtherds, and fixed Sister Superior/Boss Nob models.
                 var unmatchedModels = unit.UnitComposition.ModelCompositions
-                    .Where(model => !matchedModelNames.Contains(NormalizeModelName(model.ModelName)))
+                    .Where(model => !matchedModels.Contains(model))
+                    .ToList();
+                var unresolvedModels = unmatchedModels
+                    .Where(model => model.Limit is null || model.Limit.Max <= 0 ||
+                                    model.Limit.Min < 0 || model.Limit.Max < model.Limit.Min)
                     .Select(model => model.ModelName)
                     .ToList();
-                if (unmatchedModels.Count > 0)
-                    warnings.Add($"Wahapedia unit composition: model limits for '{roster.Name}: {unit.DisplayName}' were not refreshed for: {string.Join(", ", unmatchedModels)}. Parsed source models: {parsedSourceModels}. Source descriptions: {DescribeRows(rows)}.");
+                if (unresolvedModels.Count > 0)
+                    warnings.Add($"Wahapedia unit composition: model limits for '{roster.Name}: {unit.DisplayName}' were not refreshed for: {string.Join(", ", unresolvedModels)}. Parsed source models: {parsedSourceModels}. Source descriptions: {DescribeRows(rows)}.");
+                var retainedModels = unmatchedModels.ExceptBy(unresolvedModels, model => model.ModelName).ToList();
+                if (retainedModels.Count > 0)
+                    warnings.Add($"Wahapedia unit composition (BSData template retained): '{roster.Name}: {unit.DisplayName}' retains source-independent model limits for: {string.Join(", ", retainedModels.Select(model => $"{model.ModelName} {model.Limit!.Min}-{model.Limit.Max}"))}.");
             }
         }
 
@@ -184,9 +243,27 @@ public static class WahapediaUnitCompositionImporter
         };
     }
 
-    private static string NormalizeModelName(string value)
+    private static string NormalizeModelName(string value, string factionName, string unitName)
     {
         var normalized = Normalize(value);
+        var faction = Normalize(factionName);
+        var unit = Normalize(unitName);
+
+        if (faction == "DEATHGUARD" && normalized == "DEATHSHROUDCHAMPION")
+            return "DEATHSHROUDTERMINATORCHAMPION";
+
+        if (faction == "ORKS")
+        {
+            if (normalized == "NOB")
+            {
+                if (unit == "BEASTSNAGGABOYZ") return "BEASTSNAGGANOB";
+                if (unit == "NOBZ") return "NOBZ";
+                return "BOSSNOB";
+            }
+            if (normalized == "BIKERNOB") return "BOSSNOBONWARBIKE";
+            if (normalized == "FLASHGIT") return "FLASHGITZ";
+        }
+
         return normalized switch
         {
             // Wahapedia's live 11th-edition export has a few spelling/plural
