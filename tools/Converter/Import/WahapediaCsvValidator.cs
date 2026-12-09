@@ -178,10 +178,10 @@ public static class WahapediaCsvValidator
         // Some live Wahapedia export fields contain literal line breaks without CSV quoting.
         // Recover only short adjacent fragments that can be joined unambiguously into the
         // header's fixed column count; preserve all text and let validation reject ambiguity.
+        var expectedColumns = records.Count > 0 ? records[0].Count : 0;
+        if (expectedColumns > 1 && records[0][^1].Length == 0) expectedColumns--;
         if (records.Count > 1)
         {
-            var expectedColumns = records[0].Count;
-            if (expectedColumns > 1 && records[0][^1].Length == 0) expectedColumns--;
             for (var rowIndex = 1; rowIndex < records.Count - 1; rowIndex++)
             {
                 var current = records[rowIndex];
