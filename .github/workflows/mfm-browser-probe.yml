@@ -55,7 +55,7 @@ jobs:
           dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/chaos-knights.json --bsdata bsdata --faction "Chaos - Chaos Knights" --output mfm-reconciliation/chaos-knights.json --wahapedia-csv wahapedia-cache
       - name: Validate one transactional in-memory MFM apply across all four factions
         run: |
-          dotnet run --project tools/Converter -- official mfm-apply-check --mfm-points mfm-captures --bsdata bsdata --faction "Chaos - Death Guard" --faction "Imperium - Adeptus Custodes" --faction "Xenos - Orks" --faction "Chaos - Chaos Knights"
+          dotnet run --project tools/Converter -- official mfm-apply-check --mfm-points mfm-captures --bsdata bsdata --wahapedia-csv wahapedia-cache --faction "Chaos - Death Guard" --faction "Imperium - Adeptus Custodes" --faction "Xenos - Orks" --faction "Chaos - Chaos Knights"
       - name: Validate downloaded Wahapedia tables
         run: dotnet run --project tools/Converter -- cache validate --cache wahapedia-cache
       - name: Enforce complete capture and unambiguous four-faction reconciliation
