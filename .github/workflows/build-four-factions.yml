@@ -6,7 +6,7 @@ on:
       bsdata_repository:
         description: BSData 11th-edition catalogue repository (public source)
         required: true
-        default: "https://github.com/BSData/wh40k-11e.git"
+        default: "https://github.com/Guil-Lima/wh40k-11e.git"
         type: string
       bsdata_ref:
         description: Branch, tag or commit to use (leave blank for the repository default branch)
@@ -43,12 +43,12 @@ jobs:
             echo "A public catalogue repository URL is required." >&2
             exit 2
           fi
-          if [[ "$BSDATA_REPOSITORY" == "https://github.com/BSData/wh40k-11e.git" ]]; then
+          if [[ "$BSDATA_REPOSITORY" == "https://github.com/Guil-Lima/wh40k-11e.git" ]]; then
             source_ref="${BSDATA_REF:-main}"
-            curl --fail --location --retry 3 "https://codeload.github.com/BSData/wh40k-11e/zip/refs/heads/$source_ref" --output bsdata-source.zip
+            curl --fail --location --retry 3 "https://codeload.github.com/Guil-Lima/wh40k-11e/zip/refs/heads/$source_ref" --output bsdata-source.zip
             unzip -q bsdata-source.zip
             mv "wh40k-11e-$source_ref" bsdata
-            curl --fail --location --retry 3 "https://api.github.com/repos/BSData/wh40k-11e/commits/$source_ref" --output bsdata-commit.json
+            curl --fail --location --retry 3 "https://api.github.com/repos/Guil-Lima/wh40k-11e/commits/$source_ref" --output bsdata-commit.json
             python -c "import json; print(json.load(open('bsdata-commit.json'))['sha'])" > output/BSData-source-commit.txt
           else
             if [[ -n "$BSDATA_REF" ]]; then
