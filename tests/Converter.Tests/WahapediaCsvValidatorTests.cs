@@ -67,6 +67,23 @@ public class WahapediaCsvValidatorTests
     }
 
     [Fact]
+    public void Repairs_pipe_fragments_without_overflowing_the_expected_record_width()
+    {
+        var records = WahapediaCsvValidator.ParseRecords(
+            "faction_id|name|id|type|cp_cost|legend|turn|phase|detachment|detachment_id|description|\\n" +
+            "faction-1|Green Tide|000000009|Battle Tactic|2|Lore\\n" +
+            "continued lore|Your turn|Fight phase|War Horde|det-1|Effect text|More effect text\\n" +
+            "faction-1|Other|000000010|Battle Tactic|1|Lore|Your turn|Fight phase|War Horde|det-1|Other effect|\\n");
+
+        Assert.Equal(3, records.Count);
+        Assert.Equal(11, records[1].Count);
+        Assert.Contains("continued lore", records[1][5]);
+        Assert.Equal("Your turn", records[1][6]);
+        Assert.Equal("Effect text|More effect text", records[1][10]);
+        Assert.Equal("Other", records[2][1]);
+    }
+
+    [Fact]
     public void Preserves_leading_and_trailing_whitespace_inside_quoted_fields()
     {
         var records = WahapediaCsvValidator.ParseRecords("""
