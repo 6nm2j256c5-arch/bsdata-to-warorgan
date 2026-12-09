@@ -90,6 +90,28 @@ public class MfmBsDataReconcilerTests
 
 
     [Fact]
+    public void Reconciles_copy_count_bands_by_order_when_the_band_boundaries_change()
+    {
+        var unit = new Unit { DisplayName = "Knight Tyrant" };
+        unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 390, UnitCount = 1 });
+        unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 410, UnitCount = 2 });
+        var mfm = new MfmPointsReport
+        {
+            UnitTiers =
+            [
+                new MfmUnitPointCandidate { Name = "KNIGHT TYRANT", Models = 1, Points = 400, CostCondition = "first-second", UnitCount = 2 },
+                new MfmUnitPointCandidate { Name = "KNIGHT TYRANT", Models = 1, Points = 420, CostCondition = "third-plus", UnitCount = 3 }
+            ]
+        };
+
+        var result = MfmBsDataReconciler.Reconcile(mfm, [("Chaos Knights", unit)]);
+
+        Assert.Equal(["matched-different", "matched-different"], result.Rows.Select(x => x.Status));
+        Assert.Equal([1, 2], result.Rows.Select(x => x.BsDataUnitCount));
+        Assert.All(result.Rows, row => Assert.Contains("copy band ends", row.Note));
+    }
+
+    [Fact]
     public void Reconciles_MFM_tier_start_to_WarOrgan_tier_ceiling()
     {
         var unit = new Unit { DisplayName = "Boyz" };
