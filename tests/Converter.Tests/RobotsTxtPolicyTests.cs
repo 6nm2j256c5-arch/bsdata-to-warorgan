@@ -32,7 +32,7 @@ public class RobotsTxtPolicyTests
             """;
 
         Assert.True(RobotsTxtPolicy.IsAllowed(robots, ExportUri, "bsdata-to-warorgan/0.1"));
-        Assert.True(RobotsTxtPolicy.IsAllowed(robots, ExportUri, "another-crawler/1.0"));
+        Assert.False(RobotsTxtPolicy.IsAllowed(robots, ExportUri, "another-crawler/1.0"));
     }
 
     [Fact]
