@@ -321,6 +321,13 @@
             }
           ]
         }
+      ],
+      "RenameStratagems": [
+        {
+          "Detachment": "Paragons of Putrescence",
+          "From": "AGGRAVUS SPASMS",
+          "To": "AGRAVUS SPASMS"
+        }
       ]
     }
   ],
