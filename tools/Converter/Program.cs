@@ -65,6 +65,18 @@ if (command == "official")
 {
     var action = argsList.Skip(1).FirstOrDefault();
     var cache = Opt("--cache") ?? OfficialPdfDownloader.DefaultCacheDirectory;
+    if (action == "live-download")
+    {
+        var factions = Opts("--faction").ToList();
+        if (factions.Count == 0)
+        {
+            Console.Error.WriteLine("official live-download needs one or more --faction values. Supported: " + string.Join(", ", LiveMfmDownloader.SupportedFactions));
+            return 2;
+        }
+        var outputs = await LiveMfmDownloader.DownloadAsync(factions, cache, argsList.Contains("--refresh"));
+        foreach (var output in outputs) Console.WriteLine($"Live MFM review text saved: {Path.GetFullPath(output)}");
+        return 0;
+    }
     if (action == "download")
     {
         var manifest = Opt("--manifest");
