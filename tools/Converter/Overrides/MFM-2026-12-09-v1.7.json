@@ -1,5 +1,5 @@
 {
-  "Source": "Games Workshop — Warhammer 40,000 Rules, Updates and Points / Munitorum Field Manual v1.7",
+  "Source": "Games Workshop — Munitorum Field Manual",
   "Updated": "2026-12-09",
   "Factions": [
     {
@@ -324,10 +324,9 @@
       ]
     }
   ],
-  "OfficialUrl": "https://40k-rules.warhammer-community.com/en/death-guard",
-  "CrossCheck": "December 9, 2026 MFM v1.7 change summary (secondary cross-check)",
-  "CrossCheckUrl": "https://spikeybits.com/munitorum-field-manual-points-update-10th-edition-40k-changes-guide/",
+  "OfficialUrl": "https://mfm.warhammer-community.com/en",
   "RulesSource": "Games Workshop Death Guard Faction Pack v1.0",
   "RulesUpdated": "2026-06-20",
-  "RulesOfficialUrl": "https://assets.warhammer-community.com/eng_10-06_warhammer40000_faction_pack_death_guard-dgm6djcpoa-iiqvmsh0op.pdf"
+  "RulesOfficialUrl": "https://assets.warhammer-community.com/eng_10-06_warhammer40000_faction_pack_death_guard-dgm6djcpoa-iiqvmsh0op.pdf",
+  "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/"
 }
