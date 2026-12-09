@@ -13,6 +13,7 @@ public static class MfmOverrideApplier
     {
         public string? Source { get; set; }
         public string? Updated { get; set; }
+        public string? PointsValidation { get; set; }
         public string? OfficialUrl { get; set; }
         public string? DownloadsPageUrl { get; set; }
         public string? CrossCheck { get; set; }
@@ -162,6 +163,9 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
             File.ReadAllText(path),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("MFM override file is empty or invalid.");
+
+        if (string.Equals(overrides.PointsValidation, "pending-official-mfm-document", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("MFM points are pending verification against the official Games Workshop document; this override file must not be used to build a dataset.");
 
         foreach (var factionOverride in overrides.Factions)
         {
