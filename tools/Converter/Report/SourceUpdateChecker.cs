@@ -55,7 +55,11 @@ public static class SourceUpdateChecker
 
     public static SourceUpdateCheckReport Check(string wahapediaCache, string officialPdfCache)
     {
-        var lines = new List<string>();
+        var lines = new List<string>
+        {
+            "Remote publication discovery: NOT PERFORMED (this command inspects local snapshots only).",
+            "A missing local cache does not mean that the upstream source has no newer release."
+        };
         var hasErrors = false;
 
         lines.Add("Wahapedia export");
