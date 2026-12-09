@@ -87,6 +87,7 @@ public static class WahapediaUnitCompositionImporter
                 }
 
                 var matchedForUnit = 0;
+                var matchedModelNames = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var range in ranges)
                 {
                     var modelMatches = unit.Composition.ModelCompositions
@@ -105,12 +106,19 @@ public static class WahapediaUnitCompositionImporter
                     model.Limit ??= new ModelCountLimits();
                     model.Limit.Min = range.Min;
                     model.Limit.Max = range.Max;
+                    matchedModelNames.Add(Normalize(model.ModelName));
                     matchedForUnit++;
                     updated++;
                 }
 
                 if (matchedForUnit == 0)
                     warnings.Add($"Wahapedia unit composition: no model limits were updated for '{roster.Name}: {unit.DisplayName}'.");
+                var unmatchedModels = unit.Composition.ModelCompositions
+                    .Where(model => !matchedModelNames.Contains(Normalize(model.ModelName)))
+                    .Select(model => model.ModelName)
+                    .ToList();
+                if (unmatchedModels.Count > 0)
+                    warnings.Add($"Wahapedia unit composition: model limits for '{roster.Name}: {unit.DisplayName}' were not refreshed for: {string.Join(", ", unmatchedModels)}.");
             }
         }
 
