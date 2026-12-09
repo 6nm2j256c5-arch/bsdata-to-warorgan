@@ -61,11 +61,9 @@ public static class WahapediaDetachmentImporter
                 warnings.Add($"Wahapedia: detachment '{name}' belongs to '{factionName}', outside the selected faction scope.");
                 continue;
             }
-            if (!int.TryParse(Value(row, "dp"), out var cost) || cost <= 0)
-            {
-                warnings.Add($"Wahapedia: detachment '{name}' has invalid DP '{Value(row, "dp")}'; using 1.");
-                cost = 1;
-            }
+            var hasPublishedDp = int.TryParse(Value(row, "dp"), out var cost) && cost > 0;
+            if (!hasPublishedDp)
+                warnings.Add($"Wahapedia: detachment '{name}' has no valid DP value ('{Value(row, "dp")}'); the importer will not invent or overwrite its cost.");
 
             var dispositions = ParseDispositions(Value(row, "force_disposition"), out var unknownDispositions);
             if (unknownDispositions.Count > 0)
@@ -74,13 +72,14 @@ public static class WahapediaDetachmentImporter
             var target = roster.Detachments.FirstOrDefault(candidate => Normalize(candidate.Name) == Normalize(name));
             if (target is null)
             {
+                if (!hasPublishedDp) continue;
                 target = new Detachment { Name = name, Cost = cost, ForceDispositions = dispositions.Count > 0 ? dispositions : null };
                 roster.Detachments.Add(target);
                 added++;
             }
             else
             {
-                target.Cost = cost;
+                if (hasPublishedDp) target.Cost = cost;
                 if (dispositions.Count > 0) target.ForceDispositions = dispositions;
             }
 
