@@ -291,8 +291,8 @@ public static class WahapediaUnitCompositionImporter
         {
             if (unit == "CULTISTMOB" && normalized == "CHAOSCULTISTS")
                 return "CULTISTWAUTOPISTOLANDBRUTALASSAULTWEAPON";
-            if (unit == "TRAITORGUARDSMEN SQUAD".Replace(" ", string.Empty) &&
-                normalized == "TRAITORGUARDSMEN")
+            if (unit == "TRAITORGUARDSSQUAD" &&
+                normalized is "TRAITORGUARDSMEN" or "9TRAITORGUARDSMEN")
                 return "TRAITORGUARDSMENSQUAD";
         }
 
