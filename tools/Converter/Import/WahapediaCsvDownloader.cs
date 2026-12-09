@@ -62,7 +62,7 @@ public static class WahapediaCsvDownloader
         var promoted = false;
         try
         {
-            using var client = new HttpClient();
+            using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
             client.DefaultRequestHeaders.UserAgent.ParseAdd(
                 "bsdata-to-warorgan/0.1.1 (+https://github.com/6nm2j256c5-arch/bsdata-to-warorgan; personal-use)");
 
@@ -296,10 +296,28 @@ public static class WahapediaCsvDownloader
 
     private static async Task<byte[]> GetBytesAsync(HttpClient client, Uri uri, CancellationToken token)
     {
-        using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, token);
-        if (response.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests)
-            throw new HttpRequestException($"Wahapedia refused {uri} with HTTP {(int)response.StatusCode}. No retry or workaround was attempted.");
-        response.EnsureSuccessStatusCode();
-        return await response.Content.ReadAsByteArrayAsync(token);
+        const int maxAttempts = 3;
+        for (var attempt = 1; ; attempt++)
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                using var response = await client.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, token);
+                if (response.StatusCode is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.TooManyRequests)
+                    throw new HttpRequestException($"Wahapedia refused {uri} with HTTP {(int)response.StatusCode}. No retry or workaround was attempted.");
+                response.EnsureSuccessStatusCode();
+                return await response.Content.ReadAsByteArrayAsync(token);
+            }
+            catch (TaskCanceledException) when (!token.IsCancellationRequested && attempt < maxAttempts)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(2 * attempt), token);
+            }
+            catch (HttpRequestException ex) when (
+                attempt < maxAttempts &&
+                (ex.StatusCode is null || (int)ex.StatusCode.Value >= 500))
+            {
+                await Task.Delay(TimeSpan.FromSeconds(2 * attempt), token);
+            }
+        }
     }
 }
