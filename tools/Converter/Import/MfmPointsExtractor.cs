@@ -298,6 +298,9 @@ public static class MfmPointsExtractor
 public sealed class MfmPointsReport
 {
     public string SourceFile { get; set; } = "";
+    public string? SourceUrl { get; set; }
+    public string? SourceVersion { get; set; }
+    public string? Faction { get; set; }
     public DateTimeOffset ExtractedUtc { get; set; }
     public List<MfmUnitPointCandidate> UnitTiers { get; set; } = [];
     public List<MfmDetachmentPointCandidate> Detachments { get; set; } = [];
