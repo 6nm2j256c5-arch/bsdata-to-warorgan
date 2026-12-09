@@ -1,6 +1,7 @@
 using System.Text.Json;
 using WarOrgan.Model.Faction;
 using WarOrgan.Model.Unit;
+using WarOrgan.Model.Unit.Wargear;
 using WarOrganConverter.Import;
 
 namespace Converter.Tests;
@@ -17,6 +18,8 @@ public class MfmPointsApplierTests
             var unit = new Unit { DisplayName = "Plague Marines" };
             unit.Points.Add(new PointsDefinition { ModelCount = 5, Cost = 90 });
             unit.Points.Add(new PointsDefinition { ModelCount = 7, Cost = 125 });
+            AddComposition(unit, 5, 7, "Plague Marine");
+            AddComposition(unit, 5, 7, "Plague Marine");
             var roster = new FactionRoster { Name = "Death Guard" };
             roster.Units.Add(unit);
             var report = Report(
@@ -30,7 +33,7 @@ public class MfmPointsApplierTests
 
             Assert.Equal(2, applied);
             Assert.Equal([95, 130], unit.Points.Select(x => x.Cost));
-            Assert.Equal([5, 7], unit.Points.Select(x => x.ModelCount));
+            Assert.Equal([6, 7], unit.Points.Select(x => x.ModelCount));
             Assert.Contains(warnings, x => x.Contains("NURGLINGS", StringComparison.Ordinal));
         }
         finally
@@ -49,6 +52,7 @@ public class MfmPointsApplierTests
             var unit = new Unit { DisplayName = "Knight Tyrant" };
             unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 390, UnitCount = 1 });
             unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 410, UnitCount = 2 });
+            AddComposition(unit, 1, 1, "Knight Tyrant");
             var roster = new FactionRoster { Name = "Death Guard" };
             roster.Units.Add(unit);
             var report = Report(
@@ -69,7 +73,7 @@ public class MfmPointsApplierTests
     }
 
     [Fact]
-    public void Rebuilds_new_MFM_copy_bands_from_a_single_BSData_model_tier_template()
+    public void Rebuilds_new_MFM_copy_bands_from_current_Wahapedia_composition()
     {
         var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
@@ -79,6 +83,7 @@ public class MfmPointsApplierTests
             unit.Points.Add(new PointsDefinition { ModelCount = 3, Cost = 185 });
             unit.Points.Add(new PointsDefinition { ModelCount = 5, Cost = 300 });
             unit.Points.Add(new PointsDefinition { ModelCount = 10, Cost = 370 });
+            AddComposition(unit, 3, 10, "Blightlord Terminator");
             var roster = new FactionRoster { Name = "Death Guard" };
             roster.Units.Add(unit);
             var report = Report(
@@ -94,7 +99,7 @@ public class MfmPointsApplierTests
 
             Assert.Equal(6, applied);
             Assert.Equal(
-                [(2, 3, 195), (2, 5, 320), (2, 10, 390), (3, 3, 215), (3, 5, 340), (3, 10, 420)],
+                [(2, 4, 195), (2, 9, 320), (2, 10, 390), (3, 4, 215), (3, 9, 340), (3, 10, 420)],
                 unit.Points.Select(x => (x.UnitCount, x.ModelCount, x.Cost)));
         }
         finally
@@ -116,7 +121,7 @@ public class MfmPointsApplierTests
             var roster = new FactionRoster { Name = "Death Guard" };
             roster.Units.Add(unit);
             var report = Report(
-                new MfmUnitPointCandidate { Name = "PLAGUE MARINES", Models = 5, Points = 95 });
+                new MfmUnitPointCandidate { Name = "PLAGUE MARINES", Models = 6, Points = 95 });
             File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
 
             Assert.Throws<InvalidDataException>(() =>
@@ -140,6 +145,7 @@ public class MfmPointsApplierTests
             var unit = new Unit { DisplayName = "Custodian Wardens" };
             unit.Points.Add(new PointsDefinition { ModelCount = 4, Cost = 190 });
             unit.Points.Add(new PointsDefinition { ModelCount = 5, Cost = 285 });
+            AddComposition(unit, 4, 5, "Custodian Warden");
             var roster = new FactionRoster { Name = "Death Guard" };
             roster.Units.Add(unit);
             var report = Report(
@@ -166,6 +172,7 @@ public class MfmPointsApplierTests
         {
             var unit = new Unit { DisplayName = "Typhus" };
             unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 90 });
+            AddComposition(unit, 1, 1, "Typhus");
             var roster = new FactionRoster { Name = "Death Guard" };
             roster.Units.Add(unit);
             var report = Report(new MfmUnitPointCandidate { Name = "TYPHUS", Models = 1, Points = 105 });
@@ -192,6 +199,7 @@ public class MfmPointsApplierTests
         {
             var unit = new Unit { DisplayName = "Typhus" };
             unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 80 });
+            AddComposition(unit, 1, 1, "Typhus");
             var roster = new FactionRoster { Name = "Death Guard" };
             roster.Units.Add(unit);
             var report = Report(new MfmUnitPointCandidate { Name = "TYPHUS", Models = 1, Points = 90 });
@@ -217,11 +225,13 @@ public class MfmPointsApplierTests
         {
             var deathGuardUnit = new Unit { DisplayName = "Typhus" };
             deathGuardUnit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 90 });
+            AddComposition(deathGuardUnit, 1, 1, "Typhus");
             var deathGuard = new FactionRoster { Name = "Death Guard" };
             deathGuard.Units.Add(deathGuardUnit);
 
             var orkUnit = new Unit { DisplayName = "Gretchin" };
             orkUnit.Points.Add(new PointsDefinition { ModelCount = 20, Cost = 80 });
+            AddComposition(orkUnit, 20, 30, "Gretchin");
             var orks = new FactionRoster { Name = "Orks" };
             orks.Units.Add(orkUnit);
 
@@ -253,6 +263,7 @@ public class MfmPointsApplierTests
         {
             var pricedUnit = new Unit { DisplayName = "Typhus" };
             pricedUnit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 90 });
+            AddComposition(pricedUnit, 1, 1, "Typhus");
             var unpricedUnit = new Unit { DisplayName = "New MFM Unit" };
             var roster = new FactionRoster { Name = "Death Guard" };
             roster.Units.Add(pricedUnit);
@@ -283,6 +294,7 @@ public class MfmPointsApplierTests
         {
             var unit = new Unit { DisplayName = "Typhus" };
             unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 90 });
+            AddComposition(unit, 1, 1, "Typhus");
             var roster = new FactionRoster { Name = "Death Guard" };
             roster.Units.Add(unit);
             var report = Report(new MfmUnitPointCandidate { Name = "TYPHUS", Models = 1, Points = 105 });
@@ -298,6 +310,16 @@ public class MfmPointsApplierTests
         {
             Directory.Delete(directory, recursive: true);
         }
+    }
+
+    private static void AddComposition(Unit unit, int min, int max, string modelName)
+    {
+        unit.Composition ??= new UnitComposition();
+        unit.Composition.ModelCompositions.Add(new ModelComposition
+        {
+            ModelName = modelName,
+            Limit = new ModelCountLimits { Min = min, Max = max }
+        });
     }
 
     private static MfmPointsReport Report(params MfmUnitPointCandidate[] rows) => new()
