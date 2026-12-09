@@ -229,7 +229,7 @@ public sealed class UnitExtractor(BsdDatabase db)
             }
 
             var description = target is null ? "" : BsdDatabase.Str(target, "description") ?? "";
-            var match = Regex.Match(name + " " + description, @"(?<!\\d)(\\d+\\+)");
+            var match = Regex.Match(name + " " + description, @"(?<!\d)(\d+\+)");
             if (match.Success) return match.Groups[1].Value;
         }
         return null;
