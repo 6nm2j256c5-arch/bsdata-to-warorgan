@@ -30,8 +30,6 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-        with:
-          submodules: recursive
 
       - name: Download selected catalogue source
         shell: bash
