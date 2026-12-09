@@ -342,8 +342,8 @@ public class MfmPointsApplierTests
 
     private static void AddComposition(Unit unit, int min, int max, string modelName)
     {
-        unit.Composition ??= new UnitComposition();
-        unit.Composition.ModelCompositions.Add(new ModelComposition
+        unit.UnitComposition ??= new UnitComposition();
+        unit.UnitComposition.ModelCompositions.Add(new ModelComposition
         {
             ModelName = modelName,
             Limit = new ModelCountLimits { Min = min, Max = max }
