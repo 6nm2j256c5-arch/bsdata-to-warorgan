@@ -7,8 +7,8 @@ using System.Text.RegularExpressions;
 namespace WarOrganConverter.Import;
 
 /// <summary>
-/// Retrieves the public, faction-specific Munitorum Field Manual pages hosted by Games Workshop.
-/// The result is a page-text review artifact; it never changes dataset points.
+/// Retrieves the public Munitorum Field Manual root page hosted by Games Workshop.
+/// This is a diagnostic HTML snapshot only: it does not select faction data or change dataset points.
 /// </summary>
 public static class LiveMfmDownloader
 {
