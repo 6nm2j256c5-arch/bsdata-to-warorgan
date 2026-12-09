@@ -47,11 +47,6 @@ dotnet run --project "$ROOT/tools/Converter" -- convert \
   --bsdata "$BSDATA_DIR" \
   --output "$OUTPUT_DIR" \
   --dataset-id "$DATASET_ID" \
-  --faction "Imperium - Adeptus Custodes" \
-  --faction "Orks" \
-  --faction "Chaos - Death Guard" \
-  --faction "Chaos - Chaos Knights" \
-  --require-rosters 4 \
   --wahapedia-csv "$CACHE_DIR"
 
 echo
