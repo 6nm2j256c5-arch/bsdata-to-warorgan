@@ -318,11 +318,24 @@ if (command == "convert")
         Console.Error.WriteLine("--dataset-version must look like 1.0.0.0");
         return 2;
     }
+    var requiredRostersText = Opt("--require-rosters");
+    int? requiredRosters = null;
+    if (requiredRostersText is not null)
+    {
+        if (!int.TryParse(requiredRostersText, out var parsedRequiredRosters) || parsedRequiredRosters < 1)
+        {
+            Console.Error.WriteLine("--require-rosters must be a positive integer.");
+            return 2;
+        }
+        requiredRosters = parsedRequiredRosters;
+    }
     var settings = new BuildSettings(id, version, output, Opts("--faction").ToList(), Opt("--wahapedia-csv"));
     var report = new BuildReport();
     try
     {
         var model = DatasetBuilder.Build(db, settings, report);
+        if (requiredRosters is not null && report.Rosters != requiredRosters.Value)
+            throw new InvalidOperationException($"Expected exactly {requiredRosters.Value} faction rosters, but selected {report.Rosters}. ZIP was not written.");
         DatasetBuilder.Validate(model);
         report.ZipPath = DatasetBuilder.Publish(model, settings, $"the BSData catalogues in {Path.GetFullPath(bsdata)}");
     }
