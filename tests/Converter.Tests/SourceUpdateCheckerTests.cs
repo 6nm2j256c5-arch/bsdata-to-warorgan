@@ -14,6 +14,8 @@ public class SourceUpdateCheckerTests
             Path.Combine(root, "official"));
 
         Assert.False(report.HasIntegrityErrors);
+        Assert.Contains(report.Lines, line => line.Contains("Remote publication discovery: NOT PERFORMED"));
+        Assert.Contains(report.Lines, line => line.Contains("does not mean that the upstream source has no newer release"));
         Assert.Contains(report.Lines, line => line.Contains("Wahapedia NOT DOWNLOADED"));
         Assert.Contains(report.Lines, line => line.Contains("Warhammer Community NOT DOWNLOADED"));
         Assert.Contains(report.Lines, line => line.Contains("no source data was changed"));
