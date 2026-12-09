@@ -224,6 +224,43 @@ if (command == "official")
         Console.WriteLine($"Read-only diff saved: {Path.GetFullPath(output)}");
         return 0;
     }
+    if (action == "mfm-apply-check")
+    {
+        var candidateDirectory = Opt("--mfm-points") ?? Opt("--input-dir");
+        var applyBsDataPath = Opt("--bsdata") ?? Environment.GetEnvironmentVariable("BSDATA_SRC");
+        var applyFactions = Many("--faction").ToList();
+        if (candidateDirectory is null || applyBsDataPath is null || applyFactions.Count == 0)
+        {
+            Console.Error.WriteLine("official mfm-apply-check needs --mfm-points <folder> --bsdata <folder> and one or more --faction <BSData catalogue name> values.");
+            return 2;
+        }
+        var applyDb = BsdDatabase.Load(applyBsDataPath);
+        var applyRosters = new List<WarOrgan.Model.Faction.FactionRoster>();
+        foreach (var applyFaction in applyFactions)
+        {
+            var separator = applyFaction.LastIndexOf(" - ", StringComparison.Ordinal);
+            var displayName = separator >= 0 ? applyFaction[(separator + 3)..] : applyFaction;
+            var selected = new WarOrgan.Model.Faction.FactionRoster { Name = displayName };
+            foreach (var (file, root) in applyDb.Roots.Where(kv => BsdDatabase.Str(kv.Value, "type") != "gameSystem" &&
+                         !Scope.IsExcludedFile(kv.Key) &&
+                         string.Equals(BsdDatabase.Str(kv.Value, "name"), applyFaction, StringComparison.OrdinalIgnoreCase)))
+            {
+                var extractWarnings = new List<string>();
+                var extracted = RosterExtractor.Extract(applyDb, file, extractWarnings);
+                selected.Units.AddRange(extracted.Units);
+                selected.Detachments.AddRange(extracted.Detachments);
+                foreach (var warning in extractWarnings) Console.WriteLine($"{applyFaction}: {warning}");
+            }
+            if (selected.Units.Count == 0)
+                throw new InvalidDataException($"No BSData units found for selected catalogue '{applyFaction}'.");
+            applyRosters.Add(selected);
+        }
+        var applyWarnings = new List<string>();
+        var appliedTiers = MfmPointsApplier.ApplyDirectory(candidateDirectory, applyRosters, applyWarnings);
+        Console.WriteLine($"In-memory MFM apply check passed for {applyRosters.Count} factions: {appliedTiers} point tiers mapped. No dataset file was written.");
+        foreach (var warning in applyWarnings) Console.WriteLine("Warning: " + warning);
+        return 0;
+    }
     if (action == "mfm-reconcile")
     {
         var input = Opt("--input");
