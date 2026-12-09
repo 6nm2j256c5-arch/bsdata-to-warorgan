@@ -168,7 +168,7 @@ try {
       const isPointRow = el => /\bpts?\b/i.test(el.innerText || "") && /\bmodels?\b/i.test(el.innerText || "");
       // Some official cards render price tiers as divs/spans rather than list items.
       // Keep only the lowest visible DOM node containing both model-count and point text.
-      const pointRows = [...document.querySelectorAll("li,div,span,p")]
+      const pointRows = [...document.querySelectorAll("*")]
         .filter(visible)
         .filter(isPointRow)
         .filter(el => ![...el.children].some(isPointRow));
@@ -316,6 +316,15 @@ try {
         url: location.href
       };
     }, faction);
+
+    if (faction === "Orks") {
+      const shokkRows = result.unitTiers.filter(x =>
+        x.Name.replace(/[^A-Z0-9]/gi, "").toUpperCase() === "BIGMEKWITHSHOKKATTACKGUN");
+      const requiredConditions = ["first-only", "second-plus"];
+      if (!requiredConditions.every(condition => shokkRows.some(x => x.CostCondition === condition && x.Models === 1))) {
+        throw new Error("Orks MFM capture is missing the Big Mek with Shokk Attack Gun first-only / second-plus price rows.");
+      }
+    }
 
     const captureDir = "mfm-captures";
     await mkdir(captureDir, { recursive: true });
