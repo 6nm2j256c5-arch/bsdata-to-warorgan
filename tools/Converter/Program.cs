@@ -228,7 +228,7 @@ if (command == "official")
     {
         var candidateDirectory = Opt("--mfm-points") ?? Opt("--input-dir");
         var applyBsDataPath = Opt("--bsdata") ?? Environment.GetEnvironmentVariable("BSDATA_SRC");
-        var applyFactions = Many("--faction").ToList();
+        var applyFactions = Opts("--faction").ToList();
         if (candidateDirectory is null || applyBsDataPath is null || applyFactions.Count == 0)
         {
             Console.Error.WriteLine("official mfm-apply-check needs --mfm-points <folder> --bsdata <folder> and one or more --faction <BSData catalogue name> values.");
