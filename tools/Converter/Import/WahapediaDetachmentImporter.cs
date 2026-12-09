@@ -10,7 +10,7 @@ public static class WahapediaDetachmentImporter
     private static readonly string[] KnownDispositions =
         ["Disruption", "Priority Assets", "Purge the Foe", "Take and Hold", "Reconnaissance"];
 
-    public static int ImportDirectory(string directory, IReadOnlyList<FactionRoster> rosters, ICollection<string> warnings)
+    public static int ImportDirectory(string directory, IReadOnlyList<FactionRoster> rosters, ICollection<string> warnings, bool allowMissingDpForOfficialMfm = false)
     {
         var required = new[] { "Factions.csv", "Datasheets.csv", "Datasheets_enhancements.csv", "Detachments.csv", "Detachment_abilities.csv", "Enhancements.csv" };
         foreach (var file in required)
@@ -72,8 +72,11 @@ public static class WahapediaDetachmentImporter
             var target = roster.Detachments.FirstOrDefault(candidate => Normalize(candidate.Name) == Normalize(name));
             if (target is null)
             {
-                if (!hasPublishedDp) continue;
-                target = new Detachment { Name = name, Cost = cost, ForceDispositions = dispositions.Count > 0 ? dispositions : null };
+                // When an official MFM apply follows, retain newly introduced detachments even if
+                // Wahapedia has no DP value yet; the official MFM applier will supply the cost.
+                // Without that authoritative follow-up, do not invent a DP or emit a partial card.
+                if (!hasPublishedDp && !allowMissingDpForOfficialMfm) continue;
+                target = new Detachment { Name = name, Cost = hasPublishedDp ? cost : 0, ForceDispositions = dispositions.Count > 0 ? dispositions : null };
                 roster.Detachments.Add(target);
                 added++;
             }
