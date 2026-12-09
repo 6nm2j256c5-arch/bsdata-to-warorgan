@@ -24,3 +24,11 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Inspect rendered official MFM interface
         run: node scripts/probe-official-mfm.mjs
+      - name: Upload structured MFM point-row captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-mfm-point-rows-${{ github.run_id }}
+          path: mfm-captures/*.json
+          if-no-files-found: warn
+          retention-days: 7
