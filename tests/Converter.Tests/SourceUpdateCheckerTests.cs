@@ -1,4 +1,5 @@
 using WarOrganConverter.Report;
+using WarOrganConverter.Import;
 
 namespace Converter.Tests;
 
@@ -94,6 +95,25 @@ public class SourceUpdateCheckerTests
         {
             Directory.Delete(root, recursive: true);
         }
+    }
+
+    [Fact]
+    public void Wahapedia_last_update_csv_timestamp_is_parsed()
+    {
+        var value = WahapediaCsvDownloader.ParseLastUpdateValue(
+            "last_update\n2026-12-09 08:15:00\n");
+
+        Assert.Equal("2026-12-09 08:15:00", value);
+    }
+
+    [Theory]
+    [InlineData("last_update\n")]
+    [InlineData("last_update\nnot-a-date\n")]
+    [InlineData("last_update\n2026-12-09|08:15:00\n")]
+    public void Invalid_wahapedia_last_update_csv_is_rejected(string csv)
+    {
+        Assert.Throws<InvalidDataException>(() =>
+            WahapediaCsvDownloader.ParseLastUpdateValue(csv));
     }
 
 }
