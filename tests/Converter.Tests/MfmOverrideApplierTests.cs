@@ -25,6 +25,18 @@ public class MfmOverrideApplierTests
                     "Keywords": [{ "Unit": "Defiler", "Add": ["FRAME"] }],
                     "WeaponProfiles": [{ "Unit": "Defiler", "Weapon": "Heavy missile launcher - krak", "Stat": "A", "Value": "D6+3" }],
                     "RemoveEnhancements": [{ "Detachment": "Champions of Contagion", "Name": "Old Enhancement" }],
+                    "Stratagems": [{
+                      "Detachment": "Champions of Contagion",
+                      "Name": "Official Test Stratagem",
+                      "Category": "Strategic Ploy Stratagem",
+                      "CPCost": 1,
+                      "Phase": "Shooting phase",
+                      "When": "Your Shooting phase, after this unit is selected to shoot.",
+                      "Target": "That unit.",
+                      "Effect": "The unit can re-roll Hit rolls of 1.",
+                      "Restrictions": "Once per phase.",
+                      "Options": [{ "Title": "Enhanced", "Text": "Add one extra effect.", "CPCost": 2 }]
+                    }],
                     "UnitPoints": [{
                       "Unit": "Defiler",
                       "Points": [{ "ModelCount": 1, "Cost": 300 }]
@@ -127,7 +139,14 @@ public class MfmOverrideApplierTests
             Assert.Equal(50, beckoning.Cost);
             Assert.Contains("instead of more than 6\"", beckoning.Description);
             Assert.Contains(report.Warnings, w => w.Contains("Tallyband Summoners") && w.Contains("no stratagems were imported"));
-            Assert.Equal("Champions of Contagion — Battle Tactic Stratagem", Assert.Single(roster.Detachments.Single(d => d.Name == "Champions of Contagion").Stratagems).Category);
+            var importedStratagem = roster.Detachments.Single(d => d.Name == "Champions of Contagion").Stratagems.Single(s => s.Name == "Official Test Stratagem");
+            Assert.Equal("Champions of Contagion — Strategic Ploy Stratagem", importedStratagem.Category);
+            Assert.Equal("Shooting phase", importedStratagem.Phase);
+            Assert.Equal("Your Shooting phase, after this unit is selected to shoot.", importedStratagem.When);
+            Assert.Equal("That unit.", importedStratagem.Target);
+            Assert.Equal("The unit can re-roll Hit rolls of 1.", importedStratagem.Effect);
+            Assert.Equal("Once per phase.", importedStratagem.Restrictions);
+            Assert.Equal(2, Assert.Single(importedStratagem.Options!).CPCost);
             Assert.Equal("updated army rule", Assert.Single(roster.ArmyRules).Text);
             Assert.Equal("updated ability", Assert.Single(defiler.UnitAbilities).Text);
             Assert.Contains("FRAME", defiler.Keywords);
