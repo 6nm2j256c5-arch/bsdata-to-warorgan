@@ -1,6 +1,14 @@
 name: Official MFM browser probe
 
 on:
+  push:
+    branches: [wahapedia-integration]
+    paths:
+      - ".github/workflows/mfm-browser-probe.yml"
+      - "scripts/probe-official-mfm.mjs"
+      - "tools/Converter/**"
+      - "external/WarOrgan.Data"
+      - "tests/Converter.Tests/**"
   workflow_dispatch:
 
 concurrency:
