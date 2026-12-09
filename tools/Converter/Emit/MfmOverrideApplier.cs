@@ -205,9 +205,16 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
             if (factionOverride.IncludeDetachmentInStratagemCategory)
             {
                 foreach (var detachment in roster.Detachments)
-                foreach (var stratagem in detachment.Stratagems)
-                    if (!stratagem.Category.Contains(detachment.Name, StringComparison.OrdinalIgnoreCase))
-                        stratagem.Category = $"{detachment.Name} — {stratagem.Category}";
+                {
+                    if (detachment.Stratagems.Count == 0)
+                    {
+                        report.Warnings.Add($"MFM override '{roster.Name}.{detachment.Name}': no stratagems were imported, so detachment labels could not be applied.");
+                        continue;
+                    }
+                    foreach (var stratagem in detachment.Stratagems)
+                        if (!stratagem.Category.Contains(detachment.Name, StringComparison.OrdinalIgnoreCase))
+                            stratagem.Category = $"{detachment.Name} — {stratagem.Category}";
+                }
             }
         }
 
