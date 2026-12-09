@@ -1,29 +1,53 @@
 import { chromium } from "playwright";
+import robotsParser from "robots-parser";
 
 const factions = ["Death Guard", "Chaos Knights", "Orks", "Adeptus Custodes"];
+const baseUrl = "https://mfm.warhammer-community.com/en";
+const userAgent = "WarOrganMFMProbe";
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ locale: "en-GB" });
 page.setDefaultTimeout(8000);
 
 try {
-  const response = await page.goto("https://mfm.warhammer-community.com/en", {
+  const robotsResponse = await page.request.get("https://mfm.warhammer-community.com/robots.txt", { timeout: 20000 });
+  if (!robotsResponse.ok()) {
+    throw new Error(`Could not verify robots.txt (HTTP ${robotsResponse.status()}); stopping safely.`);
+  }
+  const robotsText = await robotsResponse.text();
+  const robots = robotsParser("https://mfm.warhammer-community.com/robots.txt", robotsText);
+  if (!robots.isAllowed(baseUrl, userAgent)) {
+    throw new Error("robots.txt does not allow this probe; stopping safely.");
+  }
+
+  const response = await page.goto(baseUrl, {
     waitUntil: "domcontentloaded",
     timeout: 45000
   });
-  await page.waitForTimeout(6000);
+  await page.waitForTimeout(5000);
+
+  // Dismiss the consent overlay using the site's explicit reject option.
+  const rejectCookies = page.getByRole("button", { name: "Reject Cookies", exact: true });
+  if (await rejectCookies.count()) {
+    await rejectCookies.first().click();
+    await page.waitForTimeout(1200);
+  }
 
   const initial = await page.evaluate(() => ({
     title: document.title,
     url: location.href,
     textLength: document.body?.innerText?.length ?? 0,
     headings: [...document.querySelectorAll("h1,h2,h3")].map(x => x.innerText.trim()).filter(Boolean).slice(0, 40),
-    buttons: [...document.querySelectorAll("button,[role=button]")].map(x => x.innerText.trim()).filter(Boolean).slice(0, 80),
+    buttons: [...document.querySelectorAll("button,[role=button]")].map(x => x.innerText.trim()).filter(Boolean).slice(0, 50),
     selects: [...document.querySelectorAll("select")].map(s => [...s.options].map(o => o.text.trim()).filter(Boolean)),
-    links: [...document.querySelectorAll("a")].map(a => a.innerText.trim()).filter(Boolean).slice(0, 80)
+    factionLinks: [...document.querySelectorAll("a")].filter(a => factions.includes(a.innerText.trim())).map(a => ({
+      name: a.innerText.trim(),
+      href: a.href
+    }))
   }));
 
   console.log(JSON.stringify({
     probe: "official-mfm-browser-interface",
+    robotsAllowed: true,
     httpStatus: response?.status() ?? null,
     title: initial.title,
     finalUrl: initial.url,
@@ -31,20 +55,21 @@ try {
     headings: initial.headings,
     buttons: initial.buttons,
     selects: initial.selects,
-    links: initial.links
+    factionLinks: initial.factionLinks
   }, null, 2));
 
   for (const faction of factions) {
-    const candidates = page.getByText(faction, { exact: true });
-    const count = await candidates.count();
+    const link = page.getByRole("link", { name: faction, exact: true }).first();
+    const linkCount = await page.getByRole("link", { name: faction, exact: true }).count();
     let clicked = false;
-    if (count > 0) {
+    let clickError = null;
+    if (linkCount > 0) {
       try {
-        await candidates.first().click({ timeout: 3000 });
+        await link.click({ timeout: 5000 });
         clicked = true;
         await page.waitForTimeout(1800);
-      } catch {
-        // Report inaccessible controls; never guess selectors or endpoints.
+      } catch (error) {
+        clickError = error instanceof Error ? error.message : String(error);
       }
     }
 
@@ -55,12 +80,15 @@ try {
         factionVisible: text.toLocaleLowerCase().includes(name.toLocaleLowerCase()),
         textLength: text.length,
         tableRowCount: rows.length,
-        pointLikeValues: (text.match(/\b\d{1,4}\s*(?:pts|points)\b/gi) ?? []).length,
-        headings: [...document.querySelectorAll("h1,h2,h3")].map(x => x.innerText.trim()).filter(Boolean).slice(0, 25)
+        pointLikeValues: (text.match(/\\b\\d{1,4}\\s*(?:pts|points)\\b/gi) ?? []).length,
+        headings: [...document.querySelectorAll("h1,h2,h3")].map(x => x.innerText.trim()).filter(Boolean).slice(0, 25),
+        url: location.href
       };
     }, faction);
 
-    console.log(JSON.stringify({ faction, exactTextMatches: count, clicked, ...result }));
+    console.log(JSON.stringify({ faction, linkCount, clicked, clickError, ...result }));
+    await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
+    await page.waitForTimeout(1800);
   }
 } finally {
   await browser.close();
