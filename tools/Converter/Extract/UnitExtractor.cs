@@ -141,6 +141,11 @@ public sealed class UnitExtractor(BsdDatabase db)
         }
         foreach (var p in BsdDatabase.Arr(entry, "profiles").Where(p => BsdDatabase.Str(p, "typeName") == "Abilities" && !IsHiddenByDefault(p)))
             AddInfo(unit.UnitAbilities, BsdDatabase.Str(p, "name"), ProfileText(p));
+
+        // Transport profiles are not linked through infoLinks in BSData. Preserve
+        // their capacity and restrictions as datasheet info rather than dropping them.
+        foreach (var p in BsdDatabase.Arr(entry, "profiles").Where(p => BsdDatabase.Str(p, "typeName") == "Transport" && !IsHiddenByDefault(p)))
+            AddInfo(unit.Infos, BsdDatabase.Str(p, "name"), ProfileCharacteristicsText(p));
     }
 
     /// <summary>
