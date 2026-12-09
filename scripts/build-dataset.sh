@@ -51,6 +51,7 @@ dotnet run --project "$ROOT/tools/Converter" -- convert \
   --faction "Orks" \
   --faction "Chaos - Death Guard" \
   --faction "Chaos - Chaos Knights" \
+  --require-rosters 4 \
   --wahapedia-csv "$CACHE_DIR"
 
 echo
