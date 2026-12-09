@@ -189,7 +189,7 @@ try {
       const unparsedPointRows = [];
       for (const el of pointRows) {
         const rowText = (el.innerText || "").trim();
-        const rowMatch = rowText.match(/^\s*(\d+)\s+models?\s*(?:▲\s*\(\+(\d+)\)\s*)?(\d+)\s*pts\b/i);
+        const rowMatch = rowText.match(/^\s*(?<models>\d+)\s+models?\s*(?:[▲▼]\s*\((?<deltaSign>[+-])(?<delta>\d+)\)\s*)?(?<points>\d+)\s*pts\b/i);
         let costContainer = el.parentElement;
         let costLabel = "";
         while (costContainer && !costLabel) {
@@ -202,7 +202,7 @@ try {
           card = card.parentElement;
         }
         const cardLines = (card?.innerText || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-        const name = cardLines.find(x => x !== "▲" && !/^YOUR\b/i.test(x) && !/^\d+\s+models?\b/i.test(x)) || "";
+        const name = cardLines.find(x => !/^[▲▼]$/.test(x) && !/^YOUR\b/i.test(x) && !/^\d+\s+models?\b/i.test(x)) || "";
         const condition = conditionInfo(costLabel);
         if (!rowMatch || !name || condition.costCondition === "unclassified") {
           unparsedPointRows.push({ rowText, costLabel, name });
@@ -210,13 +210,15 @@ try {
         }
         unitTiers.push({
           Name: name,
-          Models: Number(rowMatch[1]),
-          Points: Number(rowMatch[3]),
+          Models: Number(rowMatch.groups.models),
+          Points: Number(rowMatch.groups.points),
           CostCondition: condition.costCondition,
           UnitCount: condition.unitCount,
           PageNumber: 1,
           RawMatch: rowText + " | " + costLabel,
-          DeltaPoints: rowMatch[2] ? Number(rowMatch[2]) : null
+          DeltaPoints: rowMatch.groups.delta
+            ? Number(rowMatch.groups.deltaSign + rowMatch.groups.delta)
+            : null
         });
       }
       const pointRowSamples = pointRows.slice(0, 12).map((el, index) => {
