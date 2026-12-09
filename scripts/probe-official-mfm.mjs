@@ -152,7 +152,10 @@ try {
           collapsedButtonCount: collapsedButtons.length
         },
         collapsedButtons,
-        listItemSamples,\n        clickableSamples,\n        tableShapes,\n        headings,
+        listItemSamples,
+        clickableSamples,
+        tableShapes,
+        headings,
         controls,
         dialogHeadings: dialogs.map(d => [...d.querySelectorAll("h1,h2,h3")].map(h => h.innerText.trim()).filter(Boolean)),
         url: location.href
