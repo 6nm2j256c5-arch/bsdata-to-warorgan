@@ -33,6 +33,16 @@ public static class MfmPointsExtractor
             File.ReadAllText(pageTextJsonPath), JsonOptions)
             ?? throw new InvalidDataException("Page text JSON is empty or invalid.");
 
+        // The live MFM endpoint is a client-rendered application shell. Its HTML snapshot
+        // is not a verified faction table and must never be treated as PDF-derived point data.
+        if (Uri.TryCreate(source.SourceUrl, UriKind.Absolute, out var sourceUri) &&
+            sourceUri.Host.Equals("mfm.warhammer-community.com", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidDataException(
+                "Live MFM HTML snapshots are diagnostic only and cannot be parsed as point tables. " +
+                "Use a verified official PDF/text source until structured live faction data is implemented.");
+        }
+
         var report = new MfmPointsReport
         {
             SourceFile = source.SourceFile,
