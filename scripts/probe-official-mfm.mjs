@@ -120,6 +120,17 @@ try {
         className: typeof el.className === "string" ? el.className.slice(0, 100) : "",
         childTags: [...el.children].map(child => child.tagName.toLowerCase()).slice(0, 8)
       }));
+      const pointRowSamples = listItems
+        .filter(el => /\\bpts?\\b/i.test(el.innerText || "") && /\\bmodels?\\b/i.test(el.innerText || ""))
+        .slice(0, 60)
+        .map(el => ({
+          rowText: (el.innerText || "").trim().slice(0, 120),
+          parentText: (el.parentElement?.innerText || "").trim().slice(0, 180),
+          parentTag: el.parentElement?.tagName.toLowerCase() ?? null,
+          parentClass: typeof el.parentElement?.className === "string" ? el.parentElement.className.slice(0, 120) : "",
+          grandparentText: (el.parentElement?.parentElement?.innerText || "").trim().slice(0, 220),
+          grandparentClass: typeof el.parentElement?.parentElement?.className === "string" ? el.parentElement.parentElement.className.slice(0, 120) : ""
+        }));
       const clickableSamples = [...document.querySelectorAll('button,a,[role="button"],[tabindex="0"]')]
         .filter(visible).slice(0, 60).map(el => ({
           tag: el.tagName.toLowerCase(),
@@ -153,6 +164,7 @@ try {
         },
         collapsedButtons,
         listItemSamples,
+        pointRowSamples,
         clickableSamples,
         tableShapes,
         headings,
