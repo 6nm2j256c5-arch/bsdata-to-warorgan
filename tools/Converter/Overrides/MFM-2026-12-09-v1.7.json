@@ -184,7 +184,6 @@
         {
           "Detachment": "Tallyband Summoners",
           "Name": "Beckoning Blight",
-          "Cost": 0,
           "TextReplacements": [
             {
               "Find": "instead of more than 8\"",
