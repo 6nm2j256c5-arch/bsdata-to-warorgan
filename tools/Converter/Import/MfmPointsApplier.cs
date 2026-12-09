@@ -38,10 +38,7 @@ public static class MfmPointsApplier
             .Cast<MfmPointsReport>()
             .ToList();
 
-        var plans = new List<(Unit Unit, List<PointsDefinition> NewPoints)>();
-        var matchedCandidates = new HashSet<MfmUnitPointCandidate>();
-        var appliedTiers = 0;
-
+        var selectedReports = new List<(FactionRoster Roster, MfmPointsReport Report)>();
         foreach (var roster in rosters)
         {
             var factionReports = reports.Where(r =>
@@ -50,9 +47,22 @@ public static class MfmPointsApplier
                 throw new InvalidDataException(
                     $"Expected exactly one official MFM candidate report for '{roster.Name}', found {factionReports.Count}.");
 
-            var report = factionReports[0];
-            ValidateProvenance(report, roster.Name);
+            ValidateProvenance(factionReports[0], roster.Name);
+            selectedReports.Add((roster, factionReports[0]));
+        }
 
+        var sourceVersions = selectedReports.Select(x => x.Report.SourceVersion!.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        if (sourceVersions.Count != 1)
+            throw new InvalidDataException(
+                $"Selected faction reports do not belong to one MFM release: {string.Join(", ", sourceVersions)}.");
+
+        var plans = new List<(Unit Unit, List<PointsDefinition> NewPoints)>();
+        var matchedCandidates = new HashSet<MfmUnitPointCandidate>();
+        var appliedTiers = 0;
+
+        foreach (var (roster, report) in selectedReports)
+        {
             var candidatesByName = report.UnitTiers
                 .GroupBy(x => Normalize(x.Name), StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
@@ -96,6 +106,10 @@ public static class MfmPointsApplier
                         : pointGroups.Count == candidateGroups.Count
                             ? groupIndex
                             : pointGroups.FindIndex(g => g.UnitCount == unitCount);
+                    if (pointGroupIndex < 0 && pointGroups
+                        .Select(g => g.Points.Select(p => p.ModelCount).ToArray())
+                        .All(models => models.SequenceEqual(pointGroups[0].Points.Select(p => p.ModelCount))))
+                        pointGroupIndex = 0;
                     if (pointGroupIndex < 0 || pointGroupIndex >= pointGroups.Count)
                         throw new InvalidDataException(
                             $"MFM copy-count band '{unitCount?.ToString() ?? "standard"}' has no safe BSData model-tier template for '{roster.Name}: {unit.DisplayName}'.");
