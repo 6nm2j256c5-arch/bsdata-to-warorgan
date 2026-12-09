@@ -91,6 +91,10 @@ public static class MfmBsDataReconciler
                     : bsDataGroups.Count == mfmGroups.Count
                         ? mfmGroupIndex
                         : bsDataGroups.FindIndex(g => g.UnitCount == candidate.UnitCount);
+                if (bsDataGroupIndex < 0 && bsDataGroups.Count > 0 &&
+                    bsDataGroups.Select(g => g.Rows.Select(x => x.ModelCount).ToArray())
+                        .All(models => models.SequenceEqual(bsDataGroups[0].Rows.Select(x => x.ModelCount))))
+                    bsDataGroupIndex = 0;
                 var hasBsDataGroup = bsDataGroupIndex >= 0 && bsDataGroupIndex < bsDataGroups.Count;
                 if (candidateIndex < 0 ||
                     mfmGroup.Rows.Select(x => x.Models).Distinct().Count() != mfmGroup.Rows.Count ||
