@@ -76,6 +76,18 @@ Wahapedia's export page recommends attribution. Generated dataset README files m
 - [ ] Import the generated ZIP into WarOrgan and spot-check core and detachment stratagems in the app.
 
 
+## Read-only schema and relationship inspection
+
+After the cache passes the structural integrity check, run:
+
+```bash
+dotnet run --project tools/Converter -- cache inspect
+```
+
+The inspector prints the observed headers and logical row count for each cached table, counts empty and duplicate primary `id` values, and checks candidate `*_id` references when the column name corresponds to another exported table. It reports matched and orphan references without changing the cache or the generated dataset. Candidate relationships are diagnostic: a reported orphan must be checked against the actual workbook schema and source semantics before treating it as a data defect.
+
+This command is a local read-only diagnostic; it does not import datasheets or abilities. The live workbook and CSVs must still be downloaded and inspected before deciding on a production mapping.
+
 ## Local export integrity check
 
 After downloading the 21 published CSV files, run:
