@@ -164,6 +164,12 @@ public sealed class WargearExtractor(BsdDatabase db)
         if (cost <= 0 && abilities.Count == 0)
             return hasWeapon ? key : null; // plain weapon: its key is the weapon id, no definition needed
 
+        // The app charges a definition cost per model carrying its key. A paid item offered
+        // in two independent slots therefore needs a slot-specific key; GrantsWeapons below
+        // maps each slot key back to the shared weapon profile.
+        if (cost > 0 && slotKey is not null)
+            key = $"{weaponKey}::{slotKey}";
+
         var def = unit.UnitComposition.WargearDefinitions.FirstOrDefault(d => d.Key == key);
         if (def is null)
         {
