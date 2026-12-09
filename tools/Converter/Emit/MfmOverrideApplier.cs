@@ -243,7 +243,13 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
         string target)
     {
         if (replacement is not null) return replacement;
-        if (string.IsNullOrEmpty(current) || changes.Count == 0) return current;
+        if (changes.Count == 0) return current;
+        if (string.IsNullOrEmpty(current))
+        {
+            foreach (var change in changes)
+                report.Warnings.Add($"MFM text correction for '{target}' could not be applied because the source text is empty.");
+            return current;
+        }
         foreach (var change in changes)
         {
             if (string.IsNullOrEmpty(change.Find) || !current.Contains(change.Find, StringComparison.Ordinal))
