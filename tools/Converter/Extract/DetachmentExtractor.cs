@@ -363,9 +363,28 @@ public sealed class DetachmentExtractor(BsdDatabase db)
 
     // ---- helpers ----
 
-    private static IEnumerable<JsonObject> Named(IEnumerable<JsonObject> roots, string name) =>
-        roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
-            .Where(e => BsdDatabase.Str(e, "name") == name);
+    private static IEnumerable<JsonObject> Named(IEnumerable<JsonObject> roots, string name)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var root in roots)
+            foreach (var node in NamedDescendants(root, name))
+            {
+                var id = BsdDatabase.Str(node, "id");
+                if (id is null || seen.Add(id))
+                    yield return node;
+            }
+    }
+
+    private static IEnumerable<JsonObject> NamedDescendants(JsonObject node, string name)
+    {
+        if (BsdDatabase.Str(node, "name") == name)
+            yield return node;
+
+        foreach (var key in new[] { "sharedSelectionEntries", "sharedSelectionEntryGroups", "selectionEntries", "selectionEntryGroups" })
+            foreach (var child in BsdDatabase.Arr(node, key))
+                foreach (var match in NamedDescendants(child, name))
+                    yield return match;
+    }
 
     /// <summary>
     /// A library entry hidden by "the primary catalogue is (not) X": hidden when that is the case for this catalogue.
