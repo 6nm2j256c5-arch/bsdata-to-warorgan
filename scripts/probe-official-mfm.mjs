@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import { mkdir, writeFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import robotsParser from "robots-parser";
 
 const factions = ["Death Guard", "Chaos Knights", "Orks", "Adeptus Custodes"];
@@ -313,7 +314,8 @@ try {
         headings,
         controls,
         dialogHeadings: dialogs.map(d => [...d.querySelectorAll("h1,h2,h3")].map(h => h.innerText.trim()).filter(Boolean)),
-        url: location.href
+        url: location.href,
+        sourceLanguage: document.documentElement.lang || "en"
       };
     }, faction);
 
@@ -330,10 +332,14 @@ try {
     await mkdir(captureDir, { recursive: true });
     const factionSlug = faction.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const mfmVersion = result.headings.find(x => /^v\d/i.test(x.text))?.text ?? null;
+    const renderedPage = await page.content();
+    const sourceSha256 = createHash("sha256").update(renderedPage, "utf8").digest("hex");
     await writeFile(captureDir + "/" + factionSlug + ".json", JSON.stringify({
       SourceFile: "Official MFM " + (mfmVersion ?? "version unconfirmed") + " — " + faction,
       SourceUrl: result.url,
       SourceVersion: mfmVersion,
+      SourceLanguage: result.sourceLanguage,
+      SourceSha256: sourceSha256,
       Faction: faction,
       ExtractedUtc: new Date().toISOString(),
       UnitTiers: result.unitTiers,
