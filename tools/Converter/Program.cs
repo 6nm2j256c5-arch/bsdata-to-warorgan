@@ -6,12 +6,14 @@ using WarOrganConverter.Extract;
 using WarOrganConverter.Load;
 using WarOrganConverter.Import;
 using WarOrganConverter.Resolve;
+using WarOrganConverter.Report;
 
 // Usage:
 //   warorgan-converter survey  --bsdata <folder> [--faction <catalogue name>]...
 //   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>]
 //   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--wahapedia-csv <folder>]
 //   warorgan-converter cache download|validate|inspect|status|clear [--cache <folder>] [--refresh] [--yes]
+//   warorgan-converter update check [--wahapedia-cache <folder>] [--official-cache <folder>]
 var argsList = args.ToList();
 string? Opt(string name)
 {
@@ -31,6 +33,20 @@ if (command is "--version" or "version")
         .OfType<System.Reflection.AssemblyInformationalVersionAttribute>().FirstOrDefault()?.InformationalVersion ?? "unknown";
     Console.WriteLine($"warorgan-converter {version}");
     return 0;
+}
+if (command == "update")
+{
+    var action = argsList.Skip(1).FirstOrDefault();
+    if (action == "check")
+    {
+        var report = SourceUpdateChecker.Check(
+            Opt("--wahapedia-cache") ?? WahapediaCsvDownloader.DefaultCacheDirectory,
+            Opt("--official-cache") ?? OfficialPdfDownloader.DefaultCacheDirectory);
+        foreach (var line in report.Lines) Console.WriteLine(line);
+        return report.HasIntegrityErrors ? 1 : 0;
+    }
+    Console.Error.WriteLine("Usage: warorgan-converter update check [--wahapedia-cache <folder>] [--official-cache <folder>]");
+    return 2;
 }
 if (command == "cache")
 {
