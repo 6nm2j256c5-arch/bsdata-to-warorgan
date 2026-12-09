@@ -1,0 +1,169 @@
+using System.Text;
+using System.Text.Json;
+
+namespace WarOrganConverter.Import;
+
+public sealed record WahapediaCsvFileReport(
+    string FileName,
+    int RowCount,
+    int ColumnCount,
+    long ByteCount,
+    IReadOnlyList<string> Headers,
+    IReadOnlyList<string> Errors);
+
+public sealed record WahapediaCsvValidationReport(
+    DateTimeOffset CheckedUtc,
+    IReadOnlyList<WahapediaCsvFileReport> Files)
+{
+    public bool IsValid => Files.All(file => file.Errors.Count == 0);
+    public int TotalRows => Files.Sum(file => file.RowCount);
+}
+
+/// <summary>Checks the local Wahapedia export cache without importing or modifying game data.</summary>
+public static class WahapediaCsvValidator
+{
+    public static WahapediaCsvValidationReport ValidateDirectory(string directory)
+    {
+        var reports = new List<WahapediaCsvFileReport>();
+        foreach (var fileName in WahapediaCsvDownloader.SupportedFiles)
+        {
+            var path = Path.Combine(directory, fileName);
+            if (!File.Exists(path))
+            {
+                reports.Add(new(fileName, 0, 0, 0, [], ["File is missing."]));
+                continue;
+            }
+
+            var bytes = File.ReadAllBytes(path);
+            var errors = new List<string>();
+            string content;
+            try
+            {
+                content = new UTF8Encoding(false, true).GetString(bytes);
+            }
+            catch (DecoderFallbackException)
+            {
+                reports.Add(new(fileName, 0, 0, bytes.Length, [], ["File is not valid UTF-8."]));
+                continue;
+            }
+
+            try
+            {
+                var records = ParseRecords(content);
+                if (records.Count == 0)
+                    throw new InvalidDataException("File is empty or has no header record.");
+
+                var headers = records[0];
+                // Wahapedia's export may leave a terminal pipe after the last column.
+                if (headers.Count > 1 && headers[^1].Length == 0)
+                    headers.RemoveAt(headers.Count - 1);
+
+                if (headers.Count == 0 || headers.Any(string.IsNullOrWhiteSpace))
+                    errors.Add("Header contains an empty column name.");
+                var duplicateHeaders = headers
+                    .Where(h => h.Length > 0)
+                    .GroupBy(h => h, StringComparer.OrdinalIgnoreCase)
+                    .Where(g => g.Count() > 1)
+                    .Select(g => g.Key)
+                    .ToArray();
+                if (duplicateHeaders.Length > 0)
+                    errors.Add("Duplicate header(s): " + string.Join(", ", duplicateHeaders));
+
+                var rowCount = 0;
+                foreach (var row in records.Skip(1))
+                {
+                    if (row.All(string.IsNullOrWhiteSpace)) continue;
+                    if (row.Count > 0 && row[^1].Length == 0 && row.Count == headers.Count + 1)
+                        row.RemoveAt(row.Count - 1);
+                    rowCount++;
+                    if (row.Count != headers.Count)
+                        errors.Add($"Record {rowCount + 1} has {row.Count} fields; expected {headers.Count}.");
+                }
+
+                if (fileName.Equals("Last_update.csv", StringComparison.OrdinalIgnoreCase) && rowCount == 0)
+                    errors.Add("Last_update.csv contains no update record.");
+
+                reports.Add(new(fileName, rowCount, headers.Count, bytes.Length, headers, errors));
+            }
+            catch (InvalidDataException ex)
+            {
+                reports.Add(new(fileName, 0, 0, bytes.Length, [], [ex.Message]));
+            }
+        }
+
+        return new(DateTimeOffset.UtcNow, reports);
+    }
+
+    private static List<List<string>> ParseRecords(string input)
+    {
+        var records = new List<List<string>>();
+        var record = new List<string>();
+        var field = new StringBuilder();
+        var inQuotes = false;
+        var quoteClosed = false;
+        var atFieldStart = true;
+
+        for (var i = 0; i < input.Length; i++)
+        {
+            var c = input[i];
+            if (inQuotes)
+            {
+                if (c == '"')
+                {
+                    if (i + 1 < input.Length && input[i + 1] == '"')
+                    {
+                        field.Append('"');
+                        i++;
+                    }
+                    else
+                    {
+                        inQuotes = false;
+                        quoteClosed = true;
+                    }
+                }
+                else field.Append(c);
+                continue;
+            }
+
+            if (quoteClosed && c != '|' && c != '\r' && c != '\n' && !char.IsWhiteSpace(c))
+                throw new InvalidDataException($"Unexpected character after a closing quote at character {i + 1}.");
+
+            if (c == '"' && atFieldStart)
+            {
+                inQuotes = true;
+                atFieldStart = false;
+            }
+            else if (c == '|')
+            {
+                record.Add(field.ToString().Trim());
+                field.Clear();
+                atFieldStart = true;
+                quoteClosed = false;
+            }
+            else if (c is '\r' or '\n')
+            {
+                if (c == '\r' && i + 1 < input.Length && input[i + 1] == '\n') i++;
+                record.Add(field.ToString().Trim());
+                field.Clear();
+                if (record.Any(value => value.Length > 0)) records.Add(record);
+                record = [];
+                atFieldStart = true;
+                quoteClosed = false;
+            }
+            else
+            {
+                if (quoteClosed && char.IsWhiteSpace(c)) continue;
+                field.Append(c);
+                if (!char.IsWhiteSpace(c)) atFieldStart = false;
+            }
+        }
+
+        if (inQuotes) throw new InvalidDataException("Unclosed quoted field.");
+        if (field.Length > 0 || record.Count > 0)
+        {
+            record.Add(field.ToString().Trim());
+            if (record.Any(value => value.Length > 0)) records.Add(record);
+        }
+        return records;
+    }
+}
