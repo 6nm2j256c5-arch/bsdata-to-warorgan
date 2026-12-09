@@ -338,7 +338,7 @@ public class WahapediaUnitCompositionImporterTests
             ("Cultist w/ autopistol and brutal assault weapon", 9, 19));
         var guardsmen = UnitWithModels("Traitor Guardsmen Squad",
             ("Traitor Sergeant", 1, 1),
-            ("9 Traitor Guardsmen", 9, 9));
+            ("Traitor Guardsmen Squad", 9, 9));
         var roster = RosterWith("Chaos - Chaos Knights", cultists, guardsmen);
         var warnings = new List<string>();
 

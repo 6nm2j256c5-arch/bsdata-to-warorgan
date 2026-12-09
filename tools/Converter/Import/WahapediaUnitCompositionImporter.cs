@@ -293,7 +293,7 @@ public static class WahapediaUnitCompositionImporter
                 return "CULTISTWAUTOPISTOLANDBRUTALASSAULTWEAPON";
             if (unit == "TRAITORGUARDSMEN SQUAD".Replace(" ", string.Empty) &&
                 normalized == "TRAITORGUARDSMEN")
-                return "9TRAITORGUARDSMEN";
+                return "TRAITORGUARDSMENSQUAD";
         }
 
         return normalized switch
