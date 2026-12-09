@@ -82,6 +82,21 @@ A read-only comparison against the existing four-faction ZIP found:
 
 This result validates the current point values for the matched entries; it does not yet update or rebuild the dataset.
 
+## Building a personal candidate dataset from iOS
+
+The default branch already contains a manual GitHub Actions workflow named **Build personal WarOrgan dataset**. It checks out the selected converter branch (default: wahapedia-integration), downloads the current BSData source and Wahapedia CSV cache, validates the converter and produces a ZIP artifact.
+
+From an iPhone or iPad:
+1. Open the repository's [Build personal WarOrgan dataset workflow](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/actions/workflows/build-personal-dataset.yml).
+2. Choose **Run workflow**.
+3. Keep Dataset ID as WH40K-11E and Converter branch as wahapedia-integration.
+4. Start the run, then download WH40K-11E-dataset from its Artifacts section when complete.
+5. Import the ZIP into WarOrgan on iOS.
+
+**Privacy:** the repository is public and the workflow retains the ZIP artifact for one day. During that period, repository readers may be able to download it. Do not run this workflow if the generated dataset must remain private.
+
+The source-update monitor is currently present only on the wahapedia-integration branch. Its daily schedule will not run until that workflow is merged into the repository's default branch. The current PR is still a draft; do not treat background monitoring as active yet.
+
 ## Current implementation boundary
 
 The scheduled source monitor still checks publisher update markers. The Playwright workflow captures structured live MFM unit-price rows and detachment cards for the four configured factions and emits reviewable MfmPointsReport-compatible JSON artifacts. The combined CLI reconciliation compares unit tiers, detachment DP costs and Force Disposition labels with the BSData-derived catalogue without mutating values.
