@@ -340,6 +340,49 @@ public class MfmPointsApplierTests
         }
     }
 
+
+    [Fact]
+    public void Applies_official_MFM_detachment_DP_and_force_dispositions()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var unit = new Unit { DisplayName = "Typhus" };
+            unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 90 });
+            AddComposition(unit, 1, 1, "Typhus");
+            var detachment = new Detachment
+            {
+                Name = "Mortarion's Hammer",
+                Cost = 1,
+                ForceDispositions = ["Priority Assets"]
+            };
+            var roster = new FactionRoster { Name = "Death Guard" };
+            roster.Units.Add(unit);
+            roster.Detachments.Add(detachment);
+            var report = Report(new MfmUnitPointCandidate { Name = "TYPHUS", Models = 1, Points = 105 });
+            report.Detachments.Add(new MfmDetachmentPointCandidate
+            {
+                Name = "MORTARION’S HAMMER",
+                DetachmentPoints = 2,
+                ForceDispositions = ["Purge the Foe"]
+            });
+            report.PointRowCount = 1;
+            report.ParsedUnitTierCount = 1;
+            File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
+
+            var applied = MfmPointsApplier.ApplyDirectory(directory, [roster], []);
+
+            Assert.Equal(2, applied);
+            Assert.Equal(2, detachment.Cost);
+            Assert.Equal(["Purge the Foe"], detachment.ForceDispositions);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     private static void AddComposition(Unit unit, int min, int max, string modelName)
     {
         unit.UnitComposition ??= new UnitComposition();
