@@ -27,7 +27,15 @@ jobs:
           submodules: recursive
 
       - name: Download current BSData 11th-edition catalogues
-        run: git clone --depth 1 https://github.com/BSData/wh40k-11e.git bsdata
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          curl --fail --location --retry 3 https://api.github.com/repos/BSData/wh40k-11e/commits/main -o /tmp/bsdata-commit.json
+          python -c "import json; print(json.load(open('/tmp/bsdata-commit.json'))['sha'])" > output/BSData-source-commit.txt
+          curl --fail --location --retry 3 https://codeload.github.com/BSData/wh40k-11e/zip/refs/heads/main -o /tmp/bsdata.zip
+          unzip -q /tmp/bsdata.zip -d /tmp/bsdata-extract
+          mv /tmp/bsdata-extract/wh40k-11e-main ./bsdata
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
@@ -57,7 +65,6 @@ jobs:
 
           test -s output/WH40K-11E.zip
           python tools/audit_warorgan_zip.py output/WH40K-11E.zip 2>&1 | tee output/structural-audit.txt
-          git -C bsdata rev-parse HEAD > output/BSData-source-commit.txt
           git rev-parse HEAD > output/Converter-source-commit.txt
 
       - name: Upload importable dataset and build report
