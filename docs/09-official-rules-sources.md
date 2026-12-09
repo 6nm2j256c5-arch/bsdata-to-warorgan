@@ -253,3 +253,22 @@ The reconciler preserves each MFM candidate and reports `matched-equal`, `matche
 values. The focused integration test checks that all selected Death Guard candidates resolve to a
 single catalogue entry, that the MFM/BSData comparison completes, and that no BSData points are
 mutated. Re-run the report against the current catalogue before treating the sources as synchronized.
+
+## December 2026 balance update — preview status checked 9 December
+
+The official Warhammer Community previews published on 7–8 December announce the quarterly update for 9 December. They are useful as a change-discovery index, but they are not the numeric points source and must not be used to overwrite MFM records.
+
+For the Death Guard workstream, the official Forces of Chaos preview specifically flags:
+- points increases for 20-model Poxwalker units, Mortarion, Typhus and Myphitic Blight-haulers;
+- a lower cost for the Defiler's lascannon option;
+- a points reduction for the Daemon Prince of Nurgle.
+
+For Chaos Knights, the same preview flags changes to the army rule and the Despair, Darkness and Delirium dread abilities, plus updates to some units, detachments, Imperial Armour datasheets, weapons and rules.
+
+The official downloads listing was checked on 9 December 2026 and still labels the Munitorum Field Manual entry as updated 14/10/2026. Therefore the preview is recorded as **announced / awaiting authoritative numeric confirmation**, not as a completed MFM import. Do not infer any exact point values from the preview article. Re-check the live MFM and its full change log before marking the December update current.
+
+Official preview references:
+- Forces of Chaos (8 December 2026): https://www.warhammer-community.com/en-gb/articles/moqhz9rf/warhammer-40000-december-update-forces-of-chaos/
+- Forces of the Imperium (8 December 2026): https://www.warhammer-community.com/en-gb/articles/xtb6voup/warhammer-40000-december-update-forces-of-the-imperium/
+- December Core Rules preview (7 December 2026): https://www.warhammer-community.com/en-gb/articles/1hsti6ax/warhammer-40000-december-core-rules-updates-this-week/
+- Official downloads / MFM listing: https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/
