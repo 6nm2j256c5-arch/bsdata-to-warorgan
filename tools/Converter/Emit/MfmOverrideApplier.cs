@@ -32,6 +32,7 @@ public static class MfmOverrideApplier
         public List<EnhancementRemovalOverride> RemoveEnhancements { get; set; } = [];
         public List<ArmyRuleOverride> ArmyRules { get; set; } = [];
         public List<UnitAbilityOverride> UnitAbilities { get; set; } = [];
+        public List<StratagemOverride> Stratagems { get; set; } = [];
         public bool IncludeDetachmentInStratagemCategory { get; set; }
     }
 
@@ -99,6 +100,27 @@ public static class MfmOverrideApplier
         public string Name { get; set; } = "";
         public string? Text { get; set; }
         public List<TextReplacement> TextReplacements { get; set; } = [];
+    }
+
+    private sealed class StratagemOverride
+    {
+        public string Detachment { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Category { get; set; } = "";
+        public int CPCost { get; set; }
+        public string Phase { get; set; } = "";
+        public string When { get; set; } = "";
+        public string? Target { get; set; }
+        public string Effect { get; set; } = "";
+        public string? Restrictions { get; set; }
+        public List<StratagemOptionOverride> Options { get; set; } = [];
+    }
+
+    private sealed class StratagemOptionOverride
+    {
+        public string Title { get; set; } = "";
+        public string Text { get; set; } = "";
+        public int CPCost { get; set; }
     }
 
     private sealed class TextReplacement
@@ -192,6 +214,41 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
                     report.Warnings.Add($"MFM override '{roster.Name}': ability '{abilityOverride.Name}' on '{abilityOverride.Unit}' was not found.");
                 else
                     ability.Text = ApplyText(ability.Text, abilityOverride.Text, abilityOverride.TextReplacements, report, $"{roster.Name}.{abilityOverride.Unit}.{abilityOverride.Name}") ?? ability.Text;
+            }
+
+            foreach (var stratagemOverride in factionOverride.Stratagems)
+            {
+                var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, stratagemOverride.Detachment));
+                if (detachment is null)
+                {
+                    report.Warnings.Add($"MFM override '{roster.Name}': detachment '{stratagemOverride.Detachment}' was not found for stratagem '{stratagemOverride.Name}'.");
+                    continue;
+                }
+
+                var stratagem = new Stratagem
+                {
+                    Name = stratagemOverride.Name,
+                    Category = stratagemOverride.Category,
+                    CPCost = stratagemOverride.CPCost,
+                    Phase = stratagemOverride.Phase,
+                    When = stratagemOverride.When,
+                    Target = stratagemOverride.Target,
+                    Effect = stratagemOverride.Effect,
+                    Restrictions = stratagemOverride.Restrictions,
+                    Options = stratagemOverride.Options.Count == 0 ? null : stratagemOverride.Options.Select(o => new StratagemOption
+                    {
+                        Title = o.Title,
+                        Text = o.Text,
+                        CPCost = o.CPCost,
+                    }).ToList(),
+                };
+                var existing = detachment.Stratagems.SingleOrDefault(s => NameEquals(s.Name, stratagem.Name));
+                if (existing is null) detachment.Stratagems.Add(stratagem);
+                else
+                {
+                    var index = detachment.Stratagems.IndexOf(existing);
+                    detachment.Stratagems[index] = stratagem;
+                }
             }
 
             foreach (var removal in factionOverride.RemoveEnhancements)
