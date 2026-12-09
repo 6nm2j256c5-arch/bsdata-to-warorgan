@@ -122,7 +122,47 @@ try {
         childTags: [...el.children].map(child => child.tagName.toLowerCase()).slice(0, 8)
       }));
       const pointRows = listItems.filter(el => /\bpts?\b/i.test(el.innerText || "") && /\bmodels?\b/i.test(el.innerText || ""));
-      const pointRowSamples = pointRows.slice(0, 250).map((el, index) => {
+      const conditionInfo = (label) => {
+        const value = (label || "").trim().toUpperCase();
+        if (value === "YOUR UNIT COSTS") return { costCondition: "standard", unitCount: null };
+        const match = value.match(/^YOUR\s+(1ST|2ND|3RD|4TH)(?:\s+TO\s+(1ST|2ND|3RD|4TH))?(\s*\+)?\s+UNITS?\s+COSTS?$/);
+        if (!match) return { costCondition: "unclassified", unitCount: null };
+        const ordinal = { "1ST": 1, "2ND": 2, "3RD": 3, "4TH": 4 };
+        const first = ordinal[match[1]];
+        const last = match[2] ? ordinal[match[2]] : null;
+        if (last !== null) return { costCondition: first + "-" + (last === 2 ? "second" : last === 3 ? "third" : "fourth"), unitCount: last };
+        return { costCondition: first + (match[3] ? "-plus" : "-only"), unitCount: first };
+      };
+      const unitTiers = [];
+      const unparsedPointRows = [];
+      for (const el of pointRows) {
+        const rowText = (el.innerText || "").trim();
+        const rowMatch = rowText.match(/^\s*(\d+)\s+models?\s*(?:▲\s*\(\+(\d+)\)\s*)?(\d+)\s*pts\b/i);
+        const costContainer = el.parentElement?.parentElement;
+        const costLabel = (costContainer?.innerText || "").split(/\r?\n/).map(x => x.trim()).find(Boolean) || "";
+        let card = el.parentElement;
+        while (card && !(card.classList?.contains("flex") && card.classList?.contains("flex-col") && card.classList?.contains("m-1"))) {
+          card = card.parentElement;
+        }
+        const cardLines = (card?.innerText || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+        const name = cardLines.find(x => x !== "▲" && !/^YOUR\b/i.test(x) && !/^\d+\s+models?\b/i.test(x)) || "";
+        const condition = conditionInfo(costLabel);
+        if (!rowMatch || !name || condition.costCondition === "unclassified") {
+          unparsedPointRows.push({ rowText, costLabel, name });
+          continue;
+        }
+        unitTiers.push({
+          Name: name,
+          Models: Number(rowMatch[1]),
+          Points: Number(rowMatch[3]),
+          CostCondition: condition.costCondition,
+          UnitCount: condition.unitCount,
+          PageNumber: 1,
+          RawMatch: rowText + " | " + costLabel,
+          DeltaPoints: rowMatch[2] ? Number(rowMatch[2]) : null
+        });
+      }
+      const pointRowSamples = pointRows.slice(0, 12).map((el, index) => {
         const ancestors = [];
         let parent = el.parentElement;
         for (let depth = 0; parent && depth < 6; depth++, parent = parent.parentElement) {
@@ -137,11 +177,8 @@ try {
         return {
           rowText: (el.innerText || "").trim().slice(0, 120),
           parentText: (el.parentElement?.innerText || "").trim().slice(0, 180),
-          parentTag: el.parentElement?.tagName.toLowerCase() ?? null,
-          parentClass: typeof el.parentElement?.className === "string" ? el.parentElement.className.slice(0, 120) : "",
           grandparentText: (el.parentElement?.parentElement?.innerText || "").trim().slice(0, 220),
-          grandparentClass: typeof el.parentElement?.parentElement?.className === "string" ? el.parentElement.parentElement.className.slice(0, 120) : "",
-          ancestors: index < 12 ? ancestors : []
+          ancestors
         };
       });
       const clickableSamples = [...document.querySelectorAll('button,a,[role="button"],[tabindex="0"]')]
@@ -178,6 +215,9 @@ try {
         collapsedButtons,
         listItemSamples,
         pointRowCount: pointRows.length,
+        parsedUnitTierCount: unitTiers.length,
+        unparsedPointRows,
+        unitTiers,
         pointRowSamples,
         clickableSamples,
         tableShapes,
@@ -198,6 +238,10 @@ try {
       capturedUtc: new Date().toISOString(),
       mfmVersion: result.headings.find(x => /^v\d/i.test(x.text))?.text ?? null,
       pointRowCount: result.pointRowCount,
+      UnitTiers: result.unitTiers,
+      pointRowCount: result.pointRowCount,
+      parsedUnitTierCount: result.parsedUnitTierCount,
+      unparsedPointRows: result.unparsedPointRows,
       pointRows: result.pointRowSamples,
       headings: result.headings
     }, null, 2));
