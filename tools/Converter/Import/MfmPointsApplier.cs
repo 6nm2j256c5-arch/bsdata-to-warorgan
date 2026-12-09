@@ -58,6 +58,7 @@ public static class MfmPointsApplier
                 $"Selected faction reports do not belong to one MFM release: {string.Join(", ", sourceVersions)}.");
 
         var plans = new List<(Unit Unit, List<PointsDefinition> NewPoints)>();
+        var detachmentPlans = new List<(WarOrgan.Model.Faction.Detachment Detachment, int Cost, List<string>? Dispositions)>();
         var matchedCandidates = new HashSet<MfmUnitPointCandidate>();
         var appliedTiers = 0;
 
@@ -147,20 +148,57 @@ public static class MfmPointsApplier
                 plans.Add((unit, newPoints));
             }
 
+            // Detachment DP and force dispositions are part of the same official MFM release.
+            // Match by normalized name and validate all rows before mutating any unit or detachment.
+            var matchedDetachments = new HashSet<MfmDetachmentPointCandidate>();
+            foreach (var candidate in report.Detachments)
+            {
+                if (candidate.DetachmentPoints < 0)
+                    throw new InvalidDataException($"Negative MFM detachment DP for '{candidate.Name}'.");
+                var matches = roster.Detachments
+                    .Where(detachment => Normalize(detachment.Name) == Normalize(candidate.Name))
+                    .ToList();
+                if (matches.Count == 0)
+                {
+                    warnings.Add($"{roster.Name}: MFM detachment '{candidate.Name}' has no matching BSData/Wahapedia detachment and was not applied.");
+                    continue;
+                }
+                if (matches.Count > 1)
+                    throw new InvalidDataException($"MFM detachment mapping is ambiguous in '{roster.Name}': {matches.Count} detachments normalize to '{Normalize(candidate.Name)}'.");
+                var dispositions = candidate.ForceDispositions
+                    .Where(value => !string.IsNullOrWhiteSpace(value))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                detachmentPlans.Add((matches[0], candidate.DetachmentPoints, dispositions.Count > 0 ? dispositions : null));
+                matchedDetachments.Add(candidate);
+            }
+            var unmatchedDetachments = report.Detachments
+                .Where(candidate => !matchedDetachments.Contains(candidate))
+                .Select(candidate => candidate.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            if (unmatchedDetachments.Count > 0)
+                warnings.Add($"{roster.Name}: {unmatchedDetachments.Count} MFM detachment candidate(s) were not applied: {string.Join(", ", unmatchedDetachments)}");
+
             // Candidate rows not represented in the selected four-faction roster are reported, never guessed or applied.
             var unmatched = report.UnitTiers.Where(x => !matchedCandidates.Contains(x)).Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (unmatched.Count > 0)
                 warnings.Add($"{roster.Name}: {unmatched.Count} official MFM candidate row(s) have no unit in this selected roster and were not applied: {string.Join(", ", unmatched)}");
         }
 
-        // Transactional in-memory update: no point is changed until every faction and every tier has passed validation.
+        // Transactional in-memory update: no value is changed until every faction, unit tier and detachment has passed validation.
         foreach (var (unit, newPoints) in plans)
         {
             unit.Points.Clear();
             unit.Points.AddRange(newPoints);
         }
+        foreach (var (detachment, cost, dispositions) in detachmentPlans)
+        {
+            detachment.Cost = cost;
+            if (dispositions is not null) detachment.ForceDispositions = dispositions;
+        }
 
-        return appliedTiers;
+        return appliedTiers + detachmentPlans.Count;
     }
 
     private static bool ModelTierBoundariesAlign(
