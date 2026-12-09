@@ -11,7 +11,7 @@ REQUIRED_WEAPON_STATS = {"Range", "A", "S", "AP", "D"}
 EXPECTED_DG_STRATAGEMS = {
     "Fresh Vectors", "Bloodrust Deluge", "Soulrot Flux",
     "Nauseating Paroxysms", "Droning Horror", "Eye of the Swarm",
-    "Territorial Infection", "Agravus Spasms", "Simultaneous Contamination",
+    "Territorial Infection", "Aggravus Spasms", "Simultaneous Contamination",
 }
 
 
