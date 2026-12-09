@@ -38,6 +38,21 @@ public class WahapediaCsvValidatorTests
     }
 
     [Fact]
+    public void Recovers_unquoted_multiline_description_at_end_of_pipe_record()
+    {
+        var records = WahapediaCsvValidator.ParseRecords(
+            "id|name|description|\\n" +
+            "1|Unit|first description line\\n" +
+            "second description line|\\n" +
+            "2|Other|plain text|\\n");
+
+        Assert.Equal(3, records.Count);
+        Assert.Equal(3, records[1].Count);
+        Assert.Equal("first description line" + Environment.NewLine + "second description line", records[1][2]);
+        Assert.Equal("Other", records[2][1]);
+    }
+
+    [Fact]
     public void Preserves_leading_and_trailing_whitespace_inside_quoted_fields()
     {
         var records = WahapediaCsvValidator.ParseRecords("""
