@@ -134,6 +134,8 @@ public sealed class UnitExtractor(BsdDatabase db)
             }
             else if (type == "profile" && BsdDatabase.Str(t.Node, "typeName") == "Abilities")
                 AddInfo(unit.UnitAbilities, BsdDatabase.Str(t.Node, "name"), ProfileText(t.Node));
+            else if (type == "profile" && BsdDatabase.Str(t.Node, "typeName") != "Unit")
+                AddInfo(unit.UnitAbilities, BsdDatabase.Str(l, "name") ?? BsdDatabase.Str(t.Node, "name"), ProfileCharacteristicsText(t.Node));
         }
         foreach (var p in BsdDatabase.Arr(entry, "profiles").Where(p => BsdDatabase.Str(p, "typeName") == "Abilities" && !IsHiddenByDefault(p)))
             AddInfo(unit.UnitAbilities, BsdDatabase.Str(p, "name"), ProfileText(p));
@@ -149,6 +151,15 @@ public sealed class UnitExtractor(BsdDatabase db)
 
     private static string? ProfileText(JsonObject profile) =>
         BsdDatabase.Arr(profile, "characteristics").Select(c => BsdDatabase.Str(c, "$text")).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t));
+
+    private static string? ProfileCharacteristicsText(JsonObject profile)
+    {
+        var values = BsdDatabase.Arr(profile, "characteristics")
+            .Select(c => (Name: BsdDatabase.Str(c, "name"), Value: BsdDatabase.Str(c, "$text")))
+            .Where(x => !string.IsNullOrWhiteSpace(x.Value))
+            .Select(x => string.IsNullOrWhiteSpace(x.Name) ? x.Value! : $"{x.Name}: {x.Value}").ToList();
+        return values.Count == 0 ? null : string.Join("; ", values);
+    }
 
     private static void AddInfo(List<UnitInfoSection> list, string? title, string? text)
     {
