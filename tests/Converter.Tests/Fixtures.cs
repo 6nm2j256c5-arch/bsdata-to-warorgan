@@ -116,8 +116,8 @@ public static class Fixtures
           "profiles": [ { "id": "p-klaw", "name": "Power Klaw", "typeName": "Melee Weapons", "characteristics": [ { "name": "Range", "$text": "Melee" }, { "name": "A", "$text": "3" } ] } ] },
         { "id": "w-bigshoota", "name": "Big Shoota ", "type": "upgrade",
           "profiles": [
-            { "id": "p-bs1", "name": "Big Shoota - Aimed", "typeName": "Ranged Weapons", "characteristics": [ { "name": "Range", "$text": "36\"" }, { "name": "A", "$text": "3" }, { "name": "BS", "$text": "5+" }, { "name": "Keywords", "$text": "RAPID FIRE 2" } ] },
-            { "id": "p-bs2", "name": "Big Shoota - Burst", "typeName": "Ranged Weapons", "characteristics": [ { "name": "Range", "$text": "24\"" }, { "name": "A", "$text": "6" }, { "name": "BS", "$text": "5+" }, { "name": "Keywords", "$text": "" } ] } ] }
+            { "id": "p-bs1", "name": "Big Shoota - Aimed", "typeName": "Ranged Weapons", "characteristics": [ { "name": "Range", "$text": "36\"" }, { "name": "A", "$text": "3" }, { "name": "BS", "$text": "5+" }, { "name": "S", "$text": "5" }, { "name": "AP", "$text": "-1" }, { "name": "D", "$text": "2" }, { "name": "Keywords", "$text": "RAPID FIRE 2" } ] },
+            { "id": "p-bs2", "name": "Big Shoota - Burst", "typeName": "Ranged Weapons", "characteristics": [ { "name": "Range", "$text": "24\"" }, { "name": "A", "$text": "6" }, { "name": "BS", "$text": "5+" }, { "name": "S", "$text": "5" }, { "name": "AP", "$text": "-1" }, { "name": "D", "$text": "2" }, { "name": "Keywords", "$text": "" } ] } ] }
       ],
       "entryLinks": [
         { "id": "rl-boyz", "targetId": "u-boyz", "type": "selectionEntry" },
