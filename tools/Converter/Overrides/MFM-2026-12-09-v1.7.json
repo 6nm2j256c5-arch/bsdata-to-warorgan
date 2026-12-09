@@ -321,6 +321,98 @@
             }
           ]
         }
+      ],
+      "Stratagems": [
+        {
+          "Detachment": "Contagion Engines",
+          "Name": "Fresh Vectors",
+          "Category": "Strategic Ploy Stratagem",
+          "CPCost": 1,
+          "Phase": "Shooting phase or Fight phase",
+          "When": "A friendly Contagion Engine unit is selected to attack.",
+          "Target": "That Contagion Engine unit.",
+          "Effect": "Its attacks re-roll Wound rolls of 1."
+        },
+        {
+          "Detachment": "Contagion Engines",
+          "Name": "Bloodrust Deluge",
+          "Category": "Strategic Ploy Stratagem",
+          "CPCost": 1,
+          "Phase": "Shooting phase",
+          "When": "A friendly Contagion Engine unit is selected to shoot.",
+          "Target": "That Contagion Engine unit.",
+          "Effect": "Choose a visible enemy unit; it becomes Afflicted until the attacking unit has finished its attacks."
+        },
+        {
+          "Detachment": "Contagion Engines",
+          "Name": "Soulrot Flux",
+          "Category": "Strategic Ploy Stratagem",
+          "CPCost": 1,
+          "Phase": "Opponent's Movement phase",
+          "When": "An enemy unit engaged with a friendly Contagion Engine unit is selected to Fall Back.",
+          "Target": "That Contagion Engine unit.",
+          "Effect": "Roll a D6: on 1 the enemy suffers 1 mortal wound; on 2–5 it suffers D3; on 6 it suffers 3."
+        },
+        {
+          "Detachment": "Flyblown Host",
+          "Name": "Nauseating Paroxysms",
+          "Category": "Strategic Ploy Stratagem",
+          "CPCost": 1,
+          "Phase": "Fight phase",
+          "When": "At the start of the Fight phase.",
+          "Target": "One friendly engaged Plague Marines unit.",
+          "Effect": "Choose an enemy unit engaged with it; that enemy makes a Battle-shock roll at -1."
+        },
+        {
+          "Detachment": "Flyblown Host",
+          "Name": "Droning Horror",
+          "Category": "Strategic Ploy Stratagem",
+          "CPCost": 1,
+          "Phase": "Shooting phase",
+          "When": "A friendly Plague Marines unit is selected to shoot.",
+          "Target": "That Plague Marines unit.",
+          "Effect": "Its ranged attacks re-roll Hit rolls of 1; attacks against targets within half range also re-roll Wound rolls of 1."
+        },
+        {
+          "Detachment": "Flyblown Host",
+          "Name": "Eye of the Swarm",
+          "Category": "Strategic Ploy Stratagem",
+          "CPCost": 1,
+          "Phase": "Shooting phase",
+          "When": "A friendly Plague Marines unit is selected to shoot.",
+          "Target": "That Plague Marines unit.",
+          "Effect": "Its ranged attacks gain [CLOSE-QUARTERS]."
+        },
+        {
+          "Detachment": "Paragons of Putrescence",
+          "Name": "Territorial Infection",
+          "Category": "Strategic Ploy Stratagem",
+          "CPCost": 1,
+          "Phase": "Command phase",
+          "When": "At the start of the Command phase.",
+          "Target": "One friendly Death Guard Character unit.",
+          "Effect": "It gains +1 Objective Control until the end of the turn."
+        },
+        {
+          "Detachment": "Paragons of Putrescence",
+          "Name": "Agravus Spasms",
+          "Category": "Strategic Ploy Stratagem",
+          "CPCost": 1,
+          "Phase": "Shooting phase",
+          "When": "At the start of your Shooting phase.",
+          "Target": "One friendly Death Guard Character unit.",
+          "Effect": "Choose a visible enemy within its Contagion Range; that enemy's detection range increases by 6 inches."
+        },
+        {
+          "Detachment": "Paragons of Putrescence",
+          "Name": "Simultaneous Contamination",
+          "Category": "Strategic Ploy Stratagem",
+          "CPCost": 1,
+          "Phase": "Shooting phase",
+          "When": "A friendly Death Guard Character unit starts an action.",
+          "Target": "That Death Guard Character unit.",
+          "Effect": "Starting the action does not make the unit ineligible to shoot."
+        }
       ]
     }
   ],
