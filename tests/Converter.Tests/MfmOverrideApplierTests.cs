@@ -1,3 +1,4 @@
+using WarOrgan.Model.DataSet;
 using WarOrgan.Model.Faction;
 using WarOrgan.Model.Unit;
 using WarOrgan.Model.Unit.Wargear;
@@ -280,6 +281,45 @@ public class MfmOverrideApplierTests
             Assert.Equal(20, roster.Detachments.Single(d => d.Name == "Tallyband Summoners").Enhancements.Single().Cost);
             Assert.Contains("more than 6\"", roster.Detachments.Single(d => d.Name == "Tallyband Summoners").Enhancements.Single().Description);
             Assert.Empty(report.Warnings);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Core_stratagem_overrides_populate_definition_and_enable_feature_flag()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                {
+                  "CoreStratagems": [{
+                    "Name": "Core Test Stratagem",
+                    "Category": "Core Stratagem",
+                    "CPCost": 1,
+                    "Phase": "Movement phase",
+                    "When": "Your Movement phase.",
+                    "Target": "One unit.",
+                    "Effect": "That unit can make a Normal move.",
+                    "Restrictions": "Once per phase.",
+                    "Options": [{ "Title": "Enhanced", "Text": "Add 1 to the move.", "CPCost": 1 }]
+                  }]
+                }
+                """);
+
+            var definition = new DataSetDefinition();
+            var report = new BuildReport();
+            MfmOverrideApplier.ApplyCoreStratagems(definition, path, report);
+
+            var stratagem = Assert.Single(definition.CoreStratagems);
+            Assert.Equal("Core Test Stratagem", stratagem.Name);
+            Assert.Equal("Movement phase", stratagem.Phase);
+            Assert.Equal(1, Assert.Single(stratagem.Options!).CPCost);
+            Assert.True(definition.Features.HasFlag(DataSetFeatures.Stratagems));
+            Assert.Contains(report.Notes, n => n.Contains("Imported 1 core stratagem"));
         }
         finally
         {
