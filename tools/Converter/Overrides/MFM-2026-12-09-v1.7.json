@@ -213,37 +213,37 @@
         {
           "Unit": "Chaos Land Raider",
           "Add": [
-            "FRAME"
+            "Frame"
           ]
         },
         {
           "Unit": "Chaos Predator Annihilator",
           "Add": [
-            "FRAME"
+            "Frame"
           ]
         },
         {
           "Unit": "Chaos Predator Destructor",
           "Add": [
-            "FRAME"
+            "Frame"
           ]
         },
         {
           "Unit": "Chaos Rhino",
           "Add": [
-            "FRAME"
+            "Frame"
           ]
         },
         {
           "Unit": "Miasmic Malignifier",
           "Add": [
-            "FRAME"
+            "Frame"
           ]
         },
         {
           "Unit": "Plagueburst Crawler",
           "Add": [
-            "FRAME"
+            "Frame"
           ]
         }
       ],
