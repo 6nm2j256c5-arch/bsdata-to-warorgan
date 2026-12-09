@@ -417,8 +417,9 @@
     }
   ],
   "OfficialUrl": "https://mfm.warhammer-community.com/en",
-  "RulesSource": "Games Workshop Death Guard Faction Pack Version 1.1",
-  "RulesUpdated": "2026-07-22",
-  "RulesOfficialUrl": "https://assets.warhammer-community.com/eng_22-07_warhammer40%2C000_faction_pack_death_guard-333phejcfc-tvefnstlub.pdf",
-  "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/"
+  "RulesSource": "Games Workshop Death Guard Faction Pack Version 1.3",
+  "RulesUpdated": "2026-09-30",
+  "RulesOfficialUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
+  "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
+  "PointsValidation": "pending-official-mfm-document"
 }
