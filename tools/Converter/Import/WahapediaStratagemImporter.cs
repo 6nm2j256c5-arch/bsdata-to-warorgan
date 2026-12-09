@@ -102,6 +102,7 @@ public static class WahapediaStratagemImporter
                 .ToList();
             var colorIndex = orderedDetachments.FindIndex(n => Normalize(n) == Normalize(detachmentName));
             stratagem.DisplayColor = DetachmentColors[Math.Max(0, colorIndex) % DetachmentColors.Length];
+            stratagem.DetachmentName = target.Name;
             target.Stratagems.Add(stratagem);
             imported++;
         }
