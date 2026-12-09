@@ -56,6 +56,22 @@ jobs:
       - name: Run converter tests
         run: dotnet test bsdata-to-warorgan.slnx --configuration Release
 
+      - name: Require official MFM verification before dataset release
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("tools/Converter/Overrides/MFM-2026-12-09-v1.7.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          status = data.get("PointsValidation")
+          if status != "verified-official-mfm":
+              raise SystemExit(
+                  "Release blocked: December points are not marked as verified against the official "
+                  "Games Workshop Munitorum Field Manual. Do not publish a dataset with unverified points."
+              )
+          PY
+
       - name: Build Death Guard, Chaos Knights, Adeptus Custodes and Orks
         shell: bash
         run: |
