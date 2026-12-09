@@ -13,6 +13,14 @@ public class WahapediaDetachmentImporterTests
             id|name|link|
             custodes|Adeptus Custodes|/wh40k11ed/factions/adeptus-custodes/|
             """);
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets.csv"), """
+            id|name|link|faction_id|
+            ds-shield-captain|Shield-Captain|/datasheets/shield-captain/|custodes|
+            """);
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets_enhancements.csv"), """
+            datasheet_id|enhancement_id|
+            ds-shield-captain|enhancement-1|
+            """);
         File.WriteAllText(Path.Combine(directory.Path, "Detachments.csv"), """
             id|faction_id|name|legend|type|dp|force_disposition|
             det-1|custodes|Shield Host|Lore|Detachment|2|Reconnaissance; Disruption|
@@ -47,6 +55,7 @@ public class WahapediaDetachmentImporterTests
         Assert.Equal("Auric Mantle", enhancement.Name);
         Assert.Equal(15, enhancement.Cost);
         Assert.Equal("Character model only.", enhancement.Description);
+        Assert.Equal(["Shield-Captain"], enhancement.RequiredUnitNames);
         Assert.Contains(warnings, warning => warning.Contains("chapter-specific DP 3"));
         Assert.Contains(warnings, warning => warning.Contains("orphan chapter DP row") && warning.Contains("missing-det"));
     }
@@ -56,6 +65,12 @@ public class WahapediaDetachmentImporterTests
     {
         using var directory = new TemporaryDirectory();
         File.WriteAllText(Path.Combine(directory.Path, "Factions.csv"), "id|name|link|\ncustodes|Adeptus Custodes|/factions/custodes/|\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets.csv"), "id|name|link|faction_id|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets_enhancements.csv"), "datasheet_id|enhancement_id|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets.csv"), "id|name|link|faction_id|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets_enhancements.csv"), "datasheet_id|enhancement_id|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets.csv"), "id|name|link|faction_id|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets_enhancements.csv"), "datasheet_id|enhancement_id|\\n");
         File.WriteAllText(Path.Combine(directory.Path, "Detachments.csv"), "id|faction_id|name|legend|type|dp|force_disposition|\ndet-1|custodes|Shield Host||Detachment|2|Reconnaissance|\n");
         File.WriteAllText(Path.Combine(directory.Path, "Detachment_abilities.csv"), "id|faction_id|name|legend|description|detachment|detachment_id|\n");
         File.WriteAllText(Path.Combine(directory.Path, "Enhancements.csv"), """
