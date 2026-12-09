@@ -13,6 +13,7 @@ public static class MfmOverrideApplier
         public string? Source { get; set; }
         public string? Updated { get; set; }
         public string? OfficialUrl { get; set; }
+        public string? DownloadsPageUrl { get; set; }
         public string? CrossCheck { get; set; }
         public string? CrossCheckUrl { get; set; }
         public string? RulesSource { get; set; }
@@ -291,6 +292,8 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
             lines.Add($"MFM override: {overrides.Source} ({overrides.Updated ?? "date not specified"}).");
         if (!string.IsNullOrWhiteSpace(overrides.OfficialUrl))
             lines.Add($"Official Games Workshop source: {overrides.OfficialUrl}");
+        if (!string.IsNullOrWhiteSpace(overrides.DownloadsPageUrl))
+            lines.Add($"Official downloads listing: {overrides.DownloadsPageUrl}");
         if (!string.IsNullOrWhiteSpace(overrides.CrossCheck))
             lines.Add($"Secondary cross-check: {overrides.CrossCheck}{(string.IsNullOrWhiteSpace(overrides.CrossCheckUrl) ? "" : " — " + overrides.CrossCheckUrl)}");
         if (!string.IsNullOrWhiteSpace(overrides.RulesSource))
