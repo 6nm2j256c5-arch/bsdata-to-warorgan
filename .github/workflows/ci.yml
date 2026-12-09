@@ -20,6 +20,11 @@ jobs:
         run: |
           bash -n scripts/inspect-local-wahapedia.sh
           bash -n scripts/check-source-updates.sh
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Inspect official Wahapedia live schema (read-only; no source files retained)
+        run: python scripts/probe-wahapedia-live-schema.py
       # Pull the real BSData catalogues so the structural integration tests run instead of being skipped.
       - uses: actions/checkout@v4
         with:
