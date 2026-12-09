@@ -27,6 +27,11 @@ public static class MfmOverrideApplier
         public List<UnitPointsOverride> UnitPoints { get; set; } = [];
         public List<EnhancementOverride> Enhancements { get; set; } = [];
         public List<WargearOverride> Wargear { get; set; } = [];
+        public List<WeaponProfileOverride> WeaponProfiles { get; set; } = [];
+        public List<KeywordOverride> Keywords { get; set; } = [];
+        public List<EnhancementRemovalOverride> RemoveEnhancements { get; set; } = [];
+        public List<ArmyRuleOverride> ArmyRules { get; set; } = [];
+        public List<UnitAbilityOverride> UnitAbilities { get; set; } = [];
         public bool IncludeDetachmentInStratagemCategory { get; set; }
     }
 
@@ -48,6 +53,7 @@ public static class MfmOverrideApplier
         public string Detachment { get; set; } = "";
         public string Name { get; set; } = "";
         public int Cost { get; set; }
+        public string? Text { get; set; }
     }
 
     private sealed class WargearOverride
@@ -59,6 +65,38 @@ public static class MfmOverrideApplier
         public int Cost { get; set; }
     }
 
+    private sealed class WeaponProfileOverride
+    {
+        public string Unit { get; set; } = "";
+        public string Weapon { get; set; } = "";
+        public string Stat { get; set; } = "";
+        public string Value { get; set; } = "";
+    }
+
+    private sealed class KeywordOverride
+    {
+        public string Unit { get; set; } = "";
+        public List<string> Add { get; set; } = [];
+    }
+
+    private sealed class EnhancementRemovalOverride
+    {
+        public string Detachment { get; set; } = "";
+        public string Name { get; set; } = "";
+    }
+
+    private sealed class ArmyRuleOverride
+    {
+        public string Name { get; set; } = "";
+        public string Text { get; set; } = "";
+    }
+
+    private sealed class UnitAbilityOverride
+    {
+        public string Unit { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string Text { get; set; } = "";
+    }
     public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
     {
         if (!File.Exists(path))
@@ -105,10 +143,54 @@ public static class MfmOverrideApplier
                     continue;
                 }
                 enhancement.Cost = enhancementOverride.Cost;
+                if (enhancementOverride.Text is not null) enhancement.Description = enhancementOverride.Text;
             }
 
             foreach (var wargearOverride in factionOverride.Wargear)
                 ApplyWargear(roster, wargearOverride, report);
+
+            foreach (var weaponOverride in factionOverride.WeaponProfiles)
+                ApplyWeaponProfile(roster, weaponOverride, report);
+
+            foreach (var keywordOverride in factionOverride.Keywords)
+            {
+                var unit = FindUnit(roster, keywordOverride.Unit);
+                if (unit is null)
+                {
+                    report.Warnings.Add($"MFM override '{roster.Name}': unit '{keywordOverride.Unit}' was not found for keyword additions.");
+                    continue;
+                }
+                foreach (var keyword in keywordOverride.Add)
+                    if (!unit.Keywords.Contains(keyword, StringComparer.OrdinalIgnoreCase))
+                        unit.Keywords.Add(keyword);
+            }
+
+            foreach (var ruleOverride in factionOverride.ArmyRules)
+            {
+                var rule = roster.ArmyRules.SingleOrDefault(r => NameEquals(r.Title, ruleOverride.Name));
+                if (rule is null)
+                    report.Warnings.Add($"MFM override '{roster.Name}': army rule '{ruleOverride.Name}' was not found.");
+                else
+                    rule.Text = ruleOverride.Text;
+            }
+
+            foreach (var abilityOverride in factionOverride.UnitAbilities)
+            {
+                var unit = FindUnit(roster, abilityOverride.Unit);
+                var ability = unit?.UnitAbilities.SingleOrDefault(a => NameEquals(a.Title, abilityOverride.Name));
+                if (ability is null)
+                    report.Warnings.Add($"MFM override '{roster.Name}': ability '{abilityOverride.Name}' on '{abilityOverride.Unit}' was not found.");
+                else
+                    ability.Text = abilityOverride.Text;
+            }
+
+            foreach (var removal in factionOverride.RemoveEnhancements)
+            {
+                var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, removal.Detachment));
+                var removed = detachment?.Enhancements.RemoveAll(e => NameEquals(e.Name, removal.Name)) ?? 0;
+                if (removed == 0)
+                    report.Warnings.Add($"MFM override '{roster.Name}': enhancement '{removal.Name}' in '{removal.Detachment}' was not found for removal.");
+            }
 
             if (factionOverride.IncludeDetachmentInStratagemCategory)
             {
@@ -142,6 +224,25 @@ public static class MfmOverrideApplier
         if (!string.IsNullOrWhiteSpace(overrides.RulesOfficialUrl))
             lines.Add($"Official faction rules: {overrides.RulesOfficialUrl}");
         return string.Join(Environment.NewLine, lines);
+    }
+    private static void ApplyWeaponProfile(FactionRoster roster, WeaponProfileOverride upgrade, BuildReport report)
+    {
+        var unit = FindUnit(roster, upgrade.Unit);
+        if (unit is null)
+        {
+            report.Warnings.Add($"MFM override '{roster.Name}': unit '{upgrade.Unit}' was not found for weapon profile correction.");
+            return;
+        }
+
+        var weapon = unit.Weapons.SelectMany(s => s.Weapons).SingleOrDefault(w =>
+            NameEquals((w.DisplayName ?? w.Id ?? string.Empty).TrimStart('➤').Trim(), upgrade.Weapon));
+        var stat = weapon?.Stats.SingleOrDefault(s => NameEquals(s.Id ?? string.Empty, upgrade.Stat));
+        if (stat is null)
+        {
+            report.Warnings.Add($"MFM override '{roster.Name}.{unit.DisplayName}': weapon '{upgrade.Weapon}' or stat '{upgrade.Stat}' was not found.");
+            return;
+        }
+        stat.Value = upgrade.Value;
     }
     private static void ApplyWargear(FactionRoster roster, WargearOverride upgrade, BuildReport report)
     {
