@@ -5,6 +5,25 @@ namespace Converter.Tests;
 
 public class WahapediaCsvValidatorTests
 {
+
+    [Fact]
+    public void Reads_the_last_update_column_from_the_real_pipe_delimited_format()
+    {
+        var value = WahapediaCsvDownloader.ParseLastUpdateValue(
+            "last_update|\\n2026-12-09 07:00:00|\\n");
+
+        Assert.Equal("2026-12-09 07:00:00", value);
+    }
+
+    [Fact]
+    public void Rejects_a_last_update_file_without_the_expected_column()
+    {
+        var error = Assert.Throws<InvalidDataException>(() =>
+            WahapediaCsvDownloader.ParseLastUpdateValue("updated_at|\\n2026-12-09 07:00:00|\\n"));
+
+        Assert.Contains("last_update column", error.Message);
+    }
+
     [Fact]
     public void Counts_records_without_splitting_newlines_or_pipes_inside_quoted_fields()
     {
@@ -48,7 +67,7 @@ public class WahapediaCsvValidatorTests
     {
         using var cache = new TemporaryDirectory();
         WriteCompleteCache(cache.Path, "id|name|\n1|\"not closed|\n");
-        File.WriteAllText(Path.Combine(cache.Path, "Last_update.csv"), "id|updated_at|\n", Encoding.UTF8);
+        File.WriteAllText(Path.Combine(cache.Path, "Last_update.csv"), "last_update|\n", Encoding.UTF8);
 
         var report = WahapediaCsvValidator.ValidateDirectory(cache.Path);
 
@@ -74,7 +93,7 @@ public class WahapediaCsvValidatorTests
         foreach (var file in WahapediaCsvDownloader.SupportedFiles)
         {
             var content = file == "Datasheets.csv" ? datasheets :
-                file == "Last_update.csv" ? "id|updated_at|\n1|2026-12-09|\n" :
+                file == "Last_update.csv" ? "last_update|\n2026-12-09 07:00:00|\n" :
                 "id|name|\n1|sample|\n";
             File.WriteAllText(Path.Combine(directory, file), content, new UTF8Encoding(false));
         }
