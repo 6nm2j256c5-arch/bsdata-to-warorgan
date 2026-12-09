@@ -24,6 +24,7 @@ public static class MfmOverrideApplier
         public List<UnitPointsOverride> UnitPoints { get; set; } = [];
         public List<EnhancementOverride> Enhancements { get; set; } = [];
         public List<WargearOverride> Wargear { get; set; } = [];
+        public bool IncludeDetachmentInStratagemCategory { get; set; }
     }
 
     private sealed class UnitPointsOverride
@@ -105,6 +106,14 @@ public static class MfmOverrideApplier
 
             foreach (var wargearOverride in factionOverride.Wargear)
                 ApplyWargear(roster, wargearOverride, report);
+
+            if (factionOverride.IncludeDetachmentInStratagemCategory)
+            {
+                foreach (var detachment in roster.Detachments)
+                foreach (var stratagem in detachment.Stratagems)
+                    if (!stratagem.Category.Contains(detachment.Name, StringComparison.OrdinalIgnoreCase))
+                        stratagem.Category = $"{detachment.Name} — {stratagem.Category}";
+            }
         }
 
         report.Notes.Add($"Applied MFM override file '{Path.GetFileName(path)}' ({overrides.Source ?? "source not specified"}, {overrides.Updated ?? "date not specified"}).");
