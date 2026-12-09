@@ -132,4 +132,36 @@ public class WargearTests
         Assert.Contains(unit.UnitAbilities, a => a.Title == "Rally Banner" && a.Text == "Rally!");
         Assert.Contains("banner", unit.UnitComposition.ModelCompositions.Single().Wargear.Single().InitialWargear);
     }
+
+    [Fact]
+    public void Two_independent_paid_weapon_options_keep_separate_fifteen_point_costs()
+    {
+        var db = Fixtures.Db(("C.json", """
+            { "catalogue": { "id": "c", "name": "C", "sharedSelectionEntries": [
+              { "id": "u", "name": "Defiler", "type": "model",
+                "profiles": [ { "id": "pu", "name": "Defiler", "typeName": "Unit", "characteristics": [ { "name": "M", "$text": "8\\"" } ] } ],
+                "selectionEntries": [
+                  { "id": "auto", "name": "Autocannon", "type": "upgrade",
+                    "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
+                    "constraints": [ { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ],
+                    "profiles": [ { "id": "pa", "name": "Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "1" } ] } ] },
+                  { "id": "reaper", "name": "Reaper autocannon", "type": "upgrade",
+                    "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
+                    "constraints": [ { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ],
+                    "profiles": [ { "id": "pr", "name": "Reaper autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
+                ] } ],
+              "entryLinks": [ { "id": "rl", "targetId": "u", "type": "selectionEntry" } ] } }
+            """));
+        var unit = ExtractFrom(db, "C.json");
+        var definitions = unit.UnitComposition.WargearDefinitions.OrderBy(d => d.Key).ToList();
+
+        Assert.Equal(2, definitions.Count);
+        Assert.Equal(new[] { ("autocannon", 15), ("reaper autocannon", 15) },
+            definitions.Select(d => (d.Key, d.Cost!.Value)).ToArray());
+
+        var gear = unit.UnitComposition.ModelCompositions.Single().Wargear.Single();
+        Assert.Equal(2, gear.Options.Count);
+        Assert.Contains(gear.Options, o => o.Options.Single().Items.Single() == "autocannon");
+        Assert.Contains(gear.Options, o => o.Options.Single().Items.Single() == "reaper autocannon");
+    }
 }
