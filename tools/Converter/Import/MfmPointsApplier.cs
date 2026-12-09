@@ -132,6 +132,13 @@ public static class MfmPointsApplier
             throw new InvalidDataException($"MFM report for '{faction}' has no valid rendered-source SHA-256.");
         if (report.UnitTiers.Count == 0)
             throw new InvalidDataException($"MFM report for '{faction}' contains no unit point tiers.");
+        if (!report.PointRowCount.HasValue || !report.ParsedUnitTierCount.HasValue)
+            throw new InvalidDataException($"MFM report for '{faction}' is missing browser-capture completeness metadata.");
+        if (report.PointRowCount.Value != report.ParsedUnitTierCount.Value ||
+            report.ParsedUnitTierCount.Value != report.UnitTiers.Count ||
+            report.UnparsedPointRows.Count != 0)
+            throw new InvalidDataException(
+                $"MFM report for '{faction}' is incomplete: DOM rows={report.PointRowCount}, parsed={report.ParsedUnitTierCount}, candidates={report.UnitTiers.Count}, unparsed={report.UnparsedPointRows.Count}.");
     }
 
     private static string Normalize(string value)
