@@ -55,7 +55,9 @@ public static class WahapediaSchemaInspector
             tableReports.Add(new(
                 fileName,
                 rows.Count,
-                rows[0].Keys.OrderBy(key => key, StringComparer.Ordinal).ToArray(),
+                rows.Count == 0
+                    ? Array.Empty<string>()
+                    : rows[0].Keys.OrderBy(key => key, StringComparer.Ordinal).ToArray(),
                 ids.Count(id => id.Length == 0),
                 nonEmptyIds.Length - nonEmptyIds.Distinct(StringComparer.Ordinal).Count()));
         }
