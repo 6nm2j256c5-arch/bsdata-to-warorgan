@@ -8,11 +8,10 @@
 
 The current secondary reference is the 11th-edition Death Guard page at `https://wahapedia.ru/wh40k11ed/factions/death-guard/`; its Books section identifies Death Guard Faction Pack v1.1 (July 2026). The separate `/wh40k10ed/` page is excluded. The 11th-edition page also lists Boarding Actions as a 10th-edition expansion, so those detachments are not included in the standard 11th-edition roster data.
 
-**Implementation status:** structured stratagem entries can now be added or replaced through the local versioned override JSON, and the detachment label is applied to those entries. Automatic extraction from official PDFs or BSData is not implemented yet; no real Death Guard stratagem set has been populated from the official pack in this branch. A successful CI run is not evidence that the WarOrgan stratagem screen is complete.
+**Implementation status (2026-12-09):** the local versioned override contains all nine stratagems in the public Death Guard Faction Pack detachments (Contagion Engines, Flyblown Host and Paragons of Putrescence). The converter imports them into their matching detachment records and prefixes the detachment name in the category. Automatic PDF extraction, Codex-only detachment stratagems and core stratagems remain unimplemented. This is a verified partial set, not a complete Death Guard stratagem catalogue.
 
 
-**Status: source and acquisition method chosen (D12, D13), nothing built yet.** The first-target BSData catalogue set has no stratagem entries (only prose in abilities that mentions
-them). Earlier project notes selected **Wahapedia** as a source:
+**Historical implementation notes:** the first-target BSData catalogue set has no stratagem entries (only prose in abilities that mentions them). Earlier project notes proposed Wahapedia as a source, but the current source-of-truth decision is Warhammer Community. Wahapedia remains a secondary cross-check only:
 
 - Core stratagems: the site's core-rules page (core stratagems section) (they apply to every army and detachment).
 - Detachment stratagems: on each faction page, each faction page of the site, in each detachment's section;
@@ -61,7 +60,7 @@ Retrieved by a sub-agent through a fetch tool that returns **model-written summa
 - Wahapedia states no licence, so treat the content as copyrighted: acquire it only for the user's own local use and credit Wahapedia in
   the dataset README. Do not circumvent blocks: the site answered 403 to an automated fetch of one page, so the downloader must
   stop and report on a block instead of trying to get around it (see D13).
-- The data must be re-checked against the real HTML; summaries are not a basis for a parser.
+- The data must be re-checked against the authoritative current rules source; model-written summaries are not a basis for a parser.
 
 ## Decision D13 - built-in downloader with a persistent local cache
 
@@ -87,7 +86,8 @@ later run (no network access needed after the first successful download). Specif
 - [ ] Obtain real HTML for the core-rules page and the Faction AE page (one real example of each) and write the parser against it;
       replace every *(summary)* row above with verified facts.
 - [x] Define the structured stratagem schema in the converter and support local JSON import into detachment stratagem lists.
-- [ ] Add official-source PDF ingestion or a verified local data-entry workflow for the complete current Death Guard stratagem set.
+- [x] Add the nine publicly available Death Guard faction-pack stratagems to the versioned official-source override.
+- [ ] Add verified official-source data for Codex-only Death Guard detachments and core stratagems; do not fill gaps from 10th-edition pages.
 - [ ] Define and test a phase-normalisation table against the current 11th-edition official rules.
 - [ ] Name matching: Wahapedia detachment name -> BSData detachment name, with a report for mismatches; check faction page
       names against `FactionInfo.Name`.
