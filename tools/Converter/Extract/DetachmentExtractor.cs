@@ -69,7 +69,8 @@ public sealed class DetachmentExtractor(BsdDatabase db)
             if (name == "Enhancements")
                 containers = containers.Concat(EnhancementContainers(sources).Select(container => (Node: container, Chain: new List<JsonObject>())));
             if (name == "Enhancements - Upgrades")
-                containers = containers.Concat(UpgradeContainers(sources).Select(container => (Node: container, Chain: new List<JsonObject>())));
+                containers = containers.Concat(UpgradeContainers(sources).Select(container => (Node: container, Chain: new List<JsonObject>())))
+                    .Concat(Named(sources, "Upgrades").SelectMany(parent => NamedSuffixWithChain(parent, " Upgrades")));
             containers = containers.DistinctBy(x => BsdDatabase.Str(x.Node, "id") ?? x.Node.ToJsonString());
             foreach (var (container, chain) in containers)
             {
@@ -384,6 +385,22 @@ public sealed class DetachmentExtractor(BsdDatabase db)
     private static IEnumerable<JsonObject> UpgradeContainers(IEnumerable<JsonObject> roots) =>
         roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
             .Where(e => BsdDatabase.Str(e, "name") is { } name && name.EndsWith(" Upgrades", StringComparison.Ordinal));
+
+    private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedSuffixWithChain(JsonObject root, string suffix) =>
+        NamedSuffixDescendantsWithChain(root, suffix, []);
+
+    private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedSuffixDescendantsWithChain(
+        JsonObject node, string suffix, List<JsonObject> chain)
+    {
+        if (BsdDatabase.Str(node, "name") is { } name && name.EndsWith(suffix, StringComparison.Ordinal))
+            yield return (node, chain);
+
+        var next = new List<JsonObject>(chain) { node };
+        foreach (var key in new[] { "selectionEntries", "selectionEntryGroups" })
+            foreach (var child in BsdDatabase.Arr(node, key))
+                foreach (var match in NamedSuffixDescendantsWithChain(child, suffix, next))
+                    yield return match;
+    }
 
     private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedWithChain(IEnumerable<JsonObject> roots, string name)
     {
