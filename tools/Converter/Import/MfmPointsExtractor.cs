@@ -300,6 +300,8 @@ public sealed class MfmPointsReport
     public string SourceFile { get; set; } = "";
     public string? SourceUrl { get; set; }
     public string? SourceVersion { get; set; }
+    public string? SourceLanguage { get; set; }
+    public string? SourceSha256 { get; set; }
     public string? Faction { get; set; }
     public DateTimeOffset ExtractedUtc { get; set; }
     public List<MfmUnitPointCandidate> UnitTiers { get; set; } = [];
