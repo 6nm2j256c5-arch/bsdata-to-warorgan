@@ -20,6 +20,11 @@ public class MfmOverrideApplierTests
                   "Factions": [{
                     "Name": "Death Guard",
                     "IncludeDetachmentInStratagemCategory": true,
+                    "ArmyRules": [{ "Name": "Nurgle's Gift (Aura)", "Text": "updated army rule" }],
+                    "UnitAbilities": [{ "Unit": "Defiler", "Name": "Damaged", "Text": "updated ability" }],
+                    "Keywords": [{ "Unit": "Defiler", "Add": ["FRAME"] }],
+                    "WeaponProfiles": [{ "Unit": "Defiler", "Weapon": "Heavy missile launcher - krak", "Stat": "A", "Value": "D6+3" }],
+                    "RemoveEnhancements": [{ "Detachment": "Champions of Contagion", "Name": "Old Enhancement" }],
                     "UnitPoints": [{
                       "Unit": "Defiler",
                       "Points": [{ "ModelCount": 1, "Cost": 300 }]
@@ -27,7 +32,8 @@ public class MfmOverrideApplierTests
                     "Enhancements": [{
                       "Detachment": "Champions of Contagion",
                       "Name": "Cornucophagus",
-                      "Cost": 20
+                      "Cost": 20,
+                      "Text": "updated enhancement"
                     }],
                     "Wargear": [
                       { "Unit": "Defiler", "Slot": "heavy missile launcher", "Weapon": "Hades Lascannon", "Cost": 10 },
@@ -37,7 +43,27 @@ public class MfmOverrideApplierTests
                 }
                 """);
 
-            var defiler = new Unit { DisplayName = "Defiler" };
+            var defiler = new Unit
+            {
+                DisplayName = "Defiler",
+                Keywords = ["Vehicle"],
+                UnitAbilities = [new UnitInfoSection { Title = "Damaged", Text = "old ability" }],
+                Weapons =
+                [
+                    new WeaponSet
+                    {
+                        Weapons =
+                        [
+                            new Weapon
+                            {
+                                Id = "heavy missile launcher - krak",
+                                DisplayName = "➤ Heavy missile launcher - krak",
+                                Stats = [new Characteristic { Id = "A", Value = "2" }]
+                            }
+                        ]
+                    }
+                ]
+            };
             defiler.UnitComposition.ModelCompositions.Add(new ModelComposition
             {
                 ModelName = "Defiler",
@@ -71,7 +97,11 @@ public class MfmOverrideApplierTests
                     new Detachment
                     {
                         Name = "Champions of Contagion",
-                        Enhancements = [new Enhancement { Name = "Cornucophagus", Cost = 35 }],
+                        Enhancements =
+                        [
+                            new Enhancement { Name = "Cornucophagus", Cost = 35 },
+                            new Enhancement { Name = "Old Enhancement", Cost = 5 }
+                        ],
                         Stratagems = [new Stratagem { Name = "Test Stratagem", Category = "Battle Tactic Stratagem", CPCost = 1 }]
                     }
                 ]
@@ -82,7 +112,12 @@ public class MfmOverrideApplierTests
 
             Assert.Equal(300, Assert.Single(defiler.Points).Cost);
             Assert.Equal(20, Assert.Single(roster.Detachments.Single().Enhancements).Cost);
+            Assert.Equal("updated enhancement", Assert.Single(roster.Detachments.Single().Enhancements).Description);
             Assert.Equal("Champions of Contagion — Battle Tactic Stratagem", Assert.Single(roster.Detachments.Single().Stratagems).Category);
+            Assert.Equal("updated army rule", Assert.Single(roster.ArmyRules).Text);
+            Assert.Equal("updated ability", Assert.Single(defiler.UnitAbilities).Text);
+            Assert.Contains("FRAME", defiler.Keywords);
+            Assert.Equal("D6+3", Assert.Single(defiler.Weapons.Single().Weapons.Single().Stats).Value);
 
             var definitions = defiler.UnitComposition.WargearDefinitions;
             Assert.Equal(2, definitions.Count);
