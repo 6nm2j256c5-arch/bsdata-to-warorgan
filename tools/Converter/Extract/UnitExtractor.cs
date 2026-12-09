@@ -171,6 +171,13 @@ public sealed class UnitExtractor(BsdDatabase db)
     private IEnumerable<StatLine> StatLines(JsonObject entry)
     {
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        var invulnerableSaves = _walker.Profiles(entry, "Invulnerable Save")
+            .Select(f => (f.Owner, Value: Characteristics(f.Profile)
+                .FirstOrDefault(c => c.Id.Equals("Save", StringComparison.OrdinalIgnoreCase) || c.Id.Equals("Invulnerable Save", StringComparison.OrdinalIgnoreCase))?.Value
+                ?? Characteristics(f.Profile).FirstOrDefault()?.Value))
+            .Where(x => !string.IsNullOrWhiteSpace(x.Value))
+            .ToList();
+
         foreach (var f in _walker.Profiles(entry, "Unit"))
         {
             var profileName = BsdDatabase.Str(f.Profile, "name") ?? "";
@@ -179,8 +186,17 @@ public sealed class UnitExtractor(BsdDatabase db)
             foreach (var c in Characteristics(f.Profile))
             {
                 if (c.Id == "Base") continue; // base size: BaseInfo is handled separately
+                // The WarOrgan app's datasheet convention is "Sv" (case-sensitive), not BSData's occasional "SV".
+                if (c.Id.Equals("SV", StringComparison.OrdinalIgnoreCase)) c.Id = "Sv";
                 line.Stats.Add(c);
             }
+
+            // Invulnerable saves are separate BSData profiles, not part of the Unit profile.
+            // Attach the value to the statline belonging to the entry that owns the profile link.
+            var invul = invulnerableSaves.FirstOrDefault(x => ReferenceEquals(x.Owner, f.Owner));
+            if (!string.IsNullOrWhiteSpace(invul.Value) && !line.Stats.Any(c => c.Id == "InSv"))
+                line.Stats.Add(new Characteristic { Id = "InSv", Value = invul.Value });
+
             yield return line;
         }
     }
