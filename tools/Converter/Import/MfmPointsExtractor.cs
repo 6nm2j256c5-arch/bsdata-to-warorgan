@@ -123,9 +123,15 @@ public static class MfmPointsExtractor
                     var points = 0;
                     if (int.TryParse(modelCount, out var models) && models > 0)
                     {
-                        points = inlineNumbers.Length > 1
-                            ? inlineNumbers.Last()
-                            : nextLineNumbers.LastOrDefault();
+                        // MFM layouts can print a per-model change (e.g. "(+60)") on the
+                        // model-count line and the actual total on the following line.
+                        // Prefer the following line so the delta is never mistaken for
+                        // the unit's total points cost.
+                        points = nextLineNumbers.Length > 0
+                            ? nextLineNumbers.Last()
+                            : line.Contains("pts", StringComparison.OrdinalIgnoreCase)
+                                ? inlineNumbers.LastOrDefault()
+                                : 0;
                     }
                     else if (nextLineNumbers.Length >= 2)
                     {
