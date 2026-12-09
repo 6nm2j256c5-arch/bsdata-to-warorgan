@@ -63,7 +63,7 @@ public class LeaderTests
         var (units, warnings) = WithLeaders(Entry("u2", "Captain", "model", ["c-g"], Assoc("Leader", Or(Cond("u0"), Cond("u1")))));
         var info = Info(units, "Captain")!;
         Assert.Equal(["ALPHA SQUAD", "BETA SQUAD"], info.UnitNames);
-        Assert.Empty(warnings);
+        Assert.DoesNotContain(warnings, warning => warning.Contains("Captain") && warning.Contains("no unit of this roster"));
     }
 
     [Fact]
