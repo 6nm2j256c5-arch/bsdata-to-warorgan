@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { mkdir, writeFile } from "node:fs/promises";
 import robotsParser from "robots-parser";
 
 const factions = ["Death Guard", "Chaos Knights", "Orks", "Adeptus Custodes"];
@@ -120,17 +121,29 @@ try {
         className: typeof el.className === "string" ? el.className.slice(0, 100) : "",
         childTags: [...el.children].map(child => child.tagName.toLowerCase()).slice(0, 8)
       }));
-      const pointRowSamples = listItems
-        .filter(el => /\bpts?\b/i.test(el.innerText || "") && /\bmodels?\b/i.test(el.innerText || ""))
-        .slice(0, 60)
-        .map(el => ({
+      const pointRows = listItems.filter(el => /\bpts?\b/i.test(el.innerText || "") && /\bmodels?\b/i.test(el.innerText || ""));
+      const pointRowSamples = pointRows.slice(0, 250).map((el, index) => {
+        const ancestors = [];
+        let parent = el.parentElement;
+        for (let depth = 0; parent && depth < 6; depth++, parent = parent.parentElement) {
+          ancestors.push({
+            tag: parent.tagName.toLowerCase(),
+            className: typeof parent.className === "string" ? parent.className.slice(0, 120) : "",
+            text: (parent.innerText || "").trim().slice(0, 240),
+            headings: [...parent.querySelectorAll("h2,h3,h4,h5,h6")].map(x => x.innerText.trim()).filter(Boolean).slice(0, 5),
+            buttons: [...parent.querySelectorAll("button")].map(x => x.innerText.trim()).filter(Boolean).slice(0, 5)
+          });
+        }
+        return {
           rowText: (el.innerText || "").trim().slice(0, 120),
           parentText: (el.parentElement?.innerText || "").trim().slice(0, 180),
           parentTag: el.parentElement?.tagName.toLowerCase() ?? null,
           parentClass: typeof el.parentElement?.className === "string" ? el.parentElement.className.slice(0, 120) : "",
           grandparentText: (el.parentElement?.parentElement?.innerText || "").trim().slice(0, 220),
-          grandparentClass: typeof el.parentElement?.parentElement?.className === "string" ? el.parentElement.parentElement.className.slice(0, 120) : ""
-        }));
+          grandparentClass: typeof el.parentElement?.parentElement?.className === "string" ? el.parentElement.parentElement.className.slice(0, 120) : "",
+          ancestors: index < 12 ? ancestors : []
+        };
+      });
       const clickableSamples = [...document.querySelectorAll('button,a,[role="button"],[tabindex="0"]')]
         .filter(visible).slice(0, 60).map(el => ({
           tag: el.tagName.toLowerCase(),
@@ -164,6 +177,7 @@ try {
         },
         collapsedButtons,
         listItemSamples,
+        pointRowCount: pointRows.length,
         pointRowSamples,
         clickableSamples,
         tableShapes,
@@ -174,6 +188,19 @@ try {
       };
     }, faction);
 
+    const captureDir = "mfm-captures";
+    await mkdir(captureDir, { recursive: true });
+    const factionSlug = faction.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    await writeFile(captureDir + "/" + factionSlug + ".json", JSON.stringify({
+      faction,
+      factionHttpStatus: factionResponse?.status() ?? null,
+      sourceUrl: result.url,
+      capturedUtc: new Date().toISOString(),
+      mfmVersion: result.headings.find(x => /^v\d/i.test(x.text))?.text ?? null,
+      pointRowCount: result.pointRowCount,
+      pointRows: result.pointRowSamples,
+      headings: result.headings
+    }, null, 2));
     console.log(JSON.stringify({ faction, factionHttpStatus: factionResponse?.status() ?? null, ...result }));
   }
 } finally {
