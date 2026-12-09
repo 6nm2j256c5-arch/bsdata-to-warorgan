@@ -55,34 +55,52 @@ public static class MfmBsDataReconciler
                 row.BsDataFaction = match.Faction;
                 row.BsDataName = match.Unit.DisplayName;
 
-                var mfmGroup = mfm.UnitTiers
-                    .Where(x => Normalize(x.Name) == Normalize(candidate.Name) && x.UnitCount == candidate.UnitCount)
-                    .OrderBy(x => x.Models)
+                // The numeric UnitCount is the end of a copy-count band. MFM may merge or split
+                // those bands between releases (for example 1st-only + 2nd-plus becoming 1st-to-2nd + 3rd-plus).
+                // Compare the ordered band sequence, not the literal end number; the applier still requires
+                // the same number of bands and the same model-tier count inside each band.
+                var mfmGroups = mfm.UnitTiers
+                    .Where(x => Normalize(x.Name) == Normalize(candidate.Name))
+                    .GroupBy(x => x.UnitCount)
+                    .OrderBy(g => g.Key ?? 0)
+                    .Select(g => (UnitCount: g.Key, Rows: g.OrderBy(x => x.Models).ToList()))
                     .ToList();
-                var bsDataGroup = match.Unit.Points
-                    .Where(x => x.UnitCount == candidate.UnitCount)
-                    .OrderBy(x => x.ModelCount)
+                var bsDataGroups = match.Unit.Points
+                    .GroupBy(x => x.UnitCount)
+                    .OrderBy(g => g.Key ?? 0)
+                    .Select(g => (UnitCount: g.Key, Rows: g.OrderBy(x => x.ModelCount).ToList()))
                     .ToList();
-                var candidateIndex = mfmGroup.FindIndex(x => ReferenceEquals(x, candidate));
+                var mfmGroupIndex = mfmGroups.FindIndex(g => g.Rows.Any(x => ReferenceEquals(x, candidate)));
+                var mfmGroup = mfmGroupIndex >= 0 ? mfmGroups[mfmGroupIndex] : default;
+                var candidateIndex = mfmGroupIndex >= 0
+                    ? mfmGroup.Rows.FindIndex(x => ReferenceEquals(x, candidate))
+                    : -1;
 
                 if (candidateIndex < 0 ||
-                    mfmGroup.Select(x => x.Models).Distinct().Count() != mfmGroup.Count ||
-                    mfmGroup.Count != bsDataGroup.Count)
+                    mfmGroups.Count != bsDataGroups.Count ||
+                    mfmGroup.Rows.Select(x => x.Models).Distinct().Count() != mfmGroup.Rows.Count ||
+                    mfmGroup.Rows.Count != bsDataGroups[mfmGroupIndex].Rows.Count)
                 {
                     row.Status = "matched-no-tier";
-                    row.Note = "Unit name matched, but the MFM and BSData point-tier counts do not align; manual review required.";
+                    row.Note = "Unit name matched, but the ordered MFM and BSData copy/model tier structures do not align; manual review required.";
                 }
                 else
                 {
-                    var point = bsDataGroup[candidateIndex];
+                    var bsDataGroup = bsDataGroups[mfmGroupIndex];
+                    var point = bsDataGroup.Rows[candidateIndex];
+                    row.BsDataUnitCount = bsDataGroup.UnitCount;
                     row.BsDataModelCount = point.ModelCount;
                     row.BsDataPoints = point.Cost;
                     row.Status = point.Cost == candidate.Points ? "matched-equal" : "matched-different";
-                    row.Note = point.Cost == candidate.Points
+                    var copyBandNote = candidate.UnitCount == bsDataGroup.UnitCount
+                        ? ""
+                        : $" MFM copy band ends at {candidate.UnitCount?.ToString() ?? "standard"}; BSData band ends at {bsDataGroup.UnitCount?.ToString() ?? "standard"}.";
+                    row.Note = (point.Cost == candidate.Points
                         ? point.ModelCount == candidate.Models
                             ? "MFM and BSData model-count boundary and point value agree."
                             : $"Point values agree. MFM starts this tier at {candidate.Models} models; WarOrgan stores its upper boundary at {point.ModelCount} models."
-                        : $"Point values differ for the corresponding tier (MFM starts at {candidate.Models} models; WarOrgan tier ends at {point.ModelCount}). Review source versions and modifiers before changing anything.";
+                        : $"Point values differ for the corresponding ordered tier (MFM starts at {candidate.Models} models; WarOrgan tier ends at {point.ModelCount}). Review source versions and modifiers before changing anything.")
+                        + copyBandNote;
                 }
             }
 
@@ -131,6 +149,7 @@ public sealed class MfmReconciliationRow
     public string Status { get; set; } = "";
     public string? BsDataFaction { get; set; }
     public string? BsDataName { get; set; }
+    public int? BsDataUnitCount { get; set; }
     public int? BsDataModelCount { get; set; }
     public int? BsDataPoints { get; set; }
     public List<string> Matches { get; set; } = [];
