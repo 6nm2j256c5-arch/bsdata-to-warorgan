@@ -3,13 +3,25 @@ using WarOrganConverter.Extract;
 
 namespace WarOrganConverter.Import;
 
-/// <summary>Compares MFM review candidates with BSData-derived roster entries without changing dataset values.</summary>
+/// <summary>
+/// Compares MFM review candidates with BSData-derived roster entries without changing dataset values.
+/// MFM displays the first model count at which a price tier applies; WarOrgan stores the last model
+/// count in that same tier. Therefore tiers are paired by ordered position within each unit/copy-count group,
+/// not by exact ModelCount equality.
+/// </summary>
 public static class MfmBsDataReconciler
 {
     public static MfmReconciliationReport Reconcile(MfmPointsReport mfm, IEnumerable<(string Faction, Unit Unit)> catalogue)
     {
         var units = catalogue.ToList();
-        var report = new MfmReconciliationReport { SourceFile = mfm.SourceFile };
+        var report = new MfmReconciliationReport
+        {
+            SourceFile = mfm.SourceFile,
+            SourceUrl = mfm.SourceUrl,
+            SourceVersion = mfm.SourceVersion,
+            Faction = mfm.Faction
+        };
+
         foreach (var candidate in mfm.UnitTiers)
         {
             var matches = units.Where(x => Normalize(x.Unit.DisplayName ?? string.Empty) == Normalize(candidate.Name)).ToList();
@@ -23,6 +35,7 @@ public static class MfmBsDataReconciler
                 PageNumber = candidate.PageNumber,
                 RawMatch = candidate.RawMatch
             };
+
             if (matches.Count == 0)
             {
                 row.Status = "unmatched";
@@ -39,22 +52,38 @@ public static class MfmBsDataReconciler
                 var match = matches[0];
                 row.BsDataFaction = match.Faction;
                 row.BsDataName = match.Unit.DisplayName;
-                var point = match.Unit.Points.FirstOrDefault(x =>
-                    x.ModelCount == candidate.Models && x.UnitCount == candidate.UnitCount);
-                if (point is null)
+
+                var mfmGroup = mfm.UnitTiers
+                    .Where(x => Normalize(x.Name) == Normalize(candidate.Name) && x.UnitCount == candidate.UnitCount)
+                    .OrderBy(x => x.Models)
+                    .ToList();
+                var bsDataGroup = match.Unit.Points
+                    .Where(x => x.UnitCount == candidate.UnitCount)
+                    .OrderBy(x => x.ModelCount)
+                    .ToList();
+                var candidateIndex = mfmGroup.FindIndex(x => ReferenceEquals(x, candidate));
+
+                if (candidateIndex < 0 ||
+                    mfmGroup.Select(x => x.Models).Distinct().Count() != mfmGroup.Count ||
+                    mfmGroup.Count != bsDataGroup.Count)
                 {
                     row.Status = "matched-no-tier";
-                    row.Note = "Unit name matched, but BSData has no point tier for this model count.";
+                    row.Note = "Unit name matched, but the MFM and BSData point-tier counts do not align; manual review required.";
                 }
                 else
                 {
+                    var point = bsDataGroup[candidateIndex];
+                    row.BsDataModelCount = point.ModelCount;
                     row.BsDataPoints = point.Cost;
                     row.Status = point.Cost == candidate.Points ? "matched-equal" : "matched-different";
                     row.Note = point.Cost == candidate.Points
-                        ? "MFM and BSData point values agree for this model count."
-                        : "Point values differ; review source versions and modifiers before changing anything.";
+                        ? point.ModelCount == candidate.Models
+                            ? "MFM and BSData model-count boundary and point value agree."
+                            : $"Point values agree. MFM starts this tier at {candidate.Models} models; WarOrgan stores its upper boundary at {point.ModelCount} models."
+                        : $"Point values differ for the corresponding tier (MFM starts at {candidate.Models} models; WarOrgan tier ends at {point.ModelCount}). Review source versions and modifiers before changing anything.";
                 }
             }
+
             report.Rows.Add(row);
         }
         return report;
@@ -64,7 +93,7 @@ public static class MfmBsDataReconciler
     {
         var normalized = new string(value.Where(char.IsLetterOrDigit)
             .Select(char.ToUpperInvariant).ToArray());
-        // The MFM prints this datasheet in plural form; the BSData catalogue uses singular.
+        // The MFM prints these datasheets in plural form; the BSData catalogue uses singular/display-name aliases.
         return normalized switch
         {
             "MYPHITICBLIGHTHAULERS" => "MYPHITICBLIGHTHAULER",
@@ -78,6 +107,9 @@ public static class MfmBsDataReconciler
 public sealed class MfmReconciliationReport
 {
     public string SourceFile { get; set; } = "";
+    public string? SourceUrl { get; set; }
+    public string? SourceVersion { get; set; }
+    public string? Faction { get; set; }
     public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow;
     public List<MfmReconciliationRow> Rows { get; set; } = [];
 }
@@ -94,6 +126,7 @@ public sealed class MfmReconciliationRow
     public string Status { get; set; } = "";
     public string? BsDataFaction { get; set; }
     public string? BsDataName { get; set; }
+    public int? BsDataModelCount { get; set; }
     public int? BsDataPoints { get; set; }
     public List<string> Matches { get; set; } = [];
     public string Note { get; set; } = "";
