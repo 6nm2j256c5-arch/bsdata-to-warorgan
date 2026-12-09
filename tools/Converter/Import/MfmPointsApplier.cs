@@ -85,7 +85,7 @@ public static class MfmPointsApplier
                     throw new InvalidDataException(
                         $"MFM application is ambiguous in '{roster.Name}': {units.Count} units normalize to '{name}'.");
                 var unit = units[0];
-                var modelCompositions = unit.Composition?.ModelCompositions ?? [];
+                var modelCompositions = unit.UnitComposition?.ModelCompositions ?? [];
                 if (modelCompositions.Count == 0 || modelCompositions.Any(model => model.Limit is null))
                     throw new InvalidDataException(
                         $"Official MFM has point rows for '{roster.Name}: {unit.DisplayName}', but current Wahapedia/BSData model-count limits are unavailable.");
