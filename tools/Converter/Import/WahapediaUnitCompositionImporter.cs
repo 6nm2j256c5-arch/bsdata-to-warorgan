@@ -7,8 +7,11 @@ namespace WarOrganConverter.Import;
 
 public static class WahapediaUnitCompositionImporter
 {
+    // Current Wahapedia exports use both "2-3 Custodian Guard models" and
+    // short forms such as "1 Helbrute". Stop a model name before the next
+    // "and <count>" segment so multiple model types remain independently parseable.
     private static readonly Regex NamedRange = new(
-        @"(?<min>\d+)(?:\s*[-–—]\s*(?<max>\d+))?\s+(?<model>[^,;.!\r\n]+?)\s+models?\b",
+        @"(?<min>\d+)(?:\s*[-–—]\s*(?<max>\d+))?\s+(?<model>(?!models?\b)[^,;.!\r\n]+?)(?:\s+models?\b)?(?=\s+(?:and|&)\s+\d+\b|[,;.!\r\n]|$)",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex GenericRange = new(
         @"(?<min>\d+)(?:\s*[-–—]\s*(?<max>\d+))?\s+models?\b",
@@ -91,10 +94,19 @@ public static class WahapediaUnitCompositionImporter
                 foreach (var range in ranges)
                 {
                     var modelMatches = unit.UnitComposition.ModelCompositions
-                        .Where(model => Normalize(model.ModelName) == Normalize(range.ModelName))
+                        .Where(model => NormalizeModelName(model.ModelName) == NormalizeModelName(range.ModelName))
                         .ToList();
-                    if (modelMatches.Count == 0 && unit.UnitComposition.ModelCompositions.Count == 1 && string.IsNullOrWhiteSpace(range.ModelName))
+
+                    // Some BSData templates label a single composition entry by the
+                    // unit rather than by Wahapedia's model name. A one-to-one
+                    // single-entry match is safe; never apply this fallback when
+                    // multiple source ranges or target model types exist.
+                    if (modelMatches.Count == 0 &&
+                        unit.UnitComposition.ModelCompositions.Count == 1 &&
+                        ranges.Count == 1)
+                    {
                         modelMatches = unit.UnitComposition.ModelCompositions.ToList();
+                    }
 
                     if (modelMatches.Count != 1)
                     {
@@ -106,7 +118,7 @@ public static class WahapediaUnitCompositionImporter
                     model.Limit ??= new ModelCountLimits();
                     model.Limit.Min = range.Min;
                     model.Limit.Max = range.Max;
-                    matchedModelNames.Add(Normalize(model.ModelName));
+                    matchedModelNames.Add(NormalizeModelName(model.ModelName));
                     matchedForUnit++;
                     updated++;
                 }
@@ -114,7 +126,7 @@ public static class WahapediaUnitCompositionImporter
                 if (matchedForUnit == 0)
                     warnings.Add($"Wahapedia unit composition: no model limits were updated for '{roster.Name}: {unit.DisplayName}'.");
                 var unmatchedModels = unit.UnitComposition.ModelCompositions
-                    .Where(model => !matchedModelNames.Contains(Normalize(model.ModelName)))
+                    .Where(model => !matchedModelNames.Contains(NormalizeModelName(model.ModelName)))
                     .Select(model => model.ModelName)
                     .ToList();
                 if (unmatchedModels.Count > 0)
@@ -133,6 +145,9 @@ public static class WahapediaUnitCompositionImporter
             var min = int.Parse(match.Groups["min"].Value);
             var max = match.Groups["max"].Success ? int.Parse(match.Groups["max"].Value) : min;
             var modelName = match.Groups["model"].Value.Trim().TrimEnd(':');
+            // Wahapedia annotates some named characters with a trailing EPIC HERO
+            // marker; it is HTML presentation, not part of the model's identity.
+            modelName = Regex.Replace(modelName, @"\s*[–—-]\s*EPIC\s+HERO\b.*$", string.Empty, RegexOptions.IgnoreCase).Trim();
             if (max >= min && modelName.Length > 0)
                 yield return (min, max, modelName);
         }
@@ -163,6 +178,24 @@ public static class WahapediaUnitCompositionImporter
             "WITCHSEEKERSQUAD" => "WITCHSEEKERS",
             "MYPHITICBLIGHTHAULERS" => "MYPHITICBLIGHTHAULER",
             "RUKKATRUKKSQUIGBUGGIES" => "RUKKATRUKKSQUIGBUGGY",
+            _ => normalized
+        };
+    }
+
+    private static string NormalizeModelName(string value)
+    {
+        var normalized = Normalize(value);
+        return normalized switch
+        {
+            // Wahapedia's live 11th-edition export has a few spelling/plural
+            // variants for Ork and Death Guard model names.
+            "MYPHITICBLIGHTHULERS" => "MYPHITICBLIGHTHAULER",
+            "STORMBOYZ" => "STORMBOY",
+            "MEGANOBZ" => "MEGANOB",
+            "GITZ" => "GIT",
+            "BREAKABOYZ" => "BREAKABOY",
+            "BEASTSNAGGABOYZ" => "BEASTSNAGGABOY",
+            _ when normalized.EndsWith('S') && normalized.Length > 1 => normalized[..^1],
             _ => normalized
         };
     }
