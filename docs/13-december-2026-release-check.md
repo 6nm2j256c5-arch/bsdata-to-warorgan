@@ -60,3 +60,29 @@ Therefore this second probe does **not** yet provide evidence of the December fa
 5. Keep the PR in Draft and do not merge it into `main` while release gates remain open.
 
 This note records publication and extraction evidence only. It contains no copied rules text and does not change any WarOrgan dataset values.
+
+## Follow-up live capture — MFM v1.7 observed later on 9 December
+
+A subsequent run of the same official browser probe reached **MFM v1.7**. This supersedes the earlier v1.6 observation above; the earlier section remains as a timestamped record of what the page showed during that first check.
+
+- Branch: `wahapedia-integration`
+- Commit containing the parser correction: `3bcbe92a872a836f0d67102b9260e330d4b448f4`
+- Workflow run: `48287113558` (success)
+- Artifact: `official-mfm-point-rows-48287113558`
+- Artifact ID: `16275235693`
+
+The v1.7 capture contained 279 unit-tier rows and 45 detachment cards. The first parser attempt had missed rows marked with a downward delta arrow; the browser extractor was corrected to read both positive and negative displayed deltas. A fresh run then parsed every visible unit row:
+
+| Faction | v1.7 unit-tier rows | Parsed | Unparsed | Detachment cards |
+|---|---:|---:|---:|---:|
+| Adeptus Custodes | 68 | 68 | 0 | 13 |
+| Chaos Knights | 35 | 35 | 0 | 8 |
+| Death Guard | 63 | 63 | 0 | 9 |
+| Orks | 113 | 113 | 0 | 15 |
+| **Total** | **279** | **279** | **0** | **45** |
+
+A structured comparison with the prior v1.6 artifact detects changed point tiers across all four factions. It also detects additions/removals of tier definitions where the new MFM changed copy-count bands. The 45 detachment cards retain the same names, DP costs and Force Disposition labels as the v1.6 capture.
+
+**Important:** this is a complete *DOM parse*, not yet proof that every row maps correctly to the selected BSData catalogues. No points have been applied. The C# applier now requires the capture's row count, parsed count and unparsed-row list to prove completeness; partial captures are rejected before any in-memory point mutation.
+
+A new CI workflow step is being added to reconcile all four v1.7 faction reports against their live BSData catalogues and fail on ambiguous unit matches or mismatched tier counts. Until that four-faction reconciliation succeeds and the results are reviewed, v1.7 remains a read-only candidate snapshot. The user has not authorized applying the December update or generating a release ZIP.
