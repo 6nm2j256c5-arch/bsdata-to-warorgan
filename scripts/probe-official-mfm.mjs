@@ -182,6 +182,33 @@ try {
           ancestors
         };
       });
+      const detachmentSectionIndex = text.toUpperCase().indexOf("DETACHMENTS");
+      const detachmentSectionText = detachmentSectionIndex >= 0 ? text.slice(detachmentSectionIndex) : "";
+      const detachmentPointMatches = [...detachmentSectionText.matchAll(/([A-Z][A-Z0-9’' -]{2,}?)\s+(\d+)\s*DP\b/g)];
+      const detachmentCandidates = detachmentPointMatches.map(match => ({
+        Name: match[1].replace(/\s+/g, " ").trim(),
+        DetachmentPoints: Number(match[2]),
+        PageNumber: 1,
+        RawMatch: match[0].trim()
+      }));
+      const detachmentCardSamples = [...document.querySelectorAll("div.flex.flex-col.space-y-1.m-1")]
+        .filter(el => /\b\d+\s*DP\b/i.test(el.innerText || ""))
+        .slice(0, 60)
+        .map(el => {
+          const lines = (el.innerText || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+          const dpMatch = (el.innerText || "").match(/\b(\d+)\s*DP\b/i);
+          return {
+            name: lines.find(x => x !== "▲" && !/^YOUR\b/i.test(x)) || "",
+            detachmentPoints: dpMatch ? Number(dpMatch[1]) : null,
+            dispositionLabels: lines.filter(x => /^(Priority Assets|Disruption|Recon|Reconnaissance)$/i.test(x))
+          };
+        });
+      const dpTextSamples = [...document.querySelectorAll("li,div,section,article")]
+        .filter(visible)
+        .filter(el => /\b\d+\s*DP\b/i.test(el.innerText || ""))
+        .filter(el => ![...el.children].some(child => /\b\d+\s*DP\b/i.test(child.innerText || "")))
+        .slice(0, 40)
+        .map(el => (el.innerText || "").trim().slice(0, 160));
       const clickableSamples = [...document.querySelectorAll('button,a,[role="button"],[tabindex="0"]')]
         .filter(visible).slice(0, 60).map(el => ({
           tag: el.tagName.toLowerCase(),
@@ -218,6 +245,9 @@ try {
         pointRowCount: pointRows.length,
         parsedUnitTierCount: unitTiers.length,
         unparsedPointRows,
+        detachmentCandidates,
+        detachmentCardSamples,
+        dpTextSamples,
         unitTiers,
         pointRowSamples,
         clickableSamples,
@@ -240,6 +270,9 @@ try {
       Faction: faction,
       ExtractedUtc: new Date().toISOString(),
       UnitTiers: result.unitTiers,
+      Detachments: result.detachmentCandidates,
+      DetachmentCardSamples: result.detachmentCardSamples,
+      DpTextSamples: result.dpTextSamples,
       PointRowCount: result.pointRowCount,
       ParsedUnitTierCount: result.parsedUnitTierCount,
       UnparsedPointRows: result.unparsedPointRows,
