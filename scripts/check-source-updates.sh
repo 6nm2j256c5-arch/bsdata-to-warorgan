@@ -37,7 +37,10 @@ if [[ -f "$STATE_FILE" ]]; then
       echo
       echo "This is a discovery signal only. No game data was downloaded, imported, or activated."
       echo "Review the source, run the full validation/diff process, and approve a dataset build separately."
-    } > "$GITHUB_STEP_SUMMARY"
+    } | tee /tmp/source-update-report.txt
+    if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+      cat /tmp/source-update-report.txt >> "$GITHUB_STEP_SUMMARY"
+    fi
     if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
       echo "changed=true" >> "$GITHUB_OUTPUT"
     fi
