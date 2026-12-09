@@ -90,7 +90,11 @@ def main():
     }.items():
         actual=set(data[filename][0].keys()) if data[filename] else set()
         missing_cols=sorted(required-actual)
-        print(f"CONTRACT {filename}: {'PASS' if not missing_cols else 'MISSING '+','.join(missing_cols)}")
+        status = "PASS" if not missing_cols else (
+            "PASS (optional table is empty in this export)" if filename == "Detachments_chapter_dp.csv" and not actual
+            else "MISSING " + ",".join(missing_cols)
+        )
+        print(f"CONTRACT {filename}: {status}")
     if not data["Last_update.csv"]:
         raise RuntimeError("Last_update.csv has no records")
     print("Last_update.csv data-row-present=yes (timestamp value intentionally not printed)")

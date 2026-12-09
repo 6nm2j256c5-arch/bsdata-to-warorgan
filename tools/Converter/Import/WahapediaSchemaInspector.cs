@@ -40,8 +40,13 @@ public static class WahapediaSchemaInspector
             if (!File.Exists(path))
                 throw new FileNotFoundException($"Required Wahapedia table is missing: {fileName}", path);
 
-            var rows = WahapediaStratagemImporter.ParsePipeCsv(File.ReadAllText(path));
-            if (rows.Count == 0)
+            var content = File.ReadAllText(path);
+            var rows = string.IsNullOrWhiteSpace(content) &&
+                       fileName.Equals("Detachments_chapter_dp.csv", StringComparison.OrdinalIgnoreCase)
+                ? []
+                : WahapediaStratagemImporter.ParsePipeCsv(content);
+            if (rows.Count == 0 &&
+                !fileName.Equals("Detachments_chapter_dp.csv", StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException($"Wahapedia table has no header: {fileName}");
 
             parsed[fileName] = rows;

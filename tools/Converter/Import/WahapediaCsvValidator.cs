@@ -46,6 +46,13 @@ public static class WahapediaCsvValidator
                 continue;
             }
 
+            if (fileName.Equals("Detachments_chapter_dp.csv", StringComparison.OrdinalIgnoreCase) &&
+                string.IsNullOrWhiteSpace(content))
+            {
+                reports.Add(new(fileName, 0, 0, bytes.Length, [], []));
+                continue;
+            }
+
             try
             {
                 var records = ParseRecords(content);

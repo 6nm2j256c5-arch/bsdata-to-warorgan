@@ -49,6 +49,22 @@ public class WahapediaCsvValidatorTests
     }
 
     [Fact]
+    public void Accepts_an_empty_optional_chapter_dp_export_table()
+    {
+        using var cache = new TemporaryDirectory();
+        WriteCompleteCache(cache.Path, "id|name|\\n1|Unit|\\n");
+        File.WriteAllText(Path.Combine(cache.Path, "Detachments_chapter_dp.csv"), "", new UTF8Encoding(false));
+
+        var report = WahapediaCsvValidator.ValidateDirectory(cache.Path);
+
+        Assert.True(report.IsValid, string.Join("; ", report.Files.SelectMany(f => f.Errors)));
+        var chapterDp = Assert.Single(report.Files, f => f.FileName == "Detachments_chapter_dp.csv");
+        Assert.Equal(0, chapterDp.RowCount);
+        Assert.Equal(0, chapterDp.ColumnCount);
+        Assert.Empty(chapterDp.Errors);
+    }
+
+    [Fact]
     public void Reports_missing_files_and_inconsistent_field_counts()
     {
         using var cache = new TemporaryDirectory();
