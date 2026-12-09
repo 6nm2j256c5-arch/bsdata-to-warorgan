@@ -1,5 +1,4 @@
 using System.Text;
-using System.Text.Json;
 
 namespace WarOrganConverter.Import;
 
@@ -39,7 +38,7 @@ public static class WahapediaCsvValidator
             string content;
             try
             {
-                content = new UTF8Encoding(false, true).GetString(bytes);
+                content = new UTF8Encoding(false, true).GetString(bytes).TrimStart('\uFEFF');
             }
             catch (DecoderFallbackException)
             {
