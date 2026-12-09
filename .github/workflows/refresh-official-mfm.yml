@@ -57,10 +57,11 @@ jobs:
           pnpm scrape --no-legends --faction orks --out ../mfm-data
 
       - name: Validate MFM version and four faction snapshots
+        working-directory: mfm-scraper
         run: |
           set -euo pipefail
-          cd mfm-scraper
-          node ../tools/validate_mfm_snapshot.mjs
+          cp ../tools/validate_mfm_snapshot.mjs ./validate_mfm_snapshot.mjs
+          node ./validate_mfm_snapshot.mjs ../mfm-data
 
       - name: Upload source snapshots for review
         if: always()
