@@ -100,8 +100,7 @@ public static class WahapediaDetachmentImporter
             foreach (var enhancementRow in enhancements)
             {
                 var enhancementName = WebUtility.HtmlDecode(Value(enhancementRow, "name")).Trim();
-                if (enhancementName.Length == 0 || target.Enhancements.Any(existing =>
-                    Normalize(existing.Name) == Normalize(enhancementName))) continue;
+                if (enhancementName.Length == 0) continue;
                 if (!int.TryParse(Value(enhancementRow, "cost"), out var enhancementCost) || enhancementCost < 0)
                 {
                     warnings.Add($"Wahapedia: enhancement '{enhancementName}' has invalid cost '{Value(enhancementRow, "cost")}'; using 0.");
@@ -110,13 +109,17 @@ public static class WahapediaDetachmentImporter
                 var isUpgrade = Value(enhancementRow, "upgrade").Equals("true", StringComparison.OrdinalIgnoreCase);
                 if (Value(enhancementRow, "support_leader").Length > 0)
                     warnings.Add($"Wahapedia: enhancement '{enhancementName}' has support_leader metadata not represented in the current WarOrgan enhancement model.");
-                target.Enhancements.Add(new Enhancement
+                var enhancement = target.Enhancements.FirstOrDefault(existing =>
+                    Normalize(existing.Name) == Normalize(enhancementName));
+                if (enhancement is null)
                 {
-                    Name = enhancementName,
-                    Description = PlainText(Value(enhancementRow, "description")),
-                    Cost = enhancementCost,
-                    Features = isUpgrade ? EnhancementFeature.Upgrade : EnhancementFeature.None
-                });
+                    enhancement = new Enhancement { Name = enhancementName };
+                    target.Enhancements.Add(enhancement);
+                }
+                // Refresh existing entries too: a new Wahapedia export may change an enhancement's cost or text.
+                enhancement.Description = PlainText(Value(enhancementRow, "description"));
+                enhancement.Cost = enhancementCost;
+                enhancement.Features = isUpgrade ? EnhancementFeature.Upgrade : EnhancementFeature.None;
             }
 
             if (Value(row, "type").Length > 0 || Value(row, "legend").Length > 0)
