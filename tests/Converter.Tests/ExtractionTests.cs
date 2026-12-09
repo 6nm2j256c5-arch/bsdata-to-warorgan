@@ -173,7 +173,7 @@ public class LinkedProfileTests
                 "profiles": [
                   { "id": "unit-line", "name": "Test Walker", "typeName": "Unit",
                     "characteristics": [ { "name": "M", "$text": "8\"" }, { "name": "T", "$text": "10" },
-                      { "name": "Sv", "$text": "3+" }, { "name": "W", "$text": "12" } ] }
+                      { "name": "SV", "$text": "3+" }, { "name": "W", "$text": "12" } ] }
                 ],
                 "infoLinks": [ { "id": "invul-link", "name": "Invulnerable Save (5+)", "type": "profile", "targetId": "invul-profile" } ]
               }
