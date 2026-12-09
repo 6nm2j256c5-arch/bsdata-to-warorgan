@@ -1,7 +1,18 @@
 # Stratagems
 
+## Current source priority (updated 2026-12-09)
+
+1. **Warhammer Community is authoritative**: use the current Rules, Updates and Points download, the matching faction pack, official datasheets, FAQs and the current Munitorum Field Manual.
+2. **Wahapedia is secondary only**: use it only when its page explicitly matches the same edition and rules version. A 10th-edition page must not be used to fill gaps in an 11th-edition dataset.
+3. If the sources conflict, keep the Warhammer Community version and record the discrepancy; do not silently blend editions.
+
+The currently indexed Wahapedia Death Guard page identifies itself as 10th edition, so it is not a valid source for the 11th-edition Death Guard stratagems. The official Death Guard Faction Pack v1.0 is the current rules reference for the additional Contagion Engines, Flyblown Host and Paragons of Putrescence detachments.
+
+**Implementation status:** the converter does not yet import stratagems. The MFM option that adds a detachment label only decorates stratagems already present; it does not create missing entries. A successful CI run is not evidence that the WarOrgan stratagem screen is complete.
+
+
 **Status: source and acquisition method chosen (D12, D13), nothing built yet.** The first-target BSData catalogue set has no stratagem entries (only prose in abilities that mentions
-them). The user pointed to **Wahapedia (current edition)** as the source:
+them). Earlier project notes selected **Wahapedia** as a source:
 
 - Core stratagems: the site's core-rules page (core stratagems section) (they apply to every army and detachment).
 - Detachment stratagems: on each faction page, each faction page of the site, in each detachment's section;
