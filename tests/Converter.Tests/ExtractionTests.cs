@@ -204,3 +204,43 @@ public class LinkedProfileTests
         Assert.Contains(unit.CoreAbilities, a => a == "Feel No Pain 5+");
     }
 }
+
+
+/// <summary>Transport capacity profiles must survive conversion into the datasheet info sections.</summary>
+public class TransportProfileTests
+{
+    [Fact]
+    public void Transport_capacity_and_restrictions_are_preserved_in_infos()
+    {
+        const string catalogue = """
+        {
+          "catalogue": {
+            "id": "cat-transport",
+            "name": "Test - Transport",
+            "sharedSelectionEntries": [
+              {
+                "id": "rhino",
+                "name": "Test Rhino",
+                "type": "model",
+                "profiles": [
+                  { "id": "rhino-unit", "name": "Test Rhino", "typeName": "Unit",
+                    "characteristics": [ { "name": "M", "$text": "12\"" }, { "name": "T", "$text": "9" },
+                      { "name": "SV", "$text": "3+" }, { "name": "W", "$text": "10" },
+                      { "name": "LD", "$text": "6+" }, { "name": "OC", "$text": "2" } ] },
+                  { "id": "rhino-transport", "name": "Test Rhino", "typeName": "Transport",
+                    "characteristics": [ { "name": "Capacity", "$text": "This model has a transport capacity of 12 Infantry models. It cannot transport Terminator models." } ] }
+                ]
+              }
+            ],
+            "entryLinks": [ { "id": "rhino-link", "name": "Test Rhino", "type": "selectionEntry", "targetId": "rhino" } ]
+          }
+        }
+        """;
+        var db = Fixtures.Db(("Transport.json", catalogue));
+        var resolved = new RosterResolver(db).Resolve("Transport.json").Single();
+        var unit = new UnitExtractor(db).Extract(resolved, new HashSet<string>(), []);
+        Assert.Contains(unit.Infos, info => info.Title == "Test Rhino" &&
+            info.Text.Contains("transport capacity of 12 Infantry models", StringComparison.Ordinal) &&
+            info.Text.Contains("cannot transport Terminator models", StringComparison.Ordinal));
+    }
+}
