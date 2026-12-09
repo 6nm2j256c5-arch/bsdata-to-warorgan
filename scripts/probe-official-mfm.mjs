@@ -59,26 +59,28 @@ try {
   }, null, 2));
 
   for (const faction of factions) {
-    const link = page.getByRole("link", { name: faction, exact: true }).first();
-    const linkCount = await page.getByRole("link", { name: faction, exact: true }).count();
-    let clicked = false;
-    let clickError = null;
-    if (linkCount > 0) {
-      try {
-        await link.click({ timeout: 5000 });
-        clicked = true;
-        await page.waitForTimeout(1800);
-      } catch (error) {
-        clickError = error instanceof Error ? error.message : String(error);
-      }
+    const factionUrl = initial.factionLinks.find(x => x.name === faction)?.href;
+    if (!factionUrl) {
+      console.log(JSON.stringify({ faction, available: false, reason: "No faction link found in official navigation" }));
+      continue;
     }
+
+    const factionResponse = await page.goto(factionUrl, {
+      waitUntil: "domcontentloaded",
+      timeout: 45000
+    });
+    await page.waitForTimeout(5000);
 
     const result = await page.evaluate((name) => {
       const text = document.body?.innerText ?? "";
       const rows = [...document.querySelectorAll("tr,[role=row]")];
+      const tables = [...document.querySelectorAll("table")];
+      const mainText = document.querySelector("main")?.innerText ?? "";
       return {
         factionVisible: text.toLocaleLowerCase().includes(name.toLocaleLowerCase()),
         textLength: text.length,
+        mainTextLength: mainText.length,
+        tableCount: tables.length,
         tableRowCount: rows.length,
         pointLikeValues: (text.match(/\\b\\d{1,4}\\s*(?:pts|points)\\b/gi) ?? []).length,
         headings: [...document.querySelectorAll("h1,h2,h3")].map(x => x.innerText.trim()).filter(Boolean).slice(0, 25),
@@ -86,9 +88,7 @@ try {
       };
     }, faction);
 
-    console.log(JSON.stringify({ faction, linkCount, clicked, clickError, ...result }));
-    await page.goto(baseUrl, { waitUntil: "domcontentloaded", timeout: 45000 });
-    await page.waitForTimeout(1800);
+    console.log(JSON.stringify({ faction, factionHttpStatus: factionResponse?.status() ?? null, ...result }));
   }
 } finally {
   await browser.close();
