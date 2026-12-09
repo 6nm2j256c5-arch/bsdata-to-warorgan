@@ -327,4 +327,35 @@ public class MfmOverrideApplierTests
         }
     }
 
+    [Fact]
+    public void Current_death_guard_override_imports_all_nine_public_faction_pack_stratagems()
+    {
+        var overridePath = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "../../../../..",
+            "tools", "Converter", "Overrides", "MFM-2026-12-09-v1.7.json"));
+        Assert.True(File.Exists(overridePath), $"Expected official-source override at {overridePath}");
+
+        var roster = new FactionRoster
+        {
+            Name = "Death Guard",
+            Detachments =
+            [
+                new Detachment { Name = "Contagion Engines" },
+                new Detachment { Name = "Flyblown Host" },
+                new Detachment { Name = "Paragons of Putrescence" }
+            ]
+        };
+        var report = new BuildReport();
+
+        MfmOverrideApplier.Apply([roster], overridePath, report);
+
+        Assert.Equal(9, roster.Detachments.Sum(d => d.Stratagems.Count));
+        Assert.All(roster.Detachments, d => Assert.Equal(3, d.Stratagems.Count));
+        Assert.All(roster.Detachments.SelectMany(d => d.Stratagems), s => Assert.Equal(1, s.CPCost));
+        Assert.Contains(roster.Detachments.Single(d => d.Name == "Paragons of Putrescence").Stratagems,
+            s => s.Name == "Agravus Spasms");
+        Assert.DoesNotContain(report.Warnings,
+            w => w.Contains("no stratagems were imported", StringComparison.OrdinalIgnoreCase));
+    }
+
 }
