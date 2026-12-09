@@ -322,6 +322,7 @@ public sealed class MfmDetachmentPointCandidate
 {
     public string Name { get; set; } = "";
     public int DetachmentPoints { get; set; }
+    public List<string> ForceDispositions { get; set; } = [];
     public int PageNumber { get; set; }
     public string RawMatch { get; set; } = "";
 }
