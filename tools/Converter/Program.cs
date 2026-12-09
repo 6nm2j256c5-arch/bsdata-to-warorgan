@@ -272,7 +272,7 @@ if (command == "official")
             }
         }
         var appliedTiers = MfmPointsApplier.ApplyDirectory(candidateDirectory, applyRosters, applyWarnings);
-        Console.WriteLine($"In-memory MFM apply check passed for {applyRosters.Count} factions: {appliedTiers} point tiers mapped. No dataset file was written.");
+        Console.WriteLine($"In-memory MFM apply check passed for {applyRosters.Count} factions: {appliedTiers} official MFM entries mapped. No dataset file was written.");
         foreach (var warning in applyWarnings) Console.WriteLine("Warning: " + warning);
         return 0;
     }
@@ -334,7 +334,7 @@ if (command == "official")
             var candidateDirectory = Path.GetDirectoryName(Path.GetFullPath(input))!;
             var applyWarnings = new List<string>();
             var applied = MfmPointsApplier.ApplyDirectory(candidateDirectory, [selectedRoster], applyWarnings);
-            Console.WriteLine($"In-memory MFM apply check passed: {applied} point tiers mapped; no dataset file was written.");
+            Console.WriteLine($"In-memory MFM apply check passed: {applied} official MFM entries mapped; no dataset file was written.");
             foreach (var warning in applyWarnings) Console.WriteLine("Warning: " + warning);
         }
         Console.WriteLine($"Reconciled {reconciliation.Rows.Count} MFM unit tiers against {matches.Count} BSData units.");
