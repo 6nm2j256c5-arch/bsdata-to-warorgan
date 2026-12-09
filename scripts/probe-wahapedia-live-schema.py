@@ -21,10 +21,26 @@ def get(url):
     with urllib.request.urlopen(req, timeout=30) as response:
         return response.read()
 
-def csv_rows(data):
+def csv_rows(data, filename):
     text = data.decode("utf-8-sig")
-    rows = list(csv.DictReader(io.StringIO(text), delimiter="|"))
-    return rows, list(rows[0].keys()) if rows else []
+    parsed = list(csv.reader(io.StringIO(text, newline=""), delimiter="|", strict=True))
+    if not parsed:
+        return [], []
+    headers = parsed[0]
+    if len(headers) > 1 and headers[-1] == "":
+        headers = headers[:-1]
+    rows = []
+    for record_number, row in enumerate(parsed[1:], start=2):
+        if row and row[-1] == "" and len(row) == len(headers) + 1:
+            row = row[:-1]
+        if not row or all(not value.strip() for value in row):
+            continue
+        if len(row) != len(headers):
+            raise RuntimeError(
+                f"{filename}: parsed record {record_number} has {len(row)} fields; expected {len(headers)}"
+            )
+        rows.append(dict(zip(headers, row)))
+    return rows, headers
 
 def main():
     rp = urllib.robotparser.RobotFileParser()
@@ -64,7 +80,7 @@ def main():
             raise RuntimeError("robots.txt disallows " + url)
         time.sleep(2)
         raw = get(url)
-        rows, headers = csv_rows(raw)
+        rows, headers = csv_rows(raw, filename)
         data[filename] = rows
         print(f"{filename}: rows={len(rows)} columns={len(headers)} headers=" + "|".join(headers))
 
