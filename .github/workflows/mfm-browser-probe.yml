@@ -88,5 +88,31 @@ jobs:
               assert not any(detachment_bad.values()), (name, detachment_statuses)
               print(f"{name}: detachment statuses={detachment_statuses}")
           PY
-      - name: Hold release for explicit user approval
-        run: echo "Validation only. No WarOrgan dataset ZIP is built or published; release requires explicit user approval."
+      - name: Build and validate December 2026 WarOrgan dataset
+        run: |
+          mkdir -p warorgan-output
+          dotnet run --project tools/Converter -- convert \
+            --bsdata bsdata \
+            --output warorgan-output \
+            --dataset-id WH40K-11E \
+            --dataset-version 1.7.0.0 \
+            --faction "Chaos - Death Guard" \
+            --faction "Imperium - Adeptus Custodes" \
+            --faction "Xenos - Orks" \
+            --faction "Chaos - Chaos Knights" \
+            --wahapedia-csv wahapedia-cache \
+            --mfm-points mfm-captures \
+            --apply-mfm-points
+          test -s warorgan-output/WH40K-11E.zip
+          unzip -t warorgan-output/WH40K-11E.zip
+          sha256sum warorgan-output/WH40K-11E.zip | tee warorgan-output/WH40K-11E.zip.sha256
+      - name: Upload temporary December dataset ZIP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WH40K-11E-dataset-v1.7-${{ github.run_id }}
+          path: |
+            warorgan-output/WH40K-11E.zip
+            warorgan-output/WH40K-11E.zip.sha256
+          if-no-files-found: error
+          retention-days: 1
