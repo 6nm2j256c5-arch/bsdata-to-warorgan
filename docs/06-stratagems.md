@@ -8,7 +8,7 @@
 
 The currently indexed Wahapedia Death Guard page identifies itself as 10th edition, so it is not a valid source for the 11th-edition Death Guard stratagems. The official Death Guard Faction Pack v1.0 is the current rules reference for the additional Contagion Engines, Flyblown Host and Paragons of Putrescence detachments.
 
-**Implementation status:** the converter does not yet import stratagems. The MFM option that adds a detachment label only decorates stratagems already present; it does not create missing entries. A successful CI run is not evidence that the WarOrgan stratagem screen is complete.
+**Implementation status:** structured stratagem entries can now be added or replaced through the local versioned override JSON, and the detachment label is applied to those entries. Automatic extraction from official PDFs or BSData is not implemented yet; no real Death Guard stratagem set has been populated from the official pack in this branch. A successful CI run is not evidence that the WarOrgan stratagem screen is complete.
 
 
 **Status: source and acquisition method chosen (D12, D13), nothing built yet.** The first-target BSData catalogue set has no stratagem entries (only prose in abilities that mentions
@@ -86,7 +86,9 @@ later run (no network access needed after the first successful download). Specif
 - [x] Decided (D13): built-in downloader with a persistent file-system cache.
 - [ ] Obtain real HTML for the core-rules page and the Faction AE page (one real example of each) and write the parser against it;
       replace every *(summary)* row above with verified facts.
-- [ ] Define the stratagem schema in the converter (plain C# records mapping to the model) and a phase-normalisation table.
+- [x] Define the structured stratagem schema in the converter and support local JSON import into detachment stratagem lists.
+- [ ] Add official-source PDF ingestion or a verified local data-entry workflow for the complete current Death Guard stratagem set.
+- [ ] Define and test a phase-normalisation table against the current 11th-edition official rules.
 - [ ] Name matching: Wahapedia detachment name -> BSData detachment name, with a report for mismatches; check faction page
       names against `FactionInfo.Name`.
 - [ ] Verify the 10 core stratagems and their costs (the summary reported "Rule 23 2CP", all others 1CP).
