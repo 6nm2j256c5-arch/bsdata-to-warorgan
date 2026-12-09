@@ -60,9 +60,25 @@ if (command == "update")
             }
             catch (Exception ex) when (ex is HttpRequestException or IOException or
                                        UnauthorizedAccessException or InvalidDataException or
-                                       InvalidOperationException or System.Text.Json.JsonException)
+                                       InvalidOperationException or System.Text.Json.JsonException or TaskCanceledException)
             {
-                Console.Error.WriteLine($"  Remote discovery FAILED: {ex.Message}");
+                Console.Error.WriteLine($"  Wahapedia remote discovery FAILED: {ex.Message}");
+                return 1;
+            }
+
+            Console.WriteLine("Warhammer Community MFM publication listing");
+            try
+            {
+                var publishedDate = await OfficialMfmPublicationChecker.CheckPublishedDateAsync();
+                Console.WriteLine($"  Official downloads page MFM update date: {publishedDate:yyyy-MM-dd}");
+                Console.WriteLine("  This is listing metadata only, not proof that faction point rows were downloaded or imported.");
+                Console.WriteLine("  Read-only discovery; no files were downloaded or changed.");
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or
+                                       UnauthorizedAccessException or InvalidDataException or
+                                       InvalidOperationException or TaskCanceledException)
+            {
+                Console.Error.WriteLine($"  Warhammer Community remote discovery FAILED: {ex.Message}");
                 return 1;
             }
         }
