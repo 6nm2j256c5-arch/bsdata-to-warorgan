@@ -136,6 +136,25 @@ are now implemented as separate CLI stages. The MFM parser output remains review
 yet update WarOrgan points, and faction-pack rule extraction is not implemented.
 
 
+## Live online MFM retrieval (initial four-faction adapter)
+
+The official online manual exposes faction pages at `https://mfm.warhammer-community.com/en/{slug}`.
+The converter now has an initial adapter for the four factions in the supplied review set:
+
+```bash
+warorgan-converter official live-download --faction "Death Guard" --faction "Chaos Knights" --faction "Adeptus Custodes" --faction "Orks"
+```
+
+The adapter:
+- requests each faction page over HTTPS from the exact official MFM host;
+- rejects redirects to other hosts;
+- saves the raw HTML, a line-preserving text report, the detected MFM version and a SHA-256 digest in the local official cache;
+- does not modify BSData or WarOrgan point values.
+
+Use `--refresh` to fetch again rather than reuse a cached HTML/report pair. The text report can be passed to the existing `official mfm-extract` and `official mfm-reconcile` commands.
+
+This is an initial retrieval adapter, not yet a complete update synchronizer. Its first live fetch must be checked against the actual official pages in the user's environment; page rendering or markup changes may require parser adjustments. Version detection records what the page displays; it does not independently prove the publication is newer than the downloads portal. The current supported faction slug list is deliberately limited to the four initial review factions.
+
 ## Page-aware PDF text extraction
 
 The converter includes PdfPig (Apache-2.0) for local PDF text extraction. It preserves page numbers
