@@ -115,6 +115,8 @@ public static class DatasetBuilder
                         .Where(a => a.TargetStatId == "Keywords").SelectMany(a => AbilityDefinitions.SplitKeywords(a.Value))),
                 rules, unmatched),
         };
+        if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
+            MfmOverrideApplier.ApplyCoreStratagems(definition, settings.MfmOverridesPath, report);
         var present = rosters.SelectMany(r => r.Units).SelectMany(u => u.Keywords).ToHashSet(StringComparer.Ordinal);
         definition.CategoryKeywords = CategoryOrder.Where(present.Contains).Select(k => new CategoryKeyword(k)).ToList();
         foreach (var t in unmatched.Distinct()) report.Warnings.Add($"no rule text found for ability or keyword '{t}'");
