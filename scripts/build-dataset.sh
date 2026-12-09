@@ -47,11 +47,10 @@ dotnet run --project "$ROOT/tools/Converter" -- convert \
   --bsdata "$BSDATA_DIR" \
   --output "$OUTPUT_DIR" \
   --dataset-id "$DATASET_ID" \
-  --faction "Imperium - Adeptus Custodes" \
-  --faction "Orks" \
-  --faction "Chaos - Death Guard" \
-  --faction "Chaos - Chaos Knights" \
   --wahapedia-csv "$CACHE_DIR"
+
+# No --faction filters: DatasetBuilder discovers and converts every supported catalogue
+# in the BSData checkout (excluding only explicitly unsupported separate-game catalogues).
 
 echo
 echo "Dataset ZIP files:"
