@@ -1,0 +1,107 @@
+{
+  "Source": "Games Workshop Munitorum Field Manual v1.7",
+  "Updated": "2026-12-09",
+  "Factions": [
+    {
+      "Name": "Death Guard",
+      "UnitPoints": [
+        {
+          "Unit": "Daemon Prince of Nurgle",
+          "Points": [{ "ModelCount": 1, "Cost": 170 }]
+        },
+        {
+          "Unit": "Typhus",
+          "Points": [{ "ModelCount": 1, "Cost": 105 }]
+        },
+        {
+          "Unit": "Malignant Plaguecaster",
+          "Points": [
+            { "UnitCount": 2, "ModelCount": 1, "Cost": 75 },
+            { "UnitCount": 3, "ModelCount": 1, "Cost": 85 }
+          ]
+        },
+        {
+          "Unit": "Plague Marines",
+          "Points": [
+            { "ModelCount": 6, "Cost": 100 },
+            { "ModelCount": 9, "Cost": 125 },
+            { "ModelCount": 10, "Cost": 190 }
+          ]
+        },
+        {
+          "Unit": "Poxwalkers",
+          "Points": [
+            { "ModelCount": 19, "Cost": 65 },
+            { "ModelCount": 20, "Cost": 140 }
+          ]
+        },
+        {
+          "Unit": "Blightlord Terminators",
+          "Points": [
+            { "UnitCount": 2, "ModelCount": 4, "Cost": 115 },
+            { "UnitCount": 2, "ModelCount": 9, "Cost": 185 },
+            { "UnitCount": 2, "ModelCount": 10, "Cost": 390 },
+            { "UnitCount": 3, "ModelCount": 4, "Cost": 145 },
+            { "UnitCount": 3, "ModelCount": 9, "Cost": 215 },
+            { "UnitCount": 3, "ModelCount": 10, "Cost": 420 }
+          ]
+        },
+        {
+          "Unit": "Myphitic Blight-hauler",
+          "Points": [
+            { "UnitCount": 2, "ModelCount": 1, "Cost": 105 },
+            { "UnitCount": 2, "ModelCount": 2, "Cost": 190 },
+            { "UnitCount": 3, "ModelCount": 1, "Cost": 115 },
+            { "UnitCount": 3, "ModelCount": 2, "Cost": 200 }
+          ]
+        },
+        {
+          "Unit": "Chaos Rhino",
+          "Points": [
+            { "UnitCount": 3, "ModelCount": 1, "Cost": 85 },
+            { "UnitCount": 4, "ModelCount": 1, "Cost": 95 }
+          ]
+        },
+        {
+          "Unit": "Mortarion",
+          "Points": [{ "ModelCount": 1, "Cost": 390 }]
+        }
+      ],
+      "Enhancements": [
+        { "Detachment": "Champions of Contagion", "Name": "Cornucophagus", "Cost": 20 },
+        { "Detachment": "Paragons of Putrescence", "Name": "Rejuvenating Swarm", "Cost": 30 },
+        { "Detachment": "Paragons of Putrescence", "Name": "Host of the Hybridised Pox", "Cost": 25 }
+      ],
+      "Wargear": [
+        {
+          "Unit": "Defiler",
+          "Slot": "heavy missile launcher",
+          "Weapon": "Hades Lascannon",
+          "Key": "hades lascannon::slot:heavy missile launcher",
+          "Cost": 10
+        },
+        {
+          "Unit": "Defiler",
+          "Slot": "heavy baleflamer",
+          "Weapon": "Hades Lascannon",
+          "Key": "hades lascannon::slot:heavy baleflamer",
+          "Cost": 10
+        },
+        {
+          "Unit": "Defiler",
+          "Slot": "heavy missile launcher",
+          "Weapon": "Heavy Reaper Autocannon",
+          "Key": "heavy reaper autocannon::slot:heavy missile launcher",
+          "Cost": 15
+        },
+        {
+          "Unit": "Defiler",
+          "Slot": "heavy baleflamer",
+          "Weapon": "Heavy Reaper Autocannon",
+          "Key": "heavy reaper autocannon::slot:heavy baleflamer",
+          "Cost": 15
+        }
+      ]
+    }
+  ]
+}
