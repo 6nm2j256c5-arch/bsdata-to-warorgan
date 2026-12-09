@@ -176,7 +176,11 @@ public class LinkedProfileTests
                     "characteristics": [ { "name": "M", "$text": "8\"" }, { "name": "T", "$text": "10" },
                       { "name": "SV", "$text": "3+" }, { "name": "W", "$text": "12" } ] }
                 ],
-                "infoLinks": [ { "id": "invul-link", "name": "Invulnerable Save (5+)", "type": "profile", "targetId": "invul-profile" } ]
+                "infoLinks": [
+                  { "id": "invul-link", "name": "Invulnerable Save (5+)", "type": "profile", "targetId": "invul-profile" },
+                  { "id": "fnp-link", "name": "Feel No Pain", "type": "rule", "targetId": "r-fnp",
+                    "modifiers": [ { "field": "name", "type": "append", "value": "5+" } ] }
+                ]
               }
             ],
             "sharedProfiles": [
@@ -195,5 +199,7 @@ public class LinkedProfileTests
         Assert.Contains(unit.StatLines.Single().Stats, c => c.Id == "W" && c.Value == "12");
         Assert.Contains(unit.StatLines.Single().Stats, c => c.Id == "Sv" && c.Value == "3+");
         Assert.Contains(unit.StatLines.Single().Stats, c => c.Id == "InSv" && c.Value == "5+");
+        Assert.Contains(unit.StatLines.Single().Stats, c => c.Id == "FNP" && c.Value == "5+");
+        Assert.Contains(unit.CoreAbilities, a => a == "Feel No Pain 5+");
     }
 }
