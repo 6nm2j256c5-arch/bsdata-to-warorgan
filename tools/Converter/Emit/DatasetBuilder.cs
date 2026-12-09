@@ -111,7 +111,7 @@ public static class DatasetBuilder
             if (settings.ApplyMfmPoints && compositionWarnings.Count > 0)
                 throw new InvalidDataException(
                     $"MFM release build blocked by {compositionWarnings.Count} unresolved Wahapedia unit-composition issue(s): {string.Join(" | ", compositionWarnings)}");
-            WahapediaDetachmentImporter.ImportDirectory(settings.WahapediaCsvPath, rosters, report.Warnings);
+            WahapediaDetachmentImporter.ImportDirectory(settings.WahapediaCsvPath, rosters, report.Warnings, settings.ApplyMfmPoints);
         }
 
         if (settings.ApplyMfmPoints)
