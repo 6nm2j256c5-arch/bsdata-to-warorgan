@@ -12,6 +12,10 @@ namespace WarOrganConverter.Import;
 /// </summary>
 public static class WahapediaStratagemImporter
 {
+    // Stable, readable accents assigned by detachment name order within each faction roster.
+    private static readonly string[] DetachmentColors =
+        ["#2878B5", "#C45A35", "#39845A", "#8056A8", "#B58A22", "#267F83", "#A34E75", "#667085"];
+    private const string CoreStratagemColor = "#667085";
     private static readonly string[] OutOfScopePrefixes =
         ["Boarding Actions", "Combat Patrol", "Crusade", "Legends", "Unaligned Forces", "Unbound Adversaries"];
 
@@ -66,7 +70,7 @@ public static class WahapediaStratagemImporter
             var name = Value(row, "name");
             var factionId = Value(row, "faction_id");
             var factionName = factionId.Length == 0 ? "Core" : factionIds[factionId];
-            var stratagem = BuildStratagem(row);
+            var stratagem = BuildStratagem(row, CoreStratagemColor);
 
             if (factionName == "Core")
             {
@@ -91,6 +95,13 @@ public static class WahapediaStratagemImporter
                 continue;
             }
 
+            var orderedDetachments = roster.Detachments
+                .Select(d => d.Name)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .OrderBy(n => n, StringComparer.OrdinalIgnoreCase)
+                .ToList();
+            var colorIndex = orderedDetachments.FindIndex(n => Normalize(n) == Normalize(detachmentName));
+            stratagem.DisplayColor = DetachmentColors[Math.Max(0, colorIndex) % DetachmentColors.Length];
             target.Stratagems.Add(stratagem);
             imported++;
         }
@@ -123,7 +134,7 @@ public static class WahapediaStratagemImporter
         return result;
     }
 
-    private static Stratagem BuildStratagem(IReadOnlyDictionary<string, string> row)
+    private static Stratagem BuildStratagem(IReadOnlyDictionary<string, string> row, string displayColor)
     {
         var description = Value(row, "description");
         var sections = ExtractSections(description);
@@ -133,6 +144,7 @@ public static class WahapediaStratagemImporter
         {
             Name = WebUtility.HtmlDecode(Value(row, "name")).Trim(),
             Category = Category(Value(row, "type")),
+            DisplayColor = displayColor,
             CPCost = int.TryParse(Value(row, "cp_cost"), out var cp) ? cp : 0,
             Phase = Value(row, "phase") is { Length: > 0 } phase ? phase : "Any phase",
             When = sections.TryGetValue("WHEN", out var when) ? PlainText(when) : "Unknown",
