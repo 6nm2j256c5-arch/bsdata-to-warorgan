@@ -35,7 +35,7 @@ public static class DatasetBuilder
 {
     /// <summary>Unit keywords the app groups units by; only those present in the data are emitted (the builder requires a match).</summary>
     private static readonly string[] CategoryOrder =
-        ["Epic Hero", "Character", "Battleline", "Infantry", "Mounted", "Beast", "Monster", "Vehicle", "Swarm", "Dedicated Transport", "Fortification"];
+        ["Epic Hero", "Character", "Battleline", "Infantry", "Mounted", "Beast", "Monster", "Dedicated Transport", "Vehicle", "Swarm", "Fortification"];
 
     private static readonly Dictionary<string, (string Main, string Dark)> FactionColors = new(StringComparer.OrdinalIgnoreCase)
     {
