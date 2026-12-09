@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using YamlDotNet.RepresentationModel;
 
 namespace WarOrganConverter.Load;
 
@@ -14,18 +15,80 @@ public sealed class BsdDatabase
         if (!Directory.Exists(directory))
             throw new DirectoryNotFoundException($"BSData folder not found: {directory}");
         var db = new BsdDatabase();
-        foreach (var path in Directory.GetFiles(directory, "*.json").Order(StringComparer.Ordinal))
+        var paths = Directory.EnumerateFiles(directory)
+            .Where(p => Path.GetExtension(p).Equals(".json", StringComparison.OrdinalIgnoreCase)
+                     || Path.GetExtension(p).Equals(".yaml", StringComparison.OrdinalIgnoreCase)
+                     || Path.GetExtension(p).Equals(".yml", StringComparison.OrdinalIgnoreCase))
+            .Order(StringComparer.Ordinal);
+
+        foreach (var path in paths)
         {
-            var doc = JsonNode.Parse(File.ReadAllText(path)) as JsonObject;
+            JsonObject? doc;
+            var extension = Path.GetExtension(path);
+            if (extension.Equals(".json", StringComparison.OrdinalIgnoreCase))
+            {
+                doc = JsonNode.Parse(File.ReadAllText(path)) as JsonObject;
+            }
+            else
+            {
+                using var reader = File.OpenText(path);
+                var yaml = new YamlStream();
+                yaml.Load(reader);
+                doc = yaml.Documents.Count == 0 ? null : ConvertYamlNode(yaml.Documents[0].RootNode) as JsonObject;
+            }
+
             var root = (doc?["catalogue"] ?? doc?["gameSystem"]) as JsonObject;
             if (root is null) continue;
-            var file = Path.GetFileName(path);
+
+            // Preserve the logical .json names expected by the existing resolver and tests.
+            var file = Path.GetFileNameWithoutExtension(path) + ".json";
             db.Roots[file] = root;
             db.Index(root, file);
         }
+
         if (db.Roots.Count == 0)
-            throw new InvalidOperationException($"No BSData catalogues found in {directory}");
+            throw new InvalidOperationException($"No BSData catalogues found in {directory} (supported formats: .json, .yaml, .yml)");
         return db;
+    }
+
+    private static JsonNode? ConvertYamlNode(YamlNode node)
+    {
+        if (node is YamlMappingNode mapping)
+        {
+            var result = new JsonObject();
+            foreach (var pair in mapping.Children)
+            {
+                if (pair.Key is not YamlScalarNode key || string.IsNullOrEmpty(key.Value))
+                    continue;
+                result[key.Value] = ConvertYamlNode(pair.Value);
+            }
+            return result;
+        }
+
+        if (node is YamlSequenceNode sequence)
+        {
+            var result = new JsonArray();
+            foreach (var child in sequence.Children)
+                result.Add(ConvertYamlNode(child));
+            return result;
+        }
+
+        if (node is YamlScalarNode scalar)
+        {
+            var value = scalar.Value;
+            if (value is null || value is "~" || value.Equals("null", StringComparison.OrdinalIgnoreCase))
+                return null;
+            if (bool.TryParse(value, out var boolean))
+                return JsonValue.Create(boolean);
+            // The converter's numeric readers consume BSData values through TryGetValue<double>.
+            // Store YAML numbers as doubles as well; JsonValue<long>/JsonValue<decimal> do not
+            // satisfy TryGetValue<double>, which silently turned points and constraints into zero.
+            if (double.TryParse(value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var number))
+                return JsonValue.Create(number);
+            return JsonValue.Create(value);
+        }
+
+        return null;
     }
 
     private void Index(JsonNode? n, string file)

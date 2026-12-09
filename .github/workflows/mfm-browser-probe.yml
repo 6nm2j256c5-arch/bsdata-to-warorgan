@@ -1,0 +1,118 @@
+# December release gate: capture official MFM, reconcile four factions, then build the personal ZIP only after validation.
+name: Official MFM browser probe
+
+on:
+  push:
+    branches: [wahapedia-integration]
+    paths:
+      - ".github/workflows/mfm-browser-probe.yml"
+      - "scripts/probe-official-mfm.mjs"
+      - "tools/Converter/**"
+      - "external/WarOrgan.Data"
+      - "tests/Converter.Tests/**"
+  workflow_dispatch:
+
+concurrency:
+  group: official-mfm-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser
+        run: |
+          npm init -y
+          npm install --no-save playwright robots-parser
+          npx playwright install --with-deps chromium
+      - name: Inspect rendered official MFM interface
+        run: node scripts/probe-official-mfm.mjs
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/checkout@v4
+        with:
+          repository: amis92/wh40k-11e
+          path: bsdata
+      - name: Download current Wahapedia CSV cache for detachment cross-check
+        run: dotnet run --project tools/Converter -- cache download --cache wahapedia-cache
+      - name: Reconcile all four captured factions against live BSData catalogues
+        run: |
+          mkdir -p mfm-reconciliation
+          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/death-guard.json --bsdata bsdata --faction "Chaos - Death Guard" --output mfm-reconciliation/death-guard.json --wahapedia-csv wahapedia-cache
+          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/adeptus-custodes.json --bsdata bsdata --faction "Imperium - Adeptus Custodes" --output mfm-reconciliation/adeptus-custodes.json --wahapedia-csv wahapedia-cache
+          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/orks.json --bsdata bsdata --faction "Xenos - Orks" --output mfm-reconciliation/orks.json --wahapedia-csv wahapedia-cache
+          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/chaos-knights.json --bsdata bsdata --faction "Chaos - Chaos Knights" --output mfm-reconciliation/chaos-knights.json --wahapedia-csv wahapedia-cache
+      - name: Validate one transactional in-memory MFM apply across all four factions
+        run: |
+          dotnet run --project tools/Converter -- official mfm-apply-check --mfm-points mfm-captures --bsdata bsdata --wahapedia-csv wahapedia-cache --faction "Chaos - Death Guard" --faction "Imperium - Adeptus Custodes" --faction "Xenos - Orks" --faction "Chaos - Chaos Knights"
+      - name: Validate downloaded Wahapedia tables
+        run: dotnet run --project tools/Converter -- cache validate --cache wahapedia-cache
+      - name: Enforce complete capture and unambiguous four-faction reconciliation
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          expected = {"death-guard": 63, "adeptus-custodes": 68, "orks": 113, "chaos-knights": 35}
+          for name, count in expected.items():
+              capture = json.loads(Path(f"mfm-captures/{name}.json").read_text())
+              assert capture["SourceVersion"] == "v1.7", (name, capture["SourceVersion"])
+              assert capture["PointRowCount"] == capture["ParsedUnitTierCount"] == len(capture["UnitTiers"]) == count, (
+                  name, capture["PointRowCount"], capture["ParsedUnitTierCount"], len(capture["UnitTiers"]))
+              assert not capture["UnparsedPointRows"], (name, capture["UnparsedPointRows"][:5])
+              report = json.loads(Path(f"mfm-reconciliation/{name}.json").read_text())
+              statuses = {}
+              for row in report["Rows"]:
+                  statuses[row["Status"]] = statuses.get(row["Status"], 0) + 1
+              bad = {"ambiguous": statuses.get("ambiguous", 0)}
+              assert not any(bad.values()), (name, bad)
+              unmatched = [row["MfmName"] for row in report["Rows"] if row["Status"] == "unmatched"]
+              no_tier = statuses.get("matched-no-tier", 0)
+              print(f"{name}: captured={len(capture['UnitTiers'])}; statuses={statuses}; unmatched candidates={unmatched}; no-tier diagnostics={no_tier}")
+              # The preceding transactional mfm-apply-check is authoritative for every priced BSData unit.
+              # Unmatched MFM-only loadout/Legends/ally rows are deliberately not guessed into the roster.
+              detachment_statuses = {}
+              for row in report["Detachments"]:
+                  detachment_statuses[row["Status"]] = detachment_statuses.get(row["Status"], 0) + 1
+              detachment_bad = {key: detachment_statuses.get(key, 0) for key in ("ambiguous", "unmatched", "matched-different")}
+              assert not any(detachment_bad.values()), (name, detachment_statuses)
+              print(f"{name}: detachment statuses={detachment_statuses}")
+          PY
+      - name: Build and validate December 2026 WarOrgan dataset
+        run: |
+          mkdir -p warorgan-output
+          dotnet run --project tools/Converter -- convert \
+            --bsdata bsdata \
+            --output warorgan-output \
+            --dataset-id WH40K-11E \
+            --dataset-version 1.7.0.0 \
+            --faction "Chaos - Death Guard" \
+            --faction "Imperium - Adeptus Custodes" \
+            --faction "Xenos - Orks" \
+            --faction "Chaos - Chaos Knights" \
+            --wahapedia-csv wahapedia-cache \
+            --mfm-points mfm-captures \
+            --apply-mfm-points
+          test -s warorgan-output/WH40K-11E.zip
+          unzip -t warorgan-output/WH40K-11E.zip
+          sha256sum warorgan-output/WH40K-11E.zip | tee warorgan-output/WH40K-11E.zip.sha256
+      - name: Upload temporary December dataset ZIP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WH40K-11E-dataset-v1.7-${{ github.run_id }}
+          path: |
+            warorgan-output/WH40K-11E.zip
+            warorgan-output/WH40K-11E.zip.sha256
+          if-no-files-found: error
+          retention-days: 1

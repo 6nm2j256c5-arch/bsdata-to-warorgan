@@ -17,6 +17,44 @@ public class LoaderAndScopeTests
     }
 
     [Fact]
+    public void Loads_yaml_numeric_costs_and_constraints_as_double_values()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "Test.yaml"), """
+                catalogue:
+                  id: catalogue
+                  name: Test
+                  selectionEntries:
+                    - id: unit
+                      name: Test Unit
+                      costs:
+                        - typeId: points
+                          value: 95
+                      constraints:
+                        - type: min
+                          field: selections
+                          scope: parent
+                          value: 5
+                """);
+
+            var db = BsdDatabase.Load(folder);
+            var unit = db.ById["unit"].Node;
+            var cost = BsdDatabase.Arr(unit, "costs").Single()["value"];
+            var limit = BsdDatabase.Arr(unit, "constraints").Single()["value"];
+
+            Assert.True(cost is System.Text.Json.Nodes.JsonValue costValue && costValue.TryGetValue<double>(out var points) && points == 95);
+            Assert.True(limit is System.Text.Json.Nodes.JsonValue limitValue && limitValue.TryGetValue<double>(out var models) && models == 5);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
     public void First_definition_of_an_id_wins()
     {
         var db = Fixtures.Db(

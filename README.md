@@ -8,9 +8,9 @@ A command-line tool that converts [BattleScribe](https://battlescribe.net/) data
 tool on your own computer, against your own copy of a BSData repository, and the dataset it creates stays on your
 computer.
 
-> **Status: early development; release 0.1.0 is published on the Releases page (the repo is private, so collaborators only).** The tool converts BSData catalogues for one tabletop wargame (the first
+> **Status: early development; release 0.1.0 is published on the Releases page (the repository is public).** The tool converts BSData catalogues for one tabletop wargame (the first
 > target of the project): units, statlines, weapons, wargear, points, army rules, leaders, detachments, enhancements and
-> detachment effects. Allies are converted when both catalogues are in the same run; stratagems are not converted yet. Generated datasets
+> detachment effects. Allies are converted when both catalogues are in the same run; Wahapedia stratagem CSV import is implemented but awaits validation against a live export. Generated datasets
 > have been imported into WarOrgan and used to build army lists. See [What works today](#3-what-works-today).
 
 ---
@@ -54,6 +54,16 @@ warorgan-converter convert --bsdata "C:\path\to\bsdata-repo" --output "C:\path\t
 | `--dataset-id <id>` | yes | The name of the dataset inside WarOrgan, 3-30 characters: letters, digits, space and `- _ ( ) [ ]`. No default, you choose. Keep the same id when you regenerate the dataset, so existing army lists keep working. |
 | `--dataset-version <a.b.c.d>` | no | Version number, default `1.0.0.0`. Increase it whenever you generate an updated dataset for yourself. |
 | `--faction <name>` | no | Which catalogue to convert: its name, its short name (the part after the category prefix) or its file name. Repeat the option for several. Without it, every army catalogue is converted into one dataset (library catalogues are used as sources, not converted; the two titan catalogues, a separate game's armies, are skipped unless you name them). |
+
+For a full local build of all in-scope 11th-edition factions, including the Wahapedia stratagem export, open this repository in GitHub Codespaces and run:
+
+```bash
+bash scripts/build-dataset.sh <dataset-id>
+```
+
+The script checks for .NET 10, clones or updates `BSData/wh40k-11e`, initialises the `WarOrgan.Data` submodule, runs tests, downloads the published Wahapedia CSV export into the local cache, and creates the WarOrgan ZIP in `../warorgan-output`. The dataset ID is deliberately required; choose one that does not collide with another dataset already imported into WarOrgan. You can override the BSData folder with a second argument, and the output/cache folders with `WARORGAN_OUTPUT_DIR` and `WAHAPEDIA_CACHE_DIR`.
+
+The cache and generated ZIP stay outside the Git repository. The downloader checks `robots.txt`, waits between requests, and stops on HTTP 403/429. Wahapedia recommends attribution; the generated dataset README credits the source. Keep the ZIP private and for personal use.
 
 Other commands, for looking at the data without writing a dataset:
 
@@ -101,7 +111,7 @@ Requirements:
 Get the code together with WarOrgan.Data, build and run the tests:
 
 ```
-git clone --recurse-submodules https://github.com/lagarino/bsdata-to-warorgan
+git clone --recurse-submodules https://github.com/6nm2j256c5-arch/bsdata-to-warorgan
 cd bsdata-to-warorgan
 dotnet build bsdata-to-warorgan.slnx
 dotnet test bsdata-to-warorgan.slnx                            # unit tests on synthetic fixtures, no game data needed
@@ -160,8 +170,8 @@ Every phase of the converter ships with tests; see [docs/05-plan](docs/05-plan.m
 | Detachment effects on datasheets (weapon and unit stat changes, added keywords and abilities and categories, unlocked options) | done; list-building limit changes and a few effects under extra conditions are reported, not converted |
 | Dataset definition, ability lists, validation with the WarOrgan builder, zip | done |
 | Allies (units imported from another faction's catalogue become an ally entry; include both catalogues in one conversion) | done; allied points caps and ally-only prices are not converted |
-| Stratagems (optional download from a third-party website, local cache) | planned |
-| Settings file and cache commands | planned |
+| Stratagems (optional Wahapedia 11e CSV export, local cache) | importer and cache commands added; real export validation pending |
+| Settings file | planned |
 
 Every army catalogue of the first target (thirty-four) converts, together or one by one, and passes the builder's validation and the stricter integration checks. Three of
 them (Orks, Necrons, Leagues of Votann) have been checked by hand in the app; the others have not been checked unit by unit.

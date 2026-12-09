@@ -1,83 +1,121 @@
 # Stratagems
 
-**Status: source and acquisition method chosen (D12, D13), nothing built yet.** The first-target BSData catalogue set has no stratagem entries (only prose in abilities that mentions
-them). The user pointed to **Wahapedia (current edition)** as the source:
+## Current status
 
-- Core stratagems: the site's core-rules page (core stratagems section) (they apply to every army and detachment).
-- Detachment stratagems: on each faction page, each faction page of the site, in each detachment's section;
-  they apply only when the army has selected that detachment.
+The first-target BSData catalogues do not contain stratagem entries. Wahapedia's current-edition 11th-edition Data Export page provides a CSV export for datasheets, abilities and stratagems:
 
-## Target shape
+- Export page: https://wahapedia.ru/wh40k11ed/the-rules/data-export/
+- Export workbook: https://wahapedia.ru/wh40k11ed/Export%20Data%20Specs.xlsx
+- The workbook links the CSV files by identifier. The downloader follows the workbook relationships and fetches the complete 21-file export set, not just the three files consumed by the current stratagem importer.
+- The export page says the files are updated as the site is updated and recommends mentioning Wahapedia when publishing a tool.
 
-`DataSetDefinition.CoreStratagems[]` and `Detachment.Stratagems[]`, using
-`Stratagem{Name, Category, CPCost, Phase, When, Target, Effect, Restrictions, Options[StratagemOption{Title, Text, CPCost}]}`,
-with `DataSetFeatures.Stratagems` enabled. In the app, `Stratagem` text is shown in the viewer; core stratagems are optional
-in the viewer settings.
+The local downloader and CSV importer have been added to the converter. They have synthetic tests, but the live workbook and CSVs have not yet been downloaded and validated from the converter runtime. Do not treat the integration as complete until that check and a full WarOrgan dataset build pass.
 
-## What a first look at Wahapedia shows
+## Target mapping
 
-Retrieved by a sub-agent through a fetch tool that returns **model-written summaries** for long pages, so everything marked
-*(summary)* is unverified and must be re-checked against the real HTML before relying on it.
+The existing WarOrgan model already supports:
 
-| Topic | Finding |
-| --- | --- |
-| Core stratagems | 10 *(summary)*: Rule 24, Rule 25, Rule 26, Rule 31, Rule 30, Rule 27, Rule 28, Rule 29, Rule 22, Rule 23; CP cost 1 except Rule 23 (2); one type label "Core Stratagem" (no Battle Tactic / Epic Deed ... labels) |
-| Entry layout | Name; "NCP" line; type label; flavour sentence (not needed); bold **WHEN**, **TARGET**, **EFFECT**; **RESTRICTIONS** where present. Timing uses turn-timing icons explained in a "Stratagems Key" image |
-| Variants | A "+1CP" line followed by alternative modes (core Rule 22; Unit 8 *Rule 16*), and EFFECT bullets with "Or:" alternatives (Faction AE *Rule 17*, *Rule 18*) -> `StratagemOption` |
-| Detachment stratagems | 3 to 6 per detachment (verified for Faction AE: Detachment 3 6, Detachment 4 3, Unit 8 3, Detachment 5 3, Unit 7 3, Detachment 6 3; one Detachment 5 stratagem costs 2CP); type label is "<Detachment> Stratagem" |
-| Detachment list | Faction AE: 15 detachments on Wahapedia **all match BSData names exactly**. BSData lists two more (`Detachment 1`, `Detachment 2`): these are Boarding Actions detachments and are out of scope |
-| Same page also has | each detachment's rule and its enhancements with points (a useful cross-check for the BSData conversion, e.g. "Headwoppa's Killchoppa 15 pts") |
-| Anchors | detachment sections are anchored by hyphenated name (`#War-Horde`, `#Green-Tide`); sub-anchors carry per-page numeric suffixes (`#Stratagems-12`) and are not stable |
-| current-edition data export | not found: the site's current-edition root page answered **403** to the automated fetch; the **previous-edition** export page documents linked CSV files for datasheets, abilities and stratagems with a spec file; whether an current-edition export exists is unknown |
-| robots.txt | allows the current- and previous-edition pages (no crawl delay; it disallows underscore-suffixed work directories, old editions and search); lists its sitemap |
-| Terms | **No licence or reuse statement found** in the pages read (previous-edition Author page and footer: "(c) Vyacheslav Maltsev 2013-2026"). The previous-edition export page recommends mentioning Wahapedia. No current-edition terms page could be read |
+- Core stratagems in `DataSetDefinition.CoreStratagems`.
+- Faction/detachment stratagems in `Detachment.Stratagems`.
+- `Stratagem{Name, Category, CPCost, Phase, When, Target, Effect, Restrictions, Options}`.
+- `DataSetFeatures.Stratagems` to enable the viewer.
 
-## Mapping to the WarOrgan model
+The importer reads the pipe-delimited CSV export, maps `faction_id` through `Factions.csv`, and matches faction and detachment names against the BSData rosters. Unmatched factions or detachments are reported; they are not guessed. Current implementation extracts the WHEN, TARGET, EFFECT and RESTRICTIONS sections as plain text and maps labelled +CP blocks to `StratagemOption`. The shape is covered by synthetic tests; validation against the live export and any other option patterns remain open.
 
-| Wahapedia | WarOrgan | Notes |
-| --- | --- | --- |
-| Name | `Stratagem.Name` | keep case as the site shows it (uppercase on faction pages; normalise to title case if the app does so, check) |
-| "NCP" | `CPCost` | |
-| Type label | `Category` | "Core Stratagem" / "<Detachment> Stratagem" |
-| WHEN text | `When`; `Phase` derived from it | `Phase` is required by the model: derive from the WHEN wording ("your Shooting phase", "end of your opponent's Movement phase", ...) and keep a small normalisation table |
-| TARGET / EFFECT / RESTRICTIONS | `Target` / `Effect` / `Restrictions` | keep Markdown emphasis; strip icon images and flavour |
-| "+1CP" and "Or:" variants | `Options[]` | `Title` from the mode name, `CPCost` the extra cost |
-| Detachment section | `Detachment.Stratagems` of the BSData detachment with the same name | detachments only on Wahapedia (or only in BSData, e.g. Boarding Actions) are reported, not guessed |
+## Local cache and acquisition
 
-## Constraints that follow from the project decisions
+Decision D13: use a persistent cache outside the repository and outside the generated dataset output folder.
 
-- **D5:** no text from Wahapedia goes into this repo or onto GitHub. The cache and the stratagems stay on the local machine.
-- Wahapedia states no licence, so treat the content as copyrighted: acquire it only for the user's own local use and credit Wahapedia in
-  the dataset README. Do not circumvent blocks: the site answered 403 to an automated fetch of one page, so the downloader must
-  stop and report on a block instead of trying to get around it (see D13).
-- The data must be re-checked against the real HTML; summaries are not a basis for a parser.
+Default location: `%LOCALAPPDATA%/bsdata-to-warorgan/cache/wahapedia` on Windows, or the platform's local application-data folder.
 
-## Decision D13 - built-in downloader with a persistent local cache
+Files:
 
-The converter downloads the Wahapedia pages it needs **once**, stores them **on the file system**, and reuses them on every
-later run (no network access needed after the first successful download). Specification:
+- All 21 CSVs listed by the current 11th-edition workbook: `Factions.csv`, `Datasheets.csv`, `Datasheets_abilities.csv`, `Datasheets_keywords.csv`, `Datasheets_models.csv`, `Datasheets_options.csv`, `Datasheets_wargear.csv`, `Datasheets_unit_composition.csv`, `Datasheets_models_cost.csv`, `Datasheets_stratagems.csv`, `Datasheets_enhancements.csv`, `Datasheets_detachment_abilities.csv`, `Datasheets_leader.csv`, `Stratagems.csv`, `Abilities.csv`, `Enhancements.csv`, `Enhancements_wargear.csv`, `Detachment_abilities.csv`, `Detachments.csv`, `Detachments_chapter_dp.csv` and `Last_update.csv`.
+- `cache-index.json` with the workbook URL, per-file source URLs, download timestamps, SHA-256 hashes and byte counts.
 
-| Aspect | Design |
-| --- | --- |
-| Location | a folder on disk, outside any git repo; setting `wahapediaCacheDir`, default under the user's local application data (for example `%LOCALAPPDATA%\bsdata-to-warorgan\cache\wahapedia\` on Windows) |
-| Persistence | files stay between runs and between tool versions; a run with a populated cache makes **no** requests |
-| Contents | the raw HTML of the core-rules page and one page per faction, plus a small index file (URL, fetch date/time, HTTP status, ETag / Last-Modified, content hash) so staleness is visible |
-| Commands | `cache status` (what is cached, when, size), `cache rebuild` (re-download everything; conditional requests where the server supports ETag / If-Modified-Since), `cache refresh <faction>` (one page), `cache clear` (delete all cached files and the index, asking for confirmation unless `--yes`) |
-| Which pages | only the core-rules page and the faction pages for the factions being converted, derived from the dataset's faction list; never a crawl of the site |
-| Manners | honour `robots.txt` (re-read at each rebuild), a fixed delay between requests (at least a couple of seconds), one connection at a time, an honest descriptive `User-Agent` with a project contact, retry with back-off only on 5xx/timeouts |
-| Blocks | **never work around a block.** On 403/429 the tool stops fetching, says which page failed, and tells the user they may place the saved page into the cache folder by hand (the parser treats cache files uniformly, however they got there) |
-| Offline | if a page is missing and the network or site refuses, the converter still builds the dataset **without** that faction's stratagems and lists the gaps in the report |
-| Privacy / licence | cache never committed (`.gitignore` entry for the default folder name, and the folder is outside the repo anyway); the dataset README credits Wahapedia; the tool prints a short notice on first download that the content belongs to its author and is for personal use |
-| Parsing | the parser reads the cached HTML only; downloading and parsing are separate stages so the parser can be tested on small synthetic HTML fixtures (no real site text in the repo, D5) |
+Only `Factions.csv` and `Stratagems.csv` are currently consumed by the stratagem importer. Downloading the other 19 files does not mean they have been mapped into WarOrgan yet.
 
-## Tasks
+Commands:
 
-- [x] Decided (D13): built-in downloader with a persistent file-system cache.
-- [ ] Obtain real HTML for the core-rules page and the Faction AE page (one real example of each) and write the parser against it;
-      replace every *(summary)* row above with verified facts.
-- [ ] Define the stratagem schema in the converter (plain C# records mapping to the model) and a phase-normalisation table.
-- [ ] Name matching: Wahapedia detachment name -> BSData detachment name, with a report for mismatches; check faction page
-      names against `FactionInfo.Name`.
-- [ ] Verify the 10 core stratagems and their costs (the summary reported "Rule 23 2CP", all others 1CP).
-- [ ] Check whether the current-edition export CSVs exist (possible later via the site's export page; not found yet).
-- [ ] Attribution text for the dataset README.
+```
+warorgan-converter cache download
+warorgan-converter cache status
+warorgan-converter cache download --refresh
+warorgan-converter cache clear --yes
+```
+
+To build a dataset with the cached stratagems:
+
+```
+warorgan-converter convert --bsdata <BSData-folder> --output <output-folder> --dataset-id <your-id> --wahapedia-csv <cache-folder>
+```
+
+Acquisition rules:
+
+- Read `robots.txt` before each download and stop if a requested path is disallowed.
+- Use one connection at a time and wait at least two seconds between requests.
+- Use a descriptive User-Agent identifying this project.
+- Never bypass a 403 or 429 response; stop and report the blocked URL. A user may place the published CSV files into the cache folder manually.
+- A populated cache is reused without network requests unless `--refresh` is supplied.
+- A refresh is downloaded into a separate staging directory and structurally validated before it replaces the active cache. If acquisition or validation fails, the previous known-good cache remains in place.
+- No downloaded Wahapedia data, generated dataset, or ZIP is committed to this repository.
+
+## Scope and attribution
+
+Only the standard 11th-edition core and faction detachment stratagems are intended for import. Boarding Actions, Combat Patrol, Crusade and other out-of-scope modes are excluded. The current importer includes exact `Core Stratagem` rows and faction rows with a detachment association; real-export verification must confirm the complete category mapping.
+
+Wahapedia's export page recommends attribution. Generated dataset README files must identify Wahapedia as the stratagem source. The export contains copyrighted game content and is for the user's personal local use; do not publish or redistribute generated datasets.
+
+## Remaining work
+
+- [ ] Run the downloader against the live 11th-edition workbook and all 21 CSVs; verify actual row counts, headers, workbook relationships and `Last_update.csv` from the local cache.
+- [ ] Verify current core stratagem count, faction coverage, CP costs, categories and phases against the live export.
+- [x] Implement and synthetically test labelled optional +CP blocks as `StratagemOption` entries.
+- [ ] Validate option extraction against all real export patterns, including unlabelled “Or” alternatives.
+- [ ] Check all faction and detachment name variants against the BSData catalogues; resolve only documented aliases and report all other mismatches.
+- [ ] Run the complete converter on the full BSData 11th-edition catalogue set and pass WarOrgan builder validation.
+- [ ] Import the generated ZIP into WarOrgan and spot-check core and detachment stratagems in the app.
+
+
+## Read-only schema and relationship inspection
+
+After the cache passes the structural integrity check, run:
+
+```bash
+dotnet run --project tools/Converter -- cache inspect
+```
+
+The inspector prints the observed headers and logical row count for each cached table, counts empty and duplicate primary `id` values, and checks candidate `*_id` references when the column name corresponds to another exported table. It reports matched and orphan references without changing the cache or the generated dataset. Candidate relationships are diagnostic: a reported orphan must be checked against the actual workbook schema and source semantics before treating it as a data defect.
+
+This command is a local read-only diagnostic; it does not import datasheets or abilities. The live workbook and CSVs must still be downloaded and inspected before deciding on a production mapping.
+
+## Local export integrity check
+
+After downloading the 21 published CSV files, run:
+
+```bash
+dotnet run --project tools/Converter -- cache validate
+```
+
+Use `--cache <folder>` to validate a non-default cache. The validator checks every expected file for presence, strict UTF-8 decoding, a non-empty and non-duplicated header, consistent field counts, and at least one data record in `Last_update.csv`. It counts logical records rather than physical lines, so quoted descriptions containing pipes or line breaks do not inflate row counts. A terminal delimiter and an optional UTF-8 BOM are tolerated.
+
+The command is read-only and exits non-zero if any file fails. It reports per-file row and column counts; it does not claim the content is current or semantically correct, and it does not import any additional CSV tables. Live export validation and schema-by-schema mapping remain separate tasks.
+
+
+The downloader also keeps the exact `Export Data Specs.xlsx` workbook in the ignored local cache and records its URL, SHA-256 and byte size in `cache-index.json`. A cache without this workbook is no longer considered complete, so a normal download fills the missing schema snapshot. This lets later validation compare actual CSV headers with the schema version that accompanied the export.
+
+## Inspect an already staged export without downloading
+
+If the CSVs were copied into the existing workspace manually (for example, under `data/wahapedia`), do not run `cache download` merely to inspect them. Use the offline helper:
+
+```bash
+bash scripts/inspect-local-wahapedia.sh
+```
+
+Or pass the existing folder explicitly:
+
+```bash
+bash scripts/inspect-local-wahapedia.sh /path/to/existing/wahapedia-folder
+```
+
+The helper runs only `cache validate` and `cache inspect` against that folder. It makes no network requests and does not change or upload the CSVs. It reports whether the export workbook and downloader index are present; manually staged CSVs can still be structurally inspected without those two metadata files, but their provenance must be confirmed separately.

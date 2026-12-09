@@ -17,6 +17,8 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="16.3.0" />
+    <PackageReference Include="PdfPig" Version="0.1.16" />
     <ProjectReference Include="$(WarOrganDataPath)\WarOrgan.Data.Model\WarOrgan.Data.Model.csproj" />
     <!-- The builder project provides the validation and the zip writer the app's datasets are made with. -->
     <ProjectReference Include="$(WarOrganDataPath)\WarOrgan.Data.BuildDataset\WarOrgan.Data.BuildDataset.csproj" />
