@@ -61,6 +61,7 @@ jobs:
             2>&1 | tee output/build-report.txt
 
           test -s output/WH40K-11E.zip
+          python tools/audit_warorgan_zip.py output/WH40K-11E.zip 2>&1 | tee output/structural-audit.txt
           git -C bsdata rev-parse HEAD > output/BSData-source-commit.txt
           git rev-parse HEAD > output/Converter-source-commit.txt
 
@@ -72,6 +73,7 @@ jobs:
             output/WH40K-11E.zip
             output/README.md
             output/build-report.txt
+            output/structural-audit.txt
             output/BSData-source-commit.txt
             output/Converter-source-commit.txt
           if-no-files-found: error
