@@ -46,59 +46,103 @@ public static class WahapediaCsvDownloader
 
     public static async Task<string> DownloadAsync(string cacheDirectory, bool refresh = false, CancellationToken cancellationToken = default)
     {
-        Directory.CreateDirectory(cacheDirectory);
-        if (!refresh && File.Exists(Path.Combine(cacheDirectory, WorkbookFileName)) &&
-            RequiredFiles.All(f => File.Exists(Path.Combine(cacheDirectory, f))))
-            return cacheDirectory;
+        var fullCache = Path.GetFullPath(cacheDirectory);
+        var parent = Path.GetDirectoryName(fullCache)
+            ?? throw new InvalidOperationException("Cache directory must have a parent directory.");
+        Directory.CreateDirectory(parent);
+        if (!refresh && File.Exists(Path.Combine(fullCache, WorkbookFileName)) &&
+            RequiredFiles.All(f => File.Exists(Path.Combine(fullCache, f))))
+            return fullCache;
 
-        using var client = new HttpClient();
-        client.DefaultRequestHeaders.UserAgent.ParseAdd(
-            "bsdata-to-warorgan/0.1.1 (+https://github.com/6nm2j256c5-arch/bsdata-to-warorgan; personal-use)");
-
-        var robots = await GetTextAsync(client, new Uri("https://wahapedia.ru/robots.txt"), cancellationToken);
-        EnsureAllowed(robots, new Uri(ExportPage));
-        EnsureAllowed(robots, new Uri(SpecUrl));
-
-        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
-        var page = await GetTextAsync(client, new Uri(ExportPage), cancellationToken);
-        var specUrl = FindSpecUrl(page) ?? new Uri(SpecUrl);
-        EnsureAllowed(robots, specUrl);
-
-        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
-        var workbook = await GetBytesAsync(client, specUrl, cancellationToken);
-        await File.WriteAllBytesAsync(Path.Combine(cacheDirectory, WorkbookFileName), workbook, cancellationToken);
-        var workbookHash = Convert.ToHexString(SHA256.HashData(workbook)).ToLowerInvariant();
-        var csvLinks = ExtractCsvLinks(workbook);
-        var index = new Dictionary<string, object>(StringComparer.Ordinal);
-
-        foreach (var file in RequiredFiles)
+        // Build a complete snapshot beside the active cache. Never overwrite the last known-good
+        // snapshot while downloading or validating the replacement.
+        var staging = fullCache + ".staging-" + Guid.NewGuid().ToString("N");
+        var backup = fullCache + ".backup-" + Guid.NewGuid().ToString("N");
+        Directory.CreateDirectory(staging);
+        var promoted = false;
+        try
         {
-            if (!csvLinks.TryGetValue(file, out var url))
-                throw new InvalidDataException($"Wahapedia export workbook does not link required file {file}.");
+            using var client = new HttpClient();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "bsdata-to-warorgan/0.1.1 (+https://github.com/6nm2j256c5-arch/bsdata-to-warorgan; personal-use)");
 
-            EnsureAllowed(robots, url);
+            var robots = await GetTextAsync(client, new Uri("https://wahapedia.ru/robots.txt"), cancellationToken);
+            EnsureAllowed(robots, new Uri(ExportPage));
+            EnsureAllowed(robots, new Uri(SpecUrl));
+
             await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
-            var bytes = await GetBytesAsync(client, url, cancellationToken);
-            await File.WriteAllBytesAsync(Path.Combine(cacheDirectory, file), bytes, cancellationToken);
-            index[file] = new
-            {
-                url = url.ToString(),
-                downloadedUtc = DateTimeOffset.UtcNow,
-                sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
-                bytes = bytes.Length
-            };
-        }
+            var page = await GetTextAsync(client, new Uri(ExportPage), cancellationToken);
+            var specUrl = FindSpecUrl(page) ?? new Uri(SpecUrl);
+            EnsureAllowed(robots, specUrl);
 
-        var metadata = new
+            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+            var workbook = await GetBytesAsync(client, specUrl, cancellationToken);
+            await File.WriteAllBytesAsync(Path.Combine(staging, WorkbookFileName), workbook, cancellationToken);
+            var workbookHash = Convert.ToHexString(SHA256.HashData(workbook)).ToLowerInvariant();
+            var csvLinks = ExtractCsvLinks(workbook);
+            var index = new Dictionary<string, object>(StringComparer.Ordinal);
+
+            foreach (var file in RequiredFiles)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                if (!csvLinks.TryGetValue(file, out var url))
+                    throw new InvalidDataException($"Wahapedia export workbook does not link required file {file}.");
+
+                EnsureAllowed(robots, url);
+                await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+                var bytes = await GetBytesAsync(client, url, cancellationToken);
+                await File.WriteAllBytesAsync(Path.Combine(staging, file), bytes, cancellationToken);
+                index[file] = new
+                {
+                    url = url.ToString(),
+                    downloadedUtc = DateTimeOffset.UtcNow,
+                    sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant(),
+                    bytes = bytes.Length
+                };
+            }
+
+            var metadata = new
+            {
+                source = ExportPage,
+                workbook = new { url = specUrl.ToString(), file = WorkbookFileName, sha256 = workbookHash, bytes = workbook.Length },
+                fetchedUtc = DateTimeOffset.UtcNow,
+                files = index
+            };
+            await File.WriteAllTextAsync(Path.Combine(staging, "cache-index.json"),
+                JsonSerializer.Serialize(metadata, new JsonSerializerOptions { WriteIndented = true }), cancellationToken);
+
+            // Validate the completed snapshot before making it active.
+            var validation = WahapediaCsvValidator.ValidateDirectory(staging);
+            if (!validation.IsValid)
+                throw new InvalidDataException("Downloaded Wahapedia snapshot failed validation: " +
+                    string.Join("; ", validation.Files.SelectMany(f => f.Errors.Select(e => $"{f.FileName}: {e}"))));
+
+            if (Directory.Exists(fullCache))
+                Directory.Move(fullCache, backup);
+            try
+            {
+                Directory.Move(staging, fullCache);
+                promoted = true;
+            }
+            catch
+            {
+                if (Directory.Exists(backup) && !Directory.Exists(fullCache))
+                    Directory.Move(backup, fullCache);
+                throw;
+            }
+
+            if (Directory.Exists(backup))
+                Directory.Delete(backup, recursive: true);
+            return fullCache;
+        }
+        finally
         {
-            source = ExportPage,
-            workbook = new { url = specUrl.ToString(), file = WorkbookFileName, sha256 = workbookHash, bytes = workbook.Length },
-            fetchedUtc = DateTimeOffset.UtcNow,
-            files = index
-        };
-        await File.WriteAllTextAsync(Path.Combine(cacheDirectory, "cache-index.json"),
-            JsonSerializer.Serialize(metadata, new JsonSerializerOptions { WriteIndented = true }), cancellationToken);
-        return cacheDirectory;
+            if (Directory.Exists(staging))
+                Directory.Delete(staging, recursive: true);
+            // If promotion succeeded but backup cleanup failed, retain the active snapshot.
+            if (!promoted && Directory.Exists(backup) && !Directory.Exists(fullCache))
+                Directory.Move(backup, fullCache);
+        }
     }
 
     public static string Status(string cacheDirectory)
