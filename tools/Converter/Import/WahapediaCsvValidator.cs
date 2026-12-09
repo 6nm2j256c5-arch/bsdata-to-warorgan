@@ -199,6 +199,32 @@ public static class WahapediaCsvValidator
                 }
             }
         }
+
+        // A few export rows split a long, unquoted description onto a following short line.
+        // If that fragment follows a complete row and does not look like a numeric source ID,
+        // append it to the preceding description instead of treating it as a new record.
+        for (var rowIndex = 1; rowIndex < records.Count; rowIndex++)
+        {
+            var current = records[rowIndex];
+            if (current.Count >= expectedColumns) continue;
+            var firstField = current.FirstOrDefault()?.Trim() ?? string.Empty;
+            var looksLikeSourceId = firstField.Length >= 5 && firstField.All(char.IsDigit);
+            if (looksLikeSourceId) continue;
+
+            var previous = records[rowIndex - 1];
+            if (previous.Count == expectedColumns + 1 && previous[^1].Length == 0)
+                previous.RemoveAt(previous.Count - 1);
+            if (previous.Count != expectedColumns) continue;
+
+            var fragment = current.ToList();
+            if (fragment.Count > 0 && fragment[^1].Length == 0)
+                fragment.RemoveAt(fragment.Count - 1);
+            if (fragment.Count == 0) continue;
+            previous[^1] += Environment.NewLine + string.Join("|", fragment);
+            records.RemoveAt(rowIndex);
+            rowIndex--;
+        }
+
         return records;
     }
 }
