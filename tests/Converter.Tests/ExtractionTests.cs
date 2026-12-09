@@ -153,3 +153,44 @@ public class ConditionalAbilityTests
         Assert.Contains("Deadly Demise", unit.CoreAbilities);
     }
 }
+
+/// <summary>Linked non-ability profiles such as an invulnerable save must remain visible on the datasheet.</summary>
+public class LinkedProfileTests
+{
+    [Fact]
+    public void Linked_invulnerable_save_profile_is_preserved_as_a_unit_info_section()
+    {
+        const string catalogue = """
+        {
+          "catalogue": {
+            "id": "cat-profile",
+            "name": "Test - Profiles",
+            "sharedSelectionEntries": [
+              {
+                "id": "unit-profile",
+                "name": "Test Walker",
+                "type": "unit",
+                "profiles": [
+                  { "id": "unit-line", "name": "Test Walker", "typeName": "Unit",
+                    "characteristics": [ { "name": "M", "$text": "8\"" }, { "name": "T", "$text": "10" },
+                      { "name": "Sv", "$text": "3+" }, { "name": "W", "$text": "12" } ] }
+                ],
+                "infoLinks": [ { "id": "invul-link", "name": "Invulnerable Save (5+)", "type": "profile", "targetId": "invul-profile" } ]
+              }
+            ],
+            "sharedProfiles": [
+              { "id": "invul-profile", "name": "Invulnerable Save", "typeName": "Invulnerable Save",
+                "characteristics": [ { "name": "Save", "$text": "5+" } ] }
+            ],
+            "entryLinks": [ { "id": "unit-link", "name": "Test Walker", "type": "selectionEntry", "targetId": "unit-profile" } ]
+          }
+        }
+        """;
+        var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Profiles.json", catalogue));
+        var resolved = new RosterResolver(db).Resolve("Profiles.json").Single();
+        var unit = new UnitExtractor(db).Extract(resolved, new HashSet<string>(), []);
+        Assert.Contains(unit.UnitAbilities, a => a.Title == "Invulnerable Save (5+)" && a.Text == "Save: 5+");
+        Assert.Contains(unit.StatLines.Single().Stats, c => c.Id == "T" && c.Value == "10");
+        Assert.Contains(unit.StatLines.Single().Stats, c => c.Id == "W" && c.Value == "12");
+    }
+}
