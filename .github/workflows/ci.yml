@@ -36,3 +36,19 @@ jobs:
             --faction "Chaos Knights" \
             --faction "Adeptus Custodes" \
             --faction "Orks"
+      - name: Smoke-build four factions without releasing unverified points
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output-smoke
+          dotnet run --project tools/Converter --configuration Release -- convert \
+            --bsdata ./bsdata \
+            --output ./output-smoke \
+            --dataset-id "WH40K-11E" \
+            --dataset-version "1.6.0.0" \
+            --faction "Death Guard" \
+            --faction "Chaos Knights" \
+            --faction "Adeptus Custodes" \
+            --faction "Orks" \
+            --mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
+          python tools/audit_warorgan_zip.py output-smoke/WH40K-11E.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
