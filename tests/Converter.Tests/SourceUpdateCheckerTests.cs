@@ -116,4 +116,23 @@ public class SourceUpdateCheckerTests
             WahapediaCsvDownloader.ParseLastUpdateValue(csv));
     }
 
+    [Fact]
+    public void Official_mfm_listing_date_is_parsed_from_published_text()
+    {
+        var date = OfficialMfmPublicationChecker.ParsePublishedDate(
+            "Munitorum Field Manual See the unit points values updated 14/10/2026");
+
+        Assert.Equal(new DateOnly(2026, 10, 14), date);
+    }
+
+    [Theory]
+    [InlineData("Munitorum Field Manual updated soon")]
+    [InlineData("Munitorum Field Manual updated 2026-10-14")]
+    [InlineData("Other document updated 14/10/2026")]
+    public void Invalid_official_mfm_listing_date_is_rejected(string text)
+    {
+        Assert.Throws<InvalidDataException>(() =>
+            OfficialMfmPublicationChecker.ParsePublishedDate(text));
+    }
+
 }
