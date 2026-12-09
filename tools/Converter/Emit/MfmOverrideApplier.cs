@@ -1,0 +1,180 @@
+using System.Text.Json;
+using WarOrgan.Model.Faction;
+using WarOrgan.Model.Unit;
+using WarOrgan.Model.Unit.Wargear;
+
+namespace WarOrganConverter.Emit;
+
+/// <summary>Applies versioned Games Workshop MFM corrections that are not reliably present in BSData.</summary>
+public static class MfmOverrideApplier
+{
+    private sealed class OverrideFile
+    {
+        public string? Source { get; set; }
+        public string? Updated { get; set; }
+        public List<FactionOverride> Factions { get; set; } = [];
+    }
+
+    private sealed class FactionOverride
+    {
+        public string Name { get; set; } = "";
+        public List<UnitPointsOverride> UnitPoints { get; set; } = [];
+        public List<EnhancementOverride> Enhancements { get; set; } = [];
+        public List<WargearOverride> Wargear { get; set; } = [];
+    }
+
+    private sealed class UnitPointsOverride
+    {
+        public string Unit { get; set; } = "";
+        public List<PointTier> Points { get; set; } = [];
+    }
+
+    private sealed class PointTier
+    {
+        public int? UnitCount { get; set; }
+        public int ModelCount { get; set; }
+        public int Cost { get; set; }
+    }
+
+    private sealed class EnhancementOverride
+    {
+        public string Detachment { get; set; } = "";
+        public string Name { get; set; } = "";
+        public int Cost { get; set; }
+    }
+
+    private sealed class WargearOverride
+    {
+        public string Unit { get; set; } = "";
+        public string Slot { get; set; } = "";
+        public string Weapon { get; set; } = "";
+        public string? Key { get; set; }
+        public int Cost { get; set; }
+    }
+
+    public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
+    {
+        if (!File.Exists(path))
+            throw new FileNotFoundException("MFM override file was not found.", path);
+
+        var overrides = JsonSerializer.Deserialize<OverrideFile>(
+            File.ReadAllText(path),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            ?? throw new InvalidDataException("MFM override file is empty or invalid.");
+
+        foreach (var factionOverride in overrides.Factions)
+        {
+            var roster = rosters.SingleOrDefault(r => NameEquals(r.Name, factionOverride.Name));
+            if (roster is null)
+            {
+                report.Warnings.Add($"MFM override '{factionOverride.Name}': faction is not part of this dataset.");
+                continue;
+            }
+
+            foreach (var unitOverride in factionOverride.UnitPoints)
+            {
+                var unit = FindUnit(roster, unitOverride.Unit);
+                if (unit is null)
+                {
+                    report.Warnings.Add($"MFM override '{roster.Name}': unit '{unitOverride.Unit}' was not found.");
+                    continue;
+                }
+
+                unit.Points = unitOverride.Points.Select(p => new PointsDefinition
+                {
+                    UnitCount = p.UnitCount,
+                    ModelCount = p.ModelCount,
+                    Cost = p.Cost,
+                }).ToList();
+            }
+
+            foreach (var enhancementOverride in factionOverride.Enhancements)
+            {
+                var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, enhancementOverride.Detachment));
+                var enhancement = detachment?.Enhancements.SingleOrDefault(e => NameEquals(e.Name, enhancementOverride.Name));
+                if (enhancement is null)
+                {
+                    report.Warnings.Add($"MFM override '{roster.Name}': enhancement '{enhancementOverride.Name}' in '{enhancementOverride.Detachment}' was not found.");
+                    continue;
+                }
+                enhancement.Cost = enhancementOverride.Cost;
+            }
+
+            foreach (var wargearOverride in factionOverride.Wargear)
+                ApplyWargear(roster, wargearOverride, report);
+        }
+
+        report.Notes.Add($"Applied MFM override file '{Path.GetFileName(path)}' ({overrides.Source ?? "source not specified"}, {overrides.Updated ?? "date not specified"}).");
+    }
+
+    private static void ApplyWargear(FactionRoster roster, WargearOverride upgrade, BuildReport report)
+    {
+        var unit = FindUnit(roster, upgrade.Unit);
+        if (unit is null)
+        {
+            report.Warnings.Add($"MFM override '{roster.Name}': unit '{upgrade.Unit}' was not found for paid wargear.");
+            return;
+        }
+
+        var weapon = upgrade.Weapon.Trim().ToLowerInvariant();
+        var slot = upgrade.Slot.Trim().ToLowerInvariant();
+        var key = string.IsNullOrWhiteSpace(upgrade.Key) ? $"{weapon}::slot:{slot}" : upgrade.Key.Trim();
+        var replaced = 0;
+        var replacedKeys = new HashSet<string>(StringComparer.Ordinal);
+
+        foreach (var model in unit.UnitComposition.ModelCompositions)
+        foreach (var gear in model.Wargear)
+        foreach (var option in gear.Options.Where(o => o.Replaces?.Any(r => NameEquals(r, slot)) == true))
+        foreach (var choice in option.Options)
+        {
+            for (var i = 0; i < choice.Items.Count; i++)
+            {
+                var current = choice.Items[i];
+                var currentDefinition = unit.UnitComposition.WargearDefinitions.FirstOrDefault(d => d.Key == current);
+                var isTarget = NameEquals(current, weapon)
+                    || currentDefinition?.GrantsWeapons?.Any(w => NameEquals(w, weapon)) == true;
+                if (!isTarget) continue;
+
+                if (current != key) replacedKeys.Add(current);
+                choice.Items[i] = key;
+                replaced++;
+            }
+        }
+
+        if (replaced == 0)
+        {
+            report.Warnings.Add($"MFM override '{roster.Name}.{unit.DisplayName}': option '{upgrade.Weapon}' in slot '{upgrade.Slot}' was not found.");
+            return;
+        }
+
+        var definition = unit.UnitComposition.WargearDefinitions.FirstOrDefault(d => d.Key == key);
+        if (definition is null)
+        {
+            definition = new WargearDefinition { Key = key };
+            unit.UnitComposition.WargearDefinitions.Add(definition);
+        }
+
+        definition.DisplayName = upgrade.Weapon.Trim();
+        definition.Cost = upgrade.Cost;
+        definition.GrantsWeapons ??= [];
+        if (!definition.GrantsWeapons.Contains(weapon, StringComparer.Ordinal))
+            definition.GrantsWeapons.Add(weapon);
+
+        foreach (var staleKey in replacedKeys.Where(k => k != key))
+        {
+            var stillUsed = unit.UnitComposition.ModelCompositions
+                .SelectMany(m => m.Wargear)
+                .Any(g => g.InitialWargear.Contains(staleKey)
+                    || g.Options.Any(o => (o.Replaces?.Contains(staleKey) ?? false)
+                        || o.Options.Any(c => c.Items.Contains(staleKey))));
+            if (!stillUsed)
+                unit.UnitComposition.WargearDefinitions.RemoveAll(d => d.Key == staleKey);
+        }
+    }
+
+    private static Unit? FindUnit(FactionRoster roster, string name) =>
+        roster.Units.SingleOrDefault(u => NameEquals(u.DisplayName ?? u.Id, name));
+
+    private static bool NameEquals(string a, string b) =>
+        string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
+}
