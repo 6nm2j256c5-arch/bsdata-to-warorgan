@@ -111,9 +111,22 @@ public static class WahapediaUnitCompositionImporter
                 {
                     foreach (var range in ranges)
                     {
+                        var normalizedSourceModel = NormalizeModelName(range.ModelName, roster.Name, unit.DisplayName ?? string.Empty);
                         var modelMatches = unit.UnitComposition.ModelCompositions
-                            .Where(model => NormalizeModelName(model.ModelName, roster.Name, unit.DisplayName ?? string.Empty) ==
-                                            NormalizeModelName(range.ModelName, roster.Name, unit.DisplayName ?? string.Empty))
+                            .Where(model =>
+                            {
+                                var normalizedTargetModel = NormalizeModelName(model.ModelName, roster.Name, unit.DisplayName ?? string.Empty);
+                                if (normalizedTargetModel == normalizedSourceModel) return true;
+
+                                // Wahapedia calls the non-champion Cultist Mob models
+                                // "Chaos Cultists"; BSData identifies the same models by
+                                // their fixed autopistol/assault-weapon loadout.
+                                return Normalize(unit.DisplayName ?? string.Empty) == "CULTISTMOB" &&
+                                       normalizedSourceModel == "CHAOSCULTISTS" &&
+                                       normalizedTargetModel.Contains("CULTIST", StringComparison.Ordinal) &&
+                                       normalizedTargetModel.Contains("AUTOPISTOL", StringComparison.Ordinal) &&
+                                       normalizedTargetModel.Contains("BRUTALASSAULTWEAPON", StringComparison.Ordinal);
+                            })
                             .ToList();
 
                         // Some BSData templates label a single composition entry by the
