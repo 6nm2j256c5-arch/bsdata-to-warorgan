@@ -37,7 +37,7 @@ This is useful implementation evidence, not an authority for game rules. Warhamm
 4. **Validation — implemented for current unit tiers and detachment metadata.** The capture checks all 275 unit-price rows and 45 detachment cards. Leader attachment eligibility still needs its own extraction and comparison.
 5. **Partial-capture rejection — implemented at the probe level.** The current MFM v1.6 run returned all four faction pages, with zero unparsed unit rows and all 45 detachment cards represented. An Orks regression sentinel checks the Big Mek with Shokk Attack Gun first-only and second-plus tiers so those copy-count conditions cannot silently disappear.
 6. **Diff and reconciliation — implemented, with snapshot persistence still pending.** The read-only reconciler compares unit tiers, detachment DP costs and Force Disposition labels. MfmPointsDiff also detects disposition changes when the DP cost itself is unchanged. A persistent last-accepted snapshot and scheduled diff delivery remain to be wired in.
-7. **Approval/apply — not implemented.** No candidate values are automatically written into the WarOrgan dataset; a separate explicit approval/apply step is still required.
+7. **Approval/apply — explicit opt-in path added; CI validation pending.** `MfmPointsApplier` loads one official-source candidate report per selected faction, checks HTTPS provenance/version/SHA-256, matches every priced roster unit and all model/copy-count tiers, and validates all factions before changing any in-memory point. Unmatched MFM rows are reported and not applied. The converter exposes this only through `--mfm-points <folder> --apply-mfm-points`; without the explicit switch, candidate files are never applied. Unit tests cover successful mapping, provenance rejection and transactional failure. The new implementation has not yet been validated by a CI run; do not use it to generate a dataset until CI and the real four-faction reconciliation pass.
 
 ## Verified live MFM capture — 9 December 2026
 
@@ -99,7 +99,7 @@ The source-update monitor is currently present only on the wahapedia-integration
 
 ## Current implementation boundary
 
-The scheduled source monitor still checks publisher update markers. The Playwright workflow captures structured live MFM unit-price rows and detachment cards for the four configured factions and emits reviewable MfmPointsReport-compatible JSON artifacts. The combined CLI reconciliation compares unit tiers, detachment DP costs and Force Disposition labels with the BSData-derived catalogue without mutating values.
+The scheduled source monitor still checks publisher update markers. The Playwright workflow captures structured live MFM unit-price rows and detachment cards for the four configured factions and emits reviewable MfmPointsReport-compatible JSON artifacts. The combined CLI reconciliation compares unit tiers, detachment DP costs and Force Disposition labels with the BSData-derived catalogue without mutating values. A separate opt-in in-memory MFM points applier is now implemented behind an explicit CLI switch; it remains unvalidated by CI and must not be used for a release build yet.
 
 Leader attachment eligibility, a persistent last-accepted snapshot, automated diff delivery, provenance hashing and cross-faction handling for Daemon allies still require separate work. No candidate points or metadata are automatically activated in the WarOrgan dataset.
 
