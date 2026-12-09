@@ -21,7 +21,10 @@ public class WahapediaCsvValidatorTests
     [Fact]
     public void Preserves_leading_and_trailing_whitespace_inside_quoted_fields()
     {
-        var records = WahapediaCsvValidator.ParseRecords("id|description|\\n1|\\\"  keep spaces  \\\"|\\n");
+        var records = WahapediaCsvValidator.ParseRecords("""
+            id|description|
+            1|"  keep spaces  "|
+            """);
 
         Assert.Equal("  keep spaces  ", records[1][1]);
     }
