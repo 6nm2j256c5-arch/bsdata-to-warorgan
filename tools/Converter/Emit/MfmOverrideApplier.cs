@@ -34,6 +34,7 @@ public static class MfmOverrideApplier
         public List<ArmyRuleOverride> ArmyRules { get; set; } = [];
         public List<UnitAbilityOverride> UnitAbilities { get; set; } = [];
         public List<StratagemOverride> Stratagems { get; set; } = [];
+        public List<StratagemRenameOverride> RenameStratagems { get; set; } = [];
         public bool IncludeDetachmentInStratagemCategory { get; set; }
     }
 
@@ -115,6 +116,13 @@ public static class MfmOverrideApplier
         public string Effect { get; set; } = "";
         public string? Restrictions { get; set; }
         public List<StratagemOptionOverride> Options { get; set; } = [];
+    }
+
+    private sealed class StratagemRenameOverride
+    {
+        public string Detachment { get; set; } = "";
+        public string From { get; set; } = "";
+        public string To { get; set; } = "";
     }
 
     private sealed class StratagemOptionOverride
@@ -215,6 +223,18 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
                     report.Warnings.Add($"MFM override '{roster.Name}': ability '{abilityOverride.Name}' on '{abilityOverride.Unit}' was not found.");
                 else
                     ability.Text = ApplyText(ability.Text, abilityOverride.Text, abilityOverride.TextReplacements, report, $"{roster.Name}.{abilityOverride.Unit}.{abilityOverride.Name}") ?? ability.Text;
+            }
+
+            foreach (var rename in factionOverride.RenameStratagems)
+            {
+                var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, rename.Detachment));
+                var stratagem = detachment?.Stratagems.SingleOrDefault(s => NameEquals(s.Name, rename.From));
+                if (stratagem is null)
+                {
+                    report.Warnings.Add($"MFM override '{roster.Name}': stratagem '{rename.From}' in '{rename.Detachment}' was not found for rename.");
+                    continue;
+                }
+                stratagem.Name = rename.To;
             }
 
             foreach (var stratagemOverride in factionOverride.Stratagems)
