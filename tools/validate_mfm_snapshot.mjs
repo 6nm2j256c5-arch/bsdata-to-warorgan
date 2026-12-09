@@ -1,5 +1,8 @@
 import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { parse } from "yaml";
+
+const dataDir = process.argv[2] ?? "mfm-data";
 
 const expected = [
   ["death-guard", "Death Guard"],
@@ -10,7 +13,7 @@ const expected = [
 
 const report = [];
 for (const [slug, name] of expected) {
-  const path = `mfm-data/${slug}.yaml`;
+  const path = join(dataDir, `${slug}.yaml`);
   const faction = parse(readFileSync(path, "utf8"));
   if (faction.name !== name) throw new Error(`${slug}: expected faction ${name}, got ${faction.name}`);
   if (faction.version !== "1.7") throw new Error(`${slug}: expected official MFM version 1.7, got ${faction.version}`);
