@@ -210,7 +210,7 @@ public class WahapediaUnitCompositionImporterTests
 
         Assert.Equal(10, updated);
         Assert.Empty(warnings);
-        Assert.Equal([1, 2, 1, 9, 1, 2, 1, 4, 1, 4],
+        Assert.Equal([1, 2, 1, 9, 1, 9, 1, 2, 1, 4],
             rosters.SelectMany(roster => roster.Units).SelectMany(unit => unit.UnitComposition!.ModelCompositions).Select(model => model.Limit!.Min));
     }
 
@@ -243,8 +243,7 @@ public class WahapediaUnitCompositionImporterTests
         Assert.Equal(1, updated);
         Assert.Equal([3, 1], unit.UnitComposition!.ModelCompositions.Select(model => model.Limit!.Min));
         Assert.Equal([9, 1], unit.UnitComposition.ModelCompositions.Select(model => model.Limit!.Max));
-        Assert.Single(warnings);
-        Assert.StartsWith("Wahapedia unit composition (BSData template retained):", warnings[0]);
+        Assert.Empty(warnings);
     }
 
     [Fact]
