@@ -220,7 +220,7 @@ public sealed class UnitExtractor(BsdDatabase db)
             if (title.Contains("Invulnerable Save", StringComparison.OrdinalIgnoreCase)
                 || text.Contains("invulnerable save", StringComparison.OrdinalIgnoreCase))
             {
-                var match = Regex.Match(title + " " + text, @"(?<!\\d)(\\d+\\+)");
+                var match = Regex.Match(title + " " + text, @"(?<!\d)(\d+\+)");
                 if (match.Success)
                     foreach (var line in unit.StatLines.Where(l => !l.Stats.Any(s => s.Id == "InSv")))
                         line.Stats.Add(new Characteristic { Id = "InSv", Value = match.Groups[1].Value });
@@ -229,7 +229,7 @@ public sealed class UnitExtractor(BsdDatabase db)
             if (title.Contains("Feel No Pain", StringComparison.OrdinalIgnoreCase)
                 || text.Contains("Feel No Pain", StringComparison.OrdinalIgnoreCase))
             {
-                var match = Regex.Match(title + " " + text, @"(?<!\\d)(\\d+\\+)");
+                var match = Regex.Match(title + " " + text, @"(?<!\d)(\d+\+)");
                 if (match.Success)
                     foreach (var line in unit.StatLines.Where(l => !l.Stats.Any(s => s.Id == "FNP")))
                         line.Stats.Add(new Characteristic { Id = "FNP", Value = match.Groups[1].Value });
