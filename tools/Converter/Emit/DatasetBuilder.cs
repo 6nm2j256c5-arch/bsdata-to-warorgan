@@ -15,7 +15,8 @@ public sealed record BuildSettings(
     string DataSetId,
     Version Version,
     string OutputPath,
-    IReadOnlyList<string> Catalogues);
+    IReadOnlyList<string> Catalogues,
+    string? MfmOverridesPath = null);
 
 public sealed class BuildReport
 {
@@ -89,6 +90,8 @@ public static class DatasetBuilder
             report.Units += roster.Units.Count;
         }
         if (rosters.Count == 0) throw new InvalidOperationException("No catalogues matched; nothing to convert.");
+        if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
+            MfmOverrideApplier.Apply(rosters, settings.MfmOverridesPath, report);
         report.Rosters = rosters.Count;
         AddAllies(factions, rosters, allyUnits, report);
         report.Units = rosters.Sum(r => r.Units.Count);
