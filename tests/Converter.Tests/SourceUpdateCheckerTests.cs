@@ -14,8 +14,8 @@ public class SourceUpdateCheckerTests
             Path.Combine(root, "official"));
 
         Assert.False(report.HasIntegrityErrors);
-        Assert.Contains(report.Lines, line => line.Contains("Wahapedia") && line.Contains("NOT DOWNLOADED"));
-        Assert.Contains(report.Lines, line => line.Contains("Warhammer Community") && line.Contains("NOT DOWNLOADED"));
+        Assert.Contains(report.Lines, line => line.Contains("Wahapedia NOT DOWNLOADED"));
+        Assert.Contains(report.Lines, line => line.Contains("Warhammer Community NOT DOWNLOADED"));
         Assert.Contains(report.Lines, line => line.Contains("no source data was changed"));
     }
 
@@ -35,8 +35,8 @@ public class SourceUpdateCheckerTests
             var report = SourceUpdateChecker.Check(wahapedia, official);
 
             Assert.True(report.HasIntegrityErrors);
-            Assert.Contains(report.Lines, line => line.Contains("Wahapedia") && line.Contains("CHECK FAILED"));
-            Assert.Contains(report.Lines, line => line.Contains("Warhammer Community") && line.Contains("CHECK FAILED"));
+            Assert.Contains(report.Lines, line => line.Contains("Wahapedia CHECK FAILED"));
+            Assert.Contains(report.Lines, line => line.Contains("Warhammer Community CHECK FAILED"));
         }
         finally
         {
