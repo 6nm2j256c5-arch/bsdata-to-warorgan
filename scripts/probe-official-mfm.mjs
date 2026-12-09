@@ -115,6 +115,24 @@ try {
         .filter(x => x.label)
         .slice(0, 70);
       const collapsedButtons = [...document.querySelectorAll('button[aria-expanded="false"],[role=button][aria-expanded="false"]')].filter(visible).map(el => (el.innerText || el.getAttribute("aria-label") || "").trim().slice(0, 100)).filter(Boolean);
+      const listItemSamples = listItems.slice(0, 24).map(el => ({
+        text: (el.innerText || "").replace(/\\b\\d+\\b/g, "[number]").trim().slice(0, 100),
+        className: typeof el.className === "string" ? el.className.slice(0, 100) : "",
+        childTags: [...el.children].map(child => child.tagName.toLowerCase()).slice(0, 8)
+      }));
+      const clickableSamples = [...document.querySelectorAll('button,a,[role="button"],[tabindex="0"]')]
+        .filter(visible).slice(0, 60).map(el => ({
+          tag: el.tagName.toLowerCase(),
+          role: el.getAttribute("role"),
+          text: (el.innerText || el.getAttribute("aria-label") || el.getAttribute("title") || "").replace(/\\b\\d+\\b/g, "[number]").trim().slice(0, 90),
+          className: typeof el.className === "string" ? el.className.slice(0, 90) : "",
+          expanded: el.getAttribute("aria-expanded"),
+          hasPopup: el.getAttribute("aria-haspopup")
+        }));
+      const tableShapes = [...document.querySelectorAll("table")].filter(visible).map(table => ({
+        className: typeof table.className === "string" ? table.className.slice(0, 100) : "",
+        rows: [...table.querySelectorAll("tr")].slice(0, 8).map(row => [...row.querySelectorAll("th,td")].map(cell => (cell.innerText || "").replace(/\\b\\d+\\b/g, "[number]").trim().slice(0, 60)))
+      }));
       const dialogs = [...document.querySelectorAll("dialog,[role=dialog],[aria-modal=true]")].filter(visible);
       return {
         factionVisible: text.toLocaleLowerCase().includes(name.toLocaleLowerCase()),
@@ -134,7 +152,7 @@ try {
           collapsedButtonCount: collapsedButtons.length
         },
         collapsedButtons,
-        headings,
+        listItemSamples,\n        clickableSamples,\n        tableShapes,\n        headings,
         controls,
         dialogHeadings: dialogs.map(d => [...d.querySelectorAll("h1,h2,h3")].map(h => h.innerText.trim()).filter(Boolean)),
         url: location.href
