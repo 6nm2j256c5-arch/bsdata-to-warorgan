@@ -228,6 +228,7 @@ if (command == "official")
     {
         var candidateDirectory = Opt("--mfm-points") ?? Opt("--input-dir");
         var applyBsDataPath = Opt("--bsdata") ?? Environment.GetEnvironmentVariable("BSDATA_SRC");
+        var applyWahapediaCsv = Opt("--wahapedia-csv");
         var applyFactions = Opts("--faction").ToList();
         if (candidateDirectory is null || applyBsDataPath is null || applyFactions.Count == 0)
         {
@@ -256,6 +257,11 @@ if (command == "official")
             applyRosters.Add(selected);
         }
         var applyWarnings = new List<string>();
+        if (!string.IsNullOrWhiteSpace(applyWahapediaCsv))
+        {
+            var updatedComposition = WahapediaUnitCompositionImporter.ImportDirectory(applyWahapediaCsv, applyRosters, applyWarnings);
+            Console.WriteLine($"Synchronized {updatedComposition} model-composition limits from Wahapedia before MFM apply check.");
+        }
         var appliedTiers = MfmPointsApplier.ApplyDirectory(candidateDirectory, applyRosters, applyWarnings);
         Console.WriteLine($"In-memory MFM apply check passed for {applyRosters.Count} factions: {appliedTiers} point tiers mapped. No dataset file was written.");
         foreach (var warning in applyWarnings) Console.WriteLine("Warning: " + warning);
@@ -301,6 +307,8 @@ if (command == "official")
         if (Opt("--wahapedia-csv") is { } wahapediaCsv)
         {
             var importWarnings = new List<string>();
+            var updatedComposition = WahapediaUnitCompositionImporter.ImportDirectory(wahapediaCsv, [selectedRoster], importWarnings);
+            Console.WriteLine($"Synchronized {updatedComposition} model-composition limits from Wahapedia for {factionDisplayName}.");
             WahapediaDetachmentImporter.ImportDirectory(wahapediaCsv, [selectedRoster], importWarnings);
             detachmentMatches = selectedRoster.Detachments.Select(detachment => (factionDisplayName, detachment)).ToList();
             foreach (var warning in importWarnings) Console.WriteLine("Wahapedia: " + warning);
