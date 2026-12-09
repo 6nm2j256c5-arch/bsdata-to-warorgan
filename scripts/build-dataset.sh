@@ -42,7 +42,7 @@ echo "BSData revision: $(git -C "$BSDATA_DIR" rev-parse HEAD)"
 echo "Wahapedia cache: $CACHE_DIR"
 dotnet test "$ROOT/bsdata-to-warorgan.slnx" --no-restore || dotnet test "$ROOT/bsdata-to-warorgan.slnx"
 dotnet run --project "$ROOT/tools/Converter" -- cache download --cache "$CACHE_DIR"
-BSDATA_SRC="$BSDATA_DIR" dotnet test "$ROOT/tests/Converter.Tests/Converter.Tests.csproj"
+BSDATA_SRC="$BSDATA_DIR" dotnet test "$ROOT/tests/Converter.Tests/Converter.Tests.csproj" --filter FullyQualifiedName~MfmDeathGuardIntegrationTests
 dotnet run --project "$ROOT/tools/Converter" -- convert \
   --bsdata "$BSDATA_DIR" \
   --output "$OUTPUT_DIR" \
