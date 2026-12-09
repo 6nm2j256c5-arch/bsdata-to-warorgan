@@ -240,6 +240,7 @@ if (command == "official")
             ?? throw new InvalidDataException("MFM candidate report is empty or invalid.");
         var mfmDb = BsdDatabase.Load(mfmBsDataPath);
         var matches = new List<(string Faction, WarOrgan.Model.Unit.Unit Unit)>();
+        var detachmentMatches = new List<(string Faction, WarOrgan.Model.Faction.Detachment Detachment)>();
         foreach (var (file, root) in mfmDb.Roots.Where(kv => BsdDatabase.Str(kv.Value, "type") != "gameSystem" &&
                      !Scope.IsExcludedFile(kv.Key) &&
                      string.Equals(BsdDatabase.Str(kv.Value, "name"), faction, StringComparison.OrdinalIgnoreCase)))
@@ -247,16 +248,20 @@ if (command == "official")
             var warnings = new List<string>();
             var roster = RosterExtractor.Extract(mfmDb, file, warnings);
             matches.AddRange(roster.Units.Select(unit => (faction, unit)));
+            detachmentMatches.AddRange(roster.Detachments.Select(detachment => (faction, detachment)));
         }
-        if (matches.Count == 0)
+        if (matches.Count == 0 && detachmentMatches.Count == 0)
         {
             Console.Error.WriteLine($"No BSData catalogue found for faction '{faction}'. Use the exact catalogue name shown by the survey command.");
             return 2;
         }
         var reconciliation = MfmBsDataReconciler.Reconcile(mfm, matches);
+        var detachmentReconciliation = MfmDetachmentReconciler.Reconcile(mfm, detachmentMatches);
+        reconciliation.Detachments.AddRange(detachmentReconciliation.Rows);
         await File.WriteAllTextAsync(output, JsonSerializer.Serialize(reconciliation, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine($"Reconciled {reconciliation.Rows.Count} MFM unit tiers against {matches.Count} BSData units.");
-        Console.WriteLine($"Equal: {reconciliation.Rows.Count(x => x.Status == "matched-equal")}; different: {reconciliation.Rows.Count(x => x.Status == "matched-different")}; unmatched: {reconciliation.Rows.Count(x => x.Status == "unmatched")}; ambiguous: {reconciliation.Rows.Count(x => x.Status == "ambiguous")}; no tier: {reconciliation.Rows.Count(x => x.Status == "matched-no-tier")}.");
+        Console.WriteLine($"Units — equal: {reconciliation.Rows.Count(x => x.Status == "matched-equal")}; different: {reconciliation.Rows.Count(x => x.Status == "matched-different")}; unmatched: {reconciliation.Rows.Count(x => x.Status == "unmatched")}; ambiguous: {reconciliation.Rows.Count(x => x.Status == "ambiguous")}; no tier: {reconciliation.Rows.Count(x => x.Status == "matched-no-tier")}.");
+        Console.WriteLine($"Detachments — equal: {reconciliation.Detachments.Count(x => x.Status == "matched-equal")}; different: {reconciliation.Detachments.Count(x => x.Status == "matched-different")}; unmatched: {reconciliation.Detachments.Count(x => x.Status == "unmatched")}; ambiguous: {reconciliation.Detachments.Count(x => x.Status == "ambiguous")}.");
         Console.WriteLine($"Read-only report saved: {Path.GetFullPath(output)}");
         return 0;
     }
