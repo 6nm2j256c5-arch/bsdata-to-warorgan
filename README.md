@@ -52,10 +52,13 @@ warorgan-converter convert --bsdata "C:\path\to\bsdata-repo" --output "C:\path\t
 | `--bsdata <folder>` | yes | Your local copy of the BSData repository (the folder with the `.json` catalogue files). Can also be set with the `BSDATA_SRC` environment variable. |
 | `--output <folder>` | yes | Where to write the dataset. Created if missing. Keep it **outside** this repository. |
 | `--dataset-id <id>` | yes | The name of the dataset inside WarOrgan, 3-30 characters: letters, digits, space and `- _ ( ) [ ]`. No default, you choose. Keep the same id when you regenerate the dataset, so existing army lists keep working. |
-| `--dataset-version <a.b.c.d>` | no | Version number, default `1.0.0.0`. Increase it whenever you generate an updated dataset for yourself. |\n| `--mfm-overrides <json>` | no | Apply a versioned Games Workshop Munitorum Field Manual override file after BSData extraction and before validation. Use the matching file for the MFM version being generated. |
+| `--dataset-version <a.b.c.d>` | no | Version number, default `1.0.0.0`. Increase it whenever you generate an updated dataset for yourself. |
+| `--mfm-overrides <json>` | no | Apply a versioned Games Workshop Munitorum Field Manual override file after BSData extraction and before validation. Use the matching file for the MFM version being generated. |
 | `--faction <name>` | no | Which catalogue to convert: its name, its short name (the part after the category prefix) or its file name. Repeat the option for several. Without it, every army catalogue is converted into one dataset (library catalogues are used as sources, not converted; the two titan catalogues, a separate game's armies, are skipped unless you name them). |
 
-For example, to apply the December 9, 2026 Death Guard MFM corrections, add `--mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json` to the `convert` command. The override file records unit points tiers, enhancement costs and paid wargear options that may not yet be present in BSData.\n\nOther commands, for looking at the data without writing a dataset:
+For example, to apply the December 9, 2026 Death Guard MFM corrections, add `--mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json` to the `convert` command. The override file records unit points tiers, enhancement costs and paid wargear options that may not yet be present in BSData.
+
+Other commands, for looking at the data without writing a dataset:
 
 ```
 warorgan-converter survey  --bsdata <folder> [--faction <name>]...            # unit count per catalogue
