@@ -123,14 +123,16 @@ public static class WahapediaUnitCompositionImporter
                     updated++;
                 }
 
+                var parsedSourceModels = string.Join(", ", ranges.Select(range =>
+                    $"{range.Min}-{range.Max} {range.ModelName}"));
                 if (matchedForUnit == 0)
-                    warnings.Add($"Wahapedia unit composition: no model limits were updated for '{roster.Name}: {unit.DisplayName}'.");
+                    warnings.Add($"Wahapedia unit composition: no model limits were updated for '{roster.Name}: {unit.DisplayName}'. Parsed source models: {parsedSourceModels}. Source descriptions: {DescribeRows(rows)}.");
                 var unmatchedModels = unit.UnitComposition.ModelCompositions
                     .Where(model => !matchedModelNames.Contains(NormalizeModelName(model.ModelName)))
                     .Select(model => model.ModelName)
                     .ToList();
                 if (unmatchedModels.Count > 0)
-                    warnings.Add($"Wahapedia unit composition: model limits for '{roster.Name}: {unit.DisplayName}' were not refreshed for: {string.Join(", ", unmatchedModels)}.");
+                    warnings.Add($"Wahapedia unit composition: model limits for '{roster.Name}: {unit.DisplayName}' were not refreshed for: {string.Join(", ", unmatchedModels)}. Parsed source models: {parsedSourceModels}. Source descriptions: {DescribeRows(rows)}.");
             }
         }
 
