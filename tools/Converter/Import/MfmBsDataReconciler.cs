@@ -19,6 +19,8 @@ public static class MfmBsDataReconciler
             SourceFile = mfm.SourceFile,
             SourceUrl = mfm.SourceUrl,
             SourceVersion = mfm.SourceVersion,
+            SourceLanguage = mfm.SourceLanguage,
+            SourceSha256 = mfm.SourceSha256,
             Faction = mfm.Faction
         };
 
@@ -109,6 +111,8 @@ public sealed class MfmReconciliationReport
     public string SourceFile { get; set; } = "";
     public string? SourceUrl { get; set; }
     public string? SourceVersion { get; set; }
+    public string? SourceLanguage { get; set; }
+    public string? SourceSha256 { get; set; }
     public string? Faction { get; set; }
     public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow;
     public List<MfmReconciliationRow> Rows { get; set; } = [];
