@@ -28,6 +28,9 @@ jobs:
       - name: Checkout converter
         uses: actions/checkout@v4
         with:
+          persist-credentials: false
+          submodules: recursive
+        with:
           submodules: recursive
 
       - name: Download selected catalogue source
