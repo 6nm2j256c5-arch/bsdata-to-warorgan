@@ -109,7 +109,7 @@ public static class MfmPointsApplier
                 if (expectedModelStarts.Length == 0 ||
                     expectedModelStarts.Distinct().Count() != expectedModelStarts.Length ||
                     expectedModelStarts[0] != minModels ||
-                    expectedModelStarts[^1] > maxModels)
+                    expectedModelStarts[^1] != maxModels)
                     throw new InvalidDataException(
                         $"MFM model-count tiers do not cover the current composition for '{roster.Name}: {unit.DisplayName}' (composition {minModels}-{maxModels}; MFM starts {string.Join(",", expectedModelStarts)}).");
 
