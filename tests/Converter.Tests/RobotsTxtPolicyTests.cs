@@ -65,4 +65,17 @@ public class RobotsTxtPolicyTests
         Assert.True(RobotsTxtPolicy.IsAllowed(robots, ExportUri, "bsdata-to-warorgan/0.1"));
     }
 
+    [Fact]
+    public void Does_not_match_a_user_agent_by_partial_substring()
+    {
+        const string robots = """
+            User-agent: data-to-warorgan
+            Disallow: /
+            User-agent: *
+            Allow: /wh40k11ed/
+            """;
+
+        Assert.True(RobotsTxtPolicy.IsAllowed(robots, ExportUri, "bsdata-to-warorgan/0.1"));
+    }
+
 }
