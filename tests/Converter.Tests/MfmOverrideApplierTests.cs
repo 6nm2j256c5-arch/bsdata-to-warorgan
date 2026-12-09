@@ -20,8 +20,8 @@ public class MfmOverrideApplierTests
                   "Factions": [{
                     "Name": "Death Guard",
                     "IncludeDetachmentInStratagemCategory": true,
-                    "ArmyRules": [{ "Name": "Nurgle's Gift (Aura)", "Text": "updated army rule" }],
-                    "UnitAbilities": [{ "Unit": "Defiler", "Name": "Damaged", "Text": "updated ability" }],
+                    "ArmyRules": [{ "Name": "Nurgle's Gift (Aura)", "TextReplacements": [{ "Find": "old army rule", "Replace": "updated army rule" }] }],
+                    "UnitAbilities": [{ "Unit": "Defiler", "Name": "Damaged", "TextReplacements": [{ "Find": "old ability", "Replace": "updated ability" }] }],
                     "Keywords": [{ "Unit": "Defiler", "Add": ["FRAME"] }],
                     "WeaponProfiles": [{ "Unit": "Defiler", "Weapon": "Heavy missile launcher - krak", "Stat": "A", "Value": "D6+3" }],
                     "RemoveEnhancements": [{ "Detachment": "Champions of Contagion", "Name": "Old Enhancement" }],
@@ -33,7 +33,7 @@ public class MfmOverrideApplierTests
                       "Detachment": "Champions of Contagion",
                       "Name": "Cornucophagus",
                       "Cost": 20,
-                      "Text": "updated enhancement"
+                      "TextReplacements": [{ "Find": "old description", "Replace": "updated enhancement" }]
                     }],
                     "Wargear": [
                       { "Unit": "Defiler", "Slot": "heavy missile launcher", "Weapon": "Hades Lascannon", "Cost": 10 },
@@ -100,7 +100,7 @@ public class MfmOverrideApplierTests
                         Name = "Champions of Contagion",
                         Enhancements =
                         [
-                            new Enhancement { Name = "Cornucophagus", Cost = 35 },
+                            new Enhancement { Name = "Cornucophagus", Cost = 35, Description = "old description" },
                             new Enhancement { Name = "Old Enhancement", Cost = 5 }
                         ],
                         Stratagems = [new Stratagem { Name = "Test Stratagem", Category = "Battle Tactic Stratagem", CPCost = 1 }]
