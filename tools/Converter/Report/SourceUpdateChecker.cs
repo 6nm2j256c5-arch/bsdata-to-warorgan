@@ -58,10 +58,14 @@ public static class SourceUpdateChecker
             {
                 var status = OfficialPdfDownloader.Status(officialPdfCache);
                 lines.AddRange(status.Split(Environment.NewLine).Select(line => "  " + line));
-                if (status.Contains(": INVALID", StringComparison.Ordinal) ||
-                    status.Contains(": MISSING", StringComparison.Ordinal) ||
+                var sourceLines = status.Split(Environment.NewLine).Skip(1).Where(line => line.Length > 0).ToArray();
+                if (sourceLines.Length == 0 ||
+                    sourceLines.Any(line => !line.Contains(": OK", StringComparison.Ordinal)) ||
                     status.Contains("index is invalid", StringComparison.OrdinalIgnoreCase))
+                {
+                    lines.Add("  Warhammer Community integrity check: FAIL (empty index or one or more files are not verified).");
                     hasErrors = true;
+                }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or
                                        InvalidDataException or System.Text.Json.JsonException or
