@@ -63,4 +63,22 @@ public class StatlineNormalizerTests
         Assert.Equal("—", Value(line, "InSv"));
         Assert.Equal("—", Value(line, "FNP"));
     }
+    [Fact]
+    public void Model_specific_saves_are_not_copied_to_every_profile_in_a_multi_model_unit()
+    {
+        var champion = Stats(("M", "5\""), ("T", "5"), ("Sv", "3+"), ("W", "4"), ("LD", "6+"), ("OC", "1"));
+        var trooper = Stats(("M", "5\""), ("T", "5"), ("Sv", "3+"), ("W", "2"), ("LD", "6+"), ("OC", "1"));
+        var unit = new Unit
+        {
+            DisplayName = "Mixed unit",
+            StatLines = [champion, trooper],
+            UnitAbilities = [new UnitInfoSection { Title = "Invulnerable Save", Text = "This model has a 4+ invulnerable save." }]
+        };
+
+        StatlineNormalizer.Normalize([unit]);
+
+        Assert.Equal("—", Value(champion, "InSv"));
+        Assert.Equal("—", Value(trooper, "InSv"));
+    }
+
 }
