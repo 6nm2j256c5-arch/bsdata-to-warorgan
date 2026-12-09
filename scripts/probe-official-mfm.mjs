@@ -121,7 +121,13 @@ try {
         className: typeof el.className === "string" ? el.className.slice(0, 100) : "",
         childTags: [...el.children].map(child => child.tagName.toLowerCase()).slice(0, 8)
       }));
-      const pointRows = listItems.filter(el => /\bpts?\b/i.test(el.innerText || "") && /\bmodels?\b/i.test(el.innerText || ""));
+      const isPointRow = el => /\bpts?\b/i.test(el.innerText || "") && /\bmodels?\b/i.test(el.innerText || "");
+      // Some official cards render price tiers as divs/spans rather than list items.
+      // Keep only the lowest visible DOM node containing both model-count and point text.
+      const pointRows = [...document.querySelectorAll("li,div,span,p")]
+        .filter(visible)
+        .filter(isPointRow)
+        .filter(el => ![...el.children].some(isPointRow));
       const conditionInfo = (label) => {
         const value = (label || "").trim().toUpperCase();
         if (value === "YOUR UNIT COSTS") return { costCondition: "standard", unitCount: null };
