@@ -307,6 +307,11 @@ public sealed class MfmPointsReport
     public List<MfmUnitPointCandidate> UnitTiers { get; set; } = [];
     public List<MfmDetachmentPointCandidate> Detachments { get; set; } = [];
     public List<MfmOtherCostCandidate> OtherCosts { get; set; } = [];
+
+    // Browser-capture completeness metadata. The points applier requires a fully parsed snapshot.
+    public int? PointRowCount { get; set; }
+    public int? ParsedUnitTierCount { get; set; }
+    public List<JsonElement> UnparsedPointRows { get; set; } = [];
 }
 
 public sealed class MfmUnitPointCandidate
