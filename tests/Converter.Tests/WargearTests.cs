@@ -138,7 +138,7 @@ public class WargearTests
     {
         // A Defiler has two separate weapon slots: Heavy Baleflamer and Heavy Missile Launcher.
         // Each slot can independently replace its default weapon with a Hades Lascannon or
-        // Heavy Reaper Autocannon. The same paid definition is shared across both slots.
+        // Heavy Reaper Autocannon. Paid keys must remain distinct between the slots.
         var db = Fixtures.Db(("C.json", """
             { "catalogue": { "id": "c", "name": "C", "sharedSelectionEntries": [
               { "id": "u", "name": "Defiler", "type": "model",
