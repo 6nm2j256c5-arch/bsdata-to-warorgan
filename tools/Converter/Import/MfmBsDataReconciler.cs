@@ -75,14 +75,23 @@ public static class MfmBsDataReconciler
                 var candidateIndex = mfmGroupIndex >= 0
                     ? mfmGroup.Rows.FindIndex(x => ReferenceEquals(x, candidate))
                     : -1;
+                row.MfmCopyBandCount = mfmGroups.Count;
+                row.BsDataCopyBandCount = bsDataGroups.Count;
+                row.MfmModelTierCount = mfmGroupIndex >= 0 ? mfmGroup.Rows.Count : null;
+                row.BsDataModelTierCount = mfmGroupIndex >= 0 && mfmGroupIndex < bsDataGroups.Count
+                    ? bsDataGroups[mfmGroupIndex].Rows.Count
+                    : null;
+                if (mfmGroupIndex >= 0 && mfmGroupIndex < bsDataGroups.Count)
+                    row.BsDataUnitCount = bsDataGroups[mfmGroupIndex].UnitCount;
 
                 if (candidateIndex < 0 ||
                     mfmGroups.Count != bsDataGroups.Count ||
                     mfmGroup.Rows.Select(x => x.Models).Distinct().Count() != mfmGroup.Rows.Count ||
+                    mfmGroupIndex >= bsDataGroups.Count ||
                     mfmGroup.Rows.Count != bsDataGroups[mfmGroupIndex].Rows.Count)
                 {
                     row.Status = "matched-no-tier";
-                    row.Note = "Unit name matched, but the ordered MFM and BSData copy/model tier structures do not align; manual review required.";
+                    row.Note = $"Unit name matched, but ordered tier structures do not align (MFM copy bands={mfmGroups.Count}, BSData copy bands={bsDataGroups.Count}, MFM model tiers={(mfmGroupIndex >= 0 ? mfmGroup.Rows.Count : 0)}, BSData model tiers={(mfmGroupIndex >= 0 && mfmGroupIndex < bsDataGroups.Count ? bsDataGroups[mfmGroupIndex].Rows.Count : 0)}); manual review required.";
                 }
                 else
                 {
@@ -149,6 +158,10 @@ public sealed class MfmReconciliationRow
     public string Status { get; set; } = "";
     public string? BsDataFaction { get; set; }
     public string? BsDataName { get; set; }
+    public int? MfmCopyBandCount { get; set; }
+    public int? BsDataCopyBandCount { get; set; }
+    public int? MfmModelTierCount { get; set; }
+    public int? BsDataModelTierCount { get; set; }
     public int? BsDataUnitCount { get; set; }
     public int? BsDataModelCount { get; set; }
     public int? BsDataPoints { get; set; }
