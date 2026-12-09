@@ -127,11 +127,12 @@ try {
         if (value === "YOUR UNIT COSTS") return { costCondition: "standard", unitCount: null };
         const match = value.match(/^YOUR\s+(1ST|2ND|3RD|4TH)(?:\s+TO\s+(1ST|2ND|3RD|4TH))?(\s*\+)?\s+UNITS?\s+COSTS?$/);
         if (!match) return { costCondition: "unclassified", unitCount: null };
-        const ordinal = { "1ST": 1, "2ND": 2, "3RD": 3, "4TH": 4 };
+        const ordinal = { "1ST": "first", "2ND": "second", "3RD": "third", "4TH": "fourth" };
         const first = ordinal[match[1]];
         const last = match[2] ? ordinal[match[2]] : null;
-        if (last !== null) return { costCondition: first + "-" + (last === 2 ? "second" : last === 3 ? "third" : "fourth"), unitCount: last };
-        return { costCondition: first + (match[3] ? "-plus" : "-only"), unitCount: first };
+        const unitCount = { first: 1, second: 2, third: 3, fourth: 4 }[last ?? first];
+        if (last !== null) return { costCondition: first + "-" + last, unitCount };
+        return { costCondition: first + (match[3] ? "-plus" : "-only"), unitCount };
       };
       const unitTiers = [];
       const unparsedPointRows = [];
