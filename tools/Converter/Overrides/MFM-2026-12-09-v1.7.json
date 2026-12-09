@@ -326,7 +326,7 @@
         {
           "Detachment": "Contagion Engines",
           "Name": "Fresh Vectors",
-          "Category": "Strategic Ploy Stratagem",
+          "Category": "Stratagem",
           "CPCost": 1,
           "Phase": "Shooting phase or Fight phase",
           "When": "A friendly Contagion Engine unit is selected to attack.",
@@ -336,7 +336,7 @@
         {
           "Detachment": "Contagion Engines",
           "Name": "Bloodrust Deluge",
-          "Category": "Strategic Ploy Stratagem",
+          "Category": "Stratagem",
           "CPCost": 1,
           "Phase": "Shooting phase",
           "When": "A friendly Contagion Engine unit is selected to shoot.",
@@ -346,7 +346,7 @@
         {
           "Detachment": "Contagion Engines",
           "Name": "Soulrot Flux",
-          "Category": "Strategic Ploy Stratagem",
+          "Category": "Stratagem",
           "CPCost": 1,
           "Phase": "Opponent's Movement phase",
           "When": "An enemy unit engaged with a friendly Contagion Engine unit is selected to Fall Back.",
@@ -356,7 +356,7 @@
         {
           "Detachment": "Flyblown Host",
           "Name": "Nauseating Paroxysms",
-          "Category": "Strategic Ploy Stratagem",
+          "Category": "Stratagem",
           "CPCost": 1,
           "Phase": "Fight phase",
           "When": "At the start of the Fight phase.",
@@ -366,7 +366,7 @@
         {
           "Detachment": "Flyblown Host",
           "Name": "Droning Horror",
-          "Category": "Strategic Ploy Stratagem",
+          "Category": "Stratagem",
           "CPCost": 1,
           "Phase": "Shooting phase",
           "When": "A friendly Plague Marines unit is selected to shoot.",
@@ -376,7 +376,7 @@
         {
           "Detachment": "Flyblown Host",
           "Name": "Eye of the Swarm",
-          "Category": "Strategic Ploy Stratagem",
+          "Category": "Stratagem",
           "CPCost": 1,
           "Phase": "Shooting phase",
           "When": "A friendly Plague Marines unit is selected to shoot.",
@@ -386,7 +386,7 @@
         {
           "Detachment": "Paragons of Putrescence",
           "Name": "Territorial Infection",
-          "Category": "Strategic Ploy Stratagem",
+          "Category": "Stratagem",
           "CPCost": 1,
           "Phase": "Command phase",
           "When": "At the start of the Command phase.",
@@ -396,7 +396,7 @@
         {
           "Detachment": "Paragons of Putrescence",
           "Name": "Agravus Spasms",
-          "Category": "Strategic Ploy Stratagem",
+          "Category": "Stratagem",
           "CPCost": 1,
           "Phase": "Shooting phase",
           "When": "At the start of your Shooting phase.",
@@ -406,7 +406,7 @@
         {
           "Detachment": "Paragons of Putrescence",
           "Name": "Simultaneous Contamination",
-          "Category": "Strategic Ploy Stratagem",
+          "Category": "Stratagem",
           "CPCost": 1,
           "Phase": "Shooting phase",
           "When": "A friendly Death Guard Character unit starts an action.",
