@@ -22,8 +22,13 @@ public class WahapediaDetachmentImporterTests
             ability-1|custodes|Martial Ka'tah|Lore|Each time this unit fights, improve its skill.|Shield Host|det-1|
             """);
         File.WriteAllText(Path.Combine(directory.Path, "Enhancements.csv"), """
-            id|faction_id|name|legend|description|cost|detachment|detachment_id|upgrade|supportLeader|
+            id|faction_id|name|legend|description|cost|detachment|detachment_id|upgrade|support_leader|
             enhancement-1|custodes|Auric Mantle|Lore|Character model only.|15|Shield Host|det-1|false||
+            """);
+        File.WriteAllText(Path.Combine(directory.Path, "Detachments_chapter_dp.csv"), """
+            detachment_id|keyword|dp|
+            det-1|ADEPTUS CUSTODES|3|
+            missing-det|UNKNOWN CHAPTER|2|
             """);
 
         var roster = new FactionRoster { Name = "Adeptus Custodes" };
@@ -42,6 +47,8 @@ public class WahapediaDetachmentImporterTests
         Assert.Equal("Auric Mantle", enhancement.Name);
         Assert.Equal(15, enhancement.Cost);
         Assert.Equal("Character model only.", enhancement.Description);
+        Assert.Contains(warnings, warning => warning.Contains("chapter-specific DP 3"));
+        Assert.Contains(warnings, warning => warning.Contains("orphan chapter DP row") && warning.Contains("missing-det"));
     }
 
     [Fact]

@@ -26,6 +26,11 @@ public static class WahapediaDetachmentImporter
         var abilityRows = WahapediaStratagemImporter.ParsePipeCsv(File.ReadAllText(Path.Combine(directory, "Detachment_abilities.csv")));
         var enhancementRows = WahapediaStratagemImporter.ParsePipeCsv(File.ReadAllText(Path.Combine(directory, "Enhancements.csv")));
         var seenIds = new HashSet<string>(StringComparer.Ordinal);
+        var selectedFactionIds = factions
+            .Where(pair => rosters.Any(roster => Normalize(roster.Name) == Normalize(pair.Value)))
+            .Select(pair => pair.Key)
+            .ToHashSet(StringComparer.Ordinal);
+        var selectedDetachmentIds = new HashSet<string>(StringComparer.Ordinal);
         var added = 0;
 
         foreach (var row in detachmentRows)
@@ -59,6 +64,7 @@ public static class WahapediaDetachmentImporter
             var dispositions = ParseDispositions(Value(row, "force_disposition"), out var unknownDispositions);
             if (unknownDispositions.Count > 0)
                 warnings.Add($"Wahapedia: detachment '{name}' contains unrecognized force disposition value(s): {string.Join(", ", unknownDispositions)}.");
+            selectedDetachmentIds.Add(id);
             var target = roster.Detachments.FirstOrDefault(candidate => Normalize(candidate.Name) == Normalize(name));
             if (target is null)
             {
@@ -115,6 +121,42 @@ public static class WahapediaDetachmentImporter
 
             if (Value(row, "type").Length > 0 || Value(row, "legend").Length > 0)
                 warnings.Add($"Wahapedia: type/legend metadata for '{name}' is not represented by the current WarOrgan detachment model.");
+        }
+
+        // Chapter-specific DP adjustments have no equivalent in the current WarOrgan detachment model.
+        // Keep them visible as warnings rather than silently folding them into the base detachment DP.
+        var chapterDpPath = Path.Combine(directory, "Detachments_chapter_dp.csv");
+        if (File.Exists(chapterDpPath))
+        {
+            var chapterDpRows = WahapediaStratagemImporter.ParsePipeCsv(File.ReadAllText(chapterDpPath));
+            foreach (var chapterRow in chapterDpRows)
+            {
+                var detachmentId = Value(chapterRow, "detachment_id");
+                if (detachmentId.Length == 0) continue;
+
+                if (!selectedDetachmentIds.Contains(detachmentId))
+                {
+                    if (selectedFactionIds.Count > 0 &&
+                        !detachmentRows.Any(row => Value(row, "id") == detachmentId &&
+                            selectedFactionIds.Contains(Value(row, "faction_id"))))
+                        continue;
+
+                    if (selectedFactionIds.Count > 0 &&
+                        detachmentRows.Any(row => Value(row, "id") == detachmentId &&
+                            selectedFactionIds.Contains(Value(row, "faction_id"))))
+                        warnings.Add($"Wahapedia: chapter DP row references detachment id '{detachmentId}', but that detachment was not imported.");
+                    else if (!detachmentRows.Any(row => Value(row, "id") == detachmentId))
+                        warnings.Add($"Wahapedia: orphan chapter DP row references unknown detachment id '{detachmentId}'.");
+                    continue;
+                }
+
+                var keyword = Value(chapterRow, "keyword");
+                var chapterCost = Value(chapterRow, "dp");
+                if (!int.TryParse(chapterCost, out var parsedChapterCost) || parsedChapterCost <= 0)
+                    warnings.Add($"Wahapedia: detachment id '{detachmentId}' has invalid chapter DP '{chapterCost}' for keyword '{keyword}'.");
+                else
+                    warnings.Add($"Wahapedia: detachment id '{detachmentId}' has chapter-specific DP {parsedChapterCost} for keyword '{keyword}'; current WarOrgan model cannot represent this override, so base DP was retained.");
+            }
         }
 
         if (added > 0 || rosters.Any(roster => roster.Detachments.Any(detachment => detachment.Enhancements.Count > 0)))
