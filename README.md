@@ -10,7 +10,7 @@ computer.
 
 > **Status: early development; release 0.1.0 is published on the Releases page (the repo is private, so collaborators only).** The tool converts BSData catalogues for one tabletop wargame (the first
 > target of the project): units, statlines, weapons, wargear, points, army rules, leaders, detachments, enhancements and
-> detachment effects. Allies are converted when both catalogues are in the same run; stratagems are not converted yet. Generated datasets
+> detachment effects. Allies are converted when both catalogues are in the same run; nine Death Guard faction-pack stratagems are imported from the versioned official-source override. Generated datasets
 > have been imported into WarOrgan and used to build army lists. See [What works today](#3-what-works-today).
 
 ---
@@ -56,7 +56,7 @@ warorgan-converter convert --bsdata "C:\path\to\bsdata-repo" --output "C:\path\t
 | `--mfm-overrides <json>` | no | Apply a versioned Games Workshop Munitorum Field Manual override file after BSData extraction and before validation. Use the matching file for the MFM version being generated. |
 | `--faction <name>` | no | Which catalogue to convert: its name, its short name (the part after the category prefix) or its file name. Repeat the option for several. Without it, every army catalogue is converted into one dataset (library catalogues are used as sources, not converted; the two titan catalogues, a separate game's armies, are skipped unless you name them). |
 
-For example, to apply the December 9, 2026 Death Guard MFM corrections, add `--mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json` to the `convert` command. The override file records Death Guard points tiers, enhancement costs, paid wargear costs and official faction-pack errata. The converter also normalizes every unit statline to include Invulnerable Save and Feel No Pain, using `—` when a rule does not apply and excluding conditional leader-only FNP from the unit-wide statline. It can also import structured stratagem entries supplied in the local override JSON and prefix their category with the detachment name. **Automatic extraction from official PDFs or BSData is not implemented yet**; the Stratagem screen stays incomplete until the current official stratagem entries are supplied. See [the stratagem source and implementation status](docs/06-stratagems.md).
+For example, to apply the December 9, 2026 Death Guard MFM corrections, add `--mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json` to the `convert` command. The override file records Death Guard points tiers, enhancement costs, paid wargear costs and official faction-pack errata. The converter also normalizes every unit statline to include Invulnerable Save and Feel No Pain, using `—` when a rule does not apply and excluding conditional leader-only FNP from the unit-wide statline. It can also import structured stratagem entries supplied in the local override JSON and prefix their category with the detachment name. **Automatic extraction from official PDFs or BSData is not implemented yet**; these nine entries cover the three public Death Guard faction-pack detachments only, not the Codex detachments or core stratagems. See [the stratagem source and implementation status](docs/06-stratagems.md).
 
 Other commands, for looking at the data without writing a dataset:
 
@@ -163,7 +163,7 @@ Every phase of the converter ships with tests; see [docs/05-plan](docs/05-plan.m
 | Detachment effects on datasheets (weapon and unit stat changes, added keywords and abilities and categories, unlocked options) | done; list-building limit changes and a few effects under extra conditions are reported, not converted |
 | Dataset definition, ability lists, validation with the WarOrgan builder, zip | done |
 | Allies (units imported from another faction's catalogue become an ally entry; include both catalogues in one conversion) | done; allied points caps and ally-only prices are not converted |
-| Stratagems (optional download from a third-party website, local cache) | planned |
+| Death Guard faction-pack stratagems (Contagion Engines, Flyblown Host, Paragons of Putrescence) | 9 imported from versioned official-source overrides; automatic PDF extraction and Codex/core coverage remain open |
 | Settings file and cache commands | planned |
 
 Every army catalogue of the first target (thirty-four) converts, together or one by one, and passes the builder's validation and the stricter integration checks. Three of
