@@ -91,8 +91,59 @@ def main():
     chapter_rows = [r for r in data["Detachments_chapter_dp.csv"] if r.get("detachment_id") in selected_det_ids]
     orphan_rows = [r for r in data["Detachments_chapter_dp.csv"] if r.get("detachment_id") not in det_rows]
     print(f"Chapter DP: total_rows={len(data['Detachments_chapter_dp.csv'])} selected_four_factions={len(chapter_rows)} orphan_detachment_ids={len(orphan_rows)}")
+
+    datasheets_by_id = {r.get("id",""):r for r in data["Datasheets.csv"] if r.get("id","")}
+    selected_datasheet_ids = {
+        r.get("id","") for r in data["Datasheets.csv"] if r.get("faction_id") in selected_ids
+    }
+    enhancement_by_id = {r.get("id",""):r for r in data["Enhancements.csv"] if r.get("id","")}
+    selected_enhancement_ids = {
+        r.get("id","") for r in data["Enhancements.csv"] if r.get("faction_id") in selected_ids
+    }
+    enhancement_links = data["Datasheets_enhancements.csv"]
+    valid_enhancement_links = [
+        r for r in enhancement_links
+        if r.get("datasheet_id") in selected_datasheet_ids
+        and r.get("enhancement_id") in selected_enhancement_ids
+    ]
+    broken_enhancement_links = [
+        r for r in enhancement_links
+        if r.get("datasheet_id") in selected_datasheet_ids
+        and r.get("enhancement_id") not in enhancement_by_id
+    ]
+    if broken_enhancement_links:
+        raise RuntimeError(f"Selected datasheet-enhancement links reference missing enhancement IDs: {len(broken_enhancement_links)}")
+    for faction in sorted(FACTIONS):
+        ids = {fid for fid, name in faction_ids.items() if name == faction}
+        faction_det_ids = {r.get("id","") for r in data["Detachments.csv"] if r.get("faction_id") in ids}
+        faction_enhancements = [r for r in data["Enhancements.csv"] if r.get("faction_id") in ids]
+        faction_datasheet_ids = {r.get("id","") for r in data["Datasheets.csv"] if r.get("faction_id") in ids}
+        faction_eligibility = [
+            r for r in enhancement_links
+            if r.get("datasheet_id") in faction_datasheet_ids
+            and r.get("enhancement_id") in {e.get("id","") for e in faction_enhancements}
+        ]
+        faction_stratagems = [
+            r for r in data["Stratagems.csv"]
+            if r.get("faction_id") in ids and "Stratagem" in r.get("type","")
+            and r.get("detachment_id") in faction_det_ids
+        ]
+        print(
+            f"  {faction}: stratagems={len(faction_stratagems)} "
+            f"enhancements={len(faction_enhancements)} eligibility_links={len(faction_eligibility)} "
+            f"datasheets={len(faction_datasheet_ids)}"
+        )
+    core_stratagems = [
+        r for r in data["Stratagems.csv"]
+        if not r.get("faction_id","") and r.get("type","").strip() == "Core Stratagem"
+    ]
+    print(f"Core Stratagem rows: {len(core_stratagems)}")
+
     for filename, required in {
       "Factions.csv":{"id","name"},
+      "Datasheets.csv":{"id","name","faction_id"},
+      "Datasheets_enhancements.csv":{"datasheet_id","enhancement_id"},
+      "Stratagems.csv":{"id","faction_id","name","type","cp_cost","phase","detachment_id","description"},
       "Detachments.csv":{"id","faction_id","name","dp","force_disposition"},
       "Detachment_abilities.csv":{"id","faction_id","name","description","detachment_id"},
       "Enhancements.csv":{"id","faction_id","name","description","cost","detachment_id","upgrade","support_leader"},
