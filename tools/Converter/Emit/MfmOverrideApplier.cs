@@ -12,6 +12,9 @@ public static class MfmOverrideApplier
     {
         public string? Source { get; set; }
         public string? Updated { get; set; }
+        public string? OfficialUrl { get; set; }
+        public string? CrossCheck { get; set; }
+        public string? CrossCheckUrl { get; set; }
         public List<FactionOverride> Factions { get; set; } = [];
     }
 
@@ -107,6 +110,23 @@ public static class MfmOverrideApplier
         report.Notes.Add($"Applied MFM override file '{Path.GetFileName(path)}' ({overrides.Source ?? "source not specified"}, {overrides.Updated ?? "date not specified"}).");
     }
 
+    public static string? ReadmeNote(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        var overrides = JsonSerializer.Deserialize<OverrideFile>(
+            File.ReadAllText(path),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        if (overrides is null) return null;
+
+        var lines = new List<string> { "## Rules and points provenance" };
+        if (!string.IsNullOrWhiteSpace(overrides.Source))
+            lines.Add($"MFM override: {overrides.Source} ({overrides.Updated ?? "date not specified"}).");
+        if (!string.IsNullOrWhiteSpace(overrides.OfficialUrl))
+            lines.Add($"Official Games Workshop source: {overrides.OfficialUrl}");
+        if (!string.IsNullOrWhiteSpace(overrides.CrossCheck))
+            lines.Add($"Secondary cross-check: {overrides.CrossCheck}{(string.IsNullOrWhiteSpace(overrides.CrossCheckUrl) ? "" : " — " + overrides.CrossCheckUrl)}");
+        return string.Join(Environment.NewLine, lines);
+    }
     private static void ApplyWargear(FactionRoster roster, WargearOverride upgrade, BuildReport report)
     {
         var unit = FindUnit(roster, upgrade.Unit);
