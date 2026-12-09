@@ -18,7 +18,7 @@ public static class SourceUpdateChecker
         lines.Add("Wahapedia export");
         if (!Directory.Exists(wahapediaCache))
         {
-            lines.Add($"  NOT DOWNLOADED: {wahapediaCache}");
+            lines.Add($"  Wahapedia NOT DOWNLOADED: {wahapediaCache}");
         }
         else
         {
@@ -41,7 +41,7 @@ public static class SourceUpdateChecker
                                        InvalidDataException or System.Text.Json.JsonException or
                                        ArgumentException)
             {
-                lines.Add($"  CHECK FAILED: {ex.Message}");
+                lines.Add($"  Wahapedia CHECK FAILED: {ex.Message}");
                 hasErrors = true;
             }
         }
@@ -50,7 +50,7 @@ public static class SourceUpdateChecker
         if (!Directory.Exists(officialPdfCache) ||
             !File.Exists(Path.Combine(officialPdfCache, "official-pdf-index.json")))
         {
-            lines.Add($"  NOT DOWNLOADED / NO MANIFESTED PDF SNAPSHOT: {officialPdfCache}");
+            lines.Add($"  Warhammer Community NOT DOWNLOADED / NO MANIFESTED PDF SNAPSHOT: {officialPdfCache}");
         }
         else
         {
@@ -67,7 +67,7 @@ public static class SourceUpdateChecker
                                        InvalidDataException or System.Text.Json.JsonException or
                                        ArgumentException)
             {
-                lines.Add($"  CHECK FAILED: {ex.Message}");
+                lines.Add($"  Warhammer Community CHECK FAILED: {ex.Message}");
                 hasErrors = true;
             }
         }
