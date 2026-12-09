@@ -58,7 +58,7 @@ def csv_rows(data, filename):
         index += 1
 
     # A short non-ID line may continue the description from the preceding complete row.
-    index = 1
+    index = 2
     while index < len(records):
         current = records[index]
         first = current[0].strip() if current else ""
