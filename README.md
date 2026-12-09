@@ -4,9 +4,7 @@ A command-line tool that converts [BattleScribe](https://battlescribe.net/) data
 [BSData](https://github.com/BSData) repositories, into datasets for the army-building app
 [WarOrgan](https://github.com/zenchovey/WarOrgan.Data).
 
-**This repo contains tooling and documentation only. It contains no game data and no generated datasets.** You run the
-tool on your own computer, against your own copy of a BSData repository, and the dataset it creates stays on your
-computer.
+**This repo contains the converter, documentation and a small curated set of versioned correction metadata; it does not contain full faction catalogues or generated datasets.** The converter runs against a user-supplied BSData checkout, and generated datasets stay in the user's output location.
 
 > **Status: early development; release 0.1.0 is published on the Releases page (the repo is private, so collaborators only).** The tool converts BSData catalogues for one tabletop wargame (the first
 > target of the project): units, statlines, weapons, wargear, points, army rules, leaders, detachments, enhancements and
