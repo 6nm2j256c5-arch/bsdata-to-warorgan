@@ -145,6 +145,58 @@ public static class WahapediaCsvDownloader
         }
     }
 
+    /// <summary>
+    /// Reads only Wahapedia's published Last_update.csv through the export workbook.
+    /// This is a read-only discovery check; it never downloads or activates the full dataset.
+    /// </summary>
+    public static async Task<(string? RemoteValue, string? LocalValue)> CheckRemoteLastUpdateAsync(
+        string cacheDirectory, CancellationToken cancellationToken = default)
+    {
+        using var client = new HttpClient();
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "bsdata-to-warorgan/0.1.1 (+https://github.com/6nm2j256c5-arch/bsdata-to-warorgan; personal-use)");
+
+        var robots = await GetTextAsync(client, new Uri("https://wahapedia.ru/robots.txt"), cancellationToken);
+        EnsureAllowed(robots, new Uri(ExportPage));
+        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+        var page = await GetTextAsync(client, new Uri(ExportPage), cancellationToken);
+        var specUrl = FindSpecUrl(page) ?? new Uri(SpecUrl);
+        EnsureAllowed(robots, specUrl);
+
+        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+        var workbook = await GetBytesAsync(client, specUrl, cancellationToken);
+        var links = ExtractCsvLinks(workbook);
+        if (!links.TryGetValue("Last_update.csv", out var lastUpdateUrl))
+            throw new InvalidDataException("Wahapedia export workbook does not link Last_update.csv.");
+        EnsureAllowed(robots, lastUpdateUrl);
+
+        await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+        var remoteText = await GetTextAsync(client, lastUpdateUrl, cancellationToken);
+        var remoteValue = ParseLastUpdateValue(remoteText);
+        var localPath = Path.Combine(cacheDirectory, "Last_update.csv");
+        var localValue = File.Exists(localPath)
+            ? ParseLastUpdateValue(await File.ReadAllTextAsync(localPath, cancellationToken))
+            : null;
+        return (remoteValue, localValue);
+    }
+
+    /// <summary>Parses the single data value from Wahapedia's pipe-delimited Last_update.csv.</summary>
+    public static string ParseLastUpdateValue(string csv)
+    {
+        var lines = csv.Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Replace('\r', '\n').Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (lines.Length < 2)
+            throw new InvalidDataException("Last_update.csv has no data row.");
+        var value = lines[1].Trim().Trim('"');
+        if (value.Length == 0 || value.Contains('|'))
+            throw new InvalidDataException("Last_update.csv contains an invalid last_update value.");
+        if (!DateTime.TryParseExact(value, "yyyy-MM-dd HH:mm:ss",
+                System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out _))
+            throw new InvalidDataException($"Last_update.csv timestamp has an unexpected format: {value}");
+        return value;
+    }
+
     public static string Status(string cacheDirectory)
     {
         if (!Directory.Exists(cacheDirectory)) return $"Wahapedia cache does not exist: {cacheDirectory}";
