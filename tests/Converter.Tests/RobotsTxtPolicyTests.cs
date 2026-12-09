@@ -49,4 +49,20 @@ public class RobotsTxtPolicyTests
 
         Assert.True(RobotsTxtPolicy.IsAllowed(robots, ExportUri, "bsdata-to-warorgan/0.1"));
     }
+    [Fact]
+    public void Supports_wildcard_and_end_anchored_paths()
+    {
+        const string robots = """
+            User-agent: *
+            Disallow: /wh40k11ed/*.csv$
+            Allow: /wh40k11ed/the-rules/data-export/
+            """;
+
+        Assert.False(RobotsTxtPolicy.IsAllowed(robots,
+            new Uri("https://wahapedia.ru/wh40k11ed/files/export.csv"), "bsdata-to-warorgan/0.1"));
+        Assert.True(RobotsTxtPolicy.IsAllowed(robots,
+            new Uri("https://wahapedia.ru/wh40k11ed/files/export.csv?download=1"), "bsdata-to-warorgan/0.1"));
+        Assert.True(RobotsTxtPolicy.IsAllowed(robots, ExportUri, "bsdata-to-warorgan/0.1"));
+    }
+
 }
