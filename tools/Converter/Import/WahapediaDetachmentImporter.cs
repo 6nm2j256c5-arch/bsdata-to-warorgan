@@ -136,17 +136,11 @@ public static class WahapediaDetachmentImporter
 
                 if (!selectedDetachmentIds.Contains(detachmentId))
                 {
-                    if (selectedFactionIds.Count > 0 &&
-                        !detachmentRows.Any(row => Value(row, "id") == detachmentId &&
-                            selectedFactionIds.Contains(Value(row, "faction_id"))))
-                        continue;
-
-                    if (selectedFactionIds.Count > 0 &&
-                        detachmentRows.Any(row => Value(row, "id") == detachmentId &&
-                            selectedFactionIds.Contains(Value(row, "faction_id"))))
-                        warnings.Add($"Wahapedia: chapter DP row references detachment id '{detachmentId}', but that detachment was not imported.");
-                    else if (!detachmentRows.Any(row => Value(row, "id") == detachmentId))
+                    var sourceDetachment = detachmentRows.FirstOrDefault(row => Value(row, "id") == detachmentId);
+                    if (sourceDetachment is null)
                         warnings.Add($"Wahapedia: orphan chapter DP row references unknown detachment id '{detachmentId}'.");
+                    else if (selectedFactionIds.Contains(Value(sourceDetachment, "faction_id")))
+                        warnings.Add($"Wahapedia: chapter DP row references detachment id '{detachmentId}', but that detachment was not imported.");
                     continue;
                 }
 
