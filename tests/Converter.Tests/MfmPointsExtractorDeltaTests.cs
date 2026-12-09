@@ -22,7 +22,7 @@ public class MfmPointsExtractorDeltaTests
                     {
                         PageNumber = 1,
                         Text = """
-                            ALLARUS CUSTODIANS
+                            ALLARUS CUSTODIANS ▲
                             YOUR 1ST TO 2ND UNITS COST
                             .2. models ................................ (+60)
                             ........................................180
