@@ -112,8 +112,8 @@ public static class WahapediaUnitCompositionImporter
                     foreach (var range in ranges)
                     {
                         var modelMatches = unit.UnitComposition.ModelCompositions
-                            .Where(model => NormalizeModelName(model.ModelName, roster.Name, unit.DisplayName) ==
-                                            NormalizeModelName(range.ModelName, roster.Name, unit.DisplayName))
+                            .Where(model => NormalizeModelName(model.ModelName, roster.Name, unit.DisplayName ?? string.Empty) ==
+                                            NormalizeModelName(range.ModelName, roster.Name, unit.DisplayName ?? string.Empty))
                             .ToList();
 
                         // Some BSData templates label a single composition entry by the
@@ -262,6 +262,15 @@ public static class WahapediaUnitCompositionImporter
             }
             if (normalized == "BIKERNOB") return "BOSSNOBONWARBIKE";
             if (normalized == "FLASHGIT") return "FLASHGITZ";
+        }
+
+        if (faction == "CHAOSKNIGHTS")
+        {
+            if (unit == "CULTISTMOB" && normalized == "CHAOSCULTISTS")
+                return "CULTISTWAPISTOLANDBRUTALASSAULTWEAPON";
+            if (unit == "TRAITORGUARDSMEN SQUAD".Replace(" ", string.Empty) &&
+                normalized == "TRAITORGUARDSMEN")
+                return "9TRAITORGUARDSMEN";
         }
 
         return normalized switch

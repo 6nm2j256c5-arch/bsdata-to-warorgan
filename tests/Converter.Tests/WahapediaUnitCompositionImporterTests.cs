@@ -308,8 +308,48 @@ public class WahapediaUnitCompositionImporterTests
         Assert.Equal(1, updated);
         Assert.Equal([4, 1], unit.UnitComposition!.ModelCompositions.Select(model => model.Limit!.Min));
         Assert.Equal([9, 1], unit.UnitComposition.ModelCompositions.Select(model => model.Limit!.Max));
-        Assert.Single(warnings);
-        Assert.StartsWith("Wahapedia unit composition (BSData template retained):", warnings[0]);
+        Assert.Empty(warnings);
+    }
+
+    [Fact]
+    public void Maps_Chaos_Knights_shared_Cultist_and_Traitor_Guardsmen_model_names()
+    {
+        using var directory = new TempDirectory();
+        WriteCsv(directory.Path,
+            """
+            id|name|link|
+            chaosknights|Chaos Knights|/factions/chaos-knights/|
+            """,
+            """
+            id|name|link|faction_id|
+            ds-cultists|Cultist Mob|/datasheets/cultists/|chaosknights|
+            ds-guardsmen|Traitor Guardsmen Squad|/datasheets/guardsmen/|chaosknights|
+            """,
+            """
+            datasheet_id|line|description|
+            ds-cultists|1|1 Cultist Champion|
+            ds-cultists|2|9-19 Chaos Cultists|
+            ds-guardsmen|1|1 Traitor Sergeant|
+            ds-guardsmen|2|9 Traitor Guardsmen|
+            """);
+
+        var cultists = UnitWithModels("Cultist Mob",
+            ("Cultist Champion", 1, 1),
+            ("Cultist w/ autopistol and brutal assault weapon", 9, 19));
+        var guardsmen = UnitWithModels("Traitor Guardsmen Squad",
+            ("Traitor Sergeant", 1, 1),
+            ("9 Traitor Guardsmen", 9, 9));
+        var roster = RosterWith("Chaos Knights", cultists, guardsmen);
+        var warnings = new List<string>();
+
+        var updated = WahapediaUnitCompositionImporter.ImportDirectory(directory.Path, [roster], warnings);
+
+        Assert.Equal(4, updated);
+        Assert.Empty(warnings);
+        Assert.Equal([1, 9], cultists.UnitComposition!.ModelCompositions.Select(model => model.Limit!.Min));
+        Assert.Equal([1, 19], cultists.UnitComposition.ModelCompositions.Select(model => model.Limit!.Max));
+        Assert.Equal([1, 9], guardsmen.UnitComposition!.ModelCompositions.Select(model => model.Limit!.Min));
+        Assert.Equal([1, 9], guardsmen.UnitComposition.ModelCompositions.Select(model => model.Limit!.Max));
     }
 
     [Fact]
