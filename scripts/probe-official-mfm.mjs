@@ -121,7 +121,7 @@ try {
         childTags: [...el.children].map(child => child.tagName.toLowerCase()).slice(0, 8)
       }));
       const pointRowSamples = listItems
-        .filter(el => /\\bpts?\\b/i.test(el.innerText || "") && /\\bmodels?\\b/i.test(el.innerText || ""))
+        .filter(el => /\bpts?\b/i.test(el.innerText || "") && /\bmodels?\b/i.test(el.innerText || ""))
         .slice(0, 60)
         .map(el => ({
           rowText: (el.innerText || "").trim().slice(0, 120),
