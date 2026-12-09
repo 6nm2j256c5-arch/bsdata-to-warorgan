@@ -92,7 +92,7 @@ try {
       };
       const text = document.body?.innerText ?? "";
       const listItems = [...document.querySelectorAll("li")].filter(visible);
-      const numericPattern = /\\b\\d{1,4}\\b/g;
+      const numericPattern = /\b\d{1,4}\b/g;
       const listItemsWithNumbers = listItems.filter(el => numericPattern.test(el.innerText || ""));
       numericPattern.lastIndex = 0;
       const headings = [...document.querySelectorAll("h1,h2,h3,h4")].filter(visible).map(el => ({
@@ -116,7 +116,7 @@ try {
         .slice(0, 70);
       const collapsedButtons = [...document.querySelectorAll('button[aria-expanded="false"],[role=button][aria-expanded="false"]')].filter(visible).map(el => (el.innerText || el.getAttribute("aria-label") || "").trim().slice(0, 100)).filter(Boolean);
       const listItemSamples = listItems.slice(0, 24).map(el => ({
-        text: (el.innerText || "").replace(/\\b\\d+\\b/g, "[number]").trim().slice(0, 100),
+        text: (el.innerText || "").replace(/\b\d+\b/g, "[number]").trim().slice(0, 100),
         className: typeof el.className === "string" ? el.className.slice(0, 100) : "",
         childTags: [...el.children].map(child => child.tagName.toLowerCase()).slice(0, 8)
       }));
@@ -124,14 +124,14 @@ try {
         .filter(visible).slice(0, 60).map(el => ({
           tag: el.tagName.toLowerCase(),
           role: el.getAttribute("role"),
-          text: (el.innerText || el.getAttribute("aria-label") || el.getAttribute("title") || "").replace(/\\b\\d+\\b/g, "[number]").trim().slice(0, 90),
+          text: (el.innerText || el.getAttribute("aria-label") || el.getAttribute("title") || "").replace(/\b\d+\b/g, "[number]").trim().slice(0, 90),
           className: typeof el.className === "string" ? el.className.slice(0, 90) : "",
           expanded: el.getAttribute("aria-expanded"),
           hasPopup: el.getAttribute("aria-haspopup")
         }));
       const tableShapes = [...document.querySelectorAll("table")].filter(visible).map(table => ({
         className: typeof table.className === "string" ? table.className.slice(0, 100) : "",
-        rows: [...table.querySelectorAll("tr")].slice(0, 8).map(row => [...row.querySelectorAll("th,td")].map(cell => (cell.innerText || "").replace(/\\b\\d+\\b/g, "[number]").trim().slice(0, 60)))
+        rows: [...table.querySelectorAll("tr")].slice(0, 8).map(row => [...row.querySelectorAll("th,td")].map(cell => (cell.innerText || "").replace(/\b\d+\b/g, "[number]").trim().slice(0, 60)))
       }));
       const dialogs = [...document.querySelectorAll("dialog,[role=dialog],[aria-modal=true]")].filter(visible);
       return {
@@ -141,7 +141,7 @@ try {
         rowCount: document.querySelectorAll("tr,[role=row]").length,
         visibleListItemCount: listItems.length,
         listItemsWithNumbers: listItemsWithNumbers.length,
-        numericTokenCount: (text.match(/\\b\\d{1,4}\\b/g) ?? []).length,
+        numericTokenCount: (text.match(/\b\d{1,4}\b/g) ?? []).length,
         semanticCounts: {
           buttons: document.querySelectorAll("button,[role=button]").length,
           links: document.querySelectorAll("a").length,
