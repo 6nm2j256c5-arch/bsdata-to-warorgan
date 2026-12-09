@@ -61,8 +61,10 @@ public class WahapediaStratagemImporterTests
             Assert.Equal("Shooting phase.", faction.When);
             Assert.Equal("Improve the attack.", faction.Effect);
             Assert.Equal("#C45A35", faction.DisplayColor);
+            Assert.Equal("War Horde", faction.DetachmentName);
             var secondFactionStratagem = Assert.Single(roster.Detachments.Single(d => d.Name == "Bully Boyz").Stratagems);
             Assert.Equal("#2878B5", secondFactionStratagem.DisplayColor);
+            Assert.Equal("Bully Boyz", secondFactionStratagem.DetachmentName);
             Assert.NotEqual(faction.DisplayColor, secondFactionStratagem.DisplayColor);
             var option = Assert.Single(faction.Options!);
             Assert.Equal(("Into the Fray", "Extra attack.", 1), (option.Title, option.Text, option.CPCost));
