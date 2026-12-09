@@ -6,6 +6,39 @@ namespace Converter.Tests;
 public class MfmPointsExtractorTests
 {
     [Fact]
+    public void Rejects_live_mfm_html_snapshot_as_unverified_point_source()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "mfm-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var input = Path.Combine(dir, "live-mfm.text.json");
+            File.WriteAllText(input, JsonSerializer.Serialize(new OfficialPdfTextReport
+            {
+                SourceFile = "live-mfm-death-guard.html",
+                SourceUrl = "https://mfm.warhammer-community.com/en",
+                SourceVersion = "v1.7",
+                Faction = "Death Guard",
+                Pages =
+                [
+                    new OfficialPdfTextPage
+                    {
+                        PageNumber = 1,
+                        Text = "MUNITORUM FIELD MANUAL\\nDEATH GUARD\\nv1.7\\nPLAGUE MARINES\\n7 models 130 pts"
+                    }
+                ]
+            }));
+
+            var error = Assert.Throws<InvalidDataException>(() => MfmPointsExtractor.Extract(input));
+
+            Assert.Contains("diagnostic only", error.Message);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+    [Fact]
     public void Extracts_unit_tiers_and_detachment_dp_with_page_provenance()
     {
         var dir = Path.Combine(Path.GetTempPath(), "mfm-tests", Guid.NewGuid().ToString("N"));
