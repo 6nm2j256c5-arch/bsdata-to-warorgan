@@ -45,6 +45,7 @@ public static class MfmPointsDiff
                 Kind = "detachment",
                 Name = x.Name,
                 Points = x.DetachmentPoints,
+                ForceDispositions = x.ForceDispositions.ToList(),
                 PageNumber = x.PageNumber,
                 RawMatch = x.RawMatch
             }),
@@ -53,6 +54,7 @@ public static class MfmPointsDiff
                 Kind = "detachment",
                 Name = x.Name,
                 Points = x.DetachmentPoints,
+                ForceDispositions = x.ForceDispositions.ToList(),
                 PageNumber = x.PageNumber,
                 RawMatch = x.RawMatch
             }),
@@ -91,6 +93,7 @@ public static class MfmPointsDiff
                     Points = newItems.Count == 1 ? newItems[0].Points : null,
                     PreviousPageNumber = oldItems.Count == 1 ? oldItems[0].PageNumber : null,
                     PageNumber = newItems.Count == 1 ? newItems[0].PageNumber : null,
+                    ForceDispositions = (newItems.FirstOrDefault() ?? oldItems.FirstOrDefault())?.ForceDispositions.ToList() ?? [],
                     Status = "ambiguous",
                     Note = "Duplicate normalized key in at least one source report; manual review required."
                 });
@@ -99,26 +102,35 @@ public static class MfmPointsDiff
 
             var oldRow = oldItems.SingleOrDefault();
             var newRow = newItems.SingleOrDefault();
-            var current = newRow ?? oldRow!;
+            var currentRow = newRow ?? oldRow!;
+            var oldDispositions = oldRow?.ForceDispositions ?? [];
+            var newDispositions = newRow?.ForceDispositions ?? [];
+            var dispositionsEqual = oldDispositions.Order(StringComparer.OrdinalIgnoreCase)
+                .SequenceEqual(newDispositions.Order(StringComparer.OrdinalIgnoreCase), StringComparer.OrdinalIgnoreCase);
+            var pointsEqual = oldRow?.Points == newRow?.Points;
+            var unchanged = oldRow is not null && newRow is not null && pointsEqual && dispositionsEqual;
+
             output.Add(new MfmPointsDiffRow
             {
-                Kind = current.Kind,
-                Name = current.Name,
-                Models = current.Models,
-                CostCondition = current.CostCondition,
-                UnitCount = current.UnitCount,
+                Kind = currentRow.Kind,
+                Name = currentRow.Name,
+                Models = currentRow.Models,
+                CostCondition = currentRow.CostCondition,
+                UnitCount = currentRow.UnitCount,
                 PreviousPoints = oldRow?.Points,
                 Points = newRow?.Points,
                 PreviousPageNumber = oldRow?.PageNumber,
                 PageNumber = newRow?.PageNumber,
+                ForceDispositions = newDispositions.ToList(),
                 RawMatch = newRow?.RawMatch ?? oldRow?.RawMatch ?? "",
                 Status = oldRow is null ? "added"
                     : newRow is null ? "removed"
-                    : oldRow.Points == newRow.Points ? "unchanged" : "changed",
+                    : unchanged ? "unchanged" : "changed",
                 Note = oldRow is null ? "Entry appears only in the current MFM extraction."
                     : newRow is null ? "Entry appears only in the previous MFM extraction."
-                    : oldRow.Points == newRow.Points ? "Point value is unchanged."
-                    : "Point value changed; verify source versions and page evidence before import."
+                    : !pointsEqual ? "Point value changed; verify source versions and page evidence before import."
+                    : !dispositionsEqual ? "Force disposition changed; verify the official faction card before import."
+                    : "Point value and force dispositions are unchanged."
             });
         }
     }
@@ -146,6 +158,7 @@ public sealed class MfmPointsDiffRow
     public int? Points { get; set; }
     public int? PreviousPageNumber { get; set; }
     public int? PageNumber { get; set; }
+    public List<string> ForceDispositions { get; set; } = [];
     public string RawMatch { get; set; } = "";
     public string Status { get; set; } = "";
     public string Note { get; set; } = "";
