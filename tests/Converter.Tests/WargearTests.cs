@@ -154,7 +154,7 @@ public class WargearTests
                         "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 10 } ],
                         "profiles": [ { "id": "p-hl-1", "name": "Hades Lascannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "2" } ] } ] },
                       { "id": "baleflamer-reaper", "name": "Heavy Reaper Autocannon", "type": "upgrade",
-                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 10 } ],
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
                         "profiles": [ { "id": "p-ra-1", "name": "Heavy Reaper Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
                     ] },
                   { "id": "missile-slot", "name": "Heavy Missile Launcher",
@@ -167,7 +167,7 @@ public class WargearTests
                         "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 10 } ],
                         "profiles": [ { "id": "p-hl-2", "name": "Hades Lascannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "2" } ] } ] },
                       { "id": "missile-reaper", "name": "Heavy Reaper Autocannon", "type": "upgrade",
-                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 10 } ],
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
                         "profiles": [ { "id": "p-ra-2", "name": "Heavy Reaper Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
                     ] }
                 ] } ],
@@ -199,7 +199,7 @@ public class WargearTests
         Assert.Equal(25, mixedSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
 
         // The same paid weapon can also be selected in both slots. Keep the repeated key:
-        // collapsing it to a set would incorrectly charge only 15 instead of 30.
+        // collapsing it to a set would incorrectly charge only 10 instead of 20.
         var duplicateSelection = new[] { "hades lascannon", "hades lascannon" };
         Assert.Equal(20, duplicateSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
     }
