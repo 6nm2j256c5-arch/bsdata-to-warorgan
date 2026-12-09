@@ -68,11 +68,15 @@ public sealed class DetachmentExtractor(BsdDatabase db)
             var containers = Named(sources, name).Select(container => (Node: container, Chain: new List<JsonObject>()));
             if (name == "Enhancements")
                 containers = containers.Concat(EnhancementContainers(sources).Select(container => (Node: container, Chain: new List<JsonObject>())));
+            if (name == "Enhancements - Upgrades")
+                containers = containers.Concat(UpgradeContainers(sources).Select(container => (Node: container, Chain: new List<JsonObject>())));
             containers = containers.DistinctBy(x => BsdDatabase.Str(x.Node, "id") ?? x.Node.ToJsonString());
             foreach (var (container, chain) in containers)
             {
                 if (BsdDatabase.Str(container, "id") is { } cid) containerIds.Add(cid);
-                var isUpgrade = name.EndsWith("Upgrades", StringComparison.Ordinal);
+                var containerName = BsdDatabase.Str(container, "name") ?? name;
+                var isUpgrade = name.EndsWith("Upgrades", StringComparison.Ordinal)
+                    || containerName.EndsWith(" Upgrades", StringComparison.Ordinal);
                 foreach (var entry in UpgradeEntries(container, chain))
                 {
                     var e = BuildEnhancement(entry, isUpgrade, detachmentIds, carriers, resolved, units, warnings, out var owners);
@@ -376,6 +380,10 @@ public sealed class DetachmentExtractor(BsdDatabase db)
     private static IEnumerable<JsonObject> EnhancementContainers(IEnumerable<JsonObject> roots) =>
         roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
             .Where(e => BsdDatabase.Str(e, "name") is { } name && name.EndsWith(" Enhancements", StringComparison.Ordinal));
+
+    private static IEnumerable<JsonObject> UpgradeContainers(IEnumerable<JsonObject> roots) =>
+        roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
+            .Where(e => BsdDatabase.Str(e, "name") is { } name && name.EndsWith(" Upgrades", StringComparison.Ordinal));
 
     private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedWithChain(IEnumerable<JsonObject> roots, string name)
     {
