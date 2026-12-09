@@ -138,6 +138,10 @@ yet update WarOrgan points, and faction-pack rule extraction is not implemented.
 
 ## Live online MFM retrieval (initial four-faction adapter)
 
+The December 2026 preview articles are change summaries, not a complete points table. For example, the 8 December Forces of Chaos preview confirms increases for 20-model Poxwalker units, Mortarion, Typhus and Myphitic Blight-haulers, but does not state their exact new costs. Never infer numeric point values from these preview articles; obtain them from the live MFM and retain the article as explanatory provenance:
+- [December update – Forces of Chaos (8 December 2026)](https://www.warhammer-community.com/en-gb/articles/moqhz9rf/warhammer-40000-december-update-forces-of-chaos/)
+- [December update – Forces of the Imperium (8 December 2026)](https://www.warhammer-community.com/en-gb/articles/xtb6voup/warhammer-40000-december-update-forces-of-the-imperium/)
+
 The official online manual is a single interactive application at `https://mfm.warhammer-community.com/en`; faction selection is client-side. The converter fetches this official root page rather than guessing undocumented per-faction routes. It creates local review artifacts scoped to the requested factions, but the retrieved HTML may be only the application shell if the site renders its tables client-side. The first live fetch must confirm that actual points tables are present before the output is treated as usable source data.
 
 The converter now has an initial adapter for the four factions in the supplied review set:
