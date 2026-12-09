@@ -72,24 +72,26 @@ public static class MfmPointsApplier
                         $"Official MFM report for '{roster.Name}' has no point rows for '{units[0].DisplayName}'.");
                 var unit = units[0];
 
-                // UnitCount is nullable for the standard (single-copy) tier. Dictionary<TKey, ...>
-                // rejects null keys, so keep the nullable-key groups as lists and match them explicitly.
+                // UnitCount is the end of a copy-count band. The MFM can merge/split those bands
+                // between releases, so pair the ordered bands by position, then validate each band's model tiers.
                 var candidateGroups = candidateRows.GroupBy(x => x.UnitCount)
+                    .OrderBy(g => g.Key ?? 0)
                     .Select(g => (UnitCount: g.Key, Candidates: g.OrderBy(x => x.Models).ToList()))
                     .ToList();
                 var pointGroups = unit.Points.GroupBy(x => x.UnitCount)
+                    .OrderBy(g => g.Key ?? 0)
                     .Select(g => (UnitCount: g.Key, Points: g.OrderBy(x => x.ModelCount).ToList()))
                     .ToList();
 
-                if (!candidateGroups.Select(g => g.UnitCount).ToHashSet()
-                    .SetEquals(pointGroups.Select(g => g.UnitCount)))
+                if (candidateGroups.Count != pointGroups.Count)
                     throw new InvalidDataException(
-                        $"MFM copy-count tiers do not align for '{roster.Name}: {unit.DisplayName}'.");
-                foreach (var group in candidateGroups)
+                        $"MFM copy-count band count does not align for '{roster.Name}: {unit.DisplayName}'.");
+                for (var groupIndex = 0; groupIndex < candidateGroups.Count; groupIndex++)
                 {
+                    var group = candidateGroups[groupIndex];
                     var unitCount = group.UnitCount;
                     var candidates = group.Candidates;
-                    var points = pointGroups.Single(g => g.UnitCount == unitCount).Points;
+                    var points = pointGroups[groupIndex].Points;
                     if (candidates.Select(x => x.Models).Distinct().Count() != candidates.Count ||
                         candidates.Count != points.Count)
                         throw new InvalidDataException(
