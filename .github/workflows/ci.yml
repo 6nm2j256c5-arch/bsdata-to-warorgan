@@ -25,6 +25,7 @@ jobs:
           python-version: "3.12"
       - name: Inspect official Wahapedia live schema (read-only; no source files retained)
         run: python scripts/probe-wahapedia-live-schema.py
+        continue-on-error: true # External site timeouts must not suppress the local build and test suites.
       # Pull the real BSData catalogues so the structural integration tests run instead of being skipped.
       - uses: actions/checkout@v4
         with:
