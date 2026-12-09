@@ -101,7 +101,8 @@ public static class DatasetBuilder
         {
             Features = DataSetFeatures.ArmyRules
                        | (rosters.Any(r => r.Detachments.Count > 0) ? DataSetFeatures.Detachments | DataSetFeatures.Dispositions : 0)
-                       | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0),
+                       | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0)
+                       | (rosters.Any(r => r.Detachments.Any(d => d.Stratagems.Count > 0)) ? DataSetFeatures.Stratagems : 0),
             Factions = factions,
             BattleSizeDefinitions = BattleSizes(),
             CoreAbilities = AbilityDefinitions.Build(rosters.SelectMany(r => r.Units).SelectMany(u => u.CoreAbilities), rules, unmatched),
