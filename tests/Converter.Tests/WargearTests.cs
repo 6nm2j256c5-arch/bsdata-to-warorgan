@@ -195,8 +195,12 @@ public class WargearTests
 
         // Representative legal selection: one paid option in each slot. Both distinct keys
         // must survive so the app can charge 15 points for each on this model.
-        var selectedKeys = new[] { "hades lascannon", "heavy reaper autocannon" };
-        var selectedWargearCost = selectedKeys.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value);
-        Assert.Equal(30, selectedWargearCost);
+        var mixedSelection = new[] { "hades lascannon", "heavy reaper autocannon" };
+        Assert.Equal(30, mixedSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
+
+        // The same paid weapon can also be selected in both slots. Keep the repeated key:
+        // collapsing it to a set would incorrectly charge only 15 instead of 30.
+        var duplicateSelection = new[] { "hades lascannon", "hades lascannon" };
+        Assert.Equal(30, duplicateSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
     }
 }
