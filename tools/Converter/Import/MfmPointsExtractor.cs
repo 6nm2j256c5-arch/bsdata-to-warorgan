@@ -127,11 +127,9 @@ public static class MfmPointsExtractor
                         // model-count line and the actual total on the following line.
                         // Prefer the following line so the delta is never mistaken for
                         // the unit's total points cost.
-                        points = nextLineNumbers.Length > 0
-                            ? nextLineNumbers.Last()
-                            : line.Contains("pts", StringComparison.OrdinalIgnoreCase)
-                                ? inlineNumbers.LastOrDefault()
-                                : 0;
+                        points = line.Contains("pts", StringComparison.OrdinalIgnoreCase)
+                            ? inlineNumbers.LastOrDefault()
+                            : nextLineNumbers.LastOrDefault();
                     }
                     else if (nextLineNumbers.Length >= 2)
                     {
