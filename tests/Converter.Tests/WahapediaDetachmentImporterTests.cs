@@ -65,12 +65,8 @@ public class WahapediaDetachmentImporterTests
     {
         using var directory = new TemporaryDirectory();
         File.WriteAllText(Path.Combine(directory.Path, "Factions.csv"), "id|name|link|\ncustodes|Adeptus Custodes|/factions/custodes/|\n");
-        File.WriteAllText(Path.Combine(directory.Path, "Datasheets.csv"), "id|name|link|faction_id|\\n");
-        File.WriteAllText(Path.Combine(directory.Path, "Datasheets_enhancements.csv"), "datasheet_id|enhancement_id|\\n");
-        File.WriteAllText(Path.Combine(directory.Path, "Datasheets.csv"), "id|name|link|faction_id|\\n");
-        File.WriteAllText(Path.Combine(directory.Path, "Datasheets_enhancements.csv"), "datasheet_id|enhancement_id|\\n");
-        File.WriteAllText(Path.Combine(directory.Path, "Datasheets.csv"), "id|name|link|faction_id|\\n");
-        File.WriteAllText(Path.Combine(directory.Path, "Datasheets_enhancements.csv"), "datasheet_id|enhancement_id|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets.csv"), "id|name|link|faction_id|\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets_enhancements.csv"), "datasheet_id|enhancement_id|\n");
         File.WriteAllText(Path.Combine(directory.Path, "Detachments.csv"), "id|faction_id|name|legend|type|dp|force_disposition|\ndet-1|custodes|Shield Host||Detachment|2|Reconnaissance|\n");
         File.WriteAllText(Path.Combine(directory.Path, "Detachment_abilities.csv"), "id|faction_id|name|legend|description|detachment|detachment_id|\n");
         File.WriteAllText(Path.Combine(directory.Path, "Enhancements.csv"), """
@@ -109,6 +105,8 @@ public class WahapediaDetachmentImporterTests
     {
         using var directory = new TemporaryDirectory();
         File.WriteAllText(Path.Combine(directory.Path, "Factions.csv"), "id|name|link|\ncustodes|Adeptus Custodes|/factions/custodes/|\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets.csv"), "id|name|link|faction_id|\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets_enhancements.csv"), "datasheet_id|enhancement_id|\n");
         File.WriteAllText(Path.Combine(directory.Path, "Detachments.csv"), "id|faction_id|name|legend|type|dp|force_disposition|\ndet-1|custodes|Shield Host||Detachment|2|Reconnaissance|\n");
         File.WriteAllText(Path.Combine(directory.Path, "Detachment_abilities.csv"), "id|faction_id|name|legend|description|detachment|detachment_id|\n");
         File.WriteAllText(Path.Combine(directory.Path, "Enhancements.csv"), "id|faction_id|name|legend|description|cost|detachment|detachment_id|upgrade|supportLeader|\n");
