@@ -26,8 +26,8 @@ public class WahapediaUnitCompositionImporterTests
             """);
 
         var unit = new Unit { DisplayName = "Allarus Custodians" };
-        unit.Composition = new UnitComposition();
-        unit.Composition.ModelCompositions.Add(new ModelComposition
+        unit.UnitComposition = new UnitComposition();
+        unit.UnitComposition.ModelCompositions.Add(new ModelComposition
         {
             ModelName = "Allarus Custodian",
             Limit = new ModelCountLimits { Min = 2, Max = 6 }
@@ -39,8 +39,8 @@ public class WahapediaUnitCompositionImporterTests
         var updated = WahapediaUnitCompositionImporter.ImportDirectory(directory.Path, [roster], warnings);
 
         Assert.Equal(1, updated);
-        Assert.Equal(2, unit.Composition.ModelCompositions.Single().Limit!.Min);
-        Assert.Equal(3, unit.Composition.ModelCompositions.Single().Limit!.Max);
+        Assert.Equal(2, unit.UnitComposition.ModelCompositions.Single().Limit!.Min);
+        Assert.Equal(3, unit.UnitComposition.ModelCompositions.Single().Limit!.Max);
         Assert.Empty(warnings);
     }
 
@@ -63,13 +63,13 @@ public class WahapediaUnitCompositionImporterTests
             """);
 
         var unit = new Unit { DisplayName = "Custodian Wardens" };
-        unit.Composition = new UnitComposition();
-        unit.Composition.ModelCompositions.Add(new ModelComposition
+        unit.UnitComposition = new UnitComposition();
+        unit.UnitComposition.ModelCompositions.Add(new ModelComposition
         {
             ModelName = "Shield-Captain",
             Limit = new ModelCountLimits { Min = 1, Max = 1 }
         });
-        unit.Composition.ModelCompositions.Add(new ModelComposition
+        unit.UnitComposition.ModelCompositions.Add(new ModelComposition
         {
             ModelName = "Custodian Warden",
             Limit = new ModelCountLimits { Min = 4, Max = 5 }
@@ -81,8 +81,8 @@ public class WahapediaUnitCompositionImporterTests
         var updated = WahapediaUnitCompositionImporter.ImportDirectory(directory.Path, [roster], warnings);
 
         Assert.Equal(2, updated);
-        Assert.Equal([1, 4], unit.Composition.ModelCompositions.Select(model => model.Limit!.Min));
-        Assert.Equal([1, 5], unit.Composition.ModelCompositions.Select(model => model.Limit!.Max));
+        Assert.Equal([1, 4], unit.UnitComposition.ModelCompositions.Select(model => model.Limit!.Min));
+        Assert.Equal([1, 5], unit.UnitComposition.ModelCompositions.Select(model => model.Limit!.Max));
         Assert.Empty(warnings);
     }
 
