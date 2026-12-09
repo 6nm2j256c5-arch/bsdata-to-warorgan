@@ -115,7 +115,8 @@ public static class MfmPointsApplier
                             $"MFM copy-count band '{unitCount?.ToString() ?? "standard"}' has no safe BSData model-tier template for '{roster.Name}: {unit.DisplayName}'.");
                     var points = pointGroups[pointGroupIndex].Points;
                     if (candidates.Select(x => x.Models).Distinct().Count() != candidates.Count ||
-                        candidates.Count != points.Count)
+                        candidates.Count != points.Count ||
+                        !ModelTierBoundariesAlign(candidates, points))
                         throw new InvalidDataException(
                             $"MFM model-count tiers do not align for '{roster.Name}: {unit.DisplayName}' (copy tier {unitCount?.ToString() ?? "standard"}).");
 
@@ -152,6 +153,21 @@ public static class MfmPointsApplier
         }
 
         return appliedTiers;
+    }
+
+    private static bool ModelTierBoundariesAlign(
+        IReadOnlyList<MfmUnitPointCandidate> candidates,
+        IReadOnlyList<PointsDefinition> points)
+    {
+        var previousBoundary = 0;
+        for (var i = 0; i < candidates.Count; i++)
+        {
+            // MFM lists the first model count at which a tier applies; WarOrgan stores that tier's inclusive upper boundary.
+            if (candidates[i].Models <= previousBoundary || candidates[i].Models > points[i].ModelCount)
+                return false;
+            previousBoundary = points[i].ModelCount;
+        }
+        return true;
     }
 
     private static void ValidateProvenance(MfmPointsReport report, string faction)
