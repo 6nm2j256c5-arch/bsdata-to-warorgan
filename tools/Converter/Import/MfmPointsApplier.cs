@@ -85,64 +85,65 @@ public static class MfmPointsApplier
                     throw new InvalidDataException(
                         $"MFM application is ambiguous in '{roster.Name}': {units.Count} units normalize to '{name}'.");
                 var unit = units[0];
-                if (unit.Points.Count == 0)
+                var modelCompositions = unit.Composition?.ModelCompositions ?? [];
+                if (modelCompositions.Count == 0 || modelCompositions.Any(model => model.Limit is null))
                     throw new InvalidDataException(
-                        $"Official MFM has point rows for '{roster.Name}: {unit.DisplayName}', but BSData provides no model-tier template. Refusing to omit this priced unit.");
+                        $"Official MFM has point rows for '{roster.Name}: {unit.DisplayName}', but current Wahapedia/BSData model-count limits are unavailable.");
 
-                // UnitCount is the end of a copy-count band. The MFM can merge/split those bands
-                // between releases, so pair the ordered bands by position, then validate each band's model tiers.
+                var minModels = modelCompositions.Sum(model => model.Limit!.Min);
+                var maxModels = modelCompositions.Sum(model => model.Limit!.Max);
+                if (minModels <= 0 || maxModels < minModels)
+                    throw new InvalidDataException(
+                        $"Invalid model-count range for '{roster.Name}: {unit.DisplayName}' (min={minModels}, max={maxModels}).");
+
                 var candidateGroups = candidateRows.GroupBy(x => x.UnitCount)
                     .OrderBy(g => g.Key ?? 0)
                     .Select(g => (UnitCount: g.Key, Candidates: g.OrderBy(x => x.Models).ToList()))
                     .ToList();
-                var pointGroups = unit.Points.GroupBy(x => x.UnitCount)
-                    .OrderBy(g => g.Key ?? 0)
-                    .Select(g => (UnitCount: g.Key, Points: g.OrderBy(x => x.ModelCount).ToList()))
-                    .ToList();
+                var expectedModelStarts = candidateGroups[0].Candidates.Select(x => x.Models).ToArray();
+                if (candidateGroups.Any(group =>
+                    !group.Candidates.Select(x => x.Models).SequenceEqual(expectedModelStarts)))
+                    throw new InvalidDataException(
+                        $"MFM copy-count bands do not share the same model-count tiers for '{roster.Name}: {unit.DisplayName}'.");
 
-                if (pointGroups.Count == 0)
-                    throw new InvalidDataException($"BSData has no model-tier template for '{roster.Name}: {unit.DisplayName}'.");
+                if (expectedModelStarts.Length == 0 ||
+                    expectedModelStarts.Distinct().Count() != expectedModelStarts.Length ||
+                    expectedModelStarts[0] != minModels ||
+                    expectedModelStarts[^1] > maxModels)
+                    throw new InvalidDataException(
+                        $"MFM model-count tiers do not cover the current composition for '{roster.Name}: {unit.DisplayName}' (composition {minModels}-{maxModels}; MFM starts {string.Join(",", expectedModelStarts)}).");
+
                 var newPoints = new List<PointsDefinition>();
-                for (var groupIndex = 0; groupIndex < candidateGroups.Count; groupIndex++)
+                foreach (var group in candidateGroups)
                 {
-                    var group = candidateGroups[groupIndex];
-                    var unitCount = group.UnitCount;
                     var candidates = group.Candidates;
-                    var pointGroupIndex = pointGroups.Count == 1
-                        ? 0
-                        : pointGroups.Count == candidateGroups.Count
-                            ? groupIndex
-                            : pointGroups.FindIndex(g => g.UnitCount == unitCount);
-                    if (pointGroupIndex < 0 && pointGroups
-                        .Select(g => g.Points.Select(p => p.ModelCount).ToArray())
-                        .All(models => models.SequenceEqual(pointGroups[0].Points.Select(p => p.ModelCount))))
-                        pointGroupIndex = 0;
-                    if (pointGroupIndex < 0 || pointGroupIndex >= pointGroups.Count)
-                        throw new InvalidDataException(
-                            $"MFM copy-count band '{unitCount?.ToString() ?? "standard"}' has no safe BSData model-tier template for '{roster.Name}: {unit.DisplayName}'.");
-                    var points = pointGroups[pointGroupIndex].Points;
-                    if (candidates.Select(x => x.Models).Distinct().Count() != candidates.Count ||
-                        candidates.Count != points.Count ||
-                        !ModelTierBoundariesAlign(candidates, points))
-                        throw new InvalidDataException(
-                            $"MFM model-count tiers do not align for '{roster.Name}: {unit.DisplayName}' (copy tier {unitCount?.ToString() ?? "standard"}).");
-
                     for (var i = 0; i < candidates.Count; i++)
                     {
                         if (candidates[i].Points < 0)
                             throw new InvalidDataException($"Negative MFM points for '{unit.DisplayName}'.");
+                        var upperModelBoundary = i + 1 < candidates.Count
+                            ? candidates[i + 1].Models - 1
+                            : maxModels;
+                        if (upperModelBoundary < candidates[i].Models)
+                            throw new InvalidDataException(
+                                $"Overlapping MFM model-count tiers for '{roster.Name}: {unit.DisplayName}'.");
                         newPoints.Add(new PointsDefinition
                         {
-                            UnitCount = unitCount,
-                            ModelCount = points[i].ModelCount,
+                            UnitCount = group.UnitCount,
+                            ModelCount = upperModelBoundary,
                             Cost = candidates[i].Points
                         });
                         matchedCandidates.Add(candidates[i]);
                         appliedTiers++;
                     }
                 }
-                if (pointGroups.Count == 1 && candidateGroups.Count > 1)
-                    warnings.Add($"{roster.Name}: '{unit.DisplayName}' now has {candidateGroups.Count} official MFM copy-count bands; the single BSData model-tier structure was reused as the template.");
+
+                if (unit.Points.Count != newPoints.Count ||
+                    unit.Points.OrderBy(point => point.UnitCount ?? 0).ThenBy(point => point.ModelCount)
+                        .Select(point => (point.UnitCount, point.ModelCount))
+                        .SequenceEqual(newPoints.OrderBy(point => point.UnitCount ?? 0).ThenBy(point => point.ModelCount)
+                            .Select(point => (point.UnitCount, point.ModelCount))) is false)
+                    warnings.Add($"{roster.Name}: replaced {unit.Points.Count} BSData point tier(s) for '{unit.DisplayName}' with {newPoints.Count} current official MFM tier(s), using current model composition {minModels}-{maxModels}.");
                 plans.Add((unit, newPoints));
             }
 
