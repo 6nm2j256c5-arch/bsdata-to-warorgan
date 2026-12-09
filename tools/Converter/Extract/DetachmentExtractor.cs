@@ -43,7 +43,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
         var detachments = new List<(JsonObject Entry, Detachment Model)>();
         var allDetachmentIds = new HashSet<string>();
 
-        foreach (var container in Named(sources, "Detachment"))
+        foreach (var container in NamedWithChain(sources, "Detachment").Select(x => x.Node))
             foreach (var entry in UpgradeEntries(container, []))
             {
                 var name = BsdDatabase.Str(entry.Node, "name") ?? "?";
@@ -64,11 +64,13 @@ public sealed class DetachmentExtractor(BsdDatabase db)
         var detachmentIds = detachments.Select(d => BsdDatabase.Str(d.Entry, "id")!).ToHashSet();
         var containerIds = new HashSet<string>();
         foreach (var name in new[] { "Enhancements", "Enhancements - Upgrades" })
-            foreach (var container in Named(sources, name))
+            var containers = Named(sources, name).Select(container => (Node: container, Chain: new List<JsonObject>()))
+                .Concat(detachments.SelectMany(d => NamedWithChain([d.Entry], name)));
+            foreach (var (container, chain) in containers)
             {
                 if (BsdDatabase.Str(container, "id") is { } cid) containerIds.Add(cid);
                 var isUpgrade = name.EndsWith("Upgrades", StringComparison.Ordinal);
-                foreach (var entry in UpgradeEntries(container, []))
+                foreach (var entry in UpgradeEntries(container, chain))
                 {
                     var e = BuildEnhancement(entry, isUpgrade, detachmentIds, carriers, resolved, units, warnings, out var owners);
                     if (e is null) continue;
@@ -363,26 +365,27 @@ public sealed class DetachmentExtractor(BsdDatabase db)
 
     // ---- helpers ----
 
-    private static IEnumerable<JsonObject> Named(IEnumerable<JsonObject> roots, string name)
+    private static IEnumerable<JsonObject> Named(IEnumerable<JsonObject> roots, string name) =>
+        roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
+            .Where(e => BsdDatabase.Str(e, "name") == name);
+
+    private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedWithChain(IEnumerable<JsonObject> roots, string name)
     {
-        var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var root in roots)
-            foreach (var node in NamedDescendants(root, name))
-            {
-                var id = BsdDatabase.Str(node, "id");
-                if (id is null || seen.Add(id))
-                    yield return node;
-            }
+            foreach (var match in NamedDescendantsWithChain(root, name, []))
+                yield return match;
     }
 
-    private static IEnumerable<JsonObject> NamedDescendants(JsonObject node, string name)
+    private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedDescendantsWithChain(
+        JsonObject node, string name, List<JsonObject> chain)
     {
         if (BsdDatabase.Str(node, "name") == name)
-            yield return node;
+            yield return (node, chain);
 
+        var next = new List<JsonObject>(chain) { node };
         foreach (var key in new[] { "sharedSelectionEntries", "sharedSelectionEntryGroups", "selectionEntries", "selectionEntryGroups" })
             foreach (var child in BsdDatabase.Arr(node, key))
-                foreach (var match in NamedDescendants(child, name))
+                foreach (var match in NamedDescendantsWithChain(child, name, next))
                     yield return match;
     }
 
