@@ -12,7 +12,7 @@ public static class WahapediaDetachmentImporter
 
     public static int ImportDirectory(string directory, IReadOnlyList<FactionRoster> rosters, ICollection<string> warnings)
     {
-        var required = new[] { "Factions.csv", "Detachments.csv", "Detachment_abilities.csv", "Enhancements.csv" };
+        var required = new[] { "Factions.csv", "Datasheets.csv", "Datasheets_enhancements.csv", "Detachments.csv", "Detachment_abilities.csv", "Enhancements.csv" };
         foreach (var file in required)
         {
             var path = Path.Combine(directory, file);
@@ -22,6 +22,12 @@ public static class WahapediaDetachmentImporter
         var factions = WahapediaStratagemImporter.ParsePipeCsv(File.ReadAllText(Path.Combine(directory, "Factions.csv")))
             .Where(row => Value(row, "id").Length > 0 && Value(row, "name").Length > 0)
             .ToDictionary(row => Value(row, "id"), row => Value(row, "name"), StringComparer.Ordinal);
+        var datasheetRows = WahapediaStratagemImporter.ParsePipeCsv(File.ReadAllText(Path.Combine(directory, "Datasheets.csv")));
+        var datasheetsById = datasheetRows
+            .Where(row => Value(row, "id").Length > 0)
+            .GroupBy(row => Value(row, "id"), StringComparer.Ordinal)
+            .ToDictionary(group => group.Key, group => group.First(), StringComparer.Ordinal);
+        var datasheetEnhancementRows = WahapediaStratagemImporter.ParsePipeCsv(File.ReadAllText(Path.Combine(directory, "Datasheets_enhancements.csv")));
         var detachmentRows = WahapediaStratagemImporter.ParsePipeCsv(File.ReadAllText(Path.Combine(directory, "Detachments.csv")));
         var abilityRows = WahapediaStratagemImporter.ParsePipeCsv(File.ReadAllText(Path.Combine(directory, "Detachment_abilities.csv")));
         var enhancementRows = WahapediaStratagemImporter.ParsePipeCsv(File.ReadAllText(Path.Combine(directory, "Enhancements.csv")));
@@ -120,6 +126,31 @@ public static class WahapediaDetachmentImporter
                 enhancement.Description = PlainText(Value(enhancementRow, "description"));
                 enhancement.Cost = enhancementCost;
                 enhancement.Features = isUpgrade ? EnhancementFeature.Upgrade : EnhancementFeature.None;
+
+                var allowedDatasheetNames = datasheetEnhancementRows
+                    .Where(link => Value(link, "enhancement_id") == Value(enhancementRow, "id"))
+                    .Select(link => Value(link, "datasheet_id"))
+                    .Where(datasheetsById.ContainsKey)
+                    .Select(datasheetId => datasheetsById[datasheetId])
+                    .Where(datasheet => Value(datasheet, "faction_id") == factionId)
+                    .Select(datasheet => WebUtility.HtmlDecode(Value(datasheet, "name")).Trim())
+                    .Where(datasheetName => datasheetName.Length > 0)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .ToList();
+                enhancement.RequiredUnitNames = [];
+                foreach (var datasheetName in allowedDatasheetNames)
+                {
+                    var rosterUnit = roster.Units.FirstOrDefault(unit =>
+                        Normalize(unit.DisplayName ?? string.Empty) == Normalize(datasheetName));
+                    if (rosterUnit is null)
+                    {
+                        enhancement.RequiredUnitNames.Add(datasheetName);
+                        warnings.Add($"Wahapedia: enhancement '{enhancementName}' is restricted to '{datasheetName}', which is not present in the selected '{roster.Name}' roster.");
+                    }
+                    else enhancement.RequiredUnitNames.Add(rosterUnit.DisplayName!);
+                }
+                if (allowedDatasheetNames.Count == 0)
+                    warnings.Add($"Wahapedia: no Datasheets_enhancements.csv eligibility rows matched '{enhancementName}' (id {Value(enhancementRow, "id")}).");
             }
 
             if (Value(row, "type").Length > 0 || Value(row, "legend").Length > 0)
