@@ -4,8 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       bsdata_repository:
-        description: Public Git repository containing the four selected 11th-edition catalogues
+        description: BSData 11th-edition catalogue repository (public source)
         required: true
+        default: "https://github.com/BSData/wh40k-11e.git"
         type: string
       bsdata_ref:
         description: Branch, tag or commit to use (leave blank for the repository default branch)
