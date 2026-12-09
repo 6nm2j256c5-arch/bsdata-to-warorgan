@@ -21,7 +21,9 @@ public static class MfmBsDataReconciler
             SourceVersion = mfm.SourceVersion,
             SourceLanguage = mfm.SourceLanguage,
             SourceSha256 = mfm.SourceSha256,
-            Faction = mfm.Faction
+            Faction = mfm.Faction,
+            CatalogueUnitNames = units.Select(x => $"{x.Faction}: {x.Unit.DisplayName}")
+                .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase).ToList()
         };
 
         foreach (var candidate in mfm.UnitTiers)
@@ -171,6 +173,7 @@ public sealed class MfmReconciliationReport
     public string? SourceSha256 { get; set; }
     public string? Faction { get; set; }
     public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow;
+    public List<string> CatalogueUnitNames { get; set; } = [];
     public List<MfmReconciliationRow> Rows { get; set; } = [];
     public List<MfmDetachmentReconciliationRow> Detachments { get; set; } = [];
 }
