@@ -52,6 +52,44 @@ public class WahapediaDetachmentImporterTests
     }
 
     [Fact]
+    public void Updates_existing_enhancement_price_and_description_from_new_export()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(Path.Combine(directory.Path, "Factions.csv"), "id|name|link|\ncustodes|Adeptus Custodes|/factions/custodes/|\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Detachments.csv"), "id|faction_id|name|legend|type|dp|force_disposition|\ndet-1|custodes|Shield Host||Detachment|2|Reconnaissance|\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Detachment_abilities.csv"), "id|faction_id|name|legend|description|detachment|detachment_id|\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Enhancements.csv"), """
+            id|faction_id|name|legend|description|cost|detachment|detachment_id|upgrade|support_leader|
+            enhancement-1|custodes|Auric Mantle|Lore|Updated wording.|20|Shield Host|det-1|true||
+            """);
+
+        var existingEnhancement = new Enhancement
+        {
+            Name = "Auric Mantle",
+            Description = "Old wording.",
+            Cost = 15,
+            Features = EnhancementFeature.None
+        };
+        var roster = new FactionRoster
+        {
+            Name = "Adeptus Custodes",
+            Detachments = [new Detachment
+            {
+                Name = "Shield Host",
+                Enhancements = [existingEnhancement]
+            }]
+        };
+
+        WahapediaDetachmentImporter.ImportDirectory(directory.Path, [roster], []);
+
+        var updated = Assert.Single(roster.Detachments.Single().Enhancements);
+        Assert.Same(existingEnhancement, updated);
+        Assert.Equal(20, updated.Cost);
+        Assert.Equal("Updated wording.", updated.Description);
+        Assert.Equal(EnhancementFeature.Upgrade, updated.Features);
+    }
+
+    [Fact]
     public void Does_not_add_a_duplicate_detachment_when_bsdata_already_contains_it()
     {
         using var directory = new TemporaryDirectory();
