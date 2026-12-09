@@ -232,19 +232,19 @@ try {
     const captureDir = "mfm-captures";
     await mkdir(captureDir, { recursive: true });
     const factionSlug = faction.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    const mfmVersion = result.headings.find(x => /^v\d/i.test(x.text))?.text ?? null;
     await writeFile(captureDir + "/" + factionSlug + ".json", JSON.stringify({
-      faction,
-      factionHttpStatus: factionResponse?.status() ?? null,
-      sourceUrl: result.url,
-      capturedUtc: new Date().toISOString(),
-      mfmVersion: result.headings.find(x => /^v\d/i.test(x.text))?.text ?? null,
-      pointRowCount: result.pointRowCount,
+      SourceFile: "Official MFM " + (mfmVersion ?? "version unconfirmed") + " — " + faction,
+      SourceUrl: result.url,
+      SourceVersion: mfmVersion,
+      Faction: faction,
+      ExtractedUtc: new Date().toISOString(),
       UnitTiers: result.unitTiers,
-      pointRowCount: result.pointRowCount,
-      parsedUnitTierCount: result.parsedUnitTierCount,
-      unparsedPointRows: result.unparsedPointRows,
-      pointRows: result.pointRowSamples,
-      headings: result.headings
+      PointRowCount: result.pointRowCount,
+      ParsedUnitTierCount: result.parsedUnitTierCount,
+      UnparsedPointRows: result.unparsedPointRows,
+      PointRows: result.pointRowSamples,
+      Headings: result.headings
     }, null, 2));
     console.log(JSON.stringify({ faction, factionHttpStatus: factionResponse?.status() ?? null, ...result }));
   }
