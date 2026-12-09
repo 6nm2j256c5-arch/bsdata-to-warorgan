@@ -97,9 +97,17 @@ public static class MfmOverrideApplier
     {
         public string Unit { get; set; } = "";
         public string Name { get; set; } = "";
-        public string Text { get; set; } = "";
+        public string? Text { get; set; }
+        public List<TextReplacement> TextReplacements { get; set; } = [];
     }
-    public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
+
+    private sealed class TextReplacement
+    {
+        public string Find { get; set; } = "";
+        public string Replace { get; set; } = "";
+    }
+
+public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
     {
         if (!File.Exists(path))
             throw new FileNotFoundException("MFM override file was not found.", path);
