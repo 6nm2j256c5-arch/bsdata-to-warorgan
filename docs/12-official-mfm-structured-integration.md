@@ -6,6 +6,17 @@ The official Warhammer Community downloads listing currently labels the Munitoru
 
 Games Workshop describes the current MFM as an online interactive manual that updates alongside the Warhammer 40,000 app. It is no longer safe to assume that the current authoritative source is a replaceable PDF. The online manual includes unit and upgrade points, leader attachment eligibility, Detachment Points and Force Dispositions.
 
+## Project baseline selected for the initial dataset
+
+The initial project baseline is the official MFM publication listed by Warhammer Community as updated **14 October 2026**. This is the baseline date selected for the first supported points snapshot; it is not a claim that the current live page has already been captured or imported.
+
+Rules for this baseline:
+- Keep the source publication date and retrieval date as separate metadata.
+- Label generated or imported points as the **14 October 2026 baseline**.
+- Do not silently mix later app/MFM values into this baseline.
+- If the official publication date changes, report that a newer source is available, but retain this baseline until a separate capture, validation, diff and approval are completed.
+- The interactive MFM currently exposes faction routes and section headings, but the browser probe has not yet verified a complete set of faction point rows. No faction points are considered imported solely because a route returns HTTP 200.
+
 ## Parsing approach: evidence from an existing community scraper
 
 The public BSData `wh40k-11e-mfm` project documents a practical approach to this interactive source:
