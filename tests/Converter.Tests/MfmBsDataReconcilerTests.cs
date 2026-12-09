@@ -31,4 +31,31 @@ public class MfmBsDataReconcilerTests
         Assert.Equal(125, result.Rows[1].BsDataPoints);
         Assert.Equal(125, unit.Points[1].Cost);
     }
+    [Fact]
+    public void Reconciles_reviewed_plural_and_display_name_aliases()
+    {
+        var hauler = new Unit { DisplayName = "Myphitic Blight-hauler" };
+        hauler.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 95 });
+        var squigbuggy = new Unit { DisplayName = "Rukkatrukk Squigbuggy" };
+        squigbuggy.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 85 });
+        var prosecutors = new Unit { DisplayName = "Prosecutors" };
+        prosecutors.Points.Add(new PointsDefinition { ModelCount = 4, Cost = 45 });
+        var mfm = new MfmPointsReport
+        {
+            UnitTiers =
+            [
+                new MfmUnitPointCandidate { Name = "Myphitic Blight-Haulers", Models = 1, Points = 95 },
+                new MfmUnitPointCandidate { Name = "Rukkatrukk Squigbuggies", Models = 1, Points = 85 },
+                new MfmUnitPointCandidate { Name = "Prosecutor Squad", Models = 4, Points = 45 }
+            ]
+        };
+
+        var result = MfmBsDataReconciler.Reconcile(mfm,
+            [("Death Guard", hauler), ("Orks", squigbuggy), ("Adeptus Custodes", prosecutors)]);
+
+        Assert.All(result.Rows, row => Assert.Equal("matched-equal", row.Status));
+        Assert.Equal(["Myphitic Blight-hauler", "Rukkatrukk Squigbuggy", "Prosecutors"],
+            result.Rows.Select(row => row.BsDataName));
+    }
+
 }
