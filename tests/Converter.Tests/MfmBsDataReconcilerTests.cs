@@ -90,6 +90,30 @@ public class MfmBsDataReconcilerTests
 
 
     [Fact]
+    public void Rejects_overlapping_model_tier_boundaries()
+    {
+        var unit = new Unit { DisplayName = "Custodian Wardens" };
+        unit.Points.Add(new PointsDefinition { ModelCount = 4, Cost = 190 });
+        unit.Points.Add(new PointsDefinition { ModelCount = 5, Cost = 285 });
+        var mfm = new MfmPointsReport
+        {
+            UnitTiers =
+            [
+                new MfmUnitPointCandidate { Name = "CUSTODIAN WARDENS", Models = 2, Points = 190, UnitCount = 2 },
+                new MfmUnitPointCandidate { Name = "CUSTODIAN WARDENS", Models = 3, Points = 285, UnitCount = 2 },
+                new MfmUnitPointCandidate { Name = "CUSTODIAN WARDENS", Models = 2, Points = 220, UnitCount = 3 },
+                new MfmUnitPointCandidate { Name = "CUSTODIAN WARDENS", Models = 3, Points = 315, UnitCount = 3 }
+            ]
+        };
+
+        var result = MfmBsDataReconciler.Reconcile(mfm, [("Adeptus Custodes", unit)]);
+
+        Assert.All(result.Rows, row => Assert.Equal("matched-no-tier", row.Status));
+        Assert.Contains("ordered tier structures", result.Rows[0].Note);
+        Assert.Equal([190, 285], unit.Points.Select(x => x.Cost));
+    }
+
+    [Fact]
     public void Reconciles_multiple_MFM_copy_bands_against_one_BSData_model_tier_template()
     {
         var unit = new Unit { DisplayName = "Blightlord Terminators" };
