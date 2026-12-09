@@ -35,7 +35,7 @@ def main():
         raise RuntimeError("robots.txt disallows the export page; stopping.")
     time.sleep(2)
     html = get(PAGE).decode("utf-8", "replace")
-    matches = re.findall(r'href=["\\']([^"\\']*Export%20Data%20Specs\\.xlsx[^"\\']*)["\\']', html, re.I)
+    matches = re.findall(r"""href=["']([^"']*Export%20Data%20Specs\.xlsx[^"']*)["']""", html, re.I)
     workbook_url = urllib.parse.urljoin(PAGE, matches[0]) if matches else BASE + "Export%20Data%20Specs.xlsx"
     # The export landing page has at times pointed at the 10e workbook path; probe the 11e path.
     if "/wh40k10ed/" in workbook_url:
