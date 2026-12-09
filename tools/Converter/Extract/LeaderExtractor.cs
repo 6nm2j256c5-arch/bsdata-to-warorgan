@@ -46,9 +46,15 @@ public sealed class LeaderExtractor(BsdDatabase db)
         // category id -> indexes of the roster units that carry it
         var carriers = new Dictionary<string, List<int>>(StringComparer.Ordinal);
         for (var i = 0; i < resolved.Count; i++)
+        {
+            // Newer BSData catalogues point leader associations directly at a unit entry id,
+            // while older catalogues use a category id. Support both representations.
+            if (BsdDatabase.Str(resolved[i].Entry, "id") is { } entryId)
+                (carriers.TryGetValue(entryId, out var entryList) ? entryList : carriers[entryId] = []).Add(i);
             foreach (var l in BsdDatabase.Arr(resolved[i].Entry, "categoryLinks"))
                 if (BsdDatabase.Str(l, "targetId") is { } cid)
                     (carriers.TryGetValue(cid, out var list) ? list : carriers[cid] = []).Add(i);
+        }
 
         for (var i = 0; i < resolved.Count; i++)
         {
