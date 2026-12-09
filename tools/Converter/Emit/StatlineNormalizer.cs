@@ -20,9 +20,9 @@ public static class StatlineNormalizer
         foreach (var unit in units)
         {
             var texts = unit.UnitAbilities.Select(a => a.Text ?? string.Empty).ToList();
-            var invulnerable = FindValue(InvulnerableSave, texts);
+            var invulnerable = FindInvulnerableSave(texts, unit.StatLines.Count);
             var universalFnp = texts
-                .Where(IsUnitWideFnpText)
+                .Where(t => IsUnitWideFnpText(t, unit.StatLines.Count))
                 .SelectMany(t => FeelNoPain.Matches(t).Select(m => m.Groups["value"].Value))
                 .FirstOrDefault();
 
@@ -41,9 +41,22 @@ public static class StatlineNormalizer
         }
     }
 
-    private static bool IsUnitWideFnpText(string text) =>
-        Regex.IsMatch(text, @"^\s*(?:This model|Models in this unit|This unit|Each model in this unit)\b",
-            RegexOptions.IgnoreCase);
+    private static bool IsUnitWideFnpText(string text, int statlineCount) =>
+        Regex.IsMatch(text, @"^\s*(?:Models in this unit|This unit|Each model in this unit)\b", RegexOptions.IgnoreCase)
+        || (statlineCount == 1 && Regex.IsMatch(text, @"^\s*This model\b", RegexOptions.IgnoreCase));
+
+    private static string? FindInvulnerableSave(IReadOnlyList<string> texts, int statlineCount)
+    {
+        foreach (var text in texts)
+        {
+            var appliesToAll = Regex.IsMatch(text, @"^\s*(?:Models in this unit|This unit|Each model in this unit)\b", RegexOptions.IgnoreCase);
+            var appliesToSingleModel = statlineCount == 1 && Regex.IsMatch(text, @"^\s*This model\b", RegexOptions.IgnoreCase);
+            if (!appliesToAll && !appliesToSingleModel) continue;
+            var match = InvulnerableSave.Match(text);
+            if (match.Success) return match.Groups["value"].Value;
+        }
+        return null;
+    }
 
     private static string? FindValue(Regex regex, IEnumerable<string> texts) =>
         texts.SelectMany(t => regex.Matches(t).Select(m => m.Groups["value"].Value)).FirstOrDefault();
