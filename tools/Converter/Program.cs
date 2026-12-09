@@ -261,6 +261,15 @@ if (command == "official")
         {
             var updatedComposition = WahapediaUnitCompositionImporter.ImportDirectory(applyWahapediaCsv, applyRosters, applyWarnings);
             Console.WriteLine($"Synchronized {updatedComposition} model-composition limits from Wahapedia before MFM apply check.");
+            var compositionWarnings = applyWarnings
+                .Where(warning => warning.StartsWith("Wahapedia unit composition:", StringComparison.Ordinal))
+                .ToList();
+            if (compositionWarnings.Count > 0)
+            {
+                Console.Error.WriteLine($"MFM apply check blocked: {compositionWarnings.Count} unit-composition issue(s) require reconciliation.");
+                foreach (var warning in compositionWarnings) Console.Error.WriteLine("  " + warning);
+                return 1;
+            }
         }
         var appliedTiers = MfmPointsApplier.ApplyDirectory(candidateDirectory, applyRosters, applyWarnings);
         Console.WriteLine($"In-memory MFM apply check passed for {applyRosters.Count} factions: {appliedTiers} point tiers mapped. No dataset file was written.");
