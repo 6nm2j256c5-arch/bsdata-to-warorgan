@@ -356,6 +356,8 @@ public class MfmOverrideApplierTests
             s => s.Name == "Aggravus Spasms");
         Assert.DoesNotContain(report.Warnings,
             w => w.Contains("no stratagems were imported", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(report.Warnings,
+            w => w.Contains("point overrides were skipped", StringComparison.OrdinalIgnoreCase));
     }
 
 }
