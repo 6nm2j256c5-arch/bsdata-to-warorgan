@@ -131,6 +131,33 @@ public class MfmPointsApplierTests
     }
 
     [Fact]
+    public void Rejects_overlapping_model_tier_boundaries_without_mutating_points()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var unit = new Unit { DisplayName = "Custodian Wardens" };
+            unit.Points.Add(new PointsDefinition { ModelCount = 4, Cost = 190 });
+            unit.Points.Add(new PointsDefinition { ModelCount = 5, Cost = 285 });
+            var roster = new FactionRoster { Name = "Death Guard" };
+            roster.Units.Add(unit);
+            var report = Report(
+                new MfmUnitPointCandidate { Name = "CUSTODIAN WARDENS", Models = 2, Points = 190 },
+                new MfmUnitPointCandidate { Name = "CUSTODIAN WARDENS", Models = 3, Points = 285 });
+            File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
+
+            Assert.Throws<InvalidDataException>(() =>
+                MfmPointsApplier.ApplyDirectory(directory, [roster], []));
+            Assert.Equal([190, 285], unit.Points.Select(x => x.Cost));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Rejects_non_official_source_provenance()
     {
         var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
