@@ -19,6 +19,14 @@ public class WahapediaCsvValidatorTests
     }
 
     [Fact]
+    public void Preserves_leading_and_trailing_whitespace_inside_quoted_fields()
+    {
+        var records = WahapediaCsvValidator.ParseRecords("id|description|\\n1|\\\"  keep spaces  \\\"|\\n");
+
+        Assert.Equal("  keep spaces  ", records[1][1]);
+    }
+
+    [Fact]
     public void Reports_missing_files_and_inconsistent_field_counts()
     {
         using var cache = new TemporaryDirectory();
