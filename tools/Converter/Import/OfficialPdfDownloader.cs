@@ -163,9 +163,18 @@ public static class OfficialPdfDownloader
         foreach (var source in index.Sources)
         {
             var path = Path.Combine(cacheDirectory, source.FileName);
-            lines.Add(File.Exists(path)
-                ? $"{source.Id}: {source.Title} | {source.Version} | {new FileInfo(path).Length:N0} bytes | SHA-256 {source.Sha256}"
-                : $"{source.Id}: missing cached file {source.FileName}");
+            if (!File.Exists(path))
+            {
+                lines.Add($"{source.Id}: MISSING {source.FileName}");
+                continue;
+            }
+
+            var bytes = File.ReadAllBytes(path);
+            var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+            var validPdf = bytes.Length >= 5 && bytes.AsSpan(0, 5).SequenceEqual("%PDF-"u8);
+            var validHash = hash.Equals(source.Sha256, StringComparison.OrdinalIgnoreCase);
+            var state = validPdf && validHash && bytes.Length == source.Bytes ? "OK" : "INVALID";
+            lines.Add($"{source.Id}: {state} | {source.Title} | {source.Version} | {bytes.Length:N0} bytes | SHA-256 {hash}");
         }
         return string.Join(Environment.NewLine, lines);
     }
