@@ -28,9 +28,13 @@ It does not download the 21-table export, write cache files, or activate data. R
 
 The Last_update timestamp is a publisher-provided export timestamp, not a row-by-row content diff and not proof that all four configured faction datasets have been imported. A changed timestamp should lead to a separate download, validation, diff and approval workflow.
 
-## Official Warhammer Community sources
+## Official Warhammer Community publication listing
 
-The local PDF cache check verifies only documents explicitly listed in the user's local manifest. The online Wahapedia check does not claim to discover current Warhammer Community publications or live MFM faction data. Official MFM discovery remains a separate implementation task; the live MFM page is an interactive application and must not be treated as parsed point data until structured faction rows and their version are validated.
+The same `--online` command reads the official Warhammer 40,000 downloads page and extracts the displayed Munitorum Field Manual update date. It checks robots.txt, spaces requests, and does not download the MFM PDF or parse faction point rows.
+
+This date is a discovery signal only. It must not be treated as a verified MFM faction dataset or as proof that any Death Guard, Chaos Knights, Orks or Adeptus Custodes point values have been imported. The live MFM is an interactive application; faction data still requires a separate verified structured-data adapter and validation before import.
+
+The local PDF cache check verifies only documents explicitly listed in the user's local manifest.
 
 ## Privacy and repository policy
 
