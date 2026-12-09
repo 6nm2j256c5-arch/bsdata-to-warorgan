@@ -78,6 +78,12 @@ try {
       await page.waitForTimeout(500);
     }
 
+    const musterArmies = page.getByRole("button", { name: "Muster Armies", exact: true });
+    if (await musterArmies.count()) {
+      await musterArmies.first().click();
+      await page.waitForTimeout(900);
+    }
+
     const result = await page.evaluate((name) => {
       const visible = (el) => {
         const style = getComputedStyle(el);
@@ -90,6 +96,7 @@ try {
       const listItemsWithNumbers = listItems.filter(el => numericPattern.test(el.innerText || ""));
       numericPattern.lastIndex = 0;
       const headings = [...document.querySelectorAll("h1,h2,h3,h4")].filter(visible).map(el => ({
+        ancestors: [el.parentElement, el.parentElement?.parentElement, el.parentElement?.parentElement?.parentElement].filter(Boolean).map(p => ({ tag: p.tagName.toLowerCase(), role: p.getAttribute("role"), className: typeof p.className === "string" ? p.className.slice(0, 100) : "" })),
         tag: el.tagName.toLowerCase(),
         text: el.innerText.trim().slice(0, 100),
         parentTag: el.parentElement?.tagName.toLowerCase() ?? null,
@@ -106,7 +113,8 @@ try {
           open: el.tagName === "DETAILS" ? el.open : undefined
         }))
         .filter(x => x.label)
-        .slice(0, 50);
+        .slice(0, 70);
+      const collapsedButtons = [...document.querySelectorAll('button[aria-expanded="false"],[role=button][aria-expanded="false"]')].filter(visible).map(el => (el.innerText || el.getAttribute("aria-label") || "").trim().slice(0, 100)).filter(Boolean);
       const dialogs = [...document.querySelectorAll("dialog,[role=dialog],[aria-modal=true]")].filter(visible);
       return {
         factionVisible: text.toLocaleLowerCase().includes(name.toLocaleLowerCase()),
@@ -122,8 +130,10 @@ try {
           lists: document.querySelectorAll("ul,ol").length,
           details: document.querySelectorAll("details").length,
           summaries: document.querySelectorAll("summary").length,
-          dialogs: dialogs.length
+          dialogs: dialogs.length,
+          collapsedButtonCount: collapsedButtons.length
         },
+        collapsedButtons,
         headings,
         controls,
         dialogHeadings: dialogs.map(d => [...d.querySelectorAll("h1,h2,h3")].map(h => h.innerText.trim()).filter(Boolean)),
