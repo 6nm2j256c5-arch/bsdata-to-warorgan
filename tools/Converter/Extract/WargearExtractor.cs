@@ -97,7 +97,7 @@ public sealed class WargearExtractor(BsdDatabase db)
     }
 
     /// <summary>The wargear keys an item stands for: its own key, or for a wrapper entry the required keys of its children.</summary>
-    private List<string> KeysOf(Node item, ModelWargear gear, Unit unit, string unitName, List<string> warnings)
+    private List<string> KeysOf(Node item, ModelWargear gear, Unit unit, string unitName, List<string> warnings, string? slotKey = null)
     {
         var e = item.Entry;
         if (IsGear(e) && !HasOwnGear(e) && HasChildren(e))
@@ -109,7 +109,7 @@ public sealed class WargearExtractor(BsdDatabase db)
             gear.Options.AddRange(inner.Options);
             return inner.InitialWargear;
         }
-        return IsGear(e) && Register(e, unit, unitName, warnings) is { } key ? [key] : [];
+        return IsGear(e) && Register(e, unit, unitName, warnings, slotKey) is { } key ? [key] : [];
     }
 
     private void MapGroup(JsonObject group, string? groupLinkId, List<Node> items, int gmin, int? gmax, ModelWargear gear, Unit unit, string unitName, List<string> warnings)
@@ -121,7 +121,9 @@ public sealed class WargearExtractor(BsdDatabase db)
             else MapGroup(sub.Entry, sub.LinkId, Children(sub.Entry, true).ToList(), sub.Min ?? 0, sub.Max, gear, unit, unitName, warnings);
         }
         items = items.Where(i => !IsGroup(i.Entry)).ToList();
-        var keyed = items.Select(i => (Node: i, Keys: KeysOf(i, gear, unit, unitName, warnings))).Where(x => x.Keys.Count > 0).ToList();
+        var slotId = groupLinkId ?? BsdDatabase.Str(group, "id") ?? BsdDatabase.Str(group, "name") ?? "group";
+        var slotKey = $"slot:{slotId}";
+        var keyed = items.Select(i => (Node: i, Keys: KeysOf(i, gear, unit, unitName, warnings, slotKey))).Where(x => x.Keys.Count > 0).ToList();
         if (keyed.Count == 0) return;
         var groupName = BsdDatabase.Str(group, "name");
         if (gmin >= 1 && gmax == 1)
@@ -147,11 +149,12 @@ public sealed class WargearExtractor(BsdDatabase db)
         || BsdDatabase.Arr(e, "costs").Any(c => BsdDatabase.Str(c, "typeId") == PointsExtractor.PtsTypeId && c["value"] is JsonValue v && v.TryGetValue<double>(out var d) && d > 0);
 
     /// <summary>Creates the weapon/definition entries an upgrade needs and returns its wargear key.</summary>
-    private string? Register(JsonObject e, Unit unit, string unitName, List<string> warnings)
+    private string? Register(JsonObject e, Unit unit, string unitName, List<string> warnings, string? slotKey = null)
     {
         var name = BsdDatabase.Str(e, "name")?.Trim();
         if (string.IsNullOrEmpty(name)) return null;
-        var key = name.ToLowerInvariant();
+        var weaponKey = name.ToLowerInvariant();
+        var key = weaponKey;
         var cost = BsdDatabase.Arr(e, "costs").Where(c => BsdDatabase.Str(c, "typeId") == PointsExtractor.PtsTypeId)
             .Select(c => c["value"] is JsonValue v && v.TryGetValue<double>(out var d) ? (int)d : 0).FirstOrDefault();
         var abilities = BsdDatabase.Arr(e, "profiles").Where(p => BsdDatabase.Str(p, "typeName") == "Abilities").ToList();
@@ -168,6 +171,8 @@ public sealed class WargearExtractor(BsdDatabase db)
             unit.UnitComposition.WargearDefinitions.Add(def);
         }
         if (cost > 0) def.Cost = cost;
+        if (key != weaponKey && hasWeapon && !(def.GrantsWeapons ?? []).Contains(weaponKey))
+            (def.GrantsWeapons ??= []).Add(weaponKey);
         foreach (var p in abilities)
         {
             var title = BsdDatabase.Str(p, "name")?.Trim();
