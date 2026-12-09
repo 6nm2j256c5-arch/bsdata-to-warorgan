@@ -56,7 +56,7 @@ public class WahapediaStratagemImporterTests
             Assert.Equal("Any phase.", core.When);
             Assert.Equal("One unit.", core.Target);
             Assert.Equal("Re-roll the roll.", core.Effect);
-            var faction = Assert.Single(roster.Detachments.Single().Stratagems);
+            var faction = Assert.Single(roster.Detachments.Single(d => d.Name == "War Horde").Stratagems);
             Assert.Equal("Green Tide", faction.Name);
             Assert.Equal("Shooting phase.", faction.When);
             Assert.Equal("Improve the attack.", faction.Effect);
