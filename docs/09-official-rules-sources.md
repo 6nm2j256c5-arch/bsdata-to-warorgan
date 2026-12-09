@@ -138,7 +138,8 @@ yet update WarOrgan points, and faction-pack rule extraction is not implemented.
 
 ## Live online MFM retrieval (initial four-faction adapter)
 
-The official online manual exposes faction pages at `https://mfm.warhammer-community.com/en/{slug}`.
+The official online manual is a single interactive application at `https://mfm.warhammer-community.com/en`; faction selection is client-side. The converter fetches this official root page rather than guessing undocumented per-faction routes. It creates local review artifacts scoped to the requested factions, but the retrieved HTML may be only the application shell if the site renders its tables client-side. The first live fetch must confirm that actual points tables are present before the output is treated as usable source data.
+
 The converter now has an initial adapter for the four factions in the supplied review set:
 
 ```bash
