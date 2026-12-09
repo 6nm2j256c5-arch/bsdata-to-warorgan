@@ -77,6 +77,8 @@ public static class MfmBsDataReconciler
                     : -1;
                 row.MfmCopyBandCount = mfmGroups.Count;
                 row.BsDataCopyBandCount = bsDataGroups.Count;
+                row.MfmModelCountsByCopyBand = mfmGroups.Select(g => g.Rows.Select(x => x.Models).ToList()).ToList();
+                row.BsDataModelCountsByCopyBand = bsDataGroups.Select(g => g.Rows.Select(x => x.ModelCount).ToList()).ToList();
                 row.MfmModelTierCount = mfmGroupIndex >= 0 ? mfmGroup.Rows.Count : null;
                 row.BsDataModelTierCount = mfmGroupIndex >= 0 && mfmGroupIndex < bsDataGroups.Count
                     ? bsDataGroups[mfmGroupIndex].Rows.Count
@@ -162,6 +164,8 @@ public sealed class MfmReconciliationRow
     public int? BsDataCopyBandCount { get; set; }
     public int? MfmModelTierCount { get; set; }
     public int? BsDataModelTierCount { get; set; }
+    public List<List<int>> MfmModelCountsByCopyBand { get; set; } = [];
+    public List<List<int>> BsDataModelCountsByCopyBand { get; set; } = [];
     public int? BsDataUnitCount { get; set; }
     public int? BsDataModelCount { get; set; }
     public int? BsDataPoints { get; set; }
