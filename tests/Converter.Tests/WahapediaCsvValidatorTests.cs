@@ -10,7 +10,7 @@ public class WahapediaCsvValidatorTests
     public void Reads_the_last_update_column_from_the_real_pipe_delimited_format()
     {
         var value = WahapediaCsvDownloader.ParseLastUpdateValue(
-            "last_update|\\n2026-12-09 07:00:00|\\n");
+            "last_update|\n2026-12-09 07:00:00|\n");
 
         Assert.Equal("2026-12-09 07:00:00", value);
     }
@@ -19,7 +19,7 @@ public class WahapediaCsvValidatorTests
     public void Rejects_a_last_update_file_without_the_expected_column()
     {
         var error = Assert.Throws<InvalidDataException>(() =>
-            WahapediaCsvDownloader.ParseLastUpdateValue("updated_at|\\n2026-12-09 07:00:00|\\n"));
+            WahapediaCsvDownloader.ParseLastUpdateValue("updated_at|\n2026-12-09 07:00:00|\n"));
 
         Assert.Contains("last_update column", error.Message);
     }
