@@ -145,6 +145,27 @@ public class EmitTests
     }
 
     [Fact]
+    public void Stratagem_feature_is_enabled_only_when_detachment_stratagems_exist()
+    {
+        var empty = new FactionRoster { Name = "Death Guard" };
+        Assert.False(DatasetBuilder.FeaturesFor([empty]).HasFlag(DataSetFeatures.Stratagems));
+
+        var withStratagem = new FactionRoster
+        {
+            Name = "Death Guard",
+            Detachments =
+            [
+                new Detachment
+                {
+                    Name = "Contagion Engines",
+                    Stratagems = [new Stratagem { Name = "Test", Category = "Contagion Engines — Stratagem", CPCost = 1 }]
+                }
+            ]
+        };
+        Assert.True(DatasetBuilder.FeaturesFor([withStratagem]).HasFlag(DataSetFeatures.Stratagems));
+    }
+
+    [Fact]
     public void Publish_writes_a_zip_with_definition_info_roster_and_readme_that_load_back_through_the_builders_reader()
     {
         var (model, _, settings, _) = BuildFixture();
