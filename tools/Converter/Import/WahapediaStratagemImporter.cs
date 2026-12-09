@@ -115,7 +115,7 @@ public static class WahapediaStratagemImporter
 
     public static List<Dictionary<string, string>> ParsePipeCsv(string csv)
     {
-        var records = WahapediaCsvValidator.ParseRecords(csv.TrimStart('\\uFEFF'));
+        var records = WahapediaCsvValidator.ParseRecords(csv.TrimStart('\uFEFF'));
         if (records.Count == 0) return [];
 
         var headers = records[0];
