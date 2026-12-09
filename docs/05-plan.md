@@ -36,9 +36,9 @@ Close the "open data questions" in [01-source-data](01-source-data.md):
 
 Deliverable (delivered): [08-phase1-findings](08-phase1-findings.md), updates to the mapping and gap docs, and `tools/analysis/p1_*.py`. The open items that remain are listed in section 10 of that document.
 
-## Phase 2 - Stratagem source: Wahapedia (decision D12; method O11 open)
+## Phase 2 - Stratagem source: official Warhammer Community first
 
-Follow [06-stratagems](06-stratagems.md): obtain real Wahapedia HTML, write and verify a parser, define the in-memory stratagem schema and the phase-normalisation table, and match detachments by name against BSData. **Nothing from Wahapedia is stored in this repo** (D5); the converter reads it from a user-supplied location at run time, and the dataset README credits Wahapedia.
+Follow [06-stratagems](06-stratagems.md): use the current official faction packs, core rules and FAQs as the source of truth; Wahapedia is secondary cross-check only and must match the same edition. Nine Death Guard faction-pack stratagems are now imported through the versioned official-source override. Remaining work: obtain authoritative public data for Codex-only Death Guard detachments and core stratagems, define and test phase normalisation, and add an automatic or verified local update workflow. Do not mix 10th-edition pages into the 11th-edition dataset.
 
 ## Phase 3 - Converter design and skeleton
 
