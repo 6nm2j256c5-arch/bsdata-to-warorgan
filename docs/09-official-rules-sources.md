@@ -147,31 +147,33 @@ The December 2026 preview articles are change summaries, not a complete points t
 
 Official publication-state check (9 December 2026, refreshed search): the Warhammer Community downloads portal still labels its Munitorum Field Manual as updated **14 October 2026**. The official 7 December core-rules preview says the quarterly update would land on Wednesday 9 December and promises a comprehensive change log on the current MFM page; the 8 December faction previews still say the update drops the following day and do not provide numeric Death Guard costs. Thus the publisher's announced release date has arrived, but the official portal listing has not yet confirmed the new MFM revision in the latest indexed snapshot. Do not mark December points as imported or current until the live manual's displayed version/content or a dated official change log is verified. Sources: [7 December core-rules preview](https://www.warhammer-community.com/en-gb/articles/1hsti6ax/warhammer-40000-december-core-rules-updates-this-week/), [8 December Forces of Chaos preview](https://www.warhammer-community.com/en-gb/articles/moqhz9rf/warhammer-40000-december-update-forces-of-chaos/), [official downloads portal](https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/). Games Workshop's [new app announcement](https://www.warhammer-community.com/en-gb/articles/dv1aslrr/new40k-new-app-for-a-new-edition/) says the online manual updates alongside the Warhammer 40,000 app.
 
-The official online manual is a single interactive application at `https://mfm.warhammer-community.com/en`; faction selection is client-side. The converter fetches this official root page rather than guessing undocumented per-faction routes. It creates local review artifacts scoped to the requested factions, but the retrieved HTML may be only the application shell if the site renders its tables client-side. The first live fetch must confirm that actual points tables are present before the output is treated as usable source data.
+The official online manual is a single interactive application at `https://mfm.warhammer-community.com/en`; faction selection is client-side. The current supported diagnostic/candidate path is the Playwright browser probe in `scripts/probe-official-mfm.mjs`, not the separate `official live-download` CLI prototype described below.
 
-A historical technical lead was identified: [BSData/wh40k-11e-mfm](https://github.com/BSData/wh40k-11e-mfm). Its indexed documentation describes a structured scraper with a pure Cheerio parser, polite HTTP fetch/retry, and optional Playwright capture for Legends and rules panels that are absent from server HTML. Its indexed changelog describes YAML faction snapshots, a points CSV, schema files and versioned change history.
+The Playwright probe:
+- checks the official MFM host's robots.txt and stops if access is disallowed;
+- opens the official faction navigation and selects the four agreed factions in the rendered browser;
+- extracts visible unit point tiers, requisition/copy-count conditions, detachment DP and Force Disposition labels from the rendered DOM;
+- records source URL, displayed version, faction, retrieval time and a SHA-256 digest of the rendered page; the full HTML and rules text are not retained;
+- rejects incomplete point rows and has an Orks regression sentinel for Big Mek with Shokk Attack Gun first-only / second-plus tiers;
+- uploads structured JSON review candidates as a short-lived GitHub Actions artifact (7-day retention), not a WarOrgan dataset ZIP.
 
-**Current availability is unverified and the GitHub API now returns 404** for the repository, its README/source paths and raw file URLs. Search-engine caches still expose older documentation and changelog pages, but they are not a live source and cannot establish current data freshness. Secondary reporting ([Holywizy, 13 November 2026](https://holywizy.com/blog/bsdata-shut-down-games-workshop-dmca-list-builders/); [Spikey Bits, 13 November 2026](https://spikeybits.com/gw-hits-bsdata-with-dmca-notices-37-warhammer-repos-gone/)) attributes the disappearance of BSData repositories to a November 2026 Games Workshop DMCA request; these are not official legal notices and are recorded only as context, not as a verified legal finding.
+**Verified run on 9 December 2026 (HEAD 8b8a9d8):** artifact `official-mfm-point-rows-48279795621` contained:
+- Adeptus Custodes: 67 tiers, 13 detachments, 0 unparsed rows;
+- Chaos Knights: 35 tiers, 8 detachments, 0 unparsed rows;
+- Death Guard: 60 tiers, 9 detachments, 0 unparsed rows;
+- Orks: 113 tiers, 15 detachments, 0 unparsed rows;
+- total: 275 unit-tier rows and 45 detachment cards, all parsed.
 
-Do not build a runtime dependency on this repository or copy its historical data. Its indexed architecture can inform our own implementation, but before any future reuse we would need to verify that the repository is restored or a legitimate successor exists, inspect the actual licence and current source, and review permitted use. No upstream code or game data has been copied into this repository.
+The captured version was **v1.6** for all four factions. This is a verified capture of the currently displayed live manual, but it is **not the December 2026 update**. On the same date, the official downloads listing still displayed the MFM update date as **14/10/2026**. The official 7–8 December previews announced the update for 9 December but do not provide the complete numeric tables. Therefore the latest successful browser capture is the baseline/diagnostic snapshot only; it must not be relabelled as the December release. Re-run the probe after the official manual exposes a changed version or a verified change log, then compare the new candidates with the retained baseline before any import.
 
-The preferred path for this project is therefore to retrieve and validate the official live MFM directly, using a real browser only if the official page requires client-side rendering. Do not guess undocumented endpoints, and do not treat cached search snippets or historic YAML as current points.
+The browser extraction currently covers unit points and detachment cards. It does **not yet** extract leader attachment eligibility, all wargear upgrades, all enhancement prices, or the complete rule/errata text. Those remain separate coverage gates. No values are automatically written into WarOrgan.
 
-The converter's current adapter is only a diagnostic HTML snapshot prototype for the four review factions:
+A separate C# command, `warorgan-converter official live-download`, remains only a server-HTML diagnostic prototype. It requests the same root URL and can save the client-side application shell; it is not the Playwright structured capture and must not be passed to `official mfm-extract` as though it contained faction rows. Keep this limitation explicit until that CLI is removed or replaced.
 
-```bash
-warorgan-converter official live-download --faction "Death Guard" --faction "Chaos Knights" --faction "Adeptus Custodes" --faction "Orks"
-```
+A historical technical lead was identified: [BSData/wh40k-11e-mfm](https://github.com/BSData/wh40k-11e-mfm). Its current availability is unverified and the GitHub API returns 404 for the repository. Do not build a runtime dependency on it or copy historical data. Any future reuse would require verifying a legitimate live source, its licence and permitted use. No upstream code or game data has been copied into this repository.
 
-The prototype:
-- currently requests the same official root URL once per requested faction; it does not select faction content or prove that faction-specific point rows were retrieved;
-- rejects redirects to hosts other than the official MFM host;
-- saves raw HTML, a line-preserving text report, a detected version string and a SHA-256 digest in the local official cache;
-- does not modify BSData or WarOrgan point values.
+**Publication caution:** a Games Workshop DMCA notice forwarded by GitHub Support to BSData in November 2026 alleges that complete rule text from Games Workshop publications was copied into public third-party app repositories. This is a source-risk signal, not a legal determination about this project. Keep complete source PDFs, raw exports, populated manifests and generated game-data ZIPs out of public commits and public workflow artifacts. Before any public release or redistribution, obtain a clear licence/permission review; prefer private/local outputs and avoid retaining or redistributing copied rules wording. See the [reported GitHub-hosted notice](https://gist.github.com/BSData-bot/7863083d18f222f81c9cea9feeb288fc).
 
-**Do not treat these prototype reports as point data.** The faction-name check can match navigation labels, and the HTML-to-text conversion cannot execute client-side rendering. Consequently, the current report may contain only the application shell. Although the CLI can pass a report to `official mfm-extract`, doing so before structured faction rows are verified is not a valid data update.
-
-Use `--refresh` to fetch again rather than reuse a cached HTML/report pair. The next implementation should consume and validate structured faction data from a documented or carefully verified source. Version detection must be paired with actual data validation and source-date tracking; it does not independently prove the publication is newer than the downloads portal. The four-faction list is only the initial review scope, not a limit of the official manual.
 
 ## Page-aware PDF text extraction
 
