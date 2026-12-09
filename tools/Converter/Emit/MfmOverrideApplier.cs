@@ -45,6 +45,7 @@ public static class MfmOverrideApplier
         public List<EnhancementOverride> Enhancements { get; set; } = [];
         public List<WargearOverride> Wargear { get; set; } = [];
         public List<WeaponProfileOverride> WeaponProfiles { get; set; } = [];
+        public List<StatlineValueOverride> StatlineValues { get; set; } = [];
         public List<KeywordOverride> Keywords { get; set; } = [];
         public List<EnhancementRemovalOverride> RemoveEnhancements { get; set; } = [];
         public List<ArmyRuleOverride> ArmyRules { get; set; } = [];
@@ -89,6 +90,14 @@ public static class MfmOverrideApplier
     {
         public string Unit { get; set; } = "";
         public string Weapon { get; set; } = "";
+        public string Stat { get; set; } = "";
+        public string Value { get; set; } = "";
+    }
+
+    private sealed class StatlineValueOverride
+    {
+        public string Unit { get; set; } = "";
+        public string StatLine { get; set; } = "";
         public string Stat { get; set; } = "";
         public string Value { get; set; } = "";
     }
@@ -213,6 +222,9 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
 
             foreach (var weaponOverride in factionOverride.WeaponProfiles)
                 ApplyWeaponProfile(roster, weaponOverride, report);
+
+            foreach (var statlineOverride in factionOverride.StatlineValues)
+                ApplyStatlineValue(roster, statlineOverride, report);
 
             foreach (var keywordOverride in factionOverride.Keywords)
             {
@@ -428,6 +440,23 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
         }
         stat.Value = upgrade.Value;
     }
+    private static void ApplyStatlineValue(FactionRoster roster, StatlineValueOverride value, BuildReport report)
+    {
+        var unit = FindUnit(roster, value.Unit);
+        var statline = unit?.StatLines.SingleOrDefault(line => NameEquals(line.StatName, value.StatLine));
+        if (statline is null)
+        {
+            report.Warnings.Add($"MFM override '{roster.Name}': statline '{value.StatLine}' on '{value.Unit}' was not found.");
+            return;
+        }
+
+        var stat = statline.Stats.SingleOrDefault(item => NameEquals(item.Id, value.Stat));
+        if (stat is null)
+            statline.Stats.Add(new Characteristic { Id = value.Stat, Value = value.Value });
+        else
+            stat.Value = value.Value;
+    }
+
     private static void ApplyWargear(FactionRoster roster, WargearOverride upgrade, BuildReport report)
     {
         var unit = FindUnit(roster, upgrade.Unit);
