@@ -47,7 +47,8 @@ public static class WahapediaCsvDownloader
     public static async Task<string> DownloadAsync(string cacheDirectory, bool refresh = false, CancellationToken cancellationToken = default)
     {
         Directory.CreateDirectory(cacheDirectory);
-        if (!refresh && RequiredFiles.All(f => File.Exists(Path.Combine(cacheDirectory, f))))
+        if (!refresh && File.Exists(Path.Combine(cacheDirectory, WorkbookFileName)) &&
+            RequiredFiles.All(f => File.Exists(Path.Combine(cacheDirectory, f))))
             return cacheDirectory;
 
         using var client = new HttpClient();
