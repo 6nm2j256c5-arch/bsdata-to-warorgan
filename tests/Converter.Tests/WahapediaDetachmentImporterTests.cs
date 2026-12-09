@@ -121,6 +121,50 @@ public class WahapediaDetachmentImporterTests
         Assert.Equal(["Reconnaissance"], existing.ForceDispositions);
     }
 
+
+    [Fact]
+    public void Does_not_invent_missing_detachment_DP_or_overwrite_existing_cost()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(Path.Combine(directory.Path, "Factions.csv"), "id|name|link|\\ncustodes|Adeptus Custodes|/factions/custodes/|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets.csv"), "id|name|link|faction_id|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets_enhancements.csv"), "datasheet_id|enhancement_id|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Detachments.csv"), "id|faction_id|name|legend|type|dp|force_disposition|\\ndet-1|custodes|Shield Host||Detachment||Reconnaissance|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Detachment_abilities.csv"), "id|faction_id|name|legend|description|detachment|detachment_id|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Enhancements.csv"), "id|faction_id|name|legend|description|cost|detachment|detachment_id|upgrade|support_leader|\\n");
+
+        var existing = new Detachment { Name = "Shield Host", Cost = 3, ForceDispositions = ["Priority Assets"] };
+        var roster = new FactionRoster { Name = "Adeptus Custodes", Detachments = [existing] };
+        var warnings = new List<string>();
+
+        WahapediaDetachmentImporter.ImportDirectory(directory.Path, [roster], warnings);
+
+        Assert.Same(existing, Assert.Single(roster.Detachments));
+        Assert.Equal(3, existing.Cost);
+        Assert.Equal(["Reconnaissance"], existing.ForceDispositions);
+        Assert.Contains(warnings, warning => warning.Contains("will not invent or overwrite its cost"));
+    }
+
+    [Fact]
+    public void Does_not_create_a_detachment_when_its_DP_is_missing()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(Path.Combine(directory.Path, "Factions.csv"), "id|name|link|\\ncustodes|Adeptus Custodes|/factions/custodes/|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets.csv"), "id|name|link|faction_id|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Datasheets_enhancements.csv"), "datasheet_id|enhancement_id|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Detachments.csv"), "id|faction_id|name|legend|type|dp|force_disposition|\\ndet-1|custodes|Shield Host||Detachment||Reconnaissance|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Detachment_abilities.csv"), "id|faction_id|name|legend|description|detachment|detachment_id|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Enhancements.csv"), "id|faction_id|name|legend|description|cost|detachment|detachment_id|upgrade|support_leader|\\n");
+
+        var roster = new FactionRoster { Name = "Adeptus Custodes" };
+        var warnings = new List<string>();
+
+        WahapediaDetachmentImporter.ImportDirectory(directory.Path, [roster], warnings);
+
+        Assert.Empty(roster.Detachments);
+        Assert.Contains(warnings, warning => warning.Contains("will not invent or overwrite its cost"));
+    }
+
     private sealed class TemporaryDirectory : IDisposable
     {
         public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString("N"));
