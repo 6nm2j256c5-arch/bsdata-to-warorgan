@@ -360,4 +360,51 @@ public class MfmOverrideApplierTests
             w => w.Contains("point overrides were skipped", StringComparison.OrdinalIgnoreCase));
     }
 
+    [Fact]
+    public void Statline_value_overrides_fill_missing_values_without_changing_other_stats()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                {
+                  "Factions": [{
+                    "Name": "Adeptus Custodes",
+                    "StatlineValues": [{
+                      "Unit": "Custodian Guard Sodality",
+                      "StatLine": "Custodian Guard (Shield)",
+                      "Stat": "Sv",
+                      "Value": "2+"
+                    }]
+                  }]
+                }
+                """);
+
+            var unit = new Unit
+            {
+                DisplayName = "Custodian Guard Sodality",
+                StatLines =
+                [
+                    new StatLine
+                    {
+                        StatName = "Custodian Guard (Shield)",
+                        Stats = [new Characteristic { Id = "T", Value = "6" }]
+                    }
+                ]
+            };
+            var roster = new FactionRoster { Name = "Adeptus Custodes", Units = [unit] };
+            var report = new BuildReport();
+
+            MfmOverrideApplier.Apply([roster], path, report);
+
+            Assert.Equal("2+", unit.StatLines.Single().Stats.Single(s => s.Id == "Sv").Value);
+            Assert.Equal("6", unit.StatLines.Single().Stats.Single(s => s.Id == "T").Value);
+            Assert.Empty(report.Warnings);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
 }
