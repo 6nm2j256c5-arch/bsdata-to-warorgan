@@ -57,9 +57,14 @@ public sealed class DetachmentExtractor(BsdDatabase db)
         // category id -> roster units carrying it (names a unit or becomes a keyword)
         var carriers = new Dictionary<string, List<int>>(StringComparer.Ordinal);
         for (var i = 0; i < resolved.Count; i++)
+        {
+            // Newer catalogues can target a unit entry id directly; older ones target category ids.
+            if (BsdDatabase.Str(resolved[i].Entry, "id") is { } entryId)
+                (carriers.TryGetValue(entryId, out var entryList) ? entryList : carriers[entryId] = []).Add(i);
             foreach (var l in BsdDatabase.Arr(resolved[i].Entry, "categoryLinks"))
                 if (BsdDatabase.Str(l, "targetId") is { } cid)
                     (carriers.TryGetValue(cid, out var list) ? list : carriers[cid] = []).Add(i);
+        }
 
         var detachmentIds = detachments.Select(d => BsdDatabase.Str(d.Entry, "id")!).ToHashSet();
         var containerIds = new HashSet<string>();
