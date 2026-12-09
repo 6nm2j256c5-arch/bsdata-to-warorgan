@@ -53,6 +53,11 @@ public sealed class WargearExtractor(BsdDatabase db)
         var selectable = comp.Models.SelectMany(m => m.Wargear)
             .SelectMany(w => w.InitialWargear.Concat(w.Options.SelectMany(o => o.Options).SelectMany(c => c.Items)))
             .ToHashSet(StringComparer.Ordinal);
+        // Slot-specific paid keys grant the canonical weapon profile through WargearDefinition.GrantsWeapons.
+        // Count those profiles as selectable so the fallback below does not add a duplicate free option.
+        selectable.UnionWith(unit.UnitComposition.WargearDefinitions
+            .Where(d => selectable.Contains(d.Key))
+            .SelectMany(d => d.GrantsWeapons ?? []));
         // A weapon no path of options reaches would be unselectable (the builder rejects that): offer it as an optional addition to the
         // model whose entry contains it, and say so.
         foreach (var id in unit.Weapons.SelectMany(w => w.Weapons).Select(w => w.Id!).Distinct().Where(id => !selectable.Contains(id)).ToList())
