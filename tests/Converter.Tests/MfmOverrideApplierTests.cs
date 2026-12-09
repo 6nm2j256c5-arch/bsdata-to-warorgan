@@ -121,12 +121,12 @@ public class MfmOverrideApplierTests
             MfmOverrideApplier.Apply([roster], path, report);
 
             Assert.Equal(300, Assert.Single(defiler.Points).Cost);
-            Assert.Equal(20, Assert.Single(roster.Detachments.Single().Enhancements).Cost);
-            Assert.Equal("updated enhancement", Assert.Single(roster.Detachments.Single().Enhancements).Description);
+            Assert.Equal(20, Assert.Single(roster.Detachments.Single(d => d.Name == "Champions of Contagion").Enhancements).Cost);
+            Assert.Equal("updated enhancement", Assert.Single(roster.Detachments.Single(d => d.Name == "Champions of Contagion").Enhancements).Description);
             var beckoning = Assert.Single(roster.Detachments.Single(d => d.Name == "Tallyband Summoners").Enhancements);
             Assert.Equal(50, beckoning.Cost);
             Assert.Contains("instead of more than 6\"", beckoning.Description);
-            Assert.Equal("Champions of Contagion — Battle Tactic Stratagem", Assert.Single(roster.Detachments.Single().Stratagems).Category);
+            Assert.Equal("Champions of Contagion — Battle Tactic Stratagem", Assert.Single(roster.Detachments.Single(d => d.Name == "Champions of Contagion").Stratagems).Category);
             Assert.Equal("updated army rule", Assert.Single(roster.ArmyRules).Text);
             Assert.Equal("updated ability", Assert.Single(defiler.UnitAbilities).Text);
             Assert.Contains("FRAME", defiler.Keywords);
