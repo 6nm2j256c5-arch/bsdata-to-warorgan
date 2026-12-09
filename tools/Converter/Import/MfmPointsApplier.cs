@@ -72,15 +72,24 @@ public static class MfmPointsApplier
                         $"Official MFM report for '{roster.Name}' has no point rows for '{units[0].DisplayName}'.");
                 var unit = units[0];
 
-                var candidateGroups = candidateRows.GroupBy(x => x.UnitCount).ToDictionary(g => g.Key, g => g.OrderBy(x => x.Models).ToList());
-                var pointGroups = unit.Points.GroupBy(x => x.UnitCount).ToDictionary(g => g.Key, g => g.OrderBy(x => x.ModelCount).ToList());
+                // UnitCount is nullable for the standard (single-copy) tier. Dictionary<TKey, ...>
+                // rejects null keys, so keep the nullable-key groups as lists and match them explicitly.
+                var candidateGroups = candidateRows.GroupBy(x => x.UnitCount)
+                    .Select(g => (UnitCount: g.Key, Candidates: g.OrderBy(x => x.Models).ToList()))
+                    .ToList();
+                var pointGroups = unit.Points.GroupBy(x => x.UnitCount)
+                    .Select(g => (UnitCount: g.Key, Points: g.OrderBy(x => x.ModelCount).ToList()))
+                    .ToList();
 
-                if (!candidateGroups.Keys.ToHashSet().SetEquals(pointGroups.Keys))
+                if (!candidateGroups.Select(g => g.UnitCount).ToHashSet()
+                    .SetEquals(pointGroups.Select(g => g.UnitCount)))
                     throw new InvalidDataException(
                         $"MFM copy-count tiers do not align for '{roster.Name}: {unit.DisplayName}'.");
-                foreach (var (unitCount, candidates) in candidateGroups)
+                foreach (var group in candidateGroups)
                 {
-                    var points = pointGroups[unitCount];
+                    var unitCount = group.UnitCount;
+                    var candidates = group.Candidates;
+                    var points = pointGroups.Single(g => g.UnitCount == unitCount).Points;
                     if (candidates.Select(x => x.Models).Distinct().Count() != candidates.Count ||
                         candidates.Count != points.Count)
                         throw new InvalidDataException(
