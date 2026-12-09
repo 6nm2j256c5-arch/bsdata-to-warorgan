@@ -40,8 +40,16 @@ public static class WahapediaUnitCompositionImporter
         var updated = 0;
         foreach (var roster in rosters)
         {
+            var normalizedRosterName = Normalize(roster.Name);
             var factionIds = factionNames
-                .Where(pair => Normalize(pair.Value) == Normalize(roster.Name))
+                .Where(pair =>
+                {
+                    var normalizedFactionName = Normalize(pair.Value);
+                    // BSData catalogue names may include a faction category prefix,
+                    // e.g. "Chaos - Chaos Knights", while Wahapedia uses "Chaos Knights".
+                    return normalizedFactionName == normalizedRosterName ||
+                           normalizedRosterName.EndsWith(normalizedFactionName, StringComparison.Ordinal);
+                })
                 .Select(pair => pair.Key)
                 .ToHashSet(StringComparer.Ordinal);
             if (factionIds.Count == 0)
@@ -142,7 +150,9 @@ public static class WahapediaUnitCompositionImporter
 
                         if (modelMatches.Count != 1)
                         {
-                            warnings.Add($"Wahapedia unit composition: model '{range.ModelName}' in '{unit.DisplayName}' matched {modelMatches.Count} BSData model-composition entries. Source descriptions: {DescribeRows(rows)}");
+                            var availableModels = string.Join(", ", unit.UnitComposition.ModelCompositions.Select(model =>
+                                $"'{model.ModelName}' ({NormalizeModelName(model.ModelName, roster.Name, unit.DisplayName ?? string.Empty)})"));
+                            warnings.Add($"Wahapedia unit composition: model '{range.ModelName}' ({normalizedSourceModel}) in '{unit.DisplayName}' matched {modelMatches.Count} BSData model-composition entries. Available BSData models: {availableModels}. Source descriptions: {DescribeRows(rows)}");
                             continue;
                         }
 
