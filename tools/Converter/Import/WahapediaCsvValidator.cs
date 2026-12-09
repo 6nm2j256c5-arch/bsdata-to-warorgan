@@ -93,7 +93,7 @@ public static class WahapediaCsvValidator
         return new(DateTimeOffset.UtcNow, reports);
     }
 
-    private static List<List<string>> ParseRecords(string input)
+    public static List<List<string>> ParseRecords(string input)
     {
         var records = new List<List<string>>();
         var record = new List<string>();
