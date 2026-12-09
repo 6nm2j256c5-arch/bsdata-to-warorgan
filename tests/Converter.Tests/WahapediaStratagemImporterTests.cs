@@ -11,7 +11,7 @@ public class WahapediaStratagemImporterTests
     {
         const string csv = """
             faction_id|name|id|type|cp_cost|legend|turn|phase|detachment|detachment_id|description|
-            faction-1|Test Stratagem|000000001|Epic Deed Stratagem|1|Flavour|Your turn|Shooting phase|War Horde|det-1|" <b>WHEN:</b> Shooting phase.<br>
+            faction-1|Test Stratagem|000000001|Epic Deed Stratagem|1|Flavour|Your turn|Shooting phase|War Horde|det-1|"<b>WHEN:</b> Shooting phase.<br>
             <b>EFFECT:</b> Do the thing."|
             """;
 
