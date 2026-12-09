@@ -54,6 +54,9 @@ public static class OfficialPdfTextExtractor
 public sealed class OfficialPdfTextReport
 {
     public string SourceFile { get; set; } = "";
+    public string? SourceUrl { get; set; }
+    public string? SourceVersion { get; set; }
+    public string? Faction { get; set; }
     public int PageCount { get; set; }
     public int PagesWithText { get; set; }
     public int PagesWithoutText { get; set; }
