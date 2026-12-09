@@ -46,6 +46,12 @@ public static class DatasetBuilder
         ("#5BB1A8", "#2F6862"), ("#B1795B", "#684630"),
     ];
 
+    public static DataSetFeatures FeaturesFor(IReadOnlyList<FactionRoster> rosters) =>
+        DataSetFeatures.ArmyRules
+        | (rosters.Any(r => r.Detachments.Count > 0) ? DataSetFeatures.Detachments | DataSetFeatures.Dispositions : 0)
+        | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0)
+        | (rosters.Any(r => r.Detachments.Any(d => d.Stratagems.Count > 0)) ? DataSetFeatures.Stratagems : 0);
+
     public static List<BattleSizeDefinition> BattleSizes() =>
     [
         new("Incursion", 1000, 2, 2, 3),
@@ -99,10 +105,7 @@ public static class DatasetBuilder
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
         {
-            Features = DataSetFeatures.ArmyRules
-                       | (rosters.Any(r => r.Detachments.Count > 0) ? DataSetFeatures.Detachments | DataSetFeatures.Dispositions : 0)
-                       | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0)
-                       | (rosters.Any(r => r.Detachments.Any(d => d.Stratagems.Count > 0)) ? DataSetFeatures.Stratagems : 0),
+            Features = FeaturesFor(rosters),
             Factions = factions,
             BattleSizeDefinitions = BattleSizes(),
             CoreAbilities = AbilityDefinitions.Build(rosters.SelectMany(r => r.Units).SelectMany(u => u.CoreAbilities), rules, unmatched),
