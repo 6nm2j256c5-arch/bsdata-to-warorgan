@@ -38,10 +38,13 @@ jobs:
       - name: Reconcile all four captured factions against live BSData catalogues
         run: |
           mkdir -p mfm-reconciliation
-          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/death-guard.json --bsdata bsdata --faction "Chaos - Death Guard" --output mfm-reconciliation/death-guard.json --apply-check --wahapedia-csv wahapedia-cache
-          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/adeptus-custodes.json --bsdata bsdata --faction "Imperium - Adeptus Custodes" --output mfm-reconciliation/adeptus-custodes.json --apply-check --wahapedia-csv wahapedia-cache
-          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/orks.json --bsdata bsdata --faction "Xenos - Orks" --output mfm-reconciliation/orks.json --apply-check --wahapedia-csv wahapedia-cache
-          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/chaos-knights.json --bsdata bsdata --faction "Chaos - Chaos Knights" --output mfm-reconciliation/chaos-knights.json --apply-check --wahapedia-csv wahapedia-cache
+          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/death-guard.json --bsdata bsdata --faction "Chaos - Death Guard" --output mfm-reconciliation/death-guard.json --wahapedia-csv wahapedia-cache
+          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/adeptus-custodes.json --bsdata bsdata --faction "Imperium - Adeptus Custodes" --output mfm-reconciliation/adeptus-custodes.json --wahapedia-csv wahapedia-cache
+          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/orks.json --bsdata bsdata --faction "Xenos - Orks" --output mfm-reconciliation/orks.json --wahapedia-csv wahapedia-cache
+          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/chaos-knights.json --bsdata bsdata --faction "Chaos - Chaos Knights" --output mfm-reconciliation/chaos-knights.json --wahapedia-csv wahapedia-cache
+      - name: Validate one transactional in-memory MFM apply across all four factions
+        run: |
+          dotnet run --project tools/Converter -- official mfm-apply-check --mfm-points mfm-captures --bsdata bsdata --faction "Chaos - Death Guard" --faction "Imperium - Adeptus Custodes" --faction "Xenos - Orks" --faction "Chaos - Chaos Knights"
       - name: Enforce complete capture and unambiguous four-faction reconciliation
         run: |
           python - <<'PY'
