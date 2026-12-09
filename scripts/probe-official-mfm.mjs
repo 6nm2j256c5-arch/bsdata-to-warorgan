@@ -72,17 +72,48 @@ try {
     await page.waitForTimeout(5000);
 
     const result = await page.evaluate((name) => {
+      const visible = (el) => {
+        const style = getComputedStyle(el);
+        const rect = el.getBoundingClientRect();
+        return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
+      };
+      const controls = [...document.querySelectorAll("button,a,[role=button],[role=tab],input,select")]
+        .filter(visible)
+        .map(el => ({
+          tag: el.tagName.toLowerCase(),
+          role: el.getAttribute("role"),
+          label: (el.innerText || el.getAttribute("aria-label") || el.getAttribute("title") || "").trim().slice(0, 100),
+          ariaExpanded: el.getAttribute("aria-expanded"),
+          ariaSelected: el.getAttribute("aria-selected"),
+          href: el.tagName === "A" ? el.href : undefined
+        }))
+        .filter(x => x.label || x.href)
+        .slice(0, 80);
       const text = document.body?.innerText ?? "";
       const rows = [...document.querySelectorAll("tr,[role=row]")];
       const tables = [...document.querySelectorAll("table")];
-      const mainText = document.querySelector("main")?.innerText ?? "";
+      const main = document.querySelector("main");
+      const dialogs = [...document.querySelectorAll("dialog,[role=dialog],[aria-modal=true]")];
       return {
         factionVisible: text.toLocaleLowerCase().includes(name.toLocaleLowerCase()),
         textLength: text.length,
-        mainTextLength: mainText.length,
+        mainTextLength: main?.innerText?.length ?? 0,
+        mainChildCount: main?.querySelectorAll("*").length ?? 0,
         tableCount: tables.length,
         tableRowCount: rows.length,
         pointLikeValues: (text.match(/\\b\\d{1,4}\\s*(?:pts|points)\\b/gi) ?? []).length,
+        semanticCounts: {
+          tabs: document.querySelectorAll('[role="tab"]').length,
+          tabPanels: document.querySelectorAll('[role="tabpanel"]').length,
+          buttons: document.querySelectorAll("button,[role=button]").length,
+          links: document.querySelectorAll("a").length,
+          articles: document.querySelectorAll("article").length,
+          listItems: document.querySelectorAll("li").length,
+          dialogs: dialogs.length,
+          customElements: [...new Set([...document.querySelectorAll("*")].map(el => el.tagName.toLowerCase()).filter(tag => tag.includes("-")))].slice(0, 30)
+        },
+        dialogHeadings: dialogs.map(d => (d.innerText || "").trim().slice(0, 120)),
+        controls,
         headings: [...document.querySelectorAll("h1,h2,h3")].map(x => x.innerText.trim()).filter(Boolean).slice(0, 25),
         url: location.href
       };
