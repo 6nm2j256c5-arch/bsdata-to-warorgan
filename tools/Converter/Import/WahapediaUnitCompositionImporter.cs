@@ -72,13 +72,13 @@ public static class WahapediaUnitCompositionImporter
                 }
 
                 var unit = units[0];
-                if (unit.Composition is null || unit.Composition.ModelCompositions.Count == 0)
+                if (unit.UnitComposition is null || unit.UnitComposition.ModelCompositions.Count == 0)
                 {
                     warnings.Add($"Wahapedia unit composition: BSData has no model-composition template for '{roster.Name}: {unit.DisplayName}'.");
                     continue;
                 }
 
-                var ranges = rows.SelectMany(row => ParseRanges(Value(row, "description"), unit.Composition.ModelCompositions.Count == 1))
+                var ranges = rows.SelectMany(row => ParseRanges(Value(row, "description"), unit.UnitComposition.ModelCompositions.Count == 1))
                     .ToList();
                 if (ranges.Count == 0)
                 {
@@ -90,11 +90,11 @@ public static class WahapediaUnitCompositionImporter
                 var matchedModelNames = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var range in ranges)
                 {
-                    var modelMatches = unit.Composition.ModelCompositions
+                    var modelMatches = unit.UnitComposition.ModelCompositions
                         .Where(model => Normalize(model.ModelName) == Normalize(range.ModelName))
                         .ToList();
-                    if (modelMatches.Count == 0 && unit.Composition.ModelCompositions.Count == 1 && string.IsNullOrWhiteSpace(range.ModelName))
-                        modelMatches = unit.Composition.ModelCompositions.ToList();
+                    if (modelMatches.Count == 0 && unit.UnitComposition.ModelCompositions.Count == 1 && string.IsNullOrWhiteSpace(range.ModelName))
+                        modelMatches = unit.UnitComposition.ModelCompositions.ToList();
 
                     if (modelMatches.Count != 1)
                     {
@@ -113,7 +113,7 @@ public static class WahapediaUnitCompositionImporter
 
                 if (matchedForUnit == 0)
                     warnings.Add($"Wahapedia unit composition: no model limits were updated for '{roster.Name}: {unit.DisplayName}'.");
-                var unmatchedModels = unit.Composition.ModelCompositions
+                var unmatchedModels = unit.UnitComposition.ModelCompositions
                     .Where(model => !matchedModelNames.Contains(Normalize(model.ModelName)))
                     .Select(model => model.ModelName)
                     .ToList();
