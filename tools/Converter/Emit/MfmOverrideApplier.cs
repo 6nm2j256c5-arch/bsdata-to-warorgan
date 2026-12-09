@@ -52,7 +52,7 @@ public static class MfmOverrideApplier
     {
         public string Detachment { get; set; } = "";
         public string Name { get; set; } = "";
-        public int Cost { get; set; }
+        public int? Cost { get; set; }
         public string? Text { get; set; }
         public List<TextReplacement> TextReplacements { get; set; } = [];
     }
@@ -152,8 +152,8 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
                     report.Warnings.Add($"MFM override '{roster.Name}': enhancement '{enhancementOverride.Name}' in '{enhancementOverride.Detachment}' was not found.");
                     continue;
                 }
-                enhancement.Cost = enhancementOverride.Cost;
-                enhancement.Description = ApplyText(enhancement.Description, enhancementOverride.Text, enhancementOverride.TextReplacements);
+                if (enhancementOverride.Cost.HasValue) enhancement.Cost = enhancementOverride.Cost.Value;
+                enhancement.Description = ApplyText(enhancement.Description, enhancementOverride.Text, enhancementOverride.TextReplacements, report, $"{roster.Name}.{enhancementOverride.Detachment}.{enhancementOverride.Name}");
             }
 
             foreach (var wargearOverride in factionOverride.Wargear)
@@ -181,7 +181,7 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
                 if (rule is null)
                     report.Warnings.Add($"MFM override '{roster.Name}': army rule '{ruleOverride.Name}' was not found.");
                 else
-                    rule.Text = ApplyText(rule.Text, ruleOverride.Text, ruleOverride.TextReplacements);
+                    rule.Text = ApplyText(rule.Text, ruleOverride.Text, ruleOverride.TextReplacements, report, $"{roster.Name}.ArmyRule.{ruleOverride.Name}");
             }
 
             foreach (var abilityOverride in factionOverride.UnitAbilities)
@@ -191,7 +191,7 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
                 if (ability is null)
                     report.Warnings.Add($"MFM override '{roster.Name}': ability '{abilityOverride.Name}' on '{abilityOverride.Unit}' was not found.");
                 else
-                    ability.Text = ApplyText(ability.Text, abilityOverride.Text, abilityOverride.TextReplacements);
+                    ability.Text = ApplyText(ability.Text, abilityOverride.Text, abilityOverride.TextReplacements, report, $"{roster.Name}.{abilityOverride.Unit}.{abilityOverride.Name}");
             }
 
             foreach (var removal in factionOverride.RemoveEnhancements)
@@ -235,14 +235,22 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
             lines.Add($"Official faction rules: {overrides.RulesOfficialUrl}");
         return string.Join(Environment.NewLine, lines);
     }
-    private static string? ApplyText(string? current, string? replacement, IReadOnlyList<TextReplacement> changes)
+    private static string? ApplyText(
+        string? current,
+        string? replacement,
+        IReadOnlyList<TextReplacement> changes,
+        BuildReport report,
+        string target)
     {
         if (replacement is not null) return replacement;
         if (string.IsNullOrEmpty(current) || changes.Count == 0) return current;
         foreach (var change in changes)
         {
-            if (!current.Contains(change.Find, StringComparison.Ordinal))
+            if (string.IsNullOrEmpty(change.Find) || !current.Contains(change.Find, StringComparison.Ordinal))
+            {
+                report.Warnings.Add($"MFM text correction for '{target}' did not match: '{change.Find}'.");
                 continue;
+            }
             current = current.Replace(change.Find, change.Replace, StringComparison.Ordinal);
         }
         return current;
