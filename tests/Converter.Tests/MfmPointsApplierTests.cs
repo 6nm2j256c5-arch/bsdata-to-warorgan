@@ -19,7 +19,6 @@ public class MfmPointsApplierTests
             unit.Points.Add(new PointsDefinition { ModelCount = 5, Cost = 90 });
             unit.Points.Add(new PointsDefinition { ModelCount = 7, Cost = 125 });
             AddComposition(unit, 5, 7, "Plague Marine");
-            AddComposition(unit, 5, 7, "Plague Marine");
             var roster = new FactionRoster { Name = "Death Guard" };
             roster.Units.Add(unit);
             var report = Report(
@@ -109,6 +108,33 @@ public class MfmPointsApplierTests
     }
 
     [Fact]
+    public void Applies_official_points_to_a_new_unit_when_current_composition_is_available()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var unit = new Unit { DisplayName = "New MFM Unit" };
+            AddComposition(unit, 2, 3, "New MFM Model");
+            var roster = new FactionRoster { Name = "Death Guard" };
+            roster.Units.Add(unit);
+            var report = Report(
+                new MfmUnitPointCandidate { Name = "NEW MFM UNIT", Models = 2, Points = 100 },
+                new MfmUnitPointCandidate { Name = "NEW MFM UNIT", Models = 3, Points = 150 });
+            File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
+
+            var applied = MfmPointsApplier.ApplyDirectory(directory, [roster], []);
+
+            Assert.Equal(2, applied);
+            Assert.Equal([(2, 100), (3, 150)], unit.Points.Select(x => (x.ModelCount, x.Cost)));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Rejects_tier_mismatch_without_partially_changing_any_cost()
     {
         var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
@@ -118,6 +144,7 @@ public class MfmPointsApplierTests
             var unit = new Unit { DisplayName = "Plague Marines" };
             unit.Points.Add(new PointsDefinition { ModelCount = 5, Cost = 90 });
             unit.Points.Add(new PointsDefinition { ModelCount = 7, Cost = 125 });
+            AddComposition(unit, 5, 7, "Plague Marine");
             var roster = new FactionRoster { Name = "Death Guard" };
             roster.Units.Add(unit);
             var report = Report(
