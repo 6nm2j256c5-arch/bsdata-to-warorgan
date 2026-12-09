@@ -64,6 +64,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
         var detachmentIds = detachments.Select(d => BsdDatabase.Str(d.Entry, "id")!).ToHashSet();
         var containerIds = new HashSet<string>();
         foreach (var name in new[] { "Enhancements", "Enhancements - Upgrades" })
+        {
             var containers = Named(sources, name).Select(container => (Node: container, Chain: new List<JsonObject>()));
             if (name == "Enhancements")
                 containers = containers.Concat(EnhancementContainers(sources).Select(container => (Node: container, Chain: new List<JsonObject>())));
@@ -89,6 +90,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
                     }
                 }
             }
+        }
 
         // Some enhancements sit inside one unit's own entry (an "Enhancements" group below the datasheet): they are Upgrade
         // enhancements tied to that unit.
