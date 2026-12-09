@@ -8,6 +8,7 @@ public class WahapediaCsvDownloaderTests
     public void Exposes_the_complete_wahapedia_11th_edition_export_set()
     {
         Assert.Equal(21, WahapediaCsvDownloader.SupportedFiles.Count);
+        Assert.Equal("Export Data Specs.xlsx", WahapediaCsvDownloader.WorkbookFileName);
         Assert.Equal(WahapediaCsvDownloader.SupportedFiles.Count,
             WahapediaCsvDownloader.SupportedFiles.Distinct(StringComparer.Ordinal).Count());
         Assert.Contains("Datasheets.csv", WahapediaCsvDownloader.SupportedFiles);
