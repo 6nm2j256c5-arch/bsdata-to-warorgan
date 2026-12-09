@@ -1,0 +1,72 @@
+name: Refresh official MFM snapshot
+
+on:
+  pull_request:
+    paths:
+      - "tools/validate_mfm_snapshot.mjs"
+      - ".github/workflows/refresh-official-mfm.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: official-mfm-snapshot
+  cancel-in-progress: true
+
+jobs:
+  scrape-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.20.0
+          run_install: false
+
+      - name: Download pinned MFM scraper
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir mfm-scraper
+          curl --fail --location --retry 3 \
+            https://codeload.github.com/Octolith-app/wh40k-11e-mfm/tar.gz/6eed7b100ae508c1faa76a42bf7b55ecabb59107 \
+            | tar -xz --strip-components=1 -C mfm-scraper
+
+      - name: Scrape official Games Workshop MFM pages
+        working-directory: mfm-scraper
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+          pnpm scrape --no-legends --faction death-guard --out ../mfm-data
+          pnpm scrape --no-legends --faction chaos-knights --out ../mfm-data
+          pnpm scrape --no-legends --faction adeptus-custodes --out ../mfm-data
+          pnpm scrape --no-legends --faction orks --out ../mfm-data
+
+      - name: Validate MFM version and four faction snapshots
+        run: |
+          set -euo pipefail
+          cd mfm-scraper
+          node ../tools/validate_mfm_snapshot.mjs
+
+      - name: Upload source snapshots for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-mfm-snapshot
+          path: mfm-data/*.yaml
+          if-no-files-found: warn
+          retention-days: 14
