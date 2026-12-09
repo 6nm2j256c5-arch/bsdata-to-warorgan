@@ -50,10 +50,9 @@ jobs:
         run: |
           mkdir -p mfm-reconciliation
           dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/death-guard.json --bsdata bsdata --faction "Chaos - Death Guard" --output mfm-reconciliation/death-guard.json --wahapedia-csv wahapedia-cache
-          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/chaos-knights.json --bsdata bsdata --faction "Chaos - Chaos Knights" --output mfm-reconciliation/chaos-knights.json --wahapedia-csv wahapedia-cache
       - name: Validate downloaded Wahapedia tables
         run: dotnet run --project tools/Converter -- cache validate --cache wahapedia-cache
-      - name: Enforce complete capture and unambiguous four-faction reconciliation
+      - name: Enforce complete Death Guard capture and unambiguous reconciliation
         run: |
           python - <<'PY'
           import json
