@@ -15,6 +15,8 @@ public class WahapediaCsvDownloaderTests
         Assert.Contains("Datasheets_unit_composition.csv", WahapediaCsvDownloader.SupportedFiles);
         Assert.Contains("Datasheets_models_cost.csv", WahapediaCsvDownloader.SupportedFiles);
         Assert.Contains("Datasheets_leader.csv", WahapediaCsvDownloader.SupportedFiles);
+        Assert.Contains("Source.csv", WahapediaCsvDownloader.SupportedFiles);
+        Assert.DoesNotContain("Enhancements_wargear.csv", WahapediaCsvDownloader.SupportedFiles);
         Assert.Contains("Detachments.csv", WahapediaCsvDownloader.SupportedFiles);
         Assert.Contains("Last_update.csv", WahapediaCsvDownloader.SupportedFiles);
     }
