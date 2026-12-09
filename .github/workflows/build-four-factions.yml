@@ -74,7 +74,7 @@ jobs:
             2>&1 | tee output/build-report.txt
 
           test -s output/WH40K-11E.zip
-          python tools/audit_warorgan_zip.py output/WH40K-11E.zip 2>&1 | tee output/structural-audit.txt
+          python tools/audit_warorgan_zip.py output/WH40K-11E.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json 2>&1 | tee output/structural-audit.txt
           git rev-parse HEAD > output/Converter-source-commit.txt
 
       - name: Upload importable dataset and build report
