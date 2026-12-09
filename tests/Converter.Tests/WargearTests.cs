@@ -193,8 +193,10 @@ public class WargearTests
             Assert.Contains("heavy reaper autocannon", choices);
         }
 
-        // The two slots are independent: a roster may select one paid weapon in each slot,
-        // so the app's per-model cost rule must charge 15 + 15 for that Defiler.
-        Assert.Equal(30, definitions.Where(d => d.Cost.HasValue).Sum(d => d.Cost!.Value) * 1); 
+        // Representative legal selection: one paid option in each slot. Both distinct keys
+        // must survive so the app can charge 15 points for each on this model.
+        var selectedKeys = new[] { "hades lascannon", "heavy reaper autocannon" };
+        var selectedWargearCost = selectedKeys.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value);
+        Assert.Equal(30, selectedWargearCost);
     }
 }
