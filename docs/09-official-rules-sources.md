@@ -68,6 +68,18 @@ or downloaded from the official source.
 ## Official source portal
 
 - [Warhammer 40,000 downloads](https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/)
+- [Live Munitorum Field Manual](https://mfm.warhammer-community.com/en)
+
+**Important source-format change:** Warhammer Community moved the Munitorum Field Manual from a replaceable PDF to a live, interactive web manual. Games Workshop states that the online manual updates when the Warhammer 40,000 app updates. The downloads portal currently labels the MFM entry as updated 14/10/2026, while the December 2026 update was announced for 9 December. Therefore the supplied v1.6 screenshots are a historical input for the current review task; do not assume v1.6 remains the latest MFM after the December update is published.
+
+The existing `official download --manifest` command downloads approved PDF assets only. It does **not** yet synchronize the live MFM web pages. Add a separate live-MFM source adapter that:
+- discovers the current version/update metadata from the official Warhammer Community page;
+- retrieves each faction's live MFM content from the official `mfm.warhammer-community.com` site;
+- preserves faction, source URL, observed version/update date, retrieval timestamp and SHA-256;
+- parses unit tiers, requisition thresholds, wargear costs, leader/support associations, detachment DP, Force Dispositions and enhancements;
+- produces a read-only diff and BSData reconciliation report before any values can be used in a dataset.
+
+Do not guess or hard-code undocumented API endpoints. First inspect the live site's public page/network structure and record the actual stable retrieval mechanism. Until this adapter is implemented and validated, the supplied PDF captures remain review inputs only and must not be labelled as the latest official points dataset.
 
 The portal is the discovery point for the latest official files. Record the exact file version and
 effective date from each downloaded document; do not rely on a hard-coded PDF URL remaining stable.
