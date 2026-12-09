@@ -122,13 +122,15 @@ public static class WahapediaDetachmentImporter
         return added;
     }
 
-    private static List<string> ParseDispositions(string raw)
+    private static List<string> ParseDispositions(string raw, out List<string> unknown)
     {
         var result = new List<string>();
-        foreach (var value in Regex.Split(raw, @"\s*(?:;|,|\|)\s*").Where(value => value.Length > 0))
+        unknown = [];
+        foreach (var value in Regex.Split(raw, @"\s*(?:;|,|\||\r?\n)\s*").Where(value => value.Length > 0))
         {
             var match = KnownDispositions.FirstOrDefault(candidate => candidate.Equals(value, StringComparison.OrdinalIgnoreCase));
             if (match is not null && !result.Contains(match)) result.Add(match);
+            else if (match is null) unknown.Add(value);
         }
         return result;
     }
