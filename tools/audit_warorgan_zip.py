@@ -130,9 +130,23 @@ def main(zip_path, overrides_path):
                             if stat.get("Id") in REQUIRED_WEAPON_STATS | {"BS", "WS"} and not str(stat.get("Value", "")).strip():
                                 errors.append(f"{faction}/{unit_name}/{weapon.get('DisplayName')}: empty {stat.get('Id')} value")
 
+            detachments = roster.get("Detachments", [])
             summary["factions"][faction] = {
-                "units": len(units), "statlines": statlines, "weapon_profiles": weapons
+                "units": len(units),
+                "statlines": statlines,
+                "weapon_profiles": weapons,
+                "detachments": [
+                    {
+                        "name": d.get("Name"),
+                        "cost": d.get("Cost"),
+                        "enhancements": [e.get("Name") for e in d.get("Enhancements", [])],
+                        "stratagem_count": len(d.get("Stratagems", [])),
+                    }
+                    for d in detachments
+                ],
             }
+            if not detachments:
+                errors.append(f"{faction}: no detachments were emitted")
 
         dg = rosters["Death Guard"]
         dg_stratagems = {
