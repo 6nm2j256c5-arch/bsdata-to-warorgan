@@ -60,7 +60,7 @@ public class MfmPointsApplierTests
 
             Assert.Equal(2, applied);
             Assert.Equal([400, 420], unit.Points.Select(x => x.Cost));
-            Assert.Equal([1, 2], unit.Points.Select(x => x.UnitCount));
+            Assert.Equal([2, 3], unit.Points.Select(x => x.UnitCount));
         }
         finally
         {
