@@ -15,3 +15,7 @@ Output/
 # Local caches are never committed (decisions D5, D13)
 wahapedia-cache/
 cache/
+
+# Manually staged Wahapedia exports from the existing Codespaces workspace
+# Keep source CSVs and export workbooks local; never commit them.
+/data/wahapedia/
