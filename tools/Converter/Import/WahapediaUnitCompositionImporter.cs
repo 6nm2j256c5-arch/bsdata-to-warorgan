@@ -277,7 +277,7 @@ public static class WahapediaUnitCompositionImporter
             if (normalized == "FLASHGIT") return "FLASHGITZ";
         }
 
-        if (faction == "CHAOSKNIGHTS")
+        if (faction == "CHAOSKNIGHTS" || faction.EndsWith("CHAOSKNIGHTS", StringComparison.Ordinal))
         {
             if (unit == "CULTISTMOB" && normalized == "CHAOSCULTISTS")
                 return "CULTISTWAPISTOLANDBRUTALASSAULTWEAPON";

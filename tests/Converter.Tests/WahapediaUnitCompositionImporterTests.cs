@@ -339,7 +339,7 @@ public class WahapediaUnitCompositionImporterTests
         var guardsmen = UnitWithModels("Traitor Guardsmen Squad",
             ("Traitor Sergeant", 1, 1),
             ("9 Traitor Guardsmen", 9, 9));
-        var roster = RosterWith("Chaos Knights", cultists, guardsmen);
+        var roster = RosterWith("Chaos - Chaos Knights", cultists, guardsmen);
         var warnings = new List<string>();
 
         var updated = WahapediaUnitCompositionImporter.ImportDirectory(directory.Path, [roster], warnings);
