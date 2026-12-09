@@ -82,7 +82,7 @@ public static class WahapediaUnitCompositionImporter
                     .ToList();
                 if (ranges.Count == 0)
                 {
-                    warnings.Add($"Wahapedia unit composition: could not parse model-count limits for '{roster.Name}: {unit.DisplayName}'.");
+                    warnings.Add($"Wahapedia unit composition: could not parse model-count limits for '{roster.Name}: {unit.DisplayName}'. Source descriptions: {DescribeRows(rows)}");
                     continue;
                 }
 
@@ -98,7 +98,7 @@ public static class WahapediaUnitCompositionImporter
 
                     if (modelMatches.Count != 1)
                     {
-                        warnings.Add($"Wahapedia unit composition: model '{range.ModelName}' in '{unit.DisplayName}' matched {modelMatches.Count} BSData model-composition entries.");
+                        warnings.Add($"Wahapedia unit composition: model '{range.ModelName}' in '{unit.DisplayName}' matched {modelMatches.Count} BSData model-composition entries. Source descriptions: {DescribeRows(rows)}");
                         continue;
                     }
 
@@ -149,6 +149,9 @@ public static class WahapediaUnitCompositionImporter
             }
         }
     }
+
+    private static string DescribeRows(IEnumerable<IReadOnlyDictionary<string, string>> rows) =>
+        string.Join(" || ", rows.Select(row => WebUtility.HtmlDecode(Value(row, "description"))));
 
     private static string CanonicalUnitName(string value)
     {
