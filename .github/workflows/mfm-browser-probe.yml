@@ -42,7 +42,7 @@ jobs:
           dotnet-version: 10.0.x
       - uses: actions/checkout@v4
         with:
-          repository: amis92/wh40k-11e
+          repository: BSData/wh40k-11e
           path: bsdata
       - name: Download current Wahapedia CSV cache for detachment cross-check
         run: dotnet run --project tools/Converter -- cache download --cache wahapedia-cache
