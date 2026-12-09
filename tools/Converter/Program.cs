@@ -11,7 +11,7 @@ using WarOrganConverter.Report;
 // Usage:
 //   warorgan-converter survey  --bsdata <folder> [--faction <catalogue name>]...
 //   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>]
-//   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--wahapedia-csv <folder>]
+//   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--wahapedia-csv <folder>] [--mfm-points <folder> --apply-mfm-points]
 //   warorgan-converter cache download|validate|inspect|status|clear [--cache <folder>] [--refresh] [--yes]
 //   warorgan-converter update check [--online] [--wahapedia-cache <folder>] [--official-cache <folder>]
 var argsList = args.ToList();
@@ -290,6 +290,7 @@ if (command is not ("survey" or "extract" or "convert"))
 {
     Console.WriteLine("Usage: warorgan-converter survey|extract|convert --bsdata <folder> [--faction <catalogue name>]...\n       warorgan-converter official download|status|clear ...");
     Console.WriteLine("  convert also needs --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--wahapedia-csv <folder>]");
+    Console.WriteLine("  official MFM points are read-only by default; use --mfm-points <folder> --apply-mfm-points to explicitly apply validated candidates.");
     return command == "help" ? 0 : 2;
 }
 
@@ -318,7 +319,14 @@ if (command == "convert")
         Console.Error.WriteLine("--dataset-version must look like 1.0.0.0");
         return 2;
     }
-    var settings = new BuildSettings(id, version, output, Opts("--faction").ToList(), Opt("--wahapedia-csv"));
+    var mfmPoints = Opt("--mfm-points");
+    var applyMfmPoints = argsList.Contains("--apply-mfm-points");
+    if (applyMfmPoints && string.IsNullOrWhiteSpace(mfmPoints))
+    {
+        Console.Error.WriteLine("--apply-mfm-points requires --mfm-points <folder> containing one official candidate JSON per selected faction.");
+        return 2;
+    }
+    var settings = new BuildSettings(id, version, output, Opts("--faction").ToList(), Opt("--wahapedia-csv"), mfmPoints, applyMfmPoints);
     var report = new BuildReport();
     try
     {
