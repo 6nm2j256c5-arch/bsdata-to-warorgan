@@ -232,7 +232,7 @@ if (command == "official")
         var faction = Opt("--faction");
         if (input is null || output is null || mfmBsDataPath is null || faction is null)
         {
-            Console.Error.WriteLine("official mfm-reconcile needs --input <candidates.json> --bsdata <folder> --faction <BSData catalogue name> --output <report.json>.");
+            Console.Error.WriteLine("official mfm-reconcile needs --input <candidates.json> --bsdata <folder> --faction <BSData catalogue name> --output <report.json>; optional --apply-check validates an in-memory-only application.");
             return 2;
         }
         var mfm = JsonSerializer.Deserialize<MfmPointsReport>(await File.ReadAllTextAsync(input),
@@ -241,6 +241,10 @@ if (command == "official")
         var mfmDb = BsdDatabase.Load(mfmBsDataPath);
         var matches = new List<(string Faction, WarOrgan.Model.Unit.Unit Unit)>();
         var detachmentMatches = new List<(string Faction, WarOrgan.Model.Faction.Detachment Detachment)>();
+        var factionDisplayName = faction.LastIndexOf(" - ", StringComparison.Ordinal) is var separator and >= 0
+            ? faction[(separator + 3)..]
+            : faction;
+        var selectedRoster = new WarOrgan.Model.Faction.FactionRoster { Name = factionDisplayName };
         foreach (var (file, root) in mfmDb.Roots.Where(kv => BsdDatabase.Str(kv.Value, "type") != "gameSystem" &&
                      !Scope.IsExcludedFile(kv.Key) &&
                      string.Equals(BsdDatabase.Str(kv.Value, "name"), faction, StringComparison.OrdinalIgnoreCase)))
@@ -249,11 +253,21 @@ if (command == "official")
             var roster = RosterExtractor.Extract(mfmDb, file, warnings);
             matches.AddRange(roster.Units.Select(unit => (faction, unit)));
             detachmentMatches.AddRange(roster.Detachments.Select(detachment => (faction, detachment)));
+            selectedRoster.Units.AddRange(roster.Units);
+            selectedRoster.Detachments.AddRange(roster.Detachments);
         }
         if (matches.Count == 0 && detachmentMatches.Count == 0)
         {
             Console.Error.WriteLine($"No BSData catalogue found for faction '{faction}'. Use the exact catalogue name shown by the survey command.");
             return 2;
+        }
+        if (argsList.Contains("--apply-check"))
+        {
+            var candidateDirectory = Path.GetDirectoryName(Path.GetFullPath(input))!;
+            var applyWarnings = new List<string>();
+            var applied = MfmPointsApplier.ApplyDirectory(candidateDirectory, [selectedRoster], applyWarnings);
+            Console.WriteLine($"In-memory MFM apply check passed: {applied} point tiers mapped; no dataset file was written.");
+            foreach (var warning in applyWarnings) Console.WriteLine("Warning: " + warning);
         }
         var reconciliation = MfmBsDataReconciler.Reconcile(mfm, matches);
         var detachmentReconciliation = MfmDetachmentReconciler.Reconcile(mfm, detachmentMatches);
