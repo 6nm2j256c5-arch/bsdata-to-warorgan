@@ -32,18 +32,18 @@ try {
     await page.waitForTimeout(1200);
   }
 
-  const initial = await page.evaluate(() => ({
+  const initial = await page.evaluate((factionNames) => ({
     title: document.title,
     url: location.href,
     textLength: document.body?.innerText?.length ?? 0,
     headings: [...document.querySelectorAll("h1,h2,h3")].map(x => x.innerText.trim()).filter(Boolean).slice(0, 40),
     buttons: [...document.querySelectorAll("button,[role=button]")].map(x => x.innerText.trim()).filter(Boolean).slice(0, 50),
     selects: [...document.querySelectorAll("select")].map(s => [...s.options].map(o => o.text.trim()).filter(Boolean)),
-    factionLinks: [...document.querySelectorAll("a")].filter(a => factions.includes(a.innerText.trim())).map(a => ({
+    factionLinks: [...document.querySelectorAll("a")].filter(a => factionNames.includes(a.innerText.trim())).map(a => ({
       name: a.innerText.trim(),
       href: a.href
     }))
-  }));
+  }), factions);
 
   console.log(JSON.stringify({
     probe: "official-mfm-browser-interface",
