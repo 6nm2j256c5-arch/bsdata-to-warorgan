@@ -29,17 +29,15 @@ The public BSData `wh40k-11e-mfm` project documents a practical approach to this
 
 This is useful implementation evidence, not an authority for game rules. Warhammer Community remains the source of truth. The scraper's output and any third-party schema must be independently checked against the official manual before use.
 
-## Planned adapter for this converter
+## Implementation status and remaining stages
 
-Do not replace the current HTML diagnostic prototype with regex extraction of points. Build the next adapter in distinct stages:
-
-1. Capture the official MFM page and any client-rendered faction content using a browser-capable capture step, without guessing undocumented API endpoints.
-2. Save the captured source and metadata locally: URL, retrieval time, displayed MFM version/date, faction, language and SHA-256.
-3. Parse HTML into a typed intermediate representation. Keep the parser pure so saved fixtures can test it offline.
-4. Validate required faction sections, unique unit/detachment identifiers, point values, model-count tiers, leader eligibility and detachment point/disposition fields.
-5. Reject partial or ambiguous captures. A version label alone, a faction name in navigation, or a successful HTTP response is not enough.
-6. Compare the candidate snapshot with the last accepted snapshot and produce a human-readable diff for the four configured factions: Death Guard, Chaos Knights, Orks and Adeptus Custodes.
-7. Only a separate explicit approval/apply step may make the candidate eligible for a WarOrgan dataset build.
+1. **Browser capture — implemented.** Playwright opens the official rendered faction pages; no undocumented API endpoint is assumed.
+2. **Capture provenance — partially implemented.** Each JSON report records the source URL, retrieval timestamp, displayed MFM version and faction. Language and a rendered-page SHA-256 are not yet recorded.
+3. **Typed extraction — implemented for current points and detachment cards.** Browser DOM rows are converted to MfmPointsReport-compatible JSON. The artifact contains structured values only; full page HTML and rules text are not retained.
+4. **Validation — implemented for current unit tiers and detachment metadata.** The capture checks all 275 unit-price rows and 45 detachment cards. Leader attachment eligibility still needs its own extraction and comparison.
+5. **Partial-capture rejection — implemented at the probe level.** The current MFM v1.6 run returned all four faction pages, with zero unparsed unit rows and all 45 detachment cards represented.
+6. **Diff and reconciliation — implemented, with snapshot persistence still pending.** The read-only reconciler compares unit tiers, detachment DP costs and Force Disposition labels. MfmPointsDiff also detects disposition changes when the DP cost itself is unchanged. A persistent last-accepted snapshot and scheduled diff delivery remain to be wired in.
+7. **Approval/apply — not implemented.** No candidate values are automatically written into the WarOrgan dataset; a separate explicit approval/apply step is still required.
 
 ## Verified live MFM capture — 9 December 2026
 
@@ -53,7 +51,23 @@ The browser probe reached the official faction pages and captured structured poi
 | Adeptus Custodes | 67 | 67 | 0 |
 | **Total** | **275** | **275** | **0** |
 
-The capture artifacts contain faction, source URL, displayed MFM version, retrieval timestamp, unit name, model count, points, copy-count condition and raw price-row text. Only these structured point candidates are retained as short-lived workflow artifacts; the full rendered page HTML and rules text are not committed or uploaded.
+The capture artifacts contain faction, source URL, displayed MFM version, retrieval timestamp, unit name, model count, points, copy-count condition, detachment name, DP cost and Force Disposition labels. Only structured candidates are retained as short-lived workflow artifacts; the full rendered page HTML and rules text are not committed or uploaded.
+
+### Detachment capture
+
+The same rendered pages expose **45 detachment cards**:
+
+| Faction | Detachments captured |
+|---|---:|
+| Death Guard | 9 |
+| Chaos Knights | 8 |
+| Orks | 15 |
+| Adeptus Custodes | 13 |
+| **Total** | **45** |
+
+Each card yielded its exact display name, Detachment Points cost and visible Force Disposition labels. An independent comparison with the existing four-faction ZIP found all 45 names, DP costs and disposition sets match the corresponding catalogue entries. The capture includes all five labels shown in the manual: Take and Hold, Purge the Foe, Priority Assets, Disruption and Reconnaissance.
+
+The Custodes name containing a non-breaking hyphen (Grav‑Assault Force) is retained from the card text; matching normalizes punctuation rather than truncating the name. The C# detachment reconciler now compares both DP cost and disposition labels, and the CLI includes these rows in its read-only report.
 
 ### Reconciliation semantics
 
@@ -70,8 +84,8 @@ This result validates the current point values for the matched entries; it does 
 
 ## Current implementation boundary
 
-The scheduled source monitor still checks publisher update markers. The Playwright workflow now captures structured live MFM unit-price rows for the four configured factions and emits reviewable `MfmPointsReport`-compatible JSON artifacts. The reconciler compares those candidates with the BSData-derived catalogue without mutating point values.
+The scheduled source monitor still checks publisher update markers. The Playwright workflow captures structured live MFM unit-price rows and detachment cards for the four configured factions and emits reviewable MfmPointsReport-compatible JSON artifacts. The combined CLI reconciliation compares unit tiers, detachment DP costs and Force Disposition labels with the BSData-derived catalogue without mutating values.
 
-Detachment point values, complete detachment metadata, leader eligibility and cross-faction handling for Daemon allies still require separate extraction and validation. No candidate points are automatically activated in the WarOrgan dataset.
+Leader attachment eligibility, a persistent last-accepted snapshot, automated diff delivery, provenance hashing and cross-faction handling for Daemon allies still require separate work. No candidate points or metadata are automatically activated in the WarOrgan dataset.
 
 The public BSData scraper is a technical reference only. It is not a replacement for Games Workshop's official publication, and it must not override official values or wording.
