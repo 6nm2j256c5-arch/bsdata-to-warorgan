@@ -31,7 +31,7 @@ public static class WahapediaCsvDownloader
         "Stratagems.csv",
         "Abilities.csv",
         "Enhancements.csv",
-        "Enhancements_wargear.csv",
+        "Source.csv",
         "Detachment_abilities.csv",
         "Detachments.csv",
         "Detachments_chapter_dp.csv",
