@@ -90,6 +90,33 @@ public class MfmBsDataReconcilerTests
 
 
     [Fact]
+    public void Reconciles_multiple_MFM_copy_bands_against_one_BSData_model_tier_template()
+    {
+        var unit = new Unit { DisplayName = "Blightlord Terminators" };
+        unit.Points.Add(new PointsDefinition { ModelCount = 3, Cost = 185 });
+        unit.Points.Add(new PointsDefinition { ModelCount = 5, Cost = 300 });
+        unit.Points.Add(new PointsDefinition { ModelCount = 10, Cost = 370 });
+        var mfm = new MfmPointsReport
+        {
+            UnitTiers =
+            [
+                new MfmUnitPointCandidate { Name = "BLIGHTLORD TERMINATORS", Models = 3, Points = 195, CostCondition = "first-second", UnitCount = 2 },
+                new MfmUnitPointCandidate { Name = "BLIGHTLORD TERMINATORS", Models = 5, Points = 320, CostCondition = "first-second", UnitCount = 2 },
+                new MfmUnitPointCandidate { Name = "BLIGHTLORD TERMINATORS", Models = 10, Points = 390, CostCondition = "first-second", UnitCount = 2 },
+                new MfmUnitPointCandidate { Name = "BLIGHTLORD TERMINATORS", Models = 3, Points = 215, CostCondition = "third-plus", UnitCount = 3 },
+                new MfmUnitPointCandidate { Name = "BLIGHTLORD TERMINATORS", Models = 5, Points = 340, CostCondition = "third-plus", UnitCount = 3 },
+                new MfmUnitPointCandidate { Name = "BLIGHTLORD TERMINATORS", Models = 10, Points = 420, CostCondition = "third-plus", UnitCount = 3 }
+            ]
+        };
+
+        var result = MfmBsDataReconciler.Reconcile(mfm, [("Death Guard", unit)]);
+
+        Assert.All(result.Rows, row => Assert.Equal("matched-different", row.Status));
+        Assert.All(result.Rows, row => Assert.Contains("one base band", row.Note));
+        Assert.Equal([185, 300, 370], unit.Points.Select(x => x.Cost));
+    }
+
+    [Fact]
     public void Reconciles_copy_count_bands_by_order_when_the_band_boundaries_change()
     {
         var unit = new Unit { DisplayName = "Knight Tyrant" };
