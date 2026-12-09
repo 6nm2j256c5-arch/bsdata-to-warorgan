@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WarOrgan.Model.DataSet;
 using WarOrgan.Model.Faction;
 using WarOrgan.Model.Unit;
 using WarOrgan.Model.Unit.Wargear;
@@ -19,7 +20,21 @@ public static class MfmOverrideApplier
         public string? RulesSource { get; set; }
         public string? RulesUpdated { get; set; }
         public string? RulesOfficialUrl { get; set; }
+        public List<CoreStratagemOverride> CoreStratagems { get; set; } = [];
         public List<FactionOverride> Factions { get; set; } = [];
+    }
+
+    private sealed class CoreStratagemOverride
+    {
+        public string Name { get; set; } = "";
+        public string Category { get; set; } = "Core Stratagem";
+        public int CPCost { get; set; }
+        public string Phase { get; set; } = "";
+        public string When { get; set; } = "";
+        public string? Target { get; set; }
+        public string Effect { get; set; } = "";
+        public string? Restrictions { get; set; }
+        public List<StratagemOptionOverride> Options { get; set; } = [];
     }
 
     private sealed class FactionOverride
@@ -297,6 +312,46 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
         }
 
         report.Notes.Add($"Applied MFM override file '{Path.GetFileName(path)}' ({overrides.Source ?? "source not specified"}, {overrides.Updated ?? "date not specified"}).");
+    }
+
+    public static void ApplyCoreStratagems(DataSetDefinition definition, string path, BuildReport report)
+    {
+        if (!File.Exists(path))
+            throw new FileNotFoundException("MFM override file was not found.", path);
+
+        var overrides = JsonSerializer.Deserialize<OverrideFile>(
+            File.ReadAllText(path),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            ?? throw new InvalidDataException("MFM override file is empty or invalid.");
+
+        foreach (var item in overrides.CoreStratagems)
+        {
+            var stratagem = new Stratagem
+            {
+                Name = item.Name,
+                Category = item.Category,
+                CPCost = item.CPCost,
+                Phase = item.Phase,
+                When = item.When,
+                Target = item.Target,
+                Effect = item.Effect,
+                Restrictions = item.Restrictions,
+                Options = item.Options.Count == 0 ? null : item.Options.Select(o => new StratagemOption
+                {
+                    Title = o.Title,
+                    Text = o.Text,
+                    CPCost = o.CPCost,
+                }).ToList(),
+            };
+            var existing = definition.CoreStratagems.SingleOrDefault(s => NameEquals(s.Name, stratagem.Name));
+            if (existing is null) definition.CoreStratagems.Add(stratagem);
+            else definition.CoreStratagems[definition.CoreStratagems.IndexOf(existing)] = stratagem;
+        }
+
+        if (definition.CoreStratagems.Count > 0)
+            definition.Features |= DataSetFeatures.Stratagems;
+        if (overrides.CoreStratagems.Count > 0)
+            report.Notes.Add($"Imported {overrides.CoreStratagems.Count} core stratagem override(s) from '{Path.GetFileName(path)}'.");
     }
 
     public static string? ReadmeNote(string? path)
