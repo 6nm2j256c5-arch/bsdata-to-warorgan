@@ -108,7 +108,14 @@ public sealed class BsdDatabase
 
     public string? Name(string? id) => id is not null && ById.TryGetValue(id, out var e) ? Str(e.Node, "name") : id;
 
-    public static string? Str(JsonNode? n, string key) => n?[key] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+    public static string? Str(JsonNode? n, string key)
+    {
+        if (n?[key] is not JsonValue v) return null;
+        if (v.TryGetValue<string>(out var s)) return s;
+        if (v.TryGetValue<double>(out var number)) return number.ToString("G", System.Globalization.CultureInfo.InvariantCulture);
+        if (v.TryGetValue<bool>(out var boolean)) return boolean ? "true" : "false";
+        return null;
+    }
 
     public static IEnumerable<JsonObject> Arr(JsonNode? n, string key) =>
         n?[key] is JsonArray a ? a.OfType<JsonObject>() : Enumerable.Empty<JsonObject>();
