@@ -184,13 +184,6 @@ try {
       });
       const detachmentSectionIndex = text.toUpperCase().indexOf("DETACHMENTS");
       const detachmentSectionText = detachmentSectionIndex >= 0 ? text.slice(detachmentSectionIndex) : "";
-      const detachmentPointMatches = [...detachmentSectionText.matchAll(/([A-Z][A-Z0-9’' -]{2,}?)\s+(\d+)\s*DP\b/g)];
-      const detachmentCandidates = detachmentPointMatches.map(match => ({
-        Name: match[1].replace(/\s+/g, " ").trim(),
-        DetachmentPoints: Number(match[2]),
-        PageNumber: 1,
-        RawMatch: match[0].trim()
-      }));
       const detachmentCardSamples = [...document.querySelectorAll("div.flex.flex-col.space-y-1.m-1")]
         .filter(el => /\b\d+\s*DP\b/i.test(el.innerText || ""))
         .slice(0, 60)
@@ -200,9 +193,18 @@ try {
           return {
             name: lines.find(x => x !== "▲" && !/^YOUR\b/i.test(x)) || "",
             detachmentPoints: dpMatch ? Number(dpMatch[1]) : null,
-            dispositionLabels: lines.filter(x => /^(Priority Assets|Disruption|Recon|Reconnaissance)$/i.test(x))
+            dispositionLabels: lines.filter(x => /^(Priority Assets|Disruption|Recon|Reconnaissance|Purge the Foe|Take and Hold)$/i.test(x))
           };
         });
+      const detachmentCandidates = detachmentCardSamples
+        .filter(card => card.name && Number.isInteger(card.detachmentPoints))
+        .map(card => ({
+          Name: card.name,
+          DetachmentPoints: card.detachmentPoints,
+          ForceDispositions: card.dispositionLabels,
+          PageNumber: 1,
+          RawMatch: card.name + " " + card.detachmentPoints + " DP"
+        }));
       const dpTextSamples = [...document.querySelectorAll("li,div,section,article")]
         .filter(visible)
         .filter(el => /\b\d+\s*DP\b/i.test(el.innerText || ""))
