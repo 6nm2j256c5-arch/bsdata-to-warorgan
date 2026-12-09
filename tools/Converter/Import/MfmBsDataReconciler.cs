@@ -112,6 +112,7 @@ public sealed class MfmReconciliationReport
     public string? Faction { get; set; }
     public DateTimeOffset CreatedUtc { get; set; } = DateTimeOffset.UtcNow;
     public List<MfmReconciliationRow> Rows { get; set; } = [];
+    public List<MfmDetachmentReconciliationRow> Detachments { get; set; } = [];
 }
 
 public sealed class MfmReconciliationRow
