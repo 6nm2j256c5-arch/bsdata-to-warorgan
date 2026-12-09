@@ -172,9 +172,14 @@ public static class MfmPointsApplier
 
     private static void ValidateProvenance(MfmPointsReport report, string faction)
     {
+        var officialHosts = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "mfm.warhammer-community.com",
+            "40k-rules.warhammer-community.com"
+        };
         if (!Uri.TryCreate(report.SourceUrl, UriKind.Absolute, out var uri) ||
             !uri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase) ||
-            !uri.Host.Equals("mfm.warhammer-community.com", StringComparison.OrdinalIgnoreCase))
+            !officialHosts.Contains(uri.Host))
             throw new InvalidDataException($"MFM report for '{faction}' does not have an official HTTPS source URL.");
         if (string.IsNullOrWhiteSpace(report.SourceVersion))
             throw new InvalidDataException($"MFM report for '{faction}' has no displayed source version.");
