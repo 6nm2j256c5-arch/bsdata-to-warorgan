@@ -38,7 +38,7 @@ public static class MfmPointsApplier
             .Cast<MfmPointsReport>()
             .ToList();
 
-        var plans = new List<(PointsDefinition Target, int NewCost)>();
+        var plans = new List<(Unit Unit, List<PointsDefinition> NewPoints)>();
         var matchedCandidates = new HashSet<MfmUnitPointCandidate>();
         var appliedTiers = 0;
 
@@ -83,15 +83,23 @@ public static class MfmPointsApplier
                     .Select(g => (UnitCount: g.Key, Points: g.OrderBy(x => x.ModelCount).ToList()))
                     .ToList();
 
-                if (candidateGroups.Count != pointGroups.Count)
-                    throw new InvalidDataException(
-                        $"MFM copy-count band count does not align for '{roster.Name}: {unit.DisplayName}'.");
+                if (pointGroups.Count == 0)
+                    throw new InvalidDataException($"BSData has no model-tier template for '{roster.Name}: {unit.DisplayName}'.");
+                var newPoints = new List<PointsDefinition>();
                 for (var groupIndex = 0; groupIndex < candidateGroups.Count; groupIndex++)
                 {
                     var group = candidateGroups[groupIndex];
                     var unitCount = group.UnitCount;
                     var candidates = group.Candidates;
-                    var points = pointGroups[groupIndex].Points;
+                    var pointGroupIndex = pointGroups.Count == 1
+                        ? 0
+                        : pointGroups.Count == candidateGroups.Count
+                            ? groupIndex
+                            : pointGroups.FindIndex(g => g.UnitCount == unitCount);
+                    if (pointGroupIndex < 0 || pointGroupIndex >= pointGroups.Count)
+                        throw new InvalidDataException(
+                            $"MFM copy-count band '{unitCount?.ToString() ?? "standard"}' has no safe BSData model-tier template for '{roster.Name}: {unit.DisplayName}'.");
+                    var points = pointGroups[pointGroupIndex].Points;
                     if (candidates.Select(x => x.Models).Distinct().Count() != candidates.Count ||
                         candidates.Count != points.Count)
                         throw new InvalidDataException(
@@ -101,11 +109,19 @@ public static class MfmPointsApplier
                     {
                         if (candidates[i].Points < 0)
                             throw new InvalidDataException($"Negative MFM points for '{unit.DisplayName}'.");
-                        plans.Add((points[i], candidates[i].Points));
+                        newPoints.Add(new PointsDefinition
+                        {
+                            UnitCount = unitCount,
+                            ModelCount = points[i].ModelCount,
+                            Cost = candidates[i].Points
+                        });
                         matchedCandidates.Add(candidates[i]);
                         appliedTiers++;
                     }
                 }
+                if (pointGroups.Count == 1 && candidateGroups.Count > 1)
+                    warnings.Add($"{roster.Name}: '{unit.DisplayName}' now has {candidateGroups.Count} official MFM copy-count bands; the single BSData model-tier structure was reused as the template.");
+                plans.Add((unit, newPoints));
             }
 
             // Candidate rows not represented in the selected four-faction roster are reported, never guessed or applied.
@@ -115,8 +131,11 @@ public static class MfmPointsApplier
         }
 
         // Transactional in-memory update: no point is changed until every faction and every tier has passed validation.
-        foreach (var (target, newCost) in plans)
-            target.Cost = newCost;
+        foreach (var (unit, newPoints) in plans)
+        {
+            unit.Points.Clear();
+            unit.Points.AddRange(newPoints);
+        }
 
         return appliedTiers;
     }
