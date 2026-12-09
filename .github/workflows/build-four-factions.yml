@@ -1,6 +1,12 @@
 name: Build four-faction WarOrgan dataset
 
 on:
+  push:
+    branches: [main, defiler-paid-wargear-regression]
+    paths:
+      - ".github/workflows/build-four-factions.yml"
+      - "tools/Converter/**"
+      - "external/WarOrgan.Data"
   workflow_dispatch:
     inputs:
       dataset_version:
@@ -41,11 +47,12 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p output
+          dataset_version="${{ inputs.dataset_version || '1.7.0.0' }}"
           dotnet run --project tools/Converter --configuration Release -- convert \
             --bsdata ./bsdata \
             --output ./output \
             --dataset-id "WH40K-11E" \
-            --dataset-version "${{ inputs.dataset_version }}" \
+            --dataset-version "$dataset_version" \
             --faction "Death Guard" \
             --faction "Chaos Knights" \
             --faction "Adeptus Custodes" \
@@ -60,7 +67,7 @@ jobs:
       - name: Upload importable dataset and build report
         uses: actions/upload-artifact@v4
         with:
-          name: WH40K-11E-${{ inputs.dataset_version }}
+          name: WH40K-11E-${{ inputs.dataset_version || '1.7.0.0' }}
           path: |
             output/WH40K-11E.zip
             output/README.md
