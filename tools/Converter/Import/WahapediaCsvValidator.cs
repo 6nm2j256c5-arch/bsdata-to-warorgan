@@ -207,7 +207,7 @@ public static class WahapediaCsvValidator
         // A few export rows split a long, unquoted description onto a following short line.
         // If that fragment follows a complete row and does not look like a numeric source ID,
         // append it to the preceding description instead of treating it as a new record.
-        for (var rowIndex = 1; rowIndex < records.Count; rowIndex++)
+        for (var rowIndex = 2; rowIndex < records.Count; rowIndex++)
         {
             var current = records[rowIndex];
             if (current.Count >= expectedColumns) continue;
