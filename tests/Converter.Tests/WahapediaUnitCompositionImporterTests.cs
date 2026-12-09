@@ -59,7 +59,7 @@ public class WahapediaUnitCompositionImporterTests
             """,
             """
             datasheet_id|line|description|
-            ds-wardens|1|1 Shield-Captain model and 4-5 Custodian Guard models|
+            ds-wardens|1|1 Shield-Captain model and 4-5 Custodian Warden models|
             """);
 
         var unit = new Unit { DisplayName = "Custodian Wardens" };
@@ -71,7 +71,7 @@ public class WahapediaUnitCompositionImporterTests
         });
         unit.Composition.ModelCompositions.Add(new ModelComposition
         {
-            ModelName = "Custodian Guard",
+            ModelName = "Custodian Warden",
             Limit = new ModelCountLimits { Min = 4, Max = 5 }
         });
         var roster = new FactionRoster { Name = "Adeptus Custodes" };
