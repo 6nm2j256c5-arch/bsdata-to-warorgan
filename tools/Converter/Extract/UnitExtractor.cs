@@ -26,6 +26,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         unit.Weapons.AddRange(Weapons(entry));
         Keywords(entry, unit);
         Abilities(entry, unit, armyRuleIds);
+        ApplyDefensiveStatValues(unit);
         var comp = new CompositionExtractor(db).Extract(entry, warnings);
         unit.UnitComposition.ModelCompositions.AddRange(comp.Models);
         new WargearExtractor(db).Apply(unit, entry, comp, warnings);
@@ -206,6 +207,33 @@ public sealed class UnitExtractor(BsdDatabase db)
                 line.Stats.Add(new Characteristic { Id = "FNP", Value = fnp });
 
             yield return line;
+        }
+    }
+
+    /// <summary>Promote explicit defensive-save abilities to the model statline fields used by datasheet cards.</summary>
+    private static void ApplyDefensiveStatValues(Unit unit)
+    {
+        foreach (var ability in unit.UnitAbilities)
+        {
+            var title = ability.Title ?? "";
+            var text = ability.Text ?? "";
+            if (title.Contains("Invulnerable Save", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("invulnerable save", StringComparison.OrdinalIgnoreCase))
+            {
+                var match = Regex.Match(title + " " + text, @"(?<!\\d)(\\d+\\+)");
+                if (match.Success)
+                    foreach (var line in unit.StatLines.Where(l => !l.Stats.Any(s => s.Id == "InSv")))
+                        line.Stats.Add(new Characteristic { Id = "InSv", Value = match.Groups[1].Value });
+            }
+
+            if (title.Contains("Feel No Pain", StringComparison.OrdinalIgnoreCase)
+                || text.Contains("Feel No Pain", StringComparison.OrdinalIgnoreCase))
+            {
+                var match = Regex.Match(title + " " + text, @"(?<!\\d)(\\d+\\+)");
+                if (match.Success)
+                    foreach (var line in unit.StatLines.Where(l => !l.Stats.Any(s => s.Id == "FNP")))
+                        line.Stats.Add(new Characteristic { Id = "FNP", Value = match.Groups[1].Value });
+            }
         }
     }
 
