@@ -47,7 +47,9 @@ public static class LiveMfmDownloader
         {
             cancellationToken.ThrowIfCancellationRequested();
             var slug = FactionSlugs[faction];
-            var url = new Uri($"https://mfm.warhammer-community.com/en/{slug}");
+            // The official manual is a single interactive application at /en;
+            // faction selection is client-side, not a documented per-faction URL.
+            var url = new Uri("https://mfm.warhammer-community.com/en");
             var stem = $"live-mfm-{slug}";
             var htmlPath = Path.Combine(cacheDirectory, stem + ".html");
             var reportPath = Path.Combine(cacheDirectory, stem + ".text.json");
