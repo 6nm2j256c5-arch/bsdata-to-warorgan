@@ -1,0 +1,72 @@
+using WarOrgan.Model.Faction;
+using WarOrganConverter.Import;
+
+namespace Converter.Tests;
+
+public class WahapediaDetachmentImporterTests
+{
+    [Fact]
+    public void Adds_missing_detachments_and_imports_rule_text_and_enhancements_by_source_id()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(Path.Combine(directory.Path, "Factions.csv"), """
+            id|name|link|
+            custodes|Adeptus Custodes|/wh40k11ed/factions/adeptus-custodes/|
+            """);
+        File.WriteAllText(Path.Combine(directory.Path, "Detachments.csv"), """
+            id|faction_id|name|legend|type|dp|force_disposition|
+            det-1|custodes|Shield Host|Lore|Detachment|2|Reconnaissance; Disruption|
+            """);
+        File.WriteAllText(Path.Combine(directory.Path, "Detachment_abilities.csv"), """
+            id|faction_id|name|legend|description|detachment|detachment_id|
+            ability-1|custodes|Martial Ka'tah|Lore|Each time this unit fights, improve its skill.|Shield Host|det-1|
+            """);
+        File.WriteAllText(Path.Combine(directory.Path, "Enhancements.csv"), """
+            id|faction_id|name|legend|description|cost|detachment|detachment_id|upgrade|supportLeader|
+            enhancement-1|custodes|Auric Mantle|Lore|Character model only.|15|Shield Host|det-1|false||
+            """);
+
+        var roster = new FactionRoster { Name = "Adeptus Custodes" };
+        var warnings = new List<string>();
+
+        var added = WahapediaDetachmentImporter.ImportDirectory(directory.Path, [roster], warnings);
+
+        Assert.Equal(1, added);
+        var detachment = Assert.Single(roster.Detachments);
+        Assert.Equal("Shield Host", detachment.Name);
+        Assert.Equal(2, detachment.Cost);
+        Assert.Equal(["Reconnaissance", "Disruption"], detachment.ForceDispositions);
+        Assert.Equal("Martial Ka'tah", detachment.Rule!.Title);
+        Assert.Contains("improve its skill", detachment.Rule.Text);
+        var enhancement = Assert.Single(detachment.Enhancements);
+        Assert.Equal("Auric Mantle", enhancement.Name);
+        Assert.Equal(15, enhancement.Cost);
+        Assert.Equal("Character model only.", enhancement.Description);
+    }
+
+    [Fact]
+    public void Does_not_add_a_duplicate_detachment_when_bsdata_already_contains_it()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(Path.Combine(directory.Path, "Factions.csv"), "id|name|link|\ncustodes|Adeptus Custodes|/factions/custodes/|\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Detachments.csv"), "id|faction_id|name|legend|type|dp|force_disposition|\ndet-1|custodes|Shield Host||Detachment|2|Reconnaissance|\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Detachment_abilities.csv"), "id|faction_id|name|legend|description|detachment|detachment_id|\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Enhancements.csv"), "id|faction_id|name|legend|description|cost|detachment|detachment_id|upgrade|supportLeader|\n");
+
+        var existing = new Detachment { Name = "Shield Host", Cost = 1 };
+        var roster = new FactionRoster { Name = "Adeptus Custodes", Detachments = [existing] };
+        var added = WahapediaDetachmentImporter.ImportDirectory(directory.Path, [roster], []);
+
+        Assert.Equal(0, added);
+        Assert.Same(existing, Assert.Single(roster.Detachments));
+        Assert.Equal(2, existing.Cost);
+        Assert.Equal(["Reconnaissance"], existing.ForceDispositions);
+    }
+
+    private sealed class TemporaryDirectory : IDisposable
+    {
+        public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        public TemporaryDirectory() => Directory.CreateDirectory(Path);
+        public void Dispose() => Directory.Delete(Path, recursive: true);
+    }
+}
