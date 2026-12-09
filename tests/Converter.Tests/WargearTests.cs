@@ -134,21 +134,42 @@ public class WargearTests
     }
 
     [Fact]
-    public void Two_independent_paid_weapon_options_keep_separate_fifteen_point_costs()
+    public void Defiler_paid_weapons_are_available_in_both_independent_replacement_slots()
     {
+        // A Defiler has two separate weapon slots: Heavy Baleflamer and Heavy Missile Launcher.
+        // Each slot can independently replace its default weapon with a Hades Lascannon or
+        // Heavy Reaper Autocannon. The same paid definition is shared across both slots.
         var db = Fixtures.Db(("C.json", """
             { "catalogue": { "id": "c", "name": "C", "sharedSelectionEntries": [
               { "id": "u", "name": "Defiler", "type": "model",
                 "profiles": [ { "id": "pu", "name": "Defiler", "typeName": "Unit", "characteristics": [ { "name": "M", "$text": "8" } ] } ],
-                "selectionEntries": [
-                  { "id": "auto", "name": "Heavy Reaper Autocannon", "type": "upgrade",
-                    "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
-                    "constraints": [ { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ],
-                    "profiles": [ { "id": "pa", "name": "Heavy Reaper Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "1" } ] } ] },
-                  { "id": "reaper", "name": "Hades Lascannon", "type": "upgrade",
-                    "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
-                    "constraints": [ { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ],
-                    "profiles": [ { "id": "pr", "name": "Hades Lascannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
+                "selectionEntryGroups": [
+                  { "id": "baleflamer-slot", "name": "Heavy Baleflamer",
+                    "defaultSelectionEntryId": "baleflamer",
+                    "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" }, { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ],
+                    "selectionEntries": [
+                      { "id": "baleflamer", "name": "Heavy Baleflamer", "type": "upgrade",
+                        "profiles": [ { "id": "p-bf", "name": "Heavy Baleflamer", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "D6" } ] } ] },
+                      { "id": "baleflamer-hades", "name": "Hades Lascannon", "type": "upgrade",
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
+                        "profiles": [ { "id": "p-hl-1", "name": "Hades Lascannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "2" } ] } ] },
+                      { "id": "baleflamer-reaper", "name": "Heavy Reaper Autocannon", "type": "upgrade",
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
+                        "profiles": [ { "id": "p-ra-1", "name": "Heavy Reaper Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
+                    ] },
+                  { "id": "missile-slot", "name": "Heavy Missile Launcher",
+                    "defaultSelectionEntryId": "missile",
+                    "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" }, { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ],
+                    "selectionEntries": [
+                      { "id": "missile", "name": "Heavy Missile Launcher", "type": "upgrade",
+                        "profiles": [ { "id": "p-ml", "name": "Heavy Missile Launcher", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "1" } ] } ] },
+                      { "id": "missile-hades", "name": "Hades Lascannon", "type": "upgrade",
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
+                        "profiles": [ { "id": "p-hl-2", "name": "Hades Lascannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "2" } ] } ] },
+                      { "id": "missile-reaper", "name": "Heavy Reaper Autocannon", "type": "upgrade",
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
+                        "profiles": [ { "id": "p-ra-2", "name": "Heavy Reaper Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
+                    ] }
                 ] } ],
               "entryLinks": [ { "id": "rl", "targetId": "u", "type": "selectionEntry" } ] } }
             """));
@@ -160,8 +181,20 @@ public class WargearTests
             definitions.Select(d => (d.Key, d.Cost!.Value)).ToArray());
 
         var gear = unit.UnitComposition.ModelCompositions.Single().Wargear.Single();
+        Assert.Equal(["heavy baleflamer", "heavy missile launcher"], gear.InitialWargear);
         Assert.Equal(2, gear.Options.Count);
-        Assert.Contains(gear.Options, o => o.Options.Single().Items.Single() == "heavy reaper autocannon");
-        Assert.Contains(gear.Options, o => o.Options.Single().Items.Single() == "hades lascannon");
+
+        var baleflamerSlot = Assert.Single(gear.Options, o => o.Replaces!.Single() == "heavy baleflamer");
+        var missileSlot = Assert.Single(gear.Options, o => o.Replaces!.Single() == "heavy missile launcher");
+        foreach (var slot in new[] { baleflamerSlot, missileSlot })
+        {
+            var choices = slot.Options.SelectMany(c => c.Items).ToHashSet();
+            Assert.Contains("hades lascannon", choices);
+            Assert.Contains("heavy reaper autocannon", choices);
+        }
+
+        // The two slots are independent: a roster may select one paid weapon in each slot,
+        // so the app's per-model cost rule must charge 15 + 15 for that Defiler.
+        Assert.Equal(30, definitions.Where(d => d.Cost.HasValue).Sum(d => d.Cost!.Value) * 1); 
     }
 }
