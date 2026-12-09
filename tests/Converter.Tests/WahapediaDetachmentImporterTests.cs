@@ -166,13 +166,19 @@ public class WahapediaDetachmentImporterTests
     }
 
     [Fact]
-    public void Adds_missing_DP_detachment_as_placeholder_when_official_MFM_will_supply_cost()
+    [Fact]\n    public void Adds_missing_DP_detachment_as_placeholder_when_official_MFM_will_supply_cost()
     {
         using var directory = new TemporaryDirectory();
-        File.WriteAllText(Path.Combine(directory.Path, "Factions.csv"), "id|name|link|\\ncustodes|Adeptus Custodes|/factions/custodes/|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Factions.csv"), """
+            id|name|link|
+            custodes|Adeptus Custodes|/factions/custodes/|
+            """);
         File.WriteAllText(Path.Combine(directory.Path, "Datasheets.csv"), "id|name|link|faction_id|\\n");
         File.WriteAllText(Path.Combine(directory.Path, "Datasheets_enhancements.csv"), "datasheet_id|enhancement_id|\\n");
-        File.WriteAllText(Path.Combine(directory.Path, "Detachments.csv"), "id|faction_id|name|legend|type|dp|force_disposition|\\ndet-1|custodes|Shield Host||Detachment||Reconnaissance|\\n");
+        File.WriteAllText(Path.Combine(directory.Path, "Detachments.csv"), """
+            id|faction_id|name|legend|type|dp|force_disposition|
+            det-1|custodes|Shield Host||Detachment||Reconnaissance|
+            """);
         File.WriteAllText(Path.Combine(directory.Path, "Detachment_abilities.csv"), "id|faction_id|name|legend|description|detachment|detachment_id|\\n");
         File.WriteAllText(Path.Combine(directory.Path, "Enhancements.csv"), "id|faction_id|name|legend|description|cost|detachment|detachment_id|upgrade|support_leader|\\n");
 
