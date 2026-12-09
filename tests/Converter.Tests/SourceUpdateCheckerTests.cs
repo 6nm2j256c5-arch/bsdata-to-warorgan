@@ -66,4 +66,32 @@ public class SourceUpdateCheckerTests
         }
     }
 
+    [Fact]
+    public void Official_snapshot_report_includes_document_version_and_effective_date()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "warorgan-update-check-" + Guid.NewGuid().ToString("N"));
+        var official = Path.Combine(root, "official");
+        Directory.CreateDirectory(official);
+        var pdf = "%PDF-"u8.ToArray();
+        File.WriteAllBytes(Path.Combine(official, "mfm.pdf"), pdf);
+        var hash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(pdf)).ToLowerInvariant();
+        File.WriteAllText(Path.Combine(official, "official-pdf-index.json"),
+            $$"""{"RetrievedUtc":"2026-12-09T08:00:00Z","Sources":[{"Id":"mfm-dg","Title":"Munitorum Field Manual","Version":"October 2026","EffectiveDate":"2026-10-14","FileName":"mfm.pdf","Bytes":5,"Sha256":"{{hash}}"}]}""");
+
+        try
+        {
+            var report = SourceUpdateChecker.Check(
+                Path.Combine(root, "wahapedia"),
+                official);
+
+            Assert.False(report.HasIntegrityErrors);
+            Assert.Contains(report.Lines, line => line.Contains("version October 2026; effective date 2026-10-14"));
+            Assert.Contains(report.Lines, line => line.Contains("2026-12-09T08:00:00Z"));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
 }
