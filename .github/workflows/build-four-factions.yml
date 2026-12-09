@@ -26,13 +26,8 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Checkout current BSData 11th-edition catalogues
-        uses: actions/checkout@v4
-        with:
-          repository: BSData/wh40k-11e
-          ref: main
-          path: bsdata
-          fetch-depth: 1
+      - name: Download current BSData 11th-edition catalogues
+        run: git clone --depth 1 https://github.com/BSData/wh40k-11e.git bsdata
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
