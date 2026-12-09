@@ -102,3 +102,19 @@ The command is read-only and exits non-zero if any file fails. It reports per-fi
 
 
 The downloader also keeps the exact `Export Data Specs.xlsx` workbook in the ignored local cache and records its URL, SHA-256 and byte size in `cache-index.json`. A cache without this workbook is no longer considered complete, so a normal download fills the missing schema snapshot. This lets later validation compare actual CSV headers with the schema version that accompanied the export.
+
+## Inspect an already staged export without downloading
+
+If the CSVs were copied into the existing workspace manually (for example, under `data/wahapedia`), do not run `cache download` merely to inspect them. Use the offline helper:
+
+```bash
+bash scripts/inspect-local-wahapedia.sh
+```
+
+Or pass the existing folder explicitly:
+
+```bash
+bash scripts/inspect-local-wahapedia.sh /path/to/existing/wahapedia-folder
+```
+
+The helper runs only `cache validate` and `cache inspect` against that folder. It makes no network requests and does not change or upload the CSVs. It reports whether the export workbook and downloader index are present; manually staged CSVs can still be structurally inspected without those two metadata files, but their provenance must be confirmed separately.
