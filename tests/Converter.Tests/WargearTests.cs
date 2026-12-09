@@ -141,14 +141,14 @@ public class WargearTests
               { "id": "u", "name": "Defiler", "type": "model",
                 "profiles": [ { "id": "pu", "name": "Defiler", "typeName": "Unit", "characteristics": [ { "name": "M", "$text": "8\\"" } ] } ],
                 "selectionEntries": [
-                  { "id": "auto", "name": "Autocannon", "type": "upgrade",
+                  { "id": "auto", "name": "Heavy Reaper Autocannon", "type": "upgrade",
                     "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
                     "constraints": [ { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ],
                     "profiles": [ { "id": "pa", "name": "Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "1" } ] } ] },
-                  { "id": "reaper", "name": "Reaper autocannon", "type": "upgrade",
+                  { "id": "reaper", "name": "Reaper heavy hades lascannon", "type": "upgrade",
                     "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
                     "constraints": [ { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ],
-                    "profiles": [ { "id": "pr", "name": "Reaper autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
+                    "profiles": [ { "id": "pr", "name": "Hades Lascannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
                 ] } ],
               "entryLinks": [ { "id": "rl", "targetId": "u", "type": "selectionEntry" } ] } }
             """));
