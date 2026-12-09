@@ -16,8 +16,10 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
-      - name: Check local inspection script syntax
-        run: bash -n scripts/inspect-local-wahapedia.sh
+      - name: Check local inspection and source monitor script syntax
+        run: |
+          bash -n scripts/inspect-local-wahapedia.sh
+          bash -n scripts/check-source-updates.sh
       # Pull the real BSData catalogues so the structural integration tests run instead of being skipped.
       - uses: actions/checkout@v4
         with:
