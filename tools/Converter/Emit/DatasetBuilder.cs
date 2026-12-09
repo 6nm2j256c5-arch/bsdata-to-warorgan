@@ -102,8 +102,15 @@ public static class DatasetBuilder
 
         if (!string.IsNullOrWhiteSpace(settings.WahapediaCsvPath))
         {
+            var compositionWarningsStart = report.Warnings.Count;
             var updatedComposition = WahapediaUnitCompositionImporter.ImportDirectory(settings.WahapediaCsvPath, rosters, report.Warnings);
             report.Notes.Add($"Synchronized {updatedComposition} model-composition limits from the current Wahapedia export.");
+            var compositionWarnings = report.Warnings.Skip(compositionWarningsStart)
+                .Where(warning => warning.StartsWith("Wahapedia unit composition:", StringComparison.Ordinal))
+                .ToList();
+            if (settings.ApplyMfmPoints && compositionWarnings.Count > 0)
+                throw new InvalidDataException(
+                    $"MFM release build blocked by {compositionWarnings.Count} unresolved Wahapedia unit-composition issue(s): {string.Join(" | ", compositionWarnings)}");
             WahapediaDetachmentImporter.ImportDirectory(settings.WahapediaCsvPath, rosters, report.Warnings);
         }
 
