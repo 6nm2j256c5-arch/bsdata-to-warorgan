@@ -89,4 +89,28 @@ public class MfmBsDataReconcilerTests
     }
 
 
+    [Fact]
+    public void Reconciles_MFM_tier_start_to_WarOrgan_tier_ceiling()
+    {
+        var unit = new Unit { DisplayName = "Boyz" };
+        unit.Points.Add(new PointsDefinition { ModelCount = 19, Cost = 85, UnitCount = 3 });
+        unit.Points.Add(new PointsDefinition { ModelCount = 20, Cost = 170, UnitCount = 3 });
+        var mfm = new MfmPointsReport
+        {
+            UnitTiers =
+            [
+                new MfmUnitPointCandidate { Name = "BOYZ", Models = 10, Points = 85, CostCondition = "third-plus", UnitCount = 3 },
+                new MfmUnitPointCandidate { Name = "BOYZ", Models = 20, Points = 170, CostCondition = "third-plus", UnitCount = 3 }
+            ]
+        };
+
+        var result = MfmBsDataReconciler.Reconcile(mfm, [("Orks", unit)]);
+
+        Assert.Equal(["matched-equal", "matched-equal"], result.Rows.Select(x => x.Status));
+        Assert.Equal([19, 20], result.Rows.Select(x => x.BsDataModelCount));
+        Assert.Equal([85, 170], result.Rows.Select(x => x.BsDataPoints));
+        Assert.Contains("starts this tier at 10 models", result.Rows[0].Note);
+    }
+
+
 }
