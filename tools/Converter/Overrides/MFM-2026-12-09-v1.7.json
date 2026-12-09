@@ -328,90 +328,90 @@
           "Name": "Fresh Vectors",
           "Category": "Stratagem",
           "CPCost": 1,
-          "Phase": "Shooting phase or Fight phase",
-          "When": "A friendly Contagion Engine unit is selected to attack.",
-          "Target": "That Contagion Engine unit.",
-          "Effect": "Its attacks re-roll Wound rolls of 1."
+          "Phase": "Your Shooting phase or the Fight phase",
+          "When": "When a friendly CONTAGION ENGINE unit is selected to attack.",
+          "Target": "That CONTAGION ENGINE unit.",
+          "Effect": "Your unit’s attacks can re-roll Wound rolls of 1."
         },
         {
           "Detachment": "Contagion Engines",
           "Name": "Bloodrust Deluge",
           "Category": "Stratagem",
           "CPCost": 1,
-          "Phase": "Shooting phase",
-          "When": "A friendly Contagion Engine unit is selected to shoot.",
-          "Target": "That Contagion Engine unit.",
-          "Effect": "Choose a visible enemy unit; it becomes Afflicted until the attacking unit has finished its attacks."
+          "Phase": "Your Shooting phase",
+          "When": "When a friendly CONTAGION ENGINE unit is selected to shoot.",
+          "Target": "That CONTAGION ENGINE unit.",
+          "Effect": "Select one visible enemy unit. That enemy unit is Afflicted until your unit has attacked."
         },
         {
           "Detachment": "Contagion Engines",
           "Name": "Soulrot Flux",
           "Category": "Stratagem",
           "CPCost": 1,
-          "Phase": "Opponent's Movement phase",
-          "When": "An enemy unit engaged with a friendly Contagion Engine unit is selected to Fall Back.",
-          "Target": "That Contagion Engine unit.",
-          "Effect": "Roll a D6: on 1 the enemy suffers 1 mortal wound; on 2–5 it suffers D3; on 6 it suffers 3."
+          "Phase": "Your opponent’s Movement phase",
+          "When": "When an enemy unit is selected to make a Fall Back move, if that enemy unit is engaged with a friendly CONTAGION ENGINE unit.",
+          "Target": "That CONTAGION ENGINE unit.",
+          "Effect": "When an enemy unit engaged with your unit is selected to make a Fall Back move, roll one D6: on a 1, that enemy unit suffers 1 mortal wound; on a 2–5, it suffers D3 mortal wounds; on a 6, it suffers 3 mortal wounds."
         },
         {
           "Detachment": "Flyblown Host",
           "Name": "Nauseating Paroxysms",
           "Category": "Stratagem",
           "CPCost": 1,
-          "Phase": "Fight phase",
+          "Phase": "Start of the Fight phase",
           "When": "At the start of the Fight phase.",
-          "Target": "One friendly engaged Plague Marines unit.",
-          "Effect": "Choose an enemy unit engaged with it; that enemy makes a Battle-shock roll at -1."
+          "Target": "One friendly engaged PLAGUE MARINES unit.",
+          "Effect": "Select one enemy unit engaged with your unit. That enemy unit makes a Battle-shock roll, with -1 to that Battle-shock roll."
         },
         {
           "Detachment": "Flyblown Host",
           "Name": "Droning Horror",
           "Category": "Stratagem",
           "CPCost": 1,
-          "Phase": "Shooting phase",
-          "When": "A friendly Plague Marines unit is selected to shoot.",
-          "Target": "That Plague Marines unit.",
-          "Effect": "Its ranged attacks re-roll Hit rolls of 1; attacks against targets within half range also re-roll Wound rolls of 1."
+          "Phase": "Your Shooting phase",
+          "When": "When a friendly PLAGUE MARINES unit is selected to shoot.",
+          "Target": "That PLAGUE MARINES unit.",
+          "Effect": "Your unit’s ranged attacks can re-roll Hit rolls of 1. Attacks that target a unit within half range can re-roll Wound rolls of 1."
         },
         {
           "Detachment": "Flyblown Host",
           "Name": "Eye of the Swarm",
           "Category": "Stratagem",
           "CPCost": 1,
-          "Phase": "Shooting phase",
-          "When": "A friendly Plague Marines unit is selected to shoot.",
-          "Target": "That Plague Marines unit.",
-          "Effect": "Its ranged attacks gain [CLOSE-QUARTERS]."
+          "Phase": "Your Shooting phase",
+          "When": "When a friendly PLAGUE MARINES unit is selected to shoot.",
+          "Target": "That PLAGUE MARINES unit.",
+          "Effect": "Your unit’s ranged attacks have [CLOSE-QUARTERS]."
         },
         {
           "Detachment": "Paragons of Putrescence",
           "Name": "Territorial Infection",
           "Category": "Stratagem",
           "CPCost": 1,
-          "Phase": "Command phase",
+          "Phase": "Start of the Command phase",
           "When": "At the start of the Command phase.",
-          "Target": "One friendly Death Guard Character unit.",
-          "Effect": "It gains +1 Objective Control until the end of the turn."
+          "Target": "One friendly DEATH GUARD CHARACTER unit.",
+          "Effect": "Your unit has +1 OC until the end of the turn."
         },
         {
           "Detachment": "Paragons of Putrescence",
-          "Name": "Agravus Spasms",
+          "Name": "Aggravus Spasms",
           "Category": "Stratagem",
           "CPCost": 1,
-          "Phase": "Shooting phase",
+          "Phase": "Start of your Shooting phase",
           "When": "At the start of your Shooting phase.",
-          "Target": "One friendly Death Guard Character unit.",
-          "Effect": "Choose a visible enemy within its Contagion Range; that enemy's detection range increases by 6 inches."
+          "Target": "One friendly DEATH GUARD CHARACTER unit.",
+          "Effect": "Select one visible enemy unit within Contagion Range of your unit. That enemy unit has +6 inches detection range."
         },
         {
           "Detachment": "Paragons of Putrescence",
           "Name": "Simultaneous Contamination",
           "Category": "Stratagem",
           "CPCost": 1,
-          "Phase": "Shooting phase",
-          "When": "A friendly Death Guard Character unit starts an action.",
-          "Target": "That Death Guard Character unit.",
-          "Effect": "Starting the action does not make the unit ineligible to shoot."
+          "Phase": "Your Shooting phase",
+          "When": "When a friendly DEATH GUARD CHARACTER unit starts an action.",
+          "Target": "That DEATH GUARD CHARACTER unit.",
+          "Effect": "That action does not prevent your unit from being eligible to shoot."
         }
       ]
     }
