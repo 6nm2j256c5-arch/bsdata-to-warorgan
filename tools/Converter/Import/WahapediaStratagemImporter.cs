@@ -13,8 +13,13 @@ namespace WarOrganConverter.Import;
 public static class WahapediaStratagemImporter
 {
     // Stable, readable accents assigned by detachment name order within each faction roster.
+    // One distinct accent for every currently listed detachment in the largest target faction (Orks).
     private static readonly string[] DetachmentColors =
-        ["#2878B5", "#C45A35", "#39845A", "#8056A8", "#B58A22", "#267F83", "#A34E75", "#667085"];
+    [
+        "#2878B5", "#C45A35", "#39845A", "#8056A8", "#B58A22", "#267F83", "#A34E75", "#5865A8",
+        "#8B6B4A", "#3D6F91", "#A65D37", "#5B8E3E", "#7D5B8C", "#9A7B2F", "#367F76", "#9B4F62",
+        "#536B82"
+    ];
     private const string CoreStratagemColor = "#667085";
     private static readonly string[] OutOfScopePrefixes =
         ["Boarding Actions", "Combat Patrol", "Crusade", "Legends", "Unaligned Forces", "Unbound Adversaries"];
