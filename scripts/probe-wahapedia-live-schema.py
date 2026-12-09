@@ -53,6 +53,24 @@ def csv_rows(data, filename):
             records.pop(index + 1)
         index += 1
 
+    # A short non-ID line may continue the description from the preceding complete row.
+    index = 1
+    while index < len(records):
+        current = records[index]
+        first = current[0].strip() if current else ""
+        looks_like_source_id = len(first) >= 5 and first.isdigit()
+        if len(current) < len(headers) and not looks_like_source_id:
+            previous = records[index - 1]
+            if len(previous) == len(headers) + 1 and previous[-1] == "":
+                previous.pop()
+            if len(previous) == len(headers):
+                fragment = current[:-1] if current and current[-1] == "" else current
+                if fragment:
+                    previous[-1] += "\\n" + "|".join(fragment)
+                    records.pop(index)
+                    continue
+        index += 1
+
     rows = []
     for record_number, row in enumerate(records, start=2):
         if len(row) != len(headers):
