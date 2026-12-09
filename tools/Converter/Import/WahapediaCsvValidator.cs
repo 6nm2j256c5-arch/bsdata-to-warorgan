@@ -101,6 +101,7 @@ public static class WahapediaCsvValidator
         var inQuotes = false;
         var quoteClosed = false;
         var atFieldStart = true;
+        var fieldWasQuoted = false;
 
         for (var i = 0; i < input.Length; i++)
         {
@@ -130,20 +131,23 @@ public static class WahapediaCsvValidator
             if (c == '"' && atFieldStart)
             {
                 inQuotes = true;
+                fieldWasQuoted = true;
                 atFieldStart = false;
             }
             else if (c == '|')
             {
-                record.Add(field.ToString().Trim());
+                record.Add(fieldWasQuoted ? field.ToString() : field.ToString().Trim());
                 field.Clear();
+                fieldWasQuoted = false;
                 atFieldStart = true;
                 quoteClosed = false;
             }
             else if (c is '\r' or '\n')
             {
                 if (c == '\r' && i + 1 < input.Length && input[i + 1] == '\n') i++;
-                record.Add(field.ToString().Trim());
+                record.Add(fieldWasQuoted ? field.ToString() : field.ToString().Trim());
                 field.Clear();
+                fieldWasQuoted = false;
                 if (record.Any(value => value.Length > 0)) records.Add(record);
                 record = [];
                 atFieldStart = true;
@@ -160,7 +164,7 @@ public static class WahapediaCsvValidator
         if (inQuotes) throw new InvalidDataException("Unclosed quoted field.");
         if (field.Length > 0 || record.Count > 0)
         {
-            record.Add(field.ToString().Trim());
+            record.Add(fieldWasQuoted ? field.ToString() : field.ToString().Trim());
             if (record.Any(value => value.Length > 0)) records.Add(record);
         }
         return records;
