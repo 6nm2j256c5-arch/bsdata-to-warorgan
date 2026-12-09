@@ -19,9 +19,10 @@ public static class RobotsTxtPolicy
         ArgumentException.ThrowIfNullOrWhiteSpace(userAgent);
 
         var groups = ParseGroups(robotsText);
+        var productToken = userAgent.Split('/', 2)[0].Trim();
         var matchingSpecific = groups
             .Where(group => group.Agents.Any(agent =>
-                agent != "*" && userAgent.Contains(agent, StringComparison.OrdinalIgnoreCase)))
+                agent != "*" && agent.Equals(productToken, StringComparison.OrdinalIgnoreCase)))
             .ToList();
 
         var selected = matchingSpecific.Count > 0
