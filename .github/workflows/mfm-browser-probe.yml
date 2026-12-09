@@ -88,10 +88,9 @@ jobs:
       - name: Validate transactional official MFM apply for priority faction Death Guard
         run: |
           dotnet run --project tools/Converter -- official mfm-apply-check --mfm-points mfm-captures --bsdata bsdata --wahapedia-csv wahapedia-cache --faction "Chaos - Death Guard"
-      - name: Validate secondary faction MFM mappings without blocking Death Guard
-        continue-on-error: true
+      - name: Validate official MFM mappings for the three additional factions
         run: |
-          dotnet run --project tools/Converter -- official mfm-apply-check --mfm-points mfm-captures --bsdata bsdata --wahapedia-csv wahapedia-cache --faction "Chaos - Death Guard" --faction "Imperium - Adeptus Custodes" --faction "Xenos - Orks" --faction "Chaos - Chaos Knights"
+          dotnet run --project tools/Converter -- official mfm-apply-check --mfm-points mfm-captures --bsdata bsdata --wahapedia-csv wahapedia-cache --faction "Imperium - Adeptus Custodes" --faction "Xenos - Orks" --faction "Chaos - Chaos Knights"
       - name: Build and validate December 2026 WarOrgan dataset
         run: |
           mkdir -p warorgan-output
@@ -101,6 +100,9 @@ jobs:
             --dataset-id WH40K-11E \
             --dataset-version 1.7.0.0 \
             --faction "Chaos - Death Guard" \
+            --faction "Imperium - Adeptus Custodes" \
+            --faction "Xenos - Orks" \
+            --faction "Chaos - Chaos Knights" \
             --wahapedia-csv wahapedia-cache \
             --mfm-points mfm-captures \
             --apply-mfm-points
