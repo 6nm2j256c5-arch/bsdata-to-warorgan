@@ -9,10 +9,10 @@ namespace WarOrganConverter.Emit;
 /// </summary>
 public static class StatlineNormalizer
 {
-    private static readonly Regex InvulnerableSave = new(@"\\b(?<value>\\d+\\+)\\s+invulnerable save\\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    private static readonly Regex FeelNoPain = new(@"\\bFeel No Pain\\s+(?<value>\\d+\\+)\\s+ability\\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex InvulnerableSave = new(@"\b(?<value>\d+\+)\s+invulnerable save\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex FeelNoPain = new(@"\bFeel No Pain\s+(?<value>\d+\+)\s+ability\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex ConditionalLeaderFnp = new(
-        @"^\\s*While\\s+(?:a|the)\\s+Character\\s+model\\s+is\\s+leading\\s+this\\s+unit.*?Feel No Pain\\s+\\d+\\+",
+        @"^\s*While\s+(?:a|the)\s+Character\s+model\s+is\s+leading\s+this\s+unit.*?Feel No Pain\s+\d+\+",
         RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
 
     public static void Normalize(IEnumerable<Unit> units)
@@ -42,7 +42,7 @@ public static class StatlineNormalizer
     }
 
     private static bool IsUnitWideFnpText(string text) =>
-        Regex.IsMatch(text, @"^\\s*(?:This model|Models in this unit|This unit|Each model in this unit)\\b",
+        Regex.IsMatch(text, @"^\s*(?:This model|Models in this unit|This unit|Each model in this unit)\b",
             RegexOptions.IgnoreCase);
 
     private static string? FindValue(Regex regex, IEnumerable<string> texts) =>
