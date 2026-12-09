@@ -20,18 +20,13 @@ jobs:
         run: |
           bash -n scripts/inspect-local-wahapedia.sh
           bash -n scripts/check-source-updates.sh
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Inspect official Wahapedia live schema (read-only; no source files retained)
-        run: python scripts/probe-wahapedia-live-schema.py
-        continue-on-error: true # External site timeouts must not suppress the local build and test suites.
       # Pull the real BSData catalogues so the structural integration tests run instead of being skipped.
       - uses: actions/checkout@v4
         with:
           repository: amis92/wh40k-11e
           path: bsdata
-      # Fast unit suite; broad legacy integration checks are not part of this focused MFM gate.
+      # Live Wahapedia schema probing runs independently in wahapedia-live-schema-probe.yml.
+      # Keep this CI job focused on deterministic local build and test suites.
       - run: dotnet test bsdata-to-warorgan.slnx
       # Validate the current Death Guard MFM v1.6 points against the real BSData catalogue.
       - run: dotnet test tests/Converter.Tests/Converter.Tests.csproj --filter FullyQualifiedName~MfmDeathGuardIntegrationTests --logger "console;verbosity=detailed"
