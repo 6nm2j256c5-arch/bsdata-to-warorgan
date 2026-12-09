@@ -41,6 +41,8 @@ public class MfmPointsExtractorDeltaTests
                 [(2, 180), (3, 270)],
                 result.UnitTiers.Select(x => (x.Models, x.Points)));
             Assert.All(result.UnitTiers, x => Assert.Equal("ALLARUS CUSTODIANS", x.Name));
+            Assert.All(result.UnitTiers, x => Assert.Equal("first-second", x.CostCondition));
+            Assert.All(result.UnitTiers, x => Assert.Equal(2, x.UnitCount));
         }
         finally
         {
