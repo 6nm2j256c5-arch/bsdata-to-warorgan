@@ -414,6 +414,59 @@
           "Effect": "That action does not prevent your unit from being eligible to shoot."
         }
       ]
+    },
+    {
+      "Name": "Adeptus Custodes",
+      "StatlineValues": [
+        {
+          "Unit": "Custodian Guard Sodality",
+          "StatLine": "Custodian Guard (Shield)",
+          "Stat": "Sv",
+          "Value": "2+"
+        },
+        {
+          "Unit": "Custodian Guard Sodality",
+          "StatLine": "Custodian Guard (Vexilla)",
+          "Stat": "Sv",
+          "Value": "2+"
+        },
+        {
+          "Unit": "Custodian Guard with Adrasite and Pyrithite spears",
+          "StatLine": "Custodian Guard",
+          "Stat": "Sv",
+          "Value": "2+"
+        },
+        {
+          "Unit": "Sagittarum Custodians Sodality",
+          "StatLine": "Sagittarum Custodian",
+          "Stat": "Sv",
+          "Value": "2+"
+        },
+        {
+          "Unit": "Aquilon Custodians",
+          "StatLine": "Aquilon Custodian",
+          "Stat": "Sv",
+          "Value": "2+"
+        },
+        {
+          "Unit": "Agamatus Custodians",
+          "StatLine": "Agamatus Custodians",
+          "Stat": "Sv",
+          "Value": "2+"
+        },
+        {
+          "Unit": "Venatari Custodians",
+          "StatLine": "Venatari Custodian",
+          "Stat": "Sv",
+          "Value": "2+"
+        },
+        {
+          "Unit": "Venatari Custodians",
+          "StatLine": "Venatari Custodian (Tarsis Buckler)",
+          "Stat": "Sv",
+          "Value": "2+"
+        }
+      ]
     }
   ],
   "OfficialUrl": "https://mfm.warhammer-community.com/en",
@@ -421,5 +474,7 @@
   "RulesUpdated": "2026-09-30",
   "RulesOfficialUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
-  "PointsValidation": "pending-official-mfm-document"
+  "PointsValidation": "pending-official-mfm-document",
+  "CrossCheck": "Wahapedia 11e Adeptus Custodes datasheets used only to fill blank BSData Sv fields; official faction pack is primary where available.",
+  "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/datasheets.html"
 }
