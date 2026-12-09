@@ -49,7 +49,7 @@ def csv_rows(data, filename):
             if not next_row:
                 break
             fields_needed = len(headers) - len(current)
-            current[-1] += "\\n" + next_row[0]
+            current[-1] += "\n" + next_row[0]
             current.extend(next_row[1:1 + fields_needed])
             overflow = next_row[fields_needed + 1:]
             if overflow:
@@ -70,7 +70,7 @@ def csv_rows(data, filename):
             if len(previous) == len(headers):
                 fragment = current[:-1] if current and current[-1] == "" else current
                 if fragment:
-                    previous[-1] += "\\n" + "|".join(fragment)
+                    previous[-1] += "\n" + "|".join(fragment)
                     records.pop(index)
                     continue
         index += 1
