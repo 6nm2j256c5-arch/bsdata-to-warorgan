@@ -200,7 +200,63 @@
           "Cost": 15
         }
       ],
-      "IncludeDetachmentInStratagemCategory": true
+      "IncludeDetachmentInStratagemCategory": true,
+      "WeaponProfiles": [
+        {
+          "Unit": "Defiler",
+          "Weapon": "Heavy missile launcher - krak",
+          "Stat": "A",
+          "Value": "D6+3"
+        }
+      ],
+      "Keywords": [
+        {
+          "Unit": "Chaos Land Raider",
+          "Add": [
+            "FRAME"
+          ]
+        },
+        {
+          "Unit": "Chaos Predator Annihilator",
+          "Add": [
+            "FRAME"
+          ]
+        },
+        {
+          "Unit": "Chaos Predator Destructor",
+          "Add": [
+            "FRAME"
+          ]
+        },
+        {
+          "Unit": "Chaos Rhino",
+          "Add": [
+            "FRAME"
+          ]
+        },
+        {
+          "Unit": "Miasmic Malignifier",
+          "Add": [
+            "FRAME"
+          ]
+        },
+        {
+          "Unit": "Plagueburst Crawler",
+          "Add": [
+            "FRAME"
+          ]
+        }
+      ],
+      "RemoveEnhancements": [
+        {
+          "Detachment": "Flyblown Host",
+          "Name": "Droning Chorus"
+        },
+        {
+          "Detachment": "Flyblown Host",
+          "Name": "Rejuvenating Swarm"
+        }
+      ]
     }
   ],
   "OfficialUrl": "https://40k-rules.warhammer-community.com/en/death-guard",
