@@ -23,21 +23,41 @@ def get(url):
 
 def csv_rows(data, filename):
     text = data.decode("utf-8-sig")
-    parsed = list(csv.reader(io.StringIO(text, newline=""), delimiter="|", strict=True))
+    parsed = list(csv.reader(io.StringIO(text, newline=""), delimiter="|"))
     if not parsed:
         return [], []
     headers = parsed[0]
     if len(headers) > 1 and headers[-1] == "":
         headers = headers[:-1]
-    rows = []
-    for record_number, row in enumerate(parsed[1:], start=2):
+    records = []
+    for row in parsed[1:]:
         if row and row[-1] == "" and len(row) == len(headers) + 1:
             row = row[:-1]
-        if not row or all(not value.strip() for value in row):
-            continue
+        if row and any(value.strip() for value in row):
+            records.append(row)
+
+    # Match the converter's recovery for literal, unquoted line breaks in long text fields.
+    index = 0
+    while index < len(records) - 1:
+        current = records[index]
+        while len(current) < len(headers) and index + 1 < len(records):
+            next_row = records[index + 1]
+            if len(next_row) >= len(headers):
+                break
+            if next_row and next_row[-1] == "" and len(next_row) == len(headers) + 1:
+                next_row = next_row[:-1]
+            if not next_row:
+                break
+            current[-1] += "\\n" + next_row[0]
+            current.extend(next_row[1:])
+            records.pop(index + 1)
+        index += 1
+
+    rows = []
+    for record_number, row in enumerate(records, start=2):
         if len(row) != len(headers):
             raise RuntimeError(
-                f"{filename}: parsed record {record_number} has {len(row)} fields; expected {len(headers)}"
+                f"{filename}: recovered record {record_number} has {len(row)} fields; expected {len(headers)}"
             )
         rows.append(dict(zip(headers, row)))
     return rows, headers
