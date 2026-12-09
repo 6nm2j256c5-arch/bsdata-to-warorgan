@@ -56,7 +56,7 @@ warorgan-converter convert --bsdata "C:\path\to\bsdata-repo" --output "C:\path\t
 | `--mfm-overrides <json>` | no | Apply a versioned Games Workshop Munitorum Field Manual override file after BSData extraction and before validation. Use the matching file for the MFM version being generated. |
 | `--faction <name>` | no | Which catalogue to convert: its name, its short name (the part after the category prefix) or its file name. Repeat the option for several. Without it, every army catalogue is converted into one dataset (library catalogues are used as sources, not converted; the two titan catalogues, a separate game's armies, are skipped unless you name them). |
 
-For example, to apply the December 9, 2026 Death Guard MFM corrections, add `--mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json` to the `convert` command. The override file records unit points tiers, enhancement costs and paid wargear options that may not yet be present in BSData.
+For example, to apply the December 9, 2026 Death Guard MFM corrections, add `--mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json` to the `convert` command. The override file records unit points tiers, enhancement changes, paid wargear costs, weapon-profile and keyword corrections, obsolete enhancement removals and detachment-labelled stratagem categories. Full rules text can be supplied in a local-only override file and is intentionally not committed to this repository.
 
 Other commands, for looking at the data without writing a dataset:
 
