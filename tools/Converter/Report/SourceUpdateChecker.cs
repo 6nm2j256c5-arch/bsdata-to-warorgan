@@ -10,6 +10,49 @@ public sealed record SourceUpdateCheckReport(IReadOnlyList<string> Lines, bool H
 /// </summary>
 public static class SourceUpdateChecker
 {
+    private static void AppendWahapediaSnapshotMetadata(List<string> lines, string cacheDirectory)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(
+            File.ReadAllText(Path.Combine(cacheDirectory, "cache-index.json")));
+        var root = document.RootElement;
+        var fetched = root.TryGetProperty("fetchedUtc", out var fetchedUtc) ? fetchedUtc.ToString() : "not recorded";
+        lines.Add($"  Snapshot retrieved (UTC): {fetched}");
+        if (root.TryGetProperty("workbook", out var workbook) &&
+            workbook.TryGetProperty("sha256", out var hash))
+            lines.Add($"  Export specification SHA-256: {hash}");
+    }
+
+    private static void AppendOfficialSnapshotMetadata(List<string> lines, string cacheDirectory)
+    {
+        using var document = System.Text.Json.JsonDocument.Parse(
+            File.ReadAllText(Path.Combine(cacheDirectory, "official-pdf-index.json")));
+        var root = document.RootElement;
+        var retrieved = root.TryGetProperty("RetrievedUtc", out var timestamp) ||
+                        root.TryGetProperty("retrievedUtc", out timestamp)
+            ? timestamp.ToString()
+            : "not recorded";
+        lines.Add($"  Snapshot retrieved (UTC): {retrieved}");
+        if (!root.TryGetProperty("Sources", out var sources) &&
+            !root.TryGetProperty("sources", out sources))
+            return;
+        if (sources.ValueKind != System.Text.Json.JsonValueKind.Array)
+            return;
+        foreach (var source in sources.EnumerateArray())
+        {
+            var id = ReadString(source, "Id", "id") ?? "unnamed source";
+            var version = ReadString(source, "Version", "version") ?? "version not recorded";
+            var effectiveDate = ReadString(source, "EffectiveDate", "effectiveDate") ?? "effective date not recorded";
+            lines.Add($"  Official document {id}: version {version}; effective date {effectiveDate}");
+        }
+    }
+
+    private static string? ReadString(System.Text.Json.JsonElement element, string primary, string fallback)
+    {
+        if (element.TryGetProperty(primary, out var value) || element.TryGetProperty(fallback, out value))
+            return value.ValueKind == System.Text.Json.JsonValueKind.String ? value.GetString() : value.ToString();
+        return null;
+    }
+
     public static SourceUpdateCheckReport Check(string wahapediaCache, string officialPdfCache)
     {
         var lines = new List<string>();
@@ -26,6 +69,7 @@ public static class SourceUpdateChecker
             {
                 var validation = WahapediaCsvValidator.ValidateDirectory(wahapediaCache);
                 var status = WahapediaCsvDownloader.Status(wahapediaCache);
+                AppendWahapediaSnapshotMetadata(lines, wahapediaCache);
                 lines.Add($"  Structure: {(validation.IsValid ? "PASS" : "FAIL")} ({validation.Files.Count} tables, {validation.TotalRows} records)");
                 lines.AddRange(validation.Files.Where(file => file.Errors.Count > 0)
                     .SelectMany(file => file.Errors.Select(error => $"  INVALID {file.FileName}: {error}")));
@@ -57,6 +101,7 @@ public static class SourceUpdateChecker
             try
             {
                 var status = OfficialPdfDownloader.Status(officialPdfCache);
+                AppendOfficialSnapshotMetadata(lines, officialPdfCache);
                 lines.AddRange(status.Split(Environment.NewLine).Select(line => "  " + line));
                 var sourceLines = status.Split(Environment.NewLine).Skip(1).Where(line => line.Length > 0).ToArray();
                 if (sourceLines.Length == 0 ||
