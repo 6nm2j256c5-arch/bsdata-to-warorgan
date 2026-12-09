@@ -201,6 +201,7 @@ public class WargearTests
         // The same paid weapon can also be selected in both slots. Keep the repeated key:
         // collapsing it to a set would incorrectly charge only 10 instead of 20.
         var duplicateSelection = new[] { "hades lascannon", "hades lascannon" };
+        Assert.Equal(2, duplicateSelection.Length);
         Assert.Equal(20, duplicateSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
     }
 }
