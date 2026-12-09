@@ -99,7 +99,8 @@ public static class MfmBsDataReconciler
                 if (candidateIndex < 0 ||
                     mfmGroup.Rows.Select(x => x.Models).Distinct().Count() != mfmGroup.Rows.Count ||
                     !hasBsDataGroup ||
-                    mfmGroup.Rows.Count != bsDataGroups[bsDataGroupIndex].Rows.Count)
+                    mfmGroup.Rows.Count != bsDataGroups[bsDataGroupIndex].Rows.Count ||
+                    !ModelTierBoundariesAlign(mfmGroup.Rows, bsDataGroups[bsDataGroupIndex].Rows))
                 {
                     row.Status = "matched-no-tier";
                     row.Note = $"Unit name matched, but the MFM model tiers do not align with a BSData tier template (MFM model tiers={(mfmGroupIndex >= 0 ? mfmGroup.Rows.Count : 0)}, BSData model tiers={(hasBsDataGroup ? bsDataGroups[bsDataGroupIndex].Rows.Count : 0)}); manual review required.";
@@ -129,6 +130,21 @@ public static class MfmBsDataReconciler
             report.Rows.Add(row);
         }
         return report;
+    }
+
+    private static bool ModelTierBoundariesAlign(
+        IReadOnlyList<MfmUnitPointCandidate> mfmRows,
+        IReadOnlyList<PointsDefinition> bsDataRows)
+    {
+        var previousBoundary = 0;
+        for (var i = 0; i < mfmRows.Count; i++)
+        {
+            // MFM lists the first model count at which a tier applies; WarOrgan stores that tier's inclusive upper boundary.
+            if (mfmRows[i].Models <= previousBoundary || mfmRows[i].Models > bsDataRows[i].ModelCount)
+                return false;
+            previousBoundary = bsDataRows[i].ModelCount;
+        }
+        return true;
     }
 
     private static string Normalize(string value)
