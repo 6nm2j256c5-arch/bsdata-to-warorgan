@@ -55,6 +55,36 @@ public class LoaderAndScopeTests
     }
 
     [Fact]
+    public void Reads_numeric_yaml_characteristics_as_invariant_text()
+    {
+        var folder = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder);
+        try
+        {
+            File.WriteAllText(Path.Combine(folder, "Test.yaml"), """
+                catalogue:
+                  id: catalogue
+                  name: Test
+                  profiles:
+                    - id: profile
+                      name: Test Unit
+                      typeName: Unit
+                      characteristics:
+                        - name: T
+                          $text: 11
+                        - name: W
+                          $text: 14
+                        - name: OC
+                          $text: 3
+                """);
+            var db = BsdDatabase.Load(folder);
+            var profile = db.ById["profile"].Node;
+            Assert.Equal(["11", "14", "3"], BsdDatabase.Arr(profile, "characteristics").Select(c => BsdDatabase.Str(c, "$text")));
+        }
+        finally { Directory.Delete(folder, recursive: true); }
+    }
+
+    [Fact]
     public void First_definition_of_an_id_wins()
     {
         var db = Fixtures.Db(
