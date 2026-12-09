@@ -284,7 +284,7 @@ public static class MfmPointsExtractor
     }
 
     private static string Clean(string value) =>
-        Regex.Replace(value, @"[.\s]+", " ").Trim(' ', '.', ':', '…');
+        Regex.Replace(value, @"[.▲\s]+", " ").Trim(' ', '.', ':', '…');
 }
 
 public sealed class MfmPointsReport
