@@ -54,6 +54,7 @@ public static class MfmOverrideApplier
         public string Name { get; set; } = "";
         public int Cost { get; set; }
         public string? Text { get; set; }
+        public List<TextReplacement> TextReplacements { get; set; } = [];
     }
 
     private sealed class WargearOverride
@@ -88,7 +89,8 @@ public static class MfmOverrideApplier
     private sealed class ArmyRuleOverride
     {
         public string Name { get; set; } = "";
-        public string Text { get; set; } = "";
+        public string? Text { get; set; }
+        public List<TextReplacement> TextReplacements { get; set; } = [];
     }
 
     private sealed class UnitAbilityOverride
@@ -143,7 +145,7 @@ public static class MfmOverrideApplier
                     continue;
                 }
                 enhancement.Cost = enhancementOverride.Cost;
-                if (enhancementOverride.Text is not null) enhancement.Description = enhancementOverride.Text;
+                enhancement.Description = ApplyText(enhancement.Description, enhancementOverride.Text, enhancementOverride.TextReplacements);
             }
 
             foreach (var wargearOverride in factionOverride.Wargear)
@@ -171,7 +173,7 @@ public static class MfmOverrideApplier
                 if (rule is null)
                     report.Warnings.Add($"MFM override '{roster.Name}': army rule '{ruleOverride.Name}' was not found.");
                 else
-                    rule.Text = ruleOverride.Text;
+                    rule.Text = ApplyText(rule.Text, ruleOverride.Text, ruleOverride.TextReplacements);
             }
 
             foreach (var abilityOverride in factionOverride.UnitAbilities)
@@ -181,7 +183,7 @@ public static class MfmOverrideApplier
                 if (ability is null)
                     report.Warnings.Add($"MFM override '{roster.Name}': ability '{abilityOverride.Name}' on '{abilityOverride.Unit}' was not found.");
                 else
-                    ability.Text = abilityOverride.Text;
+                    ability.Text = ApplyText(ability.Text, abilityOverride.Text, abilityOverride.TextReplacements);
             }
 
             foreach (var removal in factionOverride.RemoveEnhancements)
@@ -224,6 +226,18 @@ public static class MfmOverrideApplier
         if (!string.IsNullOrWhiteSpace(overrides.RulesOfficialUrl))
             lines.Add($"Official faction rules: {overrides.RulesOfficialUrl}");
         return string.Join(Environment.NewLine, lines);
+    }
+    private static string? ApplyText(string? current, string? replacement, IReadOnlyList<TextReplacement> changes)
+    {
+        if (replacement is not null) return replacement;
+        if (string.IsNullOrEmpty(current) || changes.Count == 0) return current;
+        foreach (var change in changes)
+        {
+            if (!current.Contains(change.Find, StringComparison.Ordinal))
+                continue;
+            current = current.Replace(change.Find, change.Replace, StringComparison.Ordinal);
+        }
+        return current;
     }
     private static void ApplyWeaponProfile(FactionRoster roster, WeaponProfileOverride upgrade, BuildReport report)
     {
