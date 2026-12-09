@@ -85,6 +85,33 @@ try {
       await page.waitForTimeout(900);
     }
 
+    const scrollDiagnostics = await page.evaluate(async () => {
+      const candidates = [...document.querySelectorAll("*")].filter(el => {
+        const style = getComputedStyle(el);
+        return /(auto|scroll)/.test(style.overflowY) && el.scrollHeight > el.clientHeight + 200 && el.clientHeight > 0;
+      });
+      const topLevel = candidates.filter(el => !candidates.some(parent => parent !== el && parent.contains(el)));
+      const summary = topLevel.map(el => ({
+        tag: el.tagName.toLowerCase(),
+        className: typeof el.className === "string" ? el.className.slice(0, 120) : "",
+        clientHeight: el.clientHeight,
+        scrollHeight: el.scrollHeight
+      }));
+      for (const el of topLevel) {
+        const step = Math.max(300, Math.floor(el.clientHeight * 0.75));
+        for (let top = 0; top < el.scrollHeight; top += step) {
+          el.scrollTop = top;
+          await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        el.scrollTop = 0;
+      }
+      window.scrollTo(0, document.body.scrollHeight);
+      await new Promise(resolve => setTimeout(resolve, 500));
+      window.scrollTo(0, 0);
+      return summary;
+    });
+    await page.waitForTimeout(500);
+
     const result = await page.evaluate((name) => {
       const visible = (el) => {
         const style = getComputedStyle(el);
@@ -104,6 +131,23 @@ try {
         parentRole: el.parentElement?.getAttribute("role") ?? null,
         parentClass: typeof el.parentElement?.className === "string" ? el.parentElement.className.slice(0, 120) : ""
       }));
+      const targetPhrase = /BIG MEK WITH SHOKK ATTACK GUN/i;
+      const targetUnitSamples = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6,div,li,button,span,p")]
+        .filter(el => targetPhrase.test(el.innerText || ""))
+        .filter(el => ![...el.children].some(child => targetPhrase.test(child.innerText || "")))
+        .slice(0, 8)
+        .map(el => {
+          const rect = el.getBoundingClientRect();
+          return {
+            tag: el.tagName.toLowerCase(),
+            className: typeof el.className === "string" ? el.className.slice(0, 120) : "",
+            visible: visible(el),
+            text: (el.innerText || "").trim().slice(0, 400),
+            top: Math.round(rect.top),
+            bottom: Math.round(rect.bottom),
+            parentText: (el.parentElement?.innerText || "").trim().slice(0, 500)
+          };
+        });
       const controls = [...document.querySelectorAll("button,[role=button],summary,details")]
         .filter(visible)
         .map(el => ({
@@ -257,6 +301,7 @@ try {
         listItemSamples,
         pointRowCount: pointRows.length,
         parsedUnitTierCount: unitTiers.length,
+        targetUnitSamples,
         unparsedPointRows,
         detachmentCandidates,
         detachmentCardSamples,
@@ -288,6 +333,8 @@ try {
       DpTextSamples: result.dpTextSamples,
       PointRowCount: result.pointRowCount,
       ParsedUnitTierCount: result.parsedUnitTierCount,
+      ScrollDiagnostics: scrollDiagnostics,
+      TargetUnitSamples: result.targetUnitSamples,
       UnparsedPointRows: result.unparsedPointRows,
       PointRows: result.pointRowSamples,
       Headings: result.headings
