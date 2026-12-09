@@ -6,7 +6,7 @@ The first-target BSData catalogues do not contain stratagem entries. Wahapedia's
 
 - Export page: https://wahapedia.ru/wh40k11ed/the-rules/data-export/
 - Export workbook: https://wahapedia.ru/wh40k11ed/Export%20Data%20Specs.xlsx
-- The workbook links the CSV files by identifier. The downloader currently fetches only `Factions.csv`, `Stratagems.csv` and `Last_update.csv`.
+- The workbook links the CSV files by identifier. The downloader follows the workbook relationships and fetches the complete 21-file export set, not just the three files consumed by the current stratagem importer.
 - The export page says the files are updated as the site is updated and recommends mentioning Wahapedia when publishing a tool.
 
 The local downloader and CSV importer have been added to the converter. They have synthetic tests, but the live workbook and CSVs have not yet been downloaded and validated from the converter runtime. Do not treat the integration as complete until that check and a full WarOrgan dataset build pass.
@@ -30,10 +30,10 @@ Default location: `%LOCALAPPDATA%/bsdata-to-warorgan/cache/wahapedia` on Windows
 
 Files:
 
-- `Factions.csv`
-- `Stratagems.csv`
-- `Last_update.csv`
-- `cache-index.json` with source URLs, download timestamps, SHA-256 hashes and file sizes.
+- All 21 CSVs listed by the current 11th-edition workbook: `Factions.csv`, `Datasheets.csv`, `Datasheets_abilities.csv`, `Datasheets_keywords.csv`, `Datasheets_models.csv`, `Datasheets_options.csv`, `Datasheets_wargear.csv`, `Datasheets_unit_composition.csv`, `Datasheets_models_cost.csv`, `Datasheets_stratagems.csv`, `Datasheets_enhancements.csv`, `Datasheets_detachment_abilities.csv`, `Datasheets_leader.csv`, `Stratagems.csv`, `Abilities.csv`, `Enhancements.csv`, `Enhancements_wargear.csv`, `Detachment_abilities.csv`, `Detachments.csv`, `Detachments_chapter_dp.csv` and `Last_update.csv`.
+- `cache-index.json` with the workbook URL, per-file source URLs, download timestamps, SHA-256 hashes and byte counts.
+
+Only `Factions.csv` and `Stratagems.csv` are currently consumed by the stratagem importer. Downloading the other 19 files does not mean they have been mapped into WarOrgan yet.
 
 Commands:
 
@@ -67,7 +67,7 @@ Wahapedia's export page recommends attribution. Generated dataset README files m
 
 ## Remaining work
 
-- [ ] Download the real 11th-edition workbook and required CSVs through the downloader; confirm the workbook relationship layout.
+- [ ] Run the downloader against the live 11th-edition workbook and all 21 CSVs; verify actual row counts, headers, workbook relationships and `Last_update.csv` from the local cache.
 - [ ] Verify current core stratagem count, faction coverage, CP costs, categories and phases against the live export.
 - [x] Implement and synthetically test labelled optional +CP blocks as `StratagemOption` entries.
 - [ ] Validate option extraction against all real export patterns, including unlabelled “Or” alternatives.
