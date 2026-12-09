@@ -156,6 +156,42 @@ public class MfmPointsApplierTests
     }
 
     [Fact]
+    public void Rejects_mixed_MFM_versions_before_mutating_any_roster()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var deathGuardUnit = new Unit { DisplayName = "Typhus" };
+            deathGuardUnit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 90 });
+            var deathGuard = new FactionRoster { Name = "Death Guard" };
+            deathGuard.Units.Add(deathGuardUnit);
+
+            var orkUnit = new Unit { DisplayName = "Gretchin" };
+            orkUnit.Points.Add(new PointsDefinition { ModelCount = 20, Cost = 80 });
+            var orks = new FactionRoster { Name = "Orks" };
+            orks.Units.Add(orkUnit);
+
+            var deathGuardReport = Report(new MfmUnitPointCandidate { Name = "TYPHUS", Models = 1, Points = 105 });
+            var orkReport = Report(new MfmUnitPointCandidate { Name = "GRETCHIN", Models = 20, Points = 90 });
+            orkReport.Faction = "Orks";
+            orkReport.SourceVersion = "v1.7";
+            File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(deathGuardReport));
+            File.WriteAllText(Path.Combine(directory, "orks.json"), JsonSerializer.Serialize(orkReport));
+
+            Assert.Throws<InvalidDataException>(() =>
+                MfmPointsApplier.ApplyDirectory(directory, [deathGuard, orks], []));
+
+            Assert.Equal(90, deathGuardUnit.Points.Single().Cost);
+            Assert.Equal(80, orkUnit.Points.Single().Cost);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Rejects_incomplete_browser_capture_even_when_some_rows_were_parsed()
     {
         var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
