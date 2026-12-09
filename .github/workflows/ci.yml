@@ -21,14 +21,14 @@ jobs:
       - run: dotnet test bsdata-to-warorgan.slnx
       - name: Validate ZIP audit script syntax
         run: python -m py_compile tools/audit_warorgan_zip.py
-      - name: Survey official BSData 11th-edition catalogues
+      - name: Survey mirrored BSData 11th-edition catalogues
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 https://codeload.github.com/BSData/wh40k-11e/zip/refs/heads/main --output bsdata-source.zip
+          curl --fail --location --retry 3 https://codeload.github.com/Guil-Lima/wh40k-11e/zip/refs/heads/main --output bsdata-source.zip
           unzip -q bsdata-source.zip
           mv wh40k-11e-main bsdata
-          curl --fail --location --retry 3 https://api.github.com/repos/BSData/wh40k-11e/commits/main --output bsdata-commit.json
+          curl --fail --location --retry 3 https://api.github.com/repos/Guil-Lima/wh40k-11e/commits/main --output bsdata-commit.json
           python -c "import json; print(json.load(open('bsdata-commit.json'))['sha'])" > bsdata-source-commit.txt
           dotnet run --project tools/Converter --configuration Release -- survey \
             --bsdata ./bsdata \
