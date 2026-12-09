@@ -151,21 +151,8 @@ public static class WahapediaCsvDownloader
 
     private static void EnsureAllowed(string robots, Uri uri)
     {
-        var inWildcardGroup = false;
-        foreach (var raw in robots.Replace("\r", "").Split('\n'))
-        {
-            var line = raw.Split('#')[0].Trim();
-            if (line.Length == 0) continue;
-            if (line.StartsWith("User-agent:", StringComparison.OrdinalIgnoreCase))
-            {
-                inWildcardGroup = line[(line.IndexOf(':') + 1)..].Trim() == "*";
-                continue;
-            }
-            if (!inWildcardGroup || !line.StartsWith("Disallow:", StringComparison.OrdinalIgnoreCase)) continue;
-            var path = line[(line.IndexOf(':') + 1)..].Trim();
-            if (path.Length > 0 && uri.AbsolutePath.StartsWith(path, StringComparison.Ordinal))
-                throw new InvalidOperationException($"Wahapedia robots.txt disallows {uri.AbsolutePath}; download stopped.");
-        }
+        if (!RobotsTxtPolicy.IsAllowed(robots, uri, "bsdata-to-warorgan/0.1.1"))
+            throw new InvalidOperationException($"Wahapedia robots.txt disallows {uri.AbsolutePath}; download stopped.");
     }
 
     private static async Task<string> GetTextAsync(HttpClient client, Uri uri, CancellationToken token) =>
