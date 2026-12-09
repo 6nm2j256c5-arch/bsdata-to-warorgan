@@ -104,7 +104,7 @@ public class MfmPointsApplierTests
             roster.Units.Add(unit);
             var report = Report(new MfmUnitPointCandidate { Name = "TYPHUS", Models = 1, Points = 105 });
             report.PointRowCount = 2;
-            report.UnparsedPointRows.Add(JsonDocument.Parse("{\\"rowText\\":\\"▼ (-10) 95 pts\\"}").RootElement.Clone());
+            report.UnparsedPointRows.Add(JsonDocument.Parse("""{"rowText":"▼ (-10) 95 pts"}""").RootElement.Clone());
             File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
 
             Assert.Throws<InvalidDataException>(() =>
