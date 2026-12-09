@@ -29,7 +29,7 @@ public static class MfmDetachmentReconciler
             {
                 MfmName = candidate.Name,
                 MfmDetachmentPoints = candidate.DetachmentPoints,
-                MfmForceDispositions = candidate.ForceDispositions.ToList(),
+                MfmForceDispositions = (candidate.ForceDispositions ?? []).ToList(),
                 PageNumber = candidate.PageNumber,
                 RawMatch = candidate.RawMatch
             };
