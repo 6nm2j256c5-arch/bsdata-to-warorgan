@@ -71,50 +71,62 @@ try {
     });
     await page.waitForTimeout(5000);
 
+    // Some consent managers expose a second explicit rejection control.
+    const rejectAll = page.getByRole("button", { name: "Reject All", exact: true });
+    if (await rejectAll.count()) {
+      await rejectAll.first().click();
+      await page.waitForTimeout(500);
+    }
+
     const result = await page.evaluate((name) => {
       const visible = (el) => {
         const style = getComputedStyle(el);
         const rect = el.getBoundingClientRect();
         return style.display !== "none" && style.visibility !== "hidden" && rect.width > 0 && rect.height > 0;
       };
-      const controls = [...document.querySelectorAll("button,a,[role=button],[role=tab],input,select")]
+      const text = document.body?.innerText ?? "";
+      const listItems = [...document.querySelectorAll("li")].filter(visible);
+      const numericPattern = /\\b\\d{1,4}\\b/g;
+      const listItemsWithNumbers = listItems.filter(el => numericPattern.test(el.innerText || ""));
+      numericPattern.lastIndex = 0;
+      const headings = [...document.querySelectorAll("h1,h2,h3,h4")].filter(visible).map(el => ({
+        tag: el.tagName.toLowerCase(),
+        text: el.innerText.trim().slice(0, 100),
+        parentTag: el.parentElement?.tagName.toLowerCase() ?? null,
+        parentRole: el.parentElement?.getAttribute("role") ?? null,
+        parentClass: typeof el.parentElement?.className === "string" ? el.parentElement.className.slice(0, 120) : ""
+      }));
+      const controls = [...document.querySelectorAll("button,[role=button],summary,details")]
         .filter(visible)
         .map(el => ({
           tag: el.tagName.toLowerCase(),
-          role: el.getAttribute("role"),
-          label: (el.innerText || el.getAttribute("aria-label") || el.getAttribute("title") || "").trim().slice(0, 100),
-          ariaExpanded: el.getAttribute("aria-expanded"),
-          ariaSelected: el.getAttribute("aria-selected"),
-          href: el.tagName === "A" ? el.href : undefined
+          label: (el.innerText || el.getAttribute("aria-label") || el.getAttribute("title") || "").trim().slice(0, 90),
+          expanded: el.getAttribute("aria-expanded"),
+          controls: el.getAttribute("aria-controls"),
+          open: el.tagName === "DETAILS" ? el.open : undefined
         }))
-        .filter(x => x.label || x.href)
-        .slice(0, 80);
-      const text = document.body?.innerText ?? "";
-      const rows = [...document.querySelectorAll("tr,[role=row]")];
-      const tables = [...document.querySelectorAll("table")];
-      const main = document.querySelector("main");
-      const dialogs = [...document.querySelectorAll("dialog,[role=dialog],[aria-modal=true]")];
+        .filter(x => x.label)
+        .slice(0, 50);
+      const dialogs = [...document.querySelectorAll("dialog,[role=dialog],[aria-modal=true]")].filter(visible);
       return {
         factionVisible: text.toLocaleLowerCase().includes(name.toLocaleLowerCase()),
         textLength: text.length,
-        mainTextLength: main?.innerText?.length ?? 0,
-        mainChildCount: main?.querySelectorAll("*").length ?? 0,
-        tableCount: tables.length,
-        tableRowCount: rows.length,
-        pointLikeValues: (text.match(/\\b\\d{1,4}\\s*(?:pts|points)\\b/gi) ?? []).length,
+        tableCount: document.querySelectorAll("table").length,
+        rowCount: document.querySelectorAll("tr,[role=row]").length,
+        visibleListItemCount: listItems.length,
+        listItemsWithNumbers: listItemsWithNumbers.length,
+        numericTokenCount: (text.match(/\\b\\d{1,4}\\b/g) ?? []).length,
         semanticCounts: {
-          tabs: document.querySelectorAll('[role="tab"]').length,
-          tabPanels: document.querySelectorAll('[role="tabpanel"]').length,
           buttons: document.querySelectorAll("button,[role=button]").length,
           links: document.querySelectorAll("a").length,
-          articles: document.querySelectorAll("article").length,
-          listItems: document.querySelectorAll("li").length,
-          dialogs: dialogs.length,
-          customElements: [...new Set([...document.querySelectorAll("*")].map(el => el.tagName.toLowerCase()).filter(tag => tag.includes("-")))].slice(0, 30)
+          lists: document.querySelectorAll("ul,ol").length,
+          details: document.querySelectorAll("details").length,
+          summaries: document.querySelectorAll("summary").length,
+          dialogs: dialogs.length
         },
-        dialogHeadings: dialogs.map(d => (d.innerText || "").trim().slice(0, 120)),
+        headings,
         controls,
-        headings: [...document.querySelectorAll("h1,h2,h3")].map(x => x.innerText.trim()).filter(Boolean).slice(0, 25),
+        dialogHeadings: dialogs.map(d => [...d.querySelectorAll("h1,h2,h3")].map(h => h.innerText.trim()).filter(Boolean)),
         url: location.href
       };
     }, faction);
