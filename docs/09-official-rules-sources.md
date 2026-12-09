@@ -22,18 +22,19 @@ Packs (Death Guard and Chaos Knights), not four. Adeptus Custodes and Orks curre
 
 ## Source precedence and data ownership
 
-1. **BSData remains the primary structured source** for unit composition, models, wargear options,
-   profiles, keywords, leader associations and catalogue relationships.
-2. **Wahapedia CSV remains a supplementary structured source**. The downloader now retrieves the full
-   21-file 11th-edition export set; current import logic still consumes only a subset, so the remaining
-   datasheet, ability, wargear, enhancement and detachment tables are not yet integrated.
-3. **Munitorum Field Manual is the official points cross-check/source** for the point values and detachment
-   point costs it explicitly lists. It must not be treated as a complete datasheet source.
-4. **Faction Packs supplement faction rules** that are absent from BSData, including detachments,
-   stratagems, enhancements, additional datasheets and rules updates. They must be parsed into the
-   existing WarOrgan model where representable; unsupported clauses must be reported, not silently dropped.
-5. **Core Rules are a reference source** for universal rules. Do not duplicate the whole rulebook into
-   each faction dataset. Add only the structured universal rule definitions needed by the target model.
+1. **Warhammer Community is the authoritative rules and points source.** Use its current Core Rules,
+   Faction Packs, Munitorum Field Manual, FAQs, errata and balance-update publications for official
+   rules wording, points, effective dates and corrections. Record the exact publication/version and
+   source provenance; never infer numeric values from preview summaries.
+2. **Wahapedia is the primary structured game-data export.** Use its 11th-edition CSV tables for
+   datasheets, models, profiles, wargear, abilities, stratagems, enhancements, detachments and related
+   relationships. The downloader retrieves all 21 export files, but only a subset is currently consumed;
+   unmapped tables must be integrated and validated before claiming full coverage.
+3. **BSData is a supporting catalogue/structure source**, used to help resolve unit composition,
+   model and wargear relationships, stable catalogue identifiers and fields not yet available in the
+   structured Wahapedia mapping. It does not override official Warhammer Community rules or points.
+4. **Core Rules and Faction Packs** are parsed as official rules sources wherever their content is
+   representable in the existing WarOrgan model. Unsupported clauses must be reported, not silently dropped.
 
 If two sources disagree, retain source provenance and report the conflict. Do not silently overwrite
 BSData fields with PDF text. Points from an older MFM must be marked with that source version/date and
