@@ -74,7 +74,10 @@ public static class WahapediaStratagemImporter
 
             if (factionName == "Core")
             {
-                definition.CoreStratagems.Add(stratagem);
+                var existingCoreIndex = definition.CoreStratagems.FindIndex(existing =>
+                    Normalize(existing.Name) == Normalize(stratagem.Name));
+                if (existingCoreIndex < 0) definition.CoreStratagems.Add(stratagem);
+                else definition.CoreStratagems[existingCoreIndex] = stratagem;
                 imported++;
                 coreImported++;
                 continue;
@@ -103,7 +106,10 @@ public static class WahapediaStratagemImporter
             var colorIndex = orderedDetachments.FindIndex(n => Normalize(n) == Normalize(detachmentName));
             stratagem.DisplayColor = DetachmentColors[Math.Max(0, colorIndex) % DetachmentColors.Length];
             stratagem.DetachmentName = target.Name;
-            target.Stratagems.Add(stratagem);
+            var existingIndex = target.Stratagems.FindIndex(existing =>
+                Normalize(existing.Name) == Normalize(stratagem.Name));
+            if (existingIndex < 0) target.Stratagems.Add(stratagem);
+            else target.Stratagems[existingIndex] = stratagem;
             imported++;
         }
 
