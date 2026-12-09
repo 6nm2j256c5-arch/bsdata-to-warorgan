@@ -165,7 +165,7 @@
           "Cost": 30,
           "TextReplacements": [
             {
-              "Find": "with a S greater than this unit’s T",
+              "Find": "with a S greater than this unit's T",
               "Replace": "with a Strength greater than this unit’s Toughness"
             }
           ]
@@ -176,18 +176,8 @@
           "Cost": 25,
           "TextReplacements": [
             {
-              "Find": "one of the Plague listed",
+              "Find": "one of the **Plague** listed",
               "Replace": "one of the Plagues listed"
-            }
-          ]
-        },
-        {
-          "Detachment": "Tallyband Summoners",
-          "Name": "Beckoning Blight",
-          "TextReplacements": [
-            {
-              "Find": "instead of more than 8\"",
-              "Replace": "instead of more than 6\""
             }
           ]
         }
@@ -275,53 +265,9 @@
           ]
         }
       ],
-      "RemoveEnhancements": [
-        {
-          "Detachment": "Flyblown Host",
-          "Name": "Droning Chorus"
-        },
-        {
-          "Detachment": "Flyblown Host",
-          "Name": "Rejuvenating Swarm"
-        }
-      ],
-      "ArmyRules": [
-        {
-          "Name": "Nurgle's Gift (Aura)",
-          "TextReplacements": [
-            {
-              "Find": "3rd Battle Round Onwards: Contagion Range = 9\"",
-              "Replace": "3rd Battle Round Onwards: Contagion Range = 9\"\nContagion Range cannot be greater than 12\" after modifiers."
-            },
-            {
-              "Find": "Each time a model in this unit makes an attack, subtract 1 from the Hit roll.",
-              "Replace": "Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll."
-            }
-          ]
-        }
-      ],
-      "UnitAbilities": [
-        {
-          "Unit": "Typhus",
-          "Name": "Eater Plague (Psychic)",
-          "TextReplacements": [
-            {
-              "Find": "not within 12\" of this Psyker and roll one D6",
-              "Replace": "not within 12\" of this Psyker) and roll one D6"
-            }
-          ]
-        },
-        {
-          "Unit": "Deathshroud Terminators",
-          "Name": "Death Approaches",
-          "TextReplacements": [
-            {
-              "Find": "more than 9\" horizontally away from any other enemy units",
-              "Replace": "more than 8\" horizontally away from all other enemy units"
-            }
-          ]
-        }
-      ],
+      "RemoveEnhancements": [],
+      "ArmyRules": [],
+      "UnitAbilities": [],
       "Stratagems": [
         {
           "Detachment": "Contagion Engines",
