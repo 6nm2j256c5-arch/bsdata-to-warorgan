@@ -56,10 +56,10 @@ public class WahapediaCsvValidatorTests
     public void Attaches_short_unquoted_continuation_after_a_complete_ability_record()
     {
         var records = WahapediaCsvValidator.ParseRecords(
-            "id|name|legend|description|source|\n" +
-            "000000001|Ability|Lore|first description line|Source|\n" +
+            "id|name|source|description|\n" +
+            "000000001|Ability|Source|first description line|\n" +
             "continuation description line|\n" +
-            "000000002|Other|Lore|plain text|Source|\n");
+            "000000002|Other|Source|plain text|\n");
 
         Assert.Equal(3, records.Count);
         Assert.Equal("first description line" + Environment.NewLine + "continuation description line", records[1][3]);
