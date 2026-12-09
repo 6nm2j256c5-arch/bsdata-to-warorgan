@@ -95,6 +95,9 @@ public static class DatasetBuilder
         AddAllies(factions, rosters, allyUnits, report);
         report.Units = rosters.Sum(r => r.Units.Count);
 
+        if (!string.IsNullOrWhiteSpace(settings.WahapediaCsvPath))
+            WahapediaDetachmentImporter.ImportDirectory(settings.WahapediaCsvPath, rosters, report.Warnings);
+
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
         {
