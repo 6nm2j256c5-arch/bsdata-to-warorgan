@@ -1,6 +1,8 @@
 name: Official MFM browser probe
 
 on:
+  push:
+    branches: [wahapedia-integration]
   workflow_dispatch:
 
 permissions:
