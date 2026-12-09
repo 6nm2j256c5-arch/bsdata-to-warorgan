@@ -165,7 +165,7 @@ public static class MfmPointsApplier
                 }
                 if (matches.Count > 1)
                     throw new InvalidDataException($"MFM detachment mapping is ambiguous in '{roster.Name}': {matches.Count} detachments normalize to '{Normalize(candidate.Name)}'.");
-                var dispositions = candidate.ForceDispositions
+                var dispositions = (candidate.ForceDispositions ?? [])
                     .Where(value => !string.IsNullOrWhiteSpace(value))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .ToList();
