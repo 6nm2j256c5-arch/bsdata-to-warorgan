@@ -1,0 +1,103 @@
+using System.Text.Json;
+using WarOrgan.Model.Faction;
+using WarOrgan.Model.Unit;
+using WarOrganConverter.Import;
+
+namespace Converter.Tests;
+
+public class MfmPointsApplierTests
+{
+    [Fact]
+    public void Applies_official_MFM_costs_only_after_all_tiers_validate()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var unit = new Unit { DisplayName = "Plague Marines" };
+            unit.Points.Add(new PointsDefinition { ModelCount = 5, Cost = 90 });
+            unit.Points.Add(new PointsDefinition { ModelCount = 7, Cost = 125 });
+            var roster = new FactionRoster { Name = "Death Guard" };
+            roster.Units.Add(unit);
+            var report = Report(
+                new MfmUnitPointCandidate { Name = "PLAGUE MARINES", Models = 5, Points = 95 },
+                new MfmUnitPointCandidate { Name = "PLAGUE MARINES", Models = 7, Points = 130 },
+                new MfmUnitPointCandidate { Name = "NURGLINGS", Models = 3, Points = 40 });
+            File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
+
+            var warnings = new List<string>();
+            var applied = MfmPointsApplier.ApplyDirectory(directory, [roster], warnings);
+
+            Assert.Equal(2, applied);
+            Assert.Equal([95, 130], unit.Points.Select(x => x.Cost));
+            Assert.Equal([5, 7], unit.Points.Select(x => x.ModelCount));
+            Assert.Contains(warnings, x => x.Contains("NURGLINGS", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Rejects_tier_mismatch_without_partially_changing_any_cost()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var unit = new Unit { DisplayName = "Plague Marines" };
+            unit.Points.Add(new PointsDefinition { ModelCount = 5, Cost = 90 });
+            unit.Points.Add(new PointsDefinition { ModelCount = 7, Cost = 125 });
+            var roster = new FactionRoster { Name = "Death Guard" };
+            roster.Units.Add(unit);
+            var report = Report(
+                new MfmUnitPointCandidate { Name = "PLAGUE MARINES", Models = 5, Points = 95 });
+            File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
+
+            Assert.Throws<InvalidDataException>(() =>
+                MfmPointsApplier.ApplyDirectory(directory, [roster], []));
+
+            Assert.Equal([90, 125], unit.Points.Select(x => x.Cost));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Rejects_non_official_source_provenance()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var unit = new Unit { DisplayName = "Typhus" };
+            unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 80 });
+            var roster = new FactionRoster { Name = "Death Guard" };
+            roster.Units.Add(unit);
+            var report = Report(new MfmUnitPointCandidate { Name = "TYPHUS", Models = 1, Points = 90 });
+            report.SourceUrl = "https://example.com/fake-mfm";
+            File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
+
+            Assert.Throws<InvalidDataException>(() =>
+                MfmPointsApplier.ApplyDirectory(directory, [roster], []));
+            Assert.Equal(80, unit.Points.Single().Cost);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    private static MfmPointsReport Report(params MfmUnitPointCandidate[] rows) => new()
+    {
+        Faction = "Death Guard",
+        SourceFile = "Official MFM v1.6 — Death Guard",
+        SourceUrl = "https://mfm.warhammer-community.com/en/death-guard",
+        SourceVersion = "v1.6",
+        SourceSha256 = new string('a', 64),
+        UnitTiers = rows.ToList()
+    };
+}
