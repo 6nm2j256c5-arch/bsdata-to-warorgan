@@ -58,4 +58,35 @@ public class MfmBsDataReconcilerTests
             result.Rows.Select(row => row.BsDataName));
     }
 
+    [Fact]
+    public void Reconciles_first_two_and_third_plus_copy_cost_tiers()
+    {
+        var unit = new Unit { DisplayName = "Knight Tyrant" };
+        unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 390, UnitCount = 2 });
+        unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 410, UnitCount = 3 });
+        var mfm = new MfmPointsReport
+        {
+            UnitTiers =
+            [
+                new MfmUnitPointCandidate
+                {
+                    Name = "KNIGHT TYRANT", Models = 1, Points = 390,
+                    CostCondition = "first-only", UnitCount = 2
+                },
+                new MfmUnitPointCandidate
+                {
+                    Name = "KNIGHT TYRANT", Models = 1, Points = 410,
+                    CostCondition = "second-plus", UnitCount = 3
+                }
+            ]
+        };
+
+        var result = MfmBsDataReconciler.Reconcile(mfm, [("Chaos Knights", unit)]);
+
+        Assert.Equal(["matched-equal", "matched-equal"], result.Rows.Select(x => x.Status));
+        Assert.Equal([2, 3], result.Rows.Select(x => x.UnitCount));
+        Assert.Equal([390, 410], result.Rows.Select(x => x.BsDataPoints));
+    }
+
+
 }
