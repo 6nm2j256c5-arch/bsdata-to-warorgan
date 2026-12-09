@@ -43,4 +43,27 @@ public class SourceUpdateCheckerTests
             Directory.Delete(root, recursive: true);
         }
     }
+    [Fact]
+    public void Empty_official_snapshot_index_is_not_reported_as_healthy()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "warorgan-update-check-" + Guid.NewGuid().ToString("N"));
+        var official = Path.Combine(root, "official");
+        Directory.CreateDirectory(official);
+        File.WriteAllText(Path.Combine(official, "official-pdf-index.json"), "{ \"Sources\": [] }");
+
+        try
+        {
+            var report = SourceUpdateChecker.Check(
+                Path.Combine(root, "wahapedia"),
+                official);
+
+            Assert.True(report.HasIntegrityErrors);
+            Assert.Contains(report.Lines, line => line.Contains("integrity check: FAIL"));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
 }
