@@ -11,9 +11,11 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -24,11 +26,51 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Inspect rendered official MFM interface
         run: node scripts/probe-official-mfm.mjs
-      - name: Upload structured MFM point-row captures
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/checkout@v4
+        with:
+          repository: amis92/wh40k-11e
+          path: bsdata
+      - name: Reconcile all four captured factions against live BSData catalogues
+        run: |
+          mkdir -p mfm-reconciliation
+          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/death-guard.json --bsdata bsdata --faction "Chaos - Death Guard" --output mfm-reconciliation/death-guard.json
+          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/adeptus-custodes.json --bsdata bsdata --faction "Imperium - Adeptus Custodes" --output mfm-reconciliation/adeptus-custodes.json
+          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/orks.json --bsdata bsdata --faction "Xenos - Orks" --output mfm-reconciliation/orks.json
+          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/chaos-knights.json --bsdata bsdata --faction "Chaos - Chaos Knights" --output mfm-reconciliation/chaos-knights.json
+      - name: Enforce complete capture and unambiguous four-faction reconciliation
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for name in ("death-guard", "adeptus-custodes", "orks", "chaos-knights"):
+              capture = json.loads(Path(f"mfm-captures/{name}.json").read_text())
+              assert capture["PointRowCount"] == capture["ParsedUnitTierCount"] == len(capture["UnitTiers"]), (
+                  name, capture["PointRowCount"], capture["ParsedUnitTierCount"], len(capture["UnitTiers"]))
+              assert not capture["UnparsedPointRows"], (name, capture["UnparsedPointRows"][:5])
+              report = json.loads(Path(f"mfm-reconciliation/{name}.json").read_text())
+              statuses = {}
+              for row in report["Rows"]:
+                  statuses[row["Status"]] = statuses.get(row["Status"], 0) + 1
+              bad = {key: statuses.get(key, 0) for key in ("ambiguous", "matched-no-tier")}
+              assert not any(bad.values()), (name, bad)
+              unmatched = [row["MfmName"] for row in report["Rows"] if row["Status"] == "unmatched"]
+              print(f"{name}: captured={len(capture['UnitTiers'])}; statuses={statuses}; unmatched={unmatched}")
+              detachment_statuses = {}
+              for row in report["Detachments"]:
+                  detachment_statuses[row["Status"]] = detachment_statuses.get(row["Status"], 0) + 1
+              assert not detachment_statuses.get("ambiguous", 0), (name, detachment_statuses)
+              print(f"{name}: detachment statuses={detachment_statuses}")
+          PY
+      - name: Upload structured MFM captures and reconciliation reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: official-mfm-point-rows-${{ github.run_id }}
-          path: mfm-captures/*.json
+          name: official-mfm-point-rows-and-reconciliation-${{ github.run_id }}
+          path: |
+            mfm-captures/*.json
+            mfm-reconciliation/*.json
           if-no-files-found: warn
           retention-days: 7
