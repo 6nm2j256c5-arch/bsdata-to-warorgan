@@ -291,7 +291,7 @@ public static class WahapediaUnitCompositionImporter
         {
             if (unit == "CULTISTMOB" && normalized == "CHAOSCULTISTS")
                 return "CULTISTWAUTOPISTOLANDBRUTALASSAULTWEAPON";
-            if (unit == "TRAITORGUARDSSQUAD" &&
+            if (unit == "TRAITORGUARDSMENSQUAD" &&
                 normalized is "TRAITORGUARDSMEN" or "9TRAITORGUARDSMEN")
                 return "TRAITORGUARDSMENSQUAD";
         }
