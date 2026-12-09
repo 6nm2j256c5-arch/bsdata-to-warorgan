@@ -1,0 +1,20 @@
+name: Wahapedia live schema probe
+
+on:
+  push:
+    branches: [wahapedia-integration]
+
+permissions:
+  contents: read
+
+jobs:
+  inspect-live-export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Inspect official 11th-edition export without retaining source data
+        run: python scripts/probe-wahapedia-live-schema.py
