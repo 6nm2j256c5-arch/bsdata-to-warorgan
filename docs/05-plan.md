@@ -207,3 +207,47 @@ report. The diff is the changelog.
 | Stratagem source licence blocks publication | Keep stratagems in a separate overlay that can be omitted; check terms before choosing |
 | Unit IDs must be stable for saved lists | Derive IDs from names with a deterministic slug and a stored rename map; never use BSData ids |
 | Licensing of generated dataset | Open decision O8; resolve before publishing |
+
+## Phase 8 - Repeatable source updates (required maintenance architecture)
+
+**Goal:** a WarOrgan dataset can be refreshed after a source publishes a new edition, balance update, FAQ/erratum, points revision or BSData catalogue commit, without rebuilding the integration logic by hand.
+
+### Source adapters and ownership
+
+Keep each upstream source independent and versioned:
+- **BSData:** pin the repository commit; compare catalogue JSON and regenerate structured unit/model/wargear data.
+- **Wahapedia export:** discover the current workbook from the official 11th-edition export page; follow workbook relationships rather than hard-coding CSV URLs; download only missing/changed files; record workbook/CSV hashes and Last_update.csv; retain the prior local snapshot for diffs. The export itself says its files are refreshed as site content changes and is designed as linked CSV tables. See docs/06-stratagems.md and docs/10-wahapedia-abilities-mapping.md.
+- **Warhammer Community / official MFM:** discover the official update log, Faction Packs, FAQs/errata and live MFM version independently. Capture the official version/date, faction, retrieval time, source URL and content hash. The MFM is now an interactive web manual that updates with the Warhammer 40,000 app; do not assume it remains a replaceable PDF. The official portal's published update date is a signal, not proof that every faction's values have been captured.
+- **Manual curated overrides:** store only deliberate project-owned corrections/aliases, with reason, source and review date. Never silently overwrite source data.
+
+### Update pipeline
+
+1. **Discover:** check source metadata/official update log and compare with the last successful source manifest.
+2. **Acquire:** fetch only new or changed upstream resources into a local cache; respect robots/access restrictions; never bypass access errors. Keep immutable source snapshots outside the public repository.
+3. **Fingerprint:** write a local manifest per snapshot with source identity, edition, faction/document, version or Last_update, retrieval timestamp, URL, SHA-256 and file sizes.
+4. **Validate:** check schemas, required columns, IDs, referential integrity, parseability and source completeness. Fail closed on unexpected schema changes.
+5. **Diff:** compare the new snapshot with the last accepted snapshot. Produce added/changed/removed records and source-specific reports; distinguish content changes from formatting or ordering changes.
+6. **Reconcile:** map records to WarOrgan using stable project IDs and exact verified relationships. Preserve provenance and report ambiguous/unmatched/conflicting values. Official GW rules/points take precedence for official rules and points; Wahapedia is a supplementary structured transcription; BSData remains the structured catalogue input.
+7. **Review gate:** do not apply ambiguous or material rules/points changes automatically. Produce a human-readable proposed change report and require approval for unresolved conflicts, deletions, or model/schema migrations.
+8. **Build:** generate the dataset deterministically from pinned source snapshots plus approved overrides. Never mutate the source snapshots.
+9. **Verify:** run unit/integration tests, WarOrgan builder validation, faction coverage checks and regression comparisons against the previous dataset.
+10. **Release:** increment the dataset build/version, generate a changelog with source versions and hashes, and keep the previous accepted build available for rollback.
+
+### Automation and safety
+
+- Provide one explicit local command for a full update (for example: update check, update download, update diff, update apply --approved, update build); check must be read-only and download must never apply changes.
+- Support scheduled discovery in CI, but do not publish source exports, copyrighted rules text or generated datasets as public CI artifacts.
+- CI may publish only non-infringing status/test summaries and source fingerprints where permitted. Full source snapshots and generated game data stay local/private.
+- Cache per-source snapshots independently so a temporary failure of one source does not block unrelated sources or erase the last known-good version.
+- Every run must be idempotent: running it twice against identical inputs produces no additional changes.
+- A failed download, schema change, incomplete faction coverage or failed validation must leave the last accepted dataset untouched.
+- Keep a complete local update history so the user can see what changed and roll back.
+
+### Acceptance criteria
+
+- A new BSData commit, Wahapedia workbook/CSV update or official MFM/Faction Pack update can be detected without editing importer code when the schema is unchanged.
+- The pipeline produces a source-by-source changelog and points/rules conflict report.
+- Unchanged files are not unnecessarily re-downloaded.
+- New data is not activated until validation and required review gates pass.
+- A repeat build from the same pinned snapshots is byte-for-byte deterministic (apart from explicitly excluded build timestamps).
+- The previous accepted dataset remains usable if any update stage fails.
