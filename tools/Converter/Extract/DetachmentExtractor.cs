@@ -365,7 +365,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
 
     /// <summary>"The detachment is not selected": fewer than one, or exactly (at most) none.</summary>
     private static bool IsNotSelected(JsonObject c) =>
-        BsdDatabase.Str(c, "type") is "lessThan" ||
+        BsdDatabase.Str(c, "type") is "lessThan" or "notInstanceOf" ||
         (BsdDatabase.Str(c, "type") is "equalTo" or "atMost" && c["value"]?.ToString() is "0");
 
     private static bool MentionsKnownDetachment((JsonObject Node, List<JsonObject> Chain) entry, HashSet<string> ids) =>
