@@ -245,6 +245,36 @@ public class MfmPointsApplierTests
     }
 
     [Fact]
+    public void Rejects_MFM_priced_unit_without_a_BSData_model_tier_template()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var pricedUnit = new Unit { DisplayName = "Typhus" };
+            pricedUnit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 90 });
+            var unpricedUnit = new Unit { DisplayName = "New MFM Unit" };
+            var roster = new FactionRoster { Name = "Death Guard" };
+            roster.Units.Add(pricedUnit);
+            roster.Units.Add(unpricedUnit);
+            var report = Report(
+                new MfmUnitPointCandidate { Name = "TYPHUS", Models = 1, Points = 105 },
+                new MfmUnitPointCandidate { Name = "NEW MFM UNIT", Models = 1, Points = 75 });
+            File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
+
+            Assert.Throws<InvalidDataException>(() =>
+                MfmPointsApplier.ApplyDirectory(directory, [roster], []));
+
+            Assert.Equal(90, pricedUnit.Points.Single().Cost);
+            Assert.Empty(unpricedUnit.Points);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Rejects_incomplete_browser_capture_even_when_some_rows_were_parsed()
     {
         var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
