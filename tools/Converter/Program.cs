@@ -11,7 +11,7 @@ using WarOrganConverter.Resolve;
 //   warorgan-converter survey  --bsdata <folder> [--faction <catalogue name>]...
 //   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>]
 //   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--wahapedia-csv <folder>]
-//   warorgan-converter cache download|status|clear [--cache <folder>] [--refresh] [--yes]
+//   warorgan-converter cache download|validate|status|clear [--cache <folder>] [--refresh] [--yes]
 var argsList = args.ToList();
 string? Opt(string name)
 {
@@ -41,6 +41,18 @@ if (command == "cache")
         await WahapediaCsvDownloader.DownloadAsync(cache, argsList.Contains("--refresh"));
         Console.WriteLine(WahapediaCsvDownloader.Status(cache));
         return 0;
+    }
+    if (action == "validate")
+    {
+        var report = WahapediaCsvValidator.ValidateDirectory(cache);
+        foreach (var file in report.Files)
+        {
+            var state = file.Errors.Count == 0 ? "OK" : "INVALID";
+            Console.WriteLine($"{state,-7} {file.FileName,-36} rows={file.RowCount,7} columns={file.ColumnCount,3} bytes={file.ByteCount,10}");
+            foreach (var error in file.Errors) Console.WriteLine("        " + error);
+        }
+        Console.WriteLine($"Validated {report.Files.Count} files; {report.TotalRows} records; result: {(report.IsValid ? "PASS" : "FAIL")}.");
+        return report.IsValid ? 0 : 1;
     }
     if (action == "status")
     {
