@@ -144,8 +144,8 @@ public class WargearTests
                   { "id": "auto", "name": "Heavy Reaper Autocannon", "type": "upgrade",
                     "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
                     "constraints": [ { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ],
-                    "profiles": [ { "id": "pa", "name": "Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "1" } ] } ] },
-                  { "id": "reaper", "name": "Reaper heavy hades lascannon", "type": "upgrade",
+                    "profiles": [ { "id": "pa", "name": "Heavy Reaper Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "1" } ] } ] },
+                  { "id": "reaper", "name": "Hades Lascannon", "type": "upgrade",
                     "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
                     "constraints": [ { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ],
                     "profiles": [ { "id": "pr", "name": "Hades Lascannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
@@ -156,12 +156,12 @@ public class WargearTests
         var definitions = unit.UnitComposition.WargearDefinitions.OrderBy(d => d.Key).ToList();
 
         Assert.Equal(2, definitions.Count);
-        Assert.Equal(new[] { ("autocannon", 15), ("reaper autocannon", 15) },
+        Assert.Equal(new[] { ("hades lascannon", 15), ("heavy reaper autocannon", 15) },
             definitions.Select(d => (d.Key, d.Cost!.Value)).ToArray());
 
         var gear = unit.UnitComposition.ModelCompositions.Single().Wargear.Single();
         Assert.Equal(2, gear.Options.Count);
-        Assert.Contains(gear.Options, o => o.Options.Single().Items.Single() == "autocannon");
-        Assert.Contains(gear.Options, o => o.Options.Single().Items.Single() == "reaper autocannon");
+        Assert.Contains(gear.Options, o => o.Options.Single().Items.Single() == "heavy reaper autocannon");
+        Assert.Contains(gear.Options, o => o.Options.Single().Items.Single() == "hades lascannon");
     }
 }
