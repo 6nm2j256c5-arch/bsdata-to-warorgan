@@ -13,7 +13,7 @@ using WarOrganConverter.Report;
 //   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>]
 //   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--wahapedia-csv <folder>]
 //   warorgan-converter cache download|validate|inspect|status|clear [--cache <folder>] [--refresh] [--yes]
-//   warorgan-converter update check [--wahapedia-cache <folder>] [--official-cache <folder>]
+//   warorgan-converter update check [--online] [--wahapedia-cache <folder>] [--official-cache <folder>]
 var argsList = args.ToList();
 string? Opt(string name)
 {
@@ -39,13 +39,36 @@ if (command == "update")
     var action = argsList.Skip(1).FirstOrDefault();
     if (action == "check")
     {
-        var report = SourceUpdateChecker.Check(
-            Opt("--wahapedia-cache") ?? WahapediaCsvDownloader.DefaultCacheDirectory,
-            Opt("--official-cache") ?? OfficialPdfDownloader.DefaultCacheDirectory);
+        var wahapediaCache = Opt("--wahapedia-cache") ?? WahapediaCsvDownloader.DefaultCacheDirectory;
+        var officialCache = Opt("--official-cache") ?? OfficialPdfDownloader.DefaultCacheDirectory;
+        var report = SourceUpdateChecker.Check(wahapediaCache, officialCache);
         foreach (var line in report.Lines) Console.WriteLine(line);
+
+        if (argsList.Contains("--online"))
+        {
+            Console.WriteLine("Wahapedia remote publication check");
+            try
+            {
+                var (remoteValue, localValue) =
+                    await WahapediaCsvDownloader.CheckRemoteLastUpdateAsync(wahapediaCache);
+                Console.WriteLine($"  Remote Last_update.csv: {remoteValue}");
+                Console.WriteLine($"  Local Last_update.csv: {localValue ?? "not downloaded"}");
+                Console.WriteLine(remoteValue == localValue
+                    ? "  Result: local Wahapedia export timestamp matches the published timestamp."
+                    : "  Result: a newer/different Wahapedia export is available or the local snapshot is missing.");
+                Console.WriteLine("  Read-only discovery; no files were downloaded or changed.");
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or
+                                       UnauthorizedAccessException or InvalidDataException or
+                                       InvalidOperationException or System.Text.Json.JsonException)
+            {
+                Console.Error.WriteLine($"  Remote discovery FAILED: {ex.Message}");
+                return 1;
+            }
+        }
         return report.HasIntegrityErrors ? 1 : 0;
     }
-    Console.Error.WriteLine("Usage: warorgan-converter update check [--wahapedia-cache <folder>] [--official-cache <folder>]");
+    Console.Error.WriteLine("Usage: warorgan-converter update check [--online] [--wahapedia-cache <folder>] [--official-cache <folder>]");
     return 2;
 }
 if (command == "cache")
