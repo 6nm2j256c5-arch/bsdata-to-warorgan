@@ -321,19 +321,12 @@
             }
           ]
         }
-      ],
-      "RenameStratagems": [
-        {
-          "Detachment": "Paragons of Putrescence",
-          "From": "AGGRAVUS SPASMS",
-          "To": "AGRAVUS SPASMS"
-        }
       ]
     }
   ],
   "OfficialUrl": "https://mfm.warhammer-community.com/en",
-  "RulesSource": "Games Workshop Death Guard Faction Pack v1.0",
-  "RulesUpdated": "2026-06-20",
-  "RulesOfficialUrl": "https://assets.warhammer-community.com/eng_10-06_warhammer40000_faction_pack_death_guard-dgm6djcpoa-iiqvmsh0op.pdf",
+  "RulesSource": "Games Workshop Death Guard Faction Pack Version 1.1",
+  "RulesUpdated": "2026-07-22",
+  "RulesOfficialUrl": "https://assets.warhammer-community.com/eng_22-07_warhammer40%2C000_faction_pack_death_guard-333phejcfc-tvefnstlub.pdf",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/"
 }
