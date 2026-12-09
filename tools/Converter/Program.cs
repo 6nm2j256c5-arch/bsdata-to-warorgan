@@ -67,13 +67,13 @@ if (command == "official")
     var cache = Opt("--cache") ?? OfficialPdfDownloader.DefaultCacheDirectory;
     if (action == "live-download")
     {
-        var factions = Opts("--faction").ToList();
-        if (factions.Count == 0)
+        var liveFactions = Opts("--faction").ToList();
+        if (liveFactions.Count == 0)
         {
             Console.Error.WriteLine("official live-download needs one or more --faction values. Supported: " + string.Join(", ", LiveMfmDownloader.SupportedFactions));
             return 2;
         }
-        var outputs = await LiveMfmDownloader.DownloadAsync(factions, cache, argsList.Contains("--refresh"));
+        var outputs = await LiveMfmDownloader.DownloadAsync(liveFactions, cache, argsList.Contains("--refresh"));
         foreach (var output in outputs) Console.WriteLine($"Live MFM review text saved: {Path.GetFullPath(output)}");
         return 0;
     }
