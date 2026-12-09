@@ -227,8 +227,11 @@ public sealed class UnitExtractor(BsdDatabase db)
                 }
 
             var displayName = BsdDatabase.Str(link, "name") ?? "";
-            var suffix = displayName[ruleName.Length..].Trim();
-            if (suffix.Length > 0) return suffix;
+            if (displayName.StartsWith(ruleName, StringComparison.OrdinalIgnoreCase))
+            {
+                var suffix = displayName[ruleName.Length..].Trim();
+                if (suffix.Length > 0) return suffix;
+            }
         }
         return null;
     }
