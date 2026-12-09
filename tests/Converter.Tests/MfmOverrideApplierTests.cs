@@ -353,7 +353,7 @@ public class MfmOverrideApplierTests
         Assert.All(roster.Detachments, d => Assert.Equal(3, d.Stratagems.Count));
         Assert.All(roster.Detachments.SelectMany(d => d.Stratagems), s => Assert.Equal(1, s.CPCost));
         Assert.Contains(roster.Detachments.Single(d => d.Name == "Paragons of Putrescence").Stratagems,
-            s => s.Name == "Agravus Spasms");
+            s => s.Name == "Aggravus Spasms");
         Assert.DoesNotContain(report.Warnings,
             w => w.Contains("no stratagems were imported", StringComparison.OrdinalIgnoreCase));
     }
