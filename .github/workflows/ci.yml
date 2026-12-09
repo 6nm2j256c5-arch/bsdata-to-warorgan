@@ -25,7 +25,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git clone --depth 1 https://github.com/BSData/wh40k-11e.git bsdata
+          curl --fail --location --retry 3 https://codeload.github.com/BSData/wh40k-11e/zip/refs/heads/main --output bsdata-source.zip
+          unzip -q bsdata-source.zip
+          mv wh40k-11e-main bsdata
+          curl --fail --location --retry 3 https://api.github.com/repos/BSData/wh40k-11e/commits/main --output bsdata-commit.json
+          python -c "import json; print(json.load(open('bsdata-commit.json'))['sha'])" > bsdata-source-commit.txt
           dotnet run --project tools/Converter --configuration Release -- survey \
             --bsdata ./bsdata \
             --faction "Death Guard" \
