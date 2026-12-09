@@ -74,3 +74,16 @@ Wahapedia's export page recommends attribution. Generated dataset README files m
 - [ ] Check all faction and detachment name variants against the BSData catalogues; resolve only documented aliases and report all other mismatches.
 - [ ] Run the complete converter on the full BSData 11th-edition catalogue set and pass WarOrgan builder validation.
 - [ ] Import the generated ZIP into WarOrgan and spot-check core and detachment stratagems in the app.
+
+
+## Local export integrity check
+
+After downloading the 21 published CSV files, run:
+
+```bash
+dotnet run --project tools/Converter -- cache validate
+```
+
+Use `--cache <folder>` to validate a non-default cache. The validator checks every expected file for presence, strict UTF-8 decoding, a non-empty and non-duplicated header, consistent field counts, and at least one data record in `Last_update.csv`. It counts logical records rather than physical lines, so quoted descriptions containing pipes or line breaks do not inflate row counts. A terminal delimiter and an optional UTF-8 BOM are tolerated.
+
+The command is read-only and exits non-zero if any file fails. It reports per-file row and column counts; it does not claim the content is current or semantically correct, and it does not import any additional CSV tables. Live export validation and schema-by-schema mapping remain separate tasks.
