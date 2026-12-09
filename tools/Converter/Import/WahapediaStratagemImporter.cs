@@ -115,21 +115,24 @@ public static class WahapediaStratagemImporter
 
     public static List<Dictionary<string, string>> ParsePipeCsv(string csv)
     {
-        var normalized = csv.TrimStart('\uFEFF').Replace("\r\n", "\n").Replace('\r', '\n');
-        var headerEnd = normalized.IndexOf('\n');
-        if (headerEnd < 0) return [];
+        var records = WahapediaCsvValidator.ParseRecords(csv.TrimStart('\\uFEFF'));
+        if (records.Count == 0) return [];
 
-        var headers = normalized[..headerEnd].Split('|').Select(h => h.Trim()).ToArray();
-        if (headers.Length > 0 && headers[^1].Length == 0) headers = headers[..^1];
-        if (headers.Length == 0) return [];
+        var headers = records[0];
+        if (headers.Count > 1 && headers[^1].Length == 0)
+            headers.RemoveAt(headers.Count - 1);
+        if (headers.Count == 0 || headers.Any(string.IsNullOrWhiteSpace))
+            throw new InvalidDataException("Wahapedia CSV has an empty header.");
 
-        var tokens = normalized[(headerEnd + 1)..].Split('|');
         var result = new List<Dictionary<string, string>>();
-        for (var start = 0; start + headers.Length <= tokens.Length; start += headers.Length)
+        foreach (var row in records.Skip(1))
         {
-            var fields = tokens.Skip(start).Take(headers.Length).Select(v => v.Trim()).ToArray();
-            if (fields.All(string.IsNullOrEmpty)) continue;
-            result.Add(headers.Select((header, i) => (header, value: fields[i]))
+            if (row.All(string.IsNullOrWhiteSpace)) continue;
+            if (row.Count > 0 && row[^1].Length == 0 && row.Count == headers.Count + 1)
+                row.RemoveAt(row.Count - 1);
+            if (row.Count != headers.Count)
+                throw new InvalidDataException($"Wahapedia CSV record has {row.Count} fields; expected {headers.Count}.");
+            result.Add(headers.Select((header, i) => (header, value: row[i]))
                 .ToDictionary(x => x.header, x => x.value, StringComparer.OrdinalIgnoreCase));
         }
         return result;
