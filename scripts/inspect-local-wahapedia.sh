@@ -23,6 +23,65 @@ echo "Folder: $CACHE_DIR"
 echo "No network requests will be made by this script."
 echo
 
+# Inventory first. Do not start validation until the actual contents have been
+# compared with the converter's expected export set.
+echo "CSV files currently present:"
+find "$CACHE_DIR" -maxdepth 1 -type f -iname '*.csv' -printf '  %f\\n' | sort
+echo
+
+EXPECTED_FILES=(
+  "Factions.csv"
+  "Datasheets.csv"
+  "Datasheets_abilities.csv"
+  "Datasheets_keywords.csv"
+  "Datasheets_models.csv"
+  "Datasheets_options.csv"
+  "Datasheets_wargear.csv"
+  "Datasheets_unit_composition.csv"
+  "Datasheets_models_cost.csv"
+  "Datasheets_stratagems.csv"
+  "Datasheets_enhancements.csv"
+  "Datasheets_detachment_abilities.csv"
+  "Datasheets_leader.csv"
+  "Stratagems.csv"
+  "Abilities.csv"
+  "Enhancements.csv"
+  "Enhancements_wargear.csv"
+  "Detachment_abilities.csv"
+  "Detachments.csv"
+  "Detachments_chapter_dp.csv"
+  "Last_update.csv"
+)
+
+MISSING=()
+for file in "${EXPECTED_FILES[@]}"; do
+  [[ -f "$CACHE_DIR/$file" ]] || MISSING+=("$file")
+done
+
+EXTRAS=()
+while IFS= read -r -d '' file; do
+  name="$(basename "$file")"
+  found=false
+  for expected in "${EXPECTED_FILES[@]}"; do
+    [[ "$name" == "$expected" ]] && found=true && break
+  done
+  [[ "$found" == true ]] || EXTRAS+=("$name")
+done < <(find "$CACHE_DIR" -maxdepth 1 -type f -iname '*.csv' -print0)
+
+if (( ${#MISSING[@]} )); then
+  echo "Expected CSVs missing from the current folder:"
+  printf '  %s\\n' "${MISSING[@]}"
+  echo "Stopping before validation. No files were changed." >&2
+  exit 3
+fi
+
+if (( ${#EXTRAS[@]} )); then
+  echo "Additional CSVs found (not part of the converter's 21-file expected set):"
+  printf '  %s\\n' "${EXTRAS[@]}"
+fi
+
+echo
+
 if [[ -f "$CACHE_DIR/Export Data Specs.xlsx" ]]; then
   echo "Workbook: present"
 else
