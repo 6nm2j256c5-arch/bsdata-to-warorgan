@@ -12,6 +12,7 @@ public static class WahapediaCsvDownloader
     private const string BaseUrl = "https://wahapedia.ru/wh40k11ed/";
     private const string ExportPage = "https://wahapedia.ru/wh40k11ed/the-rules/data-export/";
     private const string SpecUrl = BaseUrl + "Export%20Data%20Specs.xlsx";
+    public const string WorkbookFileName = "Export Data Specs.xlsx";
     private static readonly string[] RequiredFiles =
     [
         "Factions.csv",
@@ -64,6 +65,8 @@ public static class WahapediaCsvDownloader
 
         await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
         var workbook = await GetBytesAsync(client, specUrl, cancellationToken);
+        await File.WriteAllBytesAsync(Path.Combine(cacheDirectory, WorkbookFileName), workbook, cancellationToken);
+        var workbookHash = Convert.ToHexString(SHA256.HashData(workbook)).ToLowerInvariant();
         var csvLinks = ExtractCsvLinks(workbook);
         var index = new Dictionary<string, object>(StringComparer.Ordinal);
 
@@ -88,7 +91,7 @@ public static class WahapediaCsvDownloader
         var metadata = new
         {
             source = ExportPage,
-            workbook = specUrl.ToString(),
+            workbook = new { url = specUrl.ToString(), file = WorkbookFileName, sha256 = workbookHash, bytes = workbook.Length },
             fetchedUtc = DateTimeOffset.UtcNow,
             files = index
         };
@@ -101,7 +104,7 @@ public static class WahapediaCsvDownloader
     {
         if (!Directory.Exists(cacheDirectory)) return $"Wahapedia cache does not exist: {cacheDirectory}";
         var lines = new List<string> { $"Wahapedia cache: {cacheDirectory}" };
-        foreach (var file in RequiredFiles.Append("cache-index.json"))
+        foreach (var file in RequiredFiles.Append(WorkbookFileName).Append("cache-index.json"))
         {
             var path = Path.Combine(cacheDirectory, file);
             lines.Add(File.Exists(path)
