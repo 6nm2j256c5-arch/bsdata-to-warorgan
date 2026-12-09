@@ -25,8 +25,17 @@ echo
 
 # Inventory first. Do not start validation until the actual contents have been
 # compared with the converter's expected export set.
-echo "CSV files currently present:"
-find "$CACHE_DIR" -maxdepth 1 -type f -iname '*.csv' -printf '  %f\\n' | sort
+echo "CSV files currently present (size and SHA-256):"
+while IFS= read -r -d '' file; do
+  name="$(basename "$file")"
+  bytes="$(wc -c < "$file" | tr -d ' ')"
+  if command -v sha256sum >/dev/null 2>&1; then
+    hash="$(sha256sum "$file" | awk '{print $1}')"
+  else
+    hash="sha256sum unavailable"
+  fi
+  printf '  %s | %s bytes | %s\\n' "$name" "$bytes" "$hash"
+done < <(find "$CACHE_DIR" -maxdepth 1 -type f -iname '*.csv' -print0 | sort -z)
 echo
 
 EXPECTED_FILES=(
@@ -82,10 +91,21 @@ fi
 
 echo
 
-if [[ -f "$CACHE_DIR/Export Data Specs.xlsx" ]]; then
-  echo "Workbook: present"
+WORKBOOK=""
+for candidate in "Export Data Specs.xlsx" "wahapedia-export-spec.xlsx" "wahapedia_specs.xlsx"; do
+  if [[ -f "$CACHE_DIR/$candidate" ]]; then
+    WORKBOOK="$CACHE_DIR/$candidate"
+    break
+  fi
+done
+if [[ -n "$WORKBOOK" ]]; then
+  echo "Workbook: $WORKBOOK"
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$WORKBOOK"
+  fi
+  wc -c < "$WORKBOOK" | awk '{print "Workbook bytes: " $1}'
 else
-  echo "Workbook: missing (CSV checks can still run; schema provenance is incomplete)"
+  echo "Workbook: not found under known prior/current names (CSV checks can still run; schema provenance is incomplete)"
 fi
 
 if [[ -f "$CACHE_DIR/cache-index.json" ]]; then
