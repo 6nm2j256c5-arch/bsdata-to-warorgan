@@ -44,6 +44,24 @@ jobs:
           curl --fail --location --retry 3 \
             https://codeload.github.com/Octolith-app/wh40k-11e-mfm/tar.gz/6eed7b100ae508c1faa76a42bf7b55ecabb59107 \
             | tar -xz --strip-components=1 -C mfm-scraper
+          python - <<'PY'
+          from pathlib import Path
+          path = Path("mfm-scraper/src/parse.ts")
+          source = path.read_text(encoding="utf-8")
+          anchor = "  'LEGENDS', // section heading shown on browser renders with Legends toggled on\n"
+          additions = """  'FACTION POINTS',
+          'View rules updates',
+          'Terms of Website Use',
+          'Cookie Notice',
+          'Cookies Settings',
+          'Privacy Notice',
+          // Legal/navigation chrome surfaced by the 9 Dec 2026 MFM page.
+          """
+          if anchor not in source:
+              raise SystemExit("Pinned scraper changed: PAGE_BOILERPLATE insertion point missing.")
+          source = source.replace(anchor, anchor + additions, 1)
+          path.write_text(source, encoding="utf-8")
+          PY
 
       - name: Scrape official Games Workshop MFM pages
         working-directory: mfm-scraper
