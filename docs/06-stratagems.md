@@ -87,3 +87,6 @@ dotnet run --project tools/Converter -- cache validate
 Use `--cache <folder>` to validate a non-default cache. The validator checks every expected file for presence, strict UTF-8 decoding, a non-empty and non-duplicated header, consistent field counts, and at least one data record in `Last_update.csv`. It counts logical records rather than physical lines, so quoted descriptions containing pipes or line breaks do not inflate row counts. A terminal delimiter and an optional UTF-8 BOM are tolerated.
 
 The command is read-only and exits non-zero if any file fails. It reports per-file row and column counts; it does not claim the content is current or semantically correct, and it does not import any additional CSV tables. Live export validation and schema-by-schema mapping remain separate tasks.
+
+
+The downloader also keeps the exact `Export Data Specs.xlsx` workbook in the ignored local cache and records its URL, SHA-256 and byte size in `cache-index.json`. A cache without this workbook is no longer considered complete, so a normal download fills the missing schema snapshot. This lets later validation compare actual CSV headers with the schema version that accompanied the export.
