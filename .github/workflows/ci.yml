@@ -12,6 +12,8 @@ jobs:
       # WarOrgan.Data comes with the repository as a git submodule, pinned to the commit the tool is built and tested against.
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
+        with:
           submodules: true
       - uses: actions/setup-dotnet@v4
         with:
