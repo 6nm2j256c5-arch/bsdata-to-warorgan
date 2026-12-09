@@ -91,6 +91,32 @@ public class MfmPointsApplierTests
         }
     }
 
+    [Fact]
+    public void Rejects_incomplete_browser_capture_even_when_some_rows_were_parsed()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var unit = new Unit { DisplayName = "Typhus" };
+            unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 90 });
+            var roster = new FactionRoster { Name = "Death Guard" };
+            roster.Units.Add(unit);
+            var report = Report(new MfmUnitPointCandidate { Name = "TYPHUS", Models = 1, Points = 105 });
+            report.PointRowCount = 2;
+            report.UnparsedPointRows.Add(JsonDocument.Parse("{\\"rowText\\":\\"▼ (-10) 95 pts\\"}").RootElement.Clone());
+            File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
+
+            Assert.Throws<InvalidDataException>(() =>
+                MfmPointsApplier.ApplyDirectory(directory, [roster], []));
+            Assert.Equal(90, unit.Points.Single().Cost);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
     private static MfmPointsReport Report(params MfmUnitPointCandidate[] rows) => new()
     {
         Faction = "Death Guard",
@@ -98,6 +124,8 @@ public class MfmPointsApplierTests
         SourceUrl = "https://mfm.warhammer-community.com/en/death-guard",
         SourceVersion = "v1.6",
         SourceSha256 = new string('a', 64),
-        UnitTiers = rows.ToList()
+        UnitTiers = rows.ToList(),
+        PointRowCount = rows.Length,
+        ParsedUnitTierCount = rows.Length
     };
 }
