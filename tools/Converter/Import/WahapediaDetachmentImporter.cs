@@ -56,7 +56,9 @@ public static class WahapediaDetachmentImporter
                 cost = 1;
             }
 
-            var dispositions = ParseDispositions(Value(row, "force_disposition"));
+            var dispositions = ParseDispositions(Value(row, "force_disposition"), out var unknownDispositions);
+            if (unknownDispositions.Count > 0)
+                warnings.Add($"Wahapedia: detachment '{name}' contains unrecognized force disposition value(s): {string.Join(", ", unknownDispositions)}.");
             var target = roster.Detachments.FirstOrDefault(candidate => Normalize(candidate.Name) == Normalize(name));
             if (target is null)
             {
@@ -100,6 +102,8 @@ public static class WahapediaDetachmentImporter
                     enhancementCost = 0;
                 }
                 var isUpgrade = Value(enhancementRow, "upgrade").Equals("true", StringComparison.OrdinalIgnoreCase);
+                if (Value(enhancementRow, "support_leader").Length > 0)
+                    warnings.Add($"Wahapedia: enhancement '{enhancementName}' has support_leader metadata not represented in the current WarOrgan enhancement model.");
                 target.Enhancements.Add(new Enhancement
                 {
                     Name = enhancementName,
