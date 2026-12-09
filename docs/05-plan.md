@@ -4,6 +4,12 @@ Principle: **generate, don't hand-edit.** The dataset is the output of a determi
 regenerated when BSData moves. Hand-written facts that BSData lacks (stratagems, ally percentages, overrides)
 live in small curated files next to the converter and are merged in.
 
+**Fixed faction scope:** the deliverable contains only Death Guard, Chaos Knights, Orks and Adeptus
+Custodes. The build script must pass exactly these four catalogue names; do not silently broaden the
+dataset when BSData adds factions. Primary game rules and points come from Warhammer Community, with
+Wahapedia as the primary structured export. BSData is a supporting catalogue/relationship source.
+
+
 ## Phase 0 - Repo and decisions  (now)
 
 - [x] Analyse source and target; write these docs.
