@@ -193,8 +193,12 @@ public static class WahapediaCsvValidator
                     if (nextFields.Count > 0 && nextFields[^1].Length == 0)
                         nextFields.RemoveAt(nextFields.Count - 1);
                     if (nextFields.Count == 0) break;
+                    var fieldsNeeded = expectedColumns - current.Count;
                     current[^1] += Environment.NewLine + nextFields[0];
-                    current.AddRange(nextFields.Skip(1));
+                    current.AddRange(nextFields.Skip(1).Take(fieldsNeeded));
+                    var overflow = nextFields.Skip(fieldsNeeded + 1).ToList();
+                    if (overflow.Count > 0)
+                        current[^1] += "|" + string.Join("|", overflow);
                     records.RemoveAt(rowIndex + 1);
                 }
             }
