@@ -261,6 +261,9 @@ if (command == "official")
             Console.Error.WriteLine($"No BSData catalogue found for faction '{faction}'. Use the exact catalogue name shown by the survey command.");
             return 2;
         }
+        var reconciliation = MfmBsDataReconciler.Reconcile(mfm, matches);
+        var detachmentReconciliation = MfmDetachmentReconciler.Reconcile(mfm, detachmentMatches);
+        reconciliation.Detachments.AddRange(detachmentReconciliation.Rows);
         if (argsList.Contains("--apply-check"))
         {
             var candidateDirectory = Path.GetDirectoryName(Path.GetFullPath(input))!;
@@ -269,9 +272,6 @@ if (command == "official")
             Console.WriteLine($"In-memory MFM apply check passed: {applied} point tiers mapped; no dataset file was written.");
             foreach (var warning in applyWarnings) Console.WriteLine("Warning: " + warning);
         }
-        var reconciliation = MfmBsDataReconciler.Reconcile(mfm, matches);
-        var detachmentReconciliation = MfmDetachmentReconciler.Reconcile(mfm, detachmentMatches);
-        reconciliation.Detachments.AddRange(detachmentReconciliation.Rows);
         await File.WriteAllTextAsync(output, JsonSerializer.Serialize(reconciliation, new JsonSerializerOptions { WriteIndented = true }));
         Console.WriteLine($"Reconciled {reconciliation.Rows.Count} MFM unit tiers against {matches.Count} BSData units.");
         Console.WriteLine($"Units — equal: {reconciliation.Rows.Count(x => x.Status == "matched-equal")}; different: {reconciliation.Rows.Count(x => x.Status == "matched-different")}; unmatched: {reconciliation.Rows.Count(x => x.Status == "unmatched")}; ambiguous: {reconciliation.Rows.Count(x => x.Status == "ambiguous")}; no tier: {reconciliation.Rows.Count(x => x.Status == "matched-no-tier")}.");
