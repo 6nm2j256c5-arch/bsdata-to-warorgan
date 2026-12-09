@@ -69,6 +69,41 @@ public class MfmPointsApplierTests
     }
 
     [Fact]
+    public void Rebuilds_new_MFM_copy_bands_from_a_single_BSData_model_tier_template()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var unit = new Unit { DisplayName = "Blightlord Terminators" };
+            unit.Points.Add(new PointsDefinition { ModelCount = 3, Cost = 185 });
+            unit.Points.Add(new PointsDefinition { ModelCount = 5, Cost = 300 });
+            unit.Points.Add(new PointsDefinition { ModelCount = 10, Cost = 370 });
+            var roster = new FactionRoster { Name = "Death Guard" };
+            roster.Units.Add(unit);
+            var report = Report(
+                new MfmUnitPointCandidate { Name = "BLIGHTLORD TERMINATORS", Models = 3, Points = 195, CostCondition = "first-second", UnitCount = 2 },
+                new MfmUnitPointCandidate { Name = "BLIGHTLORD TERMINATORS", Models = 5, Points = 320, CostCondition = "first-second", UnitCount = 2 },
+                new MfmUnitPointCandidate { Name = "BLIGHTLORD TERMINATORS", Models = 10, Points = 390, CostCondition = "first-second", UnitCount = 2 },
+                new MfmUnitPointCandidate { Name = "BLIGHTLORD TERMINATORS", Models = 3, Points = 215, CostCondition = "third-plus", UnitCount = 3 },
+                new MfmUnitPointCandidate { Name = "BLIGHTLORD TERMINATORS", Models = 5, Points = 340, CostCondition = "third-plus", UnitCount = 3 },
+                new MfmUnitPointCandidate { Name = "BLIGHTLORD TERMINATORS", Models = 10, Points = 420, CostCondition = "third-plus", UnitCount = 3 });
+            File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
+
+            var applied = MfmPointsApplier.ApplyDirectory(directory, [roster], []);
+
+            Assert.Equal(6, applied);
+            Assert.Equal(
+                [(2, 3, 195), (2, 5, 320), (2, 10, 390), (3, 3, 215), (3, 5, 340), (3, 10, 420)],
+                unit.Points.Select(x => (x.UnitCount, x.ModelCount, x.Cost)));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Rejects_tier_mismatch_without_partially_changing_any_cost()
     {
         var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
