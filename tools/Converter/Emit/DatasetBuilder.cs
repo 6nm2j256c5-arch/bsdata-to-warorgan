@@ -17,7 +17,9 @@ public sealed record BuildSettings(
     Version Version,
     string OutputPath,
     IReadOnlyList<string> Catalogues,
-    string? WahapediaCsvPath = null);
+    string? WahapediaCsvPath = null,
+    string? MfmPointsPath = null,
+    bool ApplyMfmPoints = false);
 
 public sealed class BuildReport
 {
@@ -57,6 +59,9 @@ public static class DatasetBuilder
     /// <summary>Converts the selected catalogues and returns the validated dataset (before it is written).</summary>
     public static DatasetBuildModel Build(BsdDatabase db, BuildSettings settings, BuildReport report)
     {
+        if (settings.ApplyMfmPoints && string.IsNullOrWhiteSpace(settings.MfmPointsPath))
+            throw new InvalidOperationException("MFM point application was explicitly enabled, but --mfm-points was not supplied.");
+
         var rules = SourceRules(db);
         var rosters = new List<FactionRoster>();
         var allyUnits = new List<(string Roster, Dictionary<string, List<string>> ByFaction, string? Parent)>();
@@ -94,6 +99,16 @@ public static class DatasetBuilder
         report.Rosters = rosters.Count;
         AddAllies(factions, rosters, allyUnits, report);
         report.Units = rosters.Sum(r => r.Units.Count);
+
+        if (settings.ApplyMfmPoints)
+        {
+            var applied = MfmPointsApplier.ApplyDirectory(settings.MfmPointsPath!, rosters, report.Warnings);
+            report.Notes.Add($"Explicitly applied {applied} validated official MFM unit-point tiers from {settings.MfmPointsPath}.");
+        }
+        else if (!string.IsNullOrWhiteSpace(settings.MfmPointsPath))
+        {
+            report.Notes.Add($"MFM candidates at {settings.MfmPointsPath} were supplied for reference but NOT applied. Add --apply-mfm-points to opt in.");
+        }
 
         if (!string.IsNullOrWhiteSpace(settings.WahapediaCsvPath))
             WahapediaDetachmentImporter.ImportDirectory(settings.WahapediaCsvPath, rosters, report.Warnings);
