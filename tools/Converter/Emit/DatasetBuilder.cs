@@ -100,6 +100,13 @@ public static class DatasetBuilder
         AddAllies(factions, rosters, allyUnits, report);
         report.Units = rosters.Sum(r => r.Units.Count);
 
+        if (!string.IsNullOrWhiteSpace(settings.WahapediaCsvPath))
+        {
+            var updatedComposition = WahapediaUnitCompositionImporter.ImportDirectory(settings.WahapediaCsvPath, rosters, report.Warnings);
+            report.Notes.Add($"Synchronized {updatedComposition} model-composition limits from the current Wahapedia export.");
+            WahapediaDetachmentImporter.ImportDirectory(settings.WahapediaCsvPath, rosters, report.Warnings);
+        }
+
         if (settings.ApplyMfmPoints)
         {
             var applied = MfmPointsApplier.ApplyDirectory(settings.MfmPointsPath!, rosters, report.Warnings);
@@ -109,9 +116,6 @@ public static class DatasetBuilder
         {
             report.Notes.Add($"MFM candidates at {settings.MfmPointsPath} were supplied for reference but NOT applied. Add --apply-mfm-points to opt in.");
         }
-
-        if (!string.IsNullOrWhiteSpace(settings.WahapediaCsvPath))
-            WahapediaDetachmentImporter.ImportDirectory(settings.WahapediaCsvPath, rosters, report.Warnings);
 
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
