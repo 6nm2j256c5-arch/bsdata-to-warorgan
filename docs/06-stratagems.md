@@ -6,7 +6,7 @@
 2. **Wahapedia is secondary only**: use it only when its page explicitly matches the same edition and rules version. A 10th-edition page must not be used to fill gaps in an 11th-edition dataset.
 3. If the sources conflict, keep the Warhammer Community version and record the discrepancy; do not silently blend editions.
 
-The currently indexed Wahapedia Death Guard page identifies itself as 10th edition, so it is not a valid source for the 11th-edition Death Guard stratagems. The official Death Guard Faction Pack v1.0 is the current rules reference for the additional Contagion Engines, Flyblown Host and Paragons of Putrescence detachments.
+The currently indexed Wahapedia Death Guard page identifies itself as 10th edition, so it is not a valid source for the 11th-edition Death Guard stratagems. The official Death Guard Faction Pack v1.1 is the current rules reference for the additional Contagion Engines, Flyblown Host and Paragons of Putrescence detachments.
 
 **Implementation status:** structured stratagem entries can now be added or replaced through the local versioned override JSON, and the detachment label is applied to those entries. Automatic extraction from official PDFs or BSData is not implemented yet; no real Death Guard stratagem set has been populated from the official pack in this branch. A successful CI run is not evidence that the WarOrgan stratagem screen is complete.
 
