@@ -48,8 +48,12 @@ def csv_rows(data, filename):
                 next_row = next_row[:-1]
             if not next_row:
                 break
+            fields_needed = len(headers) - len(current)
             current[-1] += "\\n" + next_row[0]
-            current.extend(next_row[1:])
+            current.extend(next_row[1:1 + fields_needed])
+            overflow = next_row[fields_needed + 1:]
+            if overflow:
+                current[-1] += "|" + "|".join(overflow)
             records.pop(index + 1)
         index += 1
 
