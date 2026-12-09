@@ -77,6 +77,48 @@ public class WahapediaStratagemImporterTests
     }
 
     [Fact]
+    public void Updates_existing_detachment_stratagem_instead_of_leaving_stale_values()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "wahapedia-tests", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            File.WriteAllText(Path.Combine(dir, "Factions.csv"), "id|name|link|\nfaction-1|Orks|/wh40k11ed/factions/orks/|\n");
+            File.WriteAllText(Path.Combine(dir, "Stratagems.csv"), """
+                faction_id|name|id|type|cp_cost|legend|turn|phase|detachment|detachment_id|description|
+                faction-1|Green Tide|000000009|Battle Tactic Stratagem|2|New lore|Your turn|Fight phase|War Horde|det-1|<b>WHEN:</b> Fight phase.<br><b>EFFECT:</b> Updated effect.|
+                """);
+            var existing = new Stratagem
+            {
+                Name = "Green Tide",
+                CPCost = 1,
+                Effect = "Old effect.",
+                Phase = "Shooting phase"
+            };
+            var roster = new FactionRoster
+            {
+                Name = "Orks",
+                Detachments = [new Detachment { Name = "War Horde", Stratagems = [existing] }]
+            };
+            var definition = new DataSetDefinition();
+
+            var imported = WahapediaStratagemImporter.ImportDirectory(dir, definition, [roster], []);
+
+            Assert.Equal(1, imported);
+            var updated = Assert.Single(roster.Detachments.Single().Stratagems);
+            Assert.NotSame(existing, updated);
+            Assert.Equal(2, updated.CPCost);
+            Assert.Equal("Fight phase.", updated.When);
+            Assert.Equal("Updated effect.", updated.Effect);
+            Assert.Equal("War Horde", updated.DetachmentName);
+        }
+        finally
+        {
+            Directory.Delete(dir, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Older_core_categories_and_out_of_scope_modes_are_not_imported()
     {
         var dir = Path.Combine(Path.GetTempPath(), "wahapedia-tests", Guid.NewGuid().ToString("N"));
