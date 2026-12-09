@@ -192,5 +192,7 @@ public class LinkedProfileTests
         Assert.Contains(unit.UnitAbilities, a => a.Title == "Invulnerable Save (5+)" && a.Text == "Save: 5+");
         Assert.Contains(unit.StatLines.Single().Stats, c => c.Id == "T" && c.Value == "10");
         Assert.Contains(unit.StatLines.Single().Stats, c => c.Id == "W" && c.Value == "12");
+        Assert.Contains(unit.StatLines.Single().Stats, c => c.Id == "Sv" && c.Value == "3+");
+        Assert.Contains(unit.StatLines.Single().Stats, c => c.Id == "InSv" && c.Value == "5+");
     }
 }
