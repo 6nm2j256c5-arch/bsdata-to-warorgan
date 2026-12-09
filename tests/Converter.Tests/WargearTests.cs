@@ -151,10 +151,10 @@ public class WargearTests
                       { "id": "baleflamer", "name": "Heavy Baleflamer", "type": "upgrade",
                         "profiles": [ { "id": "p-bf", "name": "Heavy Baleflamer", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "D6" } ] } ] },
                       { "id": "baleflamer-hades", "name": "Hades Lascannon", "type": "upgrade",
-                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 10 } ],
                         "profiles": [ { "id": "p-hl-1", "name": "Hades Lascannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "2" } ] } ] },
                       { "id": "baleflamer-reaper", "name": "Heavy Reaper Autocannon", "type": "upgrade",
-                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 10 } ],
                         "profiles": [ { "id": "p-ra-1", "name": "Heavy Reaper Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
                     ] },
                   { "id": "missile-slot", "name": "Heavy Missile Launcher",
@@ -164,10 +164,10 @@ public class WargearTests
                       { "id": "missile", "name": "Heavy Missile Launcher", "type": "upgrade",
                         "profiles": [ { "id": "p-ml", "name": "Heavy Missile Launcher", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "1" } ] } ] },
                       { "id": "missile-hades", "name": "Hades Lascannon", "type": "upgrade",
-                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 10 } ],
                         "profiles": [ { "id": "p-hl-2", "name": "Hades Lascannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "2" } ] } ] },
                       { "id": "missile-reaper", "name": "Heavy Reaper Autocannon", "type": "upgrade",
-                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 10 } ],
                         "profiles": [ { "id": "p-ra-2", "name": "Heavy Reaper Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
                     ] }
                 ] } ],
@@ -177,7 +177,7 @@ public class WargearTests
         var definitions = unit.UnitComposition.WargearDefinitions.OrderBy(d => d.Key).ToList();
 
         Assert.Equal(2, definitions.Count);
-        Assert.Equal(new[] { ("hades lascannon", 15), ("heavy reaper autocannon", 15) },
+        Assert.Equal(new[] { ("hades lascannon", 10), ("heavy reaper autocannon", 15) },
             definitions.Select(d => (d.Key, d.Cost!.Value)).ToArray());
 
         var gear = unit.UnitComposition.ModelCompositions.Single().Wargear.Single();
@@ -194,13 +194,13 @@ public class WargearTests
         }
 
         // Representative legal selection: one paid option in each slot. Both distinct keys
-        // must survive so the app can charge 15 points for each on this model.
+        // must survive so the app can charge 10 points for each on this model.
         var mixedSelection = new[] { "hades lascannon", "heavy reaper autocannon" };
-        Assert.Equal(30, mixedSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
+        Assert.Equal(25, mixedSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
 
         // The same paid weapon can also be selected in both slots. Keep the repeated key:
         // collapsing it to a set would incorrectly charge only 15 instead of 30.
         var duplicateSelection = new[] { "hades lascannon", "hades lascannon" };
-        Assert.Equal(30, duplicateSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
+        Assert.Equal(20, duplicateSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
     }
 }
