@@ -104,4 +104,44 @@ public class MfmPointsDiffTests
 
         Assert.Equal("ambiguous", Assert.Single(result.Rows).Status);
     }
+
+    [Fact]
+    public void Reports_detachment_force_disposition_changes_even_when_dp_cost_is_unchanged()
+    {
+        var previous = new MfmPointsReport
+        {
+            Detachments =
+            [
+                new MfmDetachmentPointCandidate
+                {
+                    Name = "CONTAGION ENGINES",
+                    DetachmentPoints = 1,
+                    ForceDispositions = ["Take and Hold"],
+                    PageNumber = 1
+                }
+            ]
+        };
+        var current = new MfmPointsReport
+        {
+            Detachments =
+            [
+                new MfmDetachmentPointCandidate
+                {
+                    Name = "CONTAGION ENGINES",
+                    DetachmentPoints = 1,
+                    ForceDispositions = ["Reconnaissance"],
+                    PageNumber = 1
+                }
+            ]
+        };
+
+        var row = Assert.Single(MfmPointsDiff.Compare(previous, current).Rows);
+
+        Assert.Equal("changed", row.Status);
+        Assert.Equal(1, row.PreviousPoints);
+        Assert.Equal(1, row.Points);
+        Assert.Equal(["Reconnaissance"], row.ForceDispositions);
+        Assert.Contains("Force disposition changed", row.Note);
+    }
+
 }
