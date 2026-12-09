@@ -34,6 +34,10 @@ public class MfmOverrideApplierTests
                       "Name": "Cornucophagus",
                       "Cost": 20,
                       "TextReplacements": [{ "Find": "old description", "Replace": "updated enhancement" }]
+                    }, {
+                      "Detachment": "Tallyband Summoners",
+                      "Name": "Beckoning Blight",
+                      "TextReplacements": [{ "Find": "instead of more than 8\"", "Replace": "instead of more than 6\"" }]
                     }],
                     "Wargear": [
                       { "Unit": "Defiler", "Slot": "heavy missile launcher", "Weapon": "Hades Lascannon", "Cost": 10 },
@@ -104,6 +108,11 @@ public class MfmOverrideApplierTests
                             new Enhancement { Name = "Old Enhancement", Cost = 5 }
                         ],
                         Stratagems = [new Stratagem { Name = "Test Stratagem", Category = "Battle Tactic Stratagem", CPCost = 1 }]
+                    },
+                    new Detachment
+                    {
+                        Name = "Tallyband Summoners",
+                        Enhancements = [new Enhancement { Name = "Beckoning Blight", Cost = 50, Description = "deep strike instead of more than 8\" horizontally away" }]
                     }
                 ]
             };
@@ -114,6 +123,9 @@ public class MfmOverrideApplierTests
             Assert.Equal(300, Assert.Single(defiler.Points).Cost);
             Assert.Equal(20, Assert.Single(roster.Detachments.Single().Enhancements).Cost);
             Assert.Equal("updated enhancement", Assert.Single(roster.Detachments.Single().Enhancements).Description);
+            var beckoning = Assert.Single(roster.Detachments.Single(d => d.Name == "Tallyband Summoners").Enhancements);
+            Assert.Equal(50, beckoning.Cost);
+            Assert.Contains("instead of more than 6\"", beckoning.Description);
             Assert.Equal("Champions of Contagion — Battle Tactic Stratagem", Assert.Single(roster.Detachments.Single().Stratagems).Category);
             Assert.Equal("updated army rule", Assert.Single(roster.ArmyRules).Text);
             Assert.Equal("updated ability", Assert.Single(defiler.UnitAbilities).Text);
