@@ -22,10 +22,67 @@ def find_member(archive, basename):
     return json.loads(archive.read(matches[0]))
 
 
-def main(zip_path):
-    errors = []
-    summary = {"zip": str(zip_path), "factions": {}, "errors": errors}
+def norm(value):
+    return (value or "").strip().casefold()
 
+
+def audit_paid_wargear(rosters, overrides, errors):
+    """Validate every paid-wargear override, regardless of faction or unit."""
+    roster_by_name = {norm(name): roster for name, roster in rosters.items()}
+    for faction_override in overrides.get("Factions", []):
+        faction_name = faction_override.get("Name", "")
+        roster = roster_by_name.get(norm(faction_name))
+        for item in faction_override.get("Wargear", []):
+            unit_name = item.get("Unit", "")
+            slot = item.get("Slot", "")
+            weapon = item.get("Weapon", "")
+            key = item.get("Key") or f"{norm(weapon)}::slot:{norm(slot)}"
+            label = f"{faction_name}/{unit_name}/{slot}/{weapon}"
+            if roster is None:
+                errors.append(f"{label}: override faction is not in the dataset")
+                continue
+            unit = next((u for u in roster.get("Units", [])
+                         if norm(u.get("DisplayName") or u.get("Id")) == norm(unit_name)), None)
+            if unit is None:
+                errors.append(f"{label}: unit not found")
+                continue
+
+            composition = unit.get("UnitComposition", {})
+            definitions = composition.get("WargearDefinitions", [])
+            definition = next((d for d in definitions if d.get("Key") == key), None)
+            if definition is None:
+                errors.append(f"{label}: paid wargear definition missing ({key})")
+            else:
+                if definition.get("Cost") != item.get("Cost"):
+                    errors.append(
+                        f"{label}: expected cost {item.get('Cost')}, got {definition.get('Cost')}"
+                    )
+                grants = {norm(x) for x in definition.get("GrantsWeapons", [])}
+                if norm(weapon) not in grants:
+                    errors.append(f"{label}: does not grant canonical weapon profile '{weapon}'")
+
+            slot_found = False
+            key_selectable_in_slot = False
+            for model in composition.get("ModelCompositions", []):
+                for gear in model.get("Wargear", []):
+                    for option in gear.get("Options", []):
+                        replaces = {norm(x) for x in option.get("Replaces", [])}
+                        if norm(slot) not in replaces:
+                            continue
+                        slot_found = True
+                        if any(key in choice.get("Items", []) for choice in option.get("Options", [])):
+                            key_selectable_in_slot = True
+            if not slot_found:
+                errors.append(f"{label}: replacement slot '{slot}' not found")
+            elif not key_selectable_in_slot:
+                errors.append(f"{label}: paid key '{key}' is not selectable in slot '{slot}'")
+
+
+def main(zip_path, overrides_path):
+    errors = []
+    summary = {"zip": str(zip_path), "factions": {}, "paid_wargear_overrides": 0, "errors": errors}
+
+    overrides = json.loads(Path(overrides_path).read_text(encoding="utf-8"))
     with zipfile.ZipFile(zip_path) as archive:
         definition = find_member(archive, "DataSetDefinition.json")
         actual_factions = {item["Name"] for item in definition.get("Factions", [])}
@@ -49,6 +106,9 @@ def main(zip_path):
                     errors.append(f"{faction}/{unit_name}: no statlines")
                 for line in lines:
                     statlines += 1
+                    for stat in line.get("Stats", []):
+                        if stat.get("Id") in REQUIRED_STATS and not str(stat.get("Value", "")).strip():
+                            errors.append(f"{faction}/{unit_name}/{line.get('StatName')}: empty {stat.get('Id')} value")
                     ids = {stat.get("Id") for stat in line.get("Stats", [])}
                     missing = REQUIRED_STATS - ids
                     if missing:
@@ -57,7 +117,8 @@ def main(zip_path):
                 for weapon_set in unit.get("Weapons", []):
                     for weapon in weapon_set.get("Weapons", []):
                         weapons += 1
-                        ids = {stat.get("Id") for stat in weapon.get("Stats", [])}
+                        stats = weapon.get("Stats", [])
+                        ids = {stat.get("Id") for stat in stats}
                         missing = REQUIRED_WEAPON_STATS - ids
                         if not ({"BS", "WS"} & ids):
                             missing.add("BS or WS")
@@ -65,6 +126,9 @@ def main(zip_path):
                             errors.append(
                                 f"{faction}/{unit_name}/{weapon.get('DisplayName')}: missing weapon stats {sorted(missing)}"
                             )
+                        for stat in stats:
+                            if stat.get("Id") in REQUIRED_WEAPON_STATS | {"BS", "WS"} and not str(stat.get("Value", "")).strip():
+                                errors.append(f"{faction}/{unit_name}/{weapon.get('DisplayName')}: empty {stat.get('Id')} value")
 
             summary["factions"][faction] = {
                 "units": len(units), "statlines": statlines, "weapon_profiles": weapons
@@ -86,26 +150,10 @@ def main(zip_path):
             if stratagem.get("CPCost") != 1:
                 errors.append(f"Death Guard/{name}: expected 1 CP, got {stratagem.get('CPCost')}")
 
-        defiler = next((u for u in dg.get("Units", []) if u.get("DisplayName") == "Defiler"), None)
-        if defiler is None:
-            errors.append("Death Guard: Defiler datasheet missing")
-        else:
-            definitions = defiler.get("UnitComposition", {}).get("WargearDefinitions", [])
-            expected_costs = {
-                "hades lascannon::slot:heavy missile launcher": 10,
-                "hades lascannon::slot:heavy baleflamer": 10,
-                "heavy reaper autocannon::slot:heavy missile launcher": 15,
-                "heavy reaper autocannon::slot:heavy baleflamer": 15,
-            }
-            by_key = {item.get("Key"): item for item in definitions}
-            for key, cost in expected_costs.items():
-                item = by_key.get(key)
-                if item is None:
-                    errors.append(f"Defiler: paid wargear key missing: {key}")
-                elif item.get("Cost") != cost:
-                    errors.append(f"Defiler/{key}: expected {cost} points, got {item.get('Cost')}")
-                elif not item.get("GrantsWeapons"):
-                    errors.append(f"Defiler/{key}: no canonical weapon profile is granted")
+        summary["paid_wargear_overrides"] = sum(
+            len(f.get("Wargear", [])) for f in overrides.get("Factions", [])
+        )
+        audit_paid_wargear(rosters, overrides, errors)
 
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     if errors:
@@ -116,7 +164,7 @@ def main(zip_path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("Usage: audit_warorgan_zip.py <dataset.zip>", file=sys.stderr)
+    if len(sys.argv) != 3:
+        print("Usage: audit_warorgan_zip.py <dataset.zip> <mfm-overrides.json>", file=sys.stderr)
         raise SystemExit(2)
-    raise SystemExit(main(Path(sys.argv[1])))
+    raise SystemExit(main(Path(sys.argv[1]), Path(sys.argv[2])))
