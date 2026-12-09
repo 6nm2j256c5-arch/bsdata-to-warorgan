@@ -32,10 +32,10 @@ This is useful implementation evidence, not an authority for game rules. Warhamm
 ## Implementation status and remaining stages
 
 1. **Browser capture — implemented.** Playwright opens the official rendered faction pages; no undocumented API endpoint is assumed.
-2. **Capture provenance — partially implemented.** Each JSON report records the source URL, retrieval timestamp, displayed MFM version and faction. Language and a rendered-page SHA-256 are not yet recorded.
+2. **Capture provenance — implemented.** Each JSON report records the source URL, retrieval timestamp, displayed MFM version, faction, document language and SHA-256 of the rendered page. The full rendered HTML is hashed in memory and is not retained.
 3. **Typed extraction — implemented for current points and detachment cards.** Browser DOM rows are converted to MfmPointsReport-compatible JSON. The artifact contains structured values only; full page HTML and rules text are not retained.
 4. **Validation — implemented for current unit tiers and detachment metadata.** The capture checks all 275 unit-price rows and 45 detachment cards. Leader attachment eligibility still needs its own extraction and comparison.
-5. **Partial-capture rejection — implemented at the probe level.** The current MFM v1.6 run returned all four faction pages, with zero unparsed unit rows and all 45 detachment cards represented.
+5. **Partial-capture rejection — implemented at the probe level.** The current MFM v1.6 run returned all four faction pages, with zero unparsed unit rows and all 45 detachment cards represented. An Orks regression sentinel checks the Big Mek with Shokk Attack Gun first-only and second-plus tiers so those copy-count conditions cannot silently disappear.
 6. **Diff and reconciliation — implemented, with snapshot persistence still pending.** The read-only reconciler compares unit tiers, detachment DP costs and Force Disposition labels. MfmPointsDiff also detects disposition changes when the DP cost itself is unchanged. A persistent last-accepted snapshot and scheduled diff delivery remain to be wired in.
 7. **Approval/apply — not implemented.** No candidate values are automatically written into the WarOrgan dataset; a separate explicit approval/apply step is still required.
 
