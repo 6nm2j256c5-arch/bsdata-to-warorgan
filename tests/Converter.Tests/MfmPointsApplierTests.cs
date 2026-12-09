@@ -64,6 +64,7 @@ public class MfmPointsApplierTests
             Assert.Equal(2, applied);
             Assert.Equal([400, 420], unit.Points.Select(x => x.Cost));
             Assert.Equal([2, 3], unit.Points.Select(x => x.UnitCount));
+            Assert.Equal([1, 1], unit.Points.Select(x => x.ModelCount));
         }
         finally
         {
@@ -282,7 +283,7 @@ public class MfmPointsApplierTests
     }
 
     [Fact]
-    public void Rejects_MFM_priced_unit_without_a_BSData_model_tier_template()
+    public void Rejects_MFM_priced_unit_without_current_model_composition()
     {
         var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(directory);
