@@ -25,6 +25,7 @@ public class MfmOverrideApplierTests
                     "Keywords": [{ "Unit": "Defiler", "Add": ["FRAME"] }],
                     "WeaponProfiles": [{ "Unit": "Defiler", "Weapon": "Heavy missile launcher - krak", "Stat": "A", "Value": "D6+3" }],
                     "RemoveEnhancements": [{ "Detachment": "Champions of Contagion", "Name": "Old Enhancement" }],
+                    "RenameStratagems": [{ "Detachment": "Champions of Contagion", "From": "Test Stratagem", "To": "Renamed Test Stratagem" }],
                     "Stratagems": [{
                       "Detachment": "Champions of Contagion",
                       "Name": "Official Test Stratagem",
@@ -139,6 +140,7 @@ public class MfmOverrideApplierTests
             Assert.Equal(50, beckoning.Cost);
             Assert.Contains("instead of more than 6\"", beckoning.Description);
             Assert.Contains(report.Warnings, w => w.Contains("Tallyband Summoners") && w.Contains("no stratagems were imported"));
+            Assert.Contains(roster.Detachments.Single(d => d.Name == "Champions of Contagion").Stratagems, s => s.Name == "Renamed Test Stratagem");
             var importedStratagem = roster.Detachments.Single(d => d.Name == "Champions of Contagion").Stratagems.Single(s => s.Name == "Official Test Stratagem");
             Assert.Equal("Champions of Contagion — Strategic Ploy Stratagem", importedStratagem.Category);
             Assert.Equal("Shooting phase", importedStratagem.Phase);
