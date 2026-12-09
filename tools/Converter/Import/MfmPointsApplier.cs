@@ -213,6 +213,8 @@ public static class MfmPointsApplier
             "MYPHITICBLIGHTHAULERS" => "MYPHITICBLIGHTHAULER",
             "RUKKATRUKKSQUIGBUGGIES" => "RUKKATRUKKSQUIGBUGGY",
             "PROSECUTORSQUAD" => "PROSECUTORS",
+            "VIGILATORSQUAD" => "VIGILATORS",
+            "WITCHSEEKERSQUAD" => "WITCHSEEKERS",
             _ => normalized
         };
     }
