@@ -86,18 +86,23 @@ public static class MfmBsDataReconciler
                 if (mfmGroupIndex >= 0 && mfmGroupIndex < bsDataGroups.Count)
                     row.BsDataUnitCount = bsDataGroups[mfmGroupIndex].UnitCount;
 
+                var bsDataGroupIndex = bsDataGroups.Count == 1
+                    ? 0
+                    : bsDataGroups.Count == mfmGroups.Count
+                        ? mfmGroupIndex
+                        : bsDataGroups.FindIndex(g => g.UnitCount == candidate.UnitCount);
+                var hasBsDataGroup = bsDataGroupIndex >= 0 && bsDataGroupIndex < bsDataGroups.Count;
                 if (candidateIndex < 0 ||
-                    mfmGroups.Count != bsDataGroups.Count ||
                     mfmGroup.Rows.Select(x => x.Models).Distinct().Count() != mfmGroup.Rows.Count ||
-                    mfmGroupIndex >= bsDataGroups.Count ||
-                    mfmGroup.Rows.Count != bsDataGroups[mfmGroupIndex].Rows.Count)
+                    !hasBsDataGroup ||
+                    mfmGroup.Rows.Count != bsDataGroups[bsDataGroupIndex].Rows.Count)
                 {
                     row.Status = "matched-no-tier";
-                    row.Note = $"Unit name matched, but ordered tier structures do not align (MFM copy bands={mfmGroups.Count}, BSData copy bands={bsDataGroups.Count}, MFM model tiers={(mfmGroupIndex >= 0 ? mfmGroup.Rows.Count : 0)}, BSData model tiers={(mfmGroupIndex >= 0 && mfmGroupIndex < bsDataGroups.Count ? bsDataGroups[mfmGroupIndex].Rows.Count : 0)}); manual review required.";
+                    row.Note = $"Unit name matched, but the MFM model tiers do not align with a BSData tier template (MFM model tiers={(mfmGroupIndex >= 0 ? mfmGroup.Rows.Count : 0)}, BSData model tiers={(hasBsDataGroup ? bsDataGroups[bsDataGroupIndex].Rows.Count : 0)}); manual review required.";
                 }
                 else
                 {
-                    var bsDataGroup = bsDataGroups[mfmGroupIndex];
+                    var bsDataGroup = bsDataGroups[bsDataGroupIndex];
                     var point = bsDataGroup.Rows[candidateIndex];
                     row.BsDataUnitCount = bsDataGroup.UnitCount;
                     row.BsDataModelCount = point.ModelCount;
@@ -105,7 +110,9 @@ public static class MfmBsDataReconciler
                     row.Status = point.Cost == candidate.Points ? "matched-equal" : "matched-different";
                     var copyBandNote = candidate.UnitCount == bsDataGroup.UnitCount
                         ? ""
-                        : $" MFM copy band ends at {candidate.UnitCount?.ToString() ?? "standard"}; BSData band ends at {bsDataGroup.UnitCount?.ToString() ?? "standard"}.";
+                        : bsDataGroups.Count == 1
+                            ? $" MFM copy band ends at {candidate.UnitCount?.ToString() ?? "standard"}; BSData had one base band (end {bsDataGroup.UnitCount?.ToString() ?? "standard"}) used as the model-tier template."
+                            : $" MFM copy band ends at {candidate.UnitCount?.ToString() ?? "standard"}; BSData comparison band ends at {bsDataGroup.UnitCount?.ToString() ?? "standard"}.";
                     row.Note = (point.Cost == candidate.Points
                         ? point.ModelCount == candidate.Models
                             ? "MFM and BSData model-count boundary and point value agree."
