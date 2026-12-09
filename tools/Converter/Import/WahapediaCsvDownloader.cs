@@ -183,13 +183,20 @@ public static class WahapediaCsvDownloader
     /// <summary>Parses the single data value from Wahapedia's pipe-delimited Last_update.csv.</summary>
     public static string ParseLastUpdateValue(string csv)
     {
-        var lines = csv.Replace("\r\n", "\n", StringComparison.Ordinal)
-            .Replace('\r', '\n').Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (lines.Length < 2)
+        var records = WahapediaCsvValidator.ParseRecords(csv);
+        if (records.Count < 2)
             throw new InvalidDataException("Last_update.csv has no data row.");
-        var value = lines[1].Trim().Trim('"');
-        if (value.Length == 0 || value.Contains('|'))
-            throw new InvalidDataException("Last_update.csv contains an invalid last_update value.");
+
+        var column = records[0].FindIndex(header =>
+            header.Equals("last_update", StringComparison.OrdinalIgnoreCase));
+        if (column < 0)
+            throw new InvalidDataException("Last_update.csv is missing the last_update column.");
+        if (records[1].Count <= column)
+            throw new InvalidDataException("Last_update.csv data row is missing the last_update value.");
+
+        var value = records[1][column].Trim();
+        if (value.Length == 0)
+            throw new InvalidDataException("Last_update.csv contains an empty last_update value.");
         if (!DateTime.TryParseExact(value, "yyyy-MM-dd HH:mm:ss",
                 System.Globalization.CultureInfo.InvariantCulture,
                 System.Globalization.DateTimeStyles.None, out _))
