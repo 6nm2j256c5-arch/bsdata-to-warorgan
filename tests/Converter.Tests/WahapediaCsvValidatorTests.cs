@@ -53,6 +53,20 @@ public class WahapediaCsvValidatorTests
     }
 
     [Fact]
+    public void Attaches_short_unquoted_continuation_after_a_complete_ability_record()
+    {
+        var records = WahapediaCsvValidator.ParseRecords(
+            "id|name|legend|description|source|\\n" +
+            "000000001|Ability|Lore|first description line|Source|\\n" +
+            "continuation description line|\\n" +
+            "000000002|Other|Lore|plain text|Source|\\n");
+
+        Assert.Equal(3, records.Count);
+        Assert.Equal("first description line" + Environment.NewLine + "continuation description line", records[1][3]);
+        Assert.Equal("Other", records[2][1]);
+    }
+
+    [Fact]
     public void Preserves_leading_and_trailing_whitespace_inside_quoted_fields()
     {
         var records = WahapediaCsvValidator.ParseRecords("""
