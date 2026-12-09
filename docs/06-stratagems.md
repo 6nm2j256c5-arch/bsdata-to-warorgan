@@ -57,6 +57,7 @@ Acquisition rules:
 - Use a descriptive User-Agent identifying this project.
 - Never bypass a 403 or 429 response; stop and report the blocked URL. A user may place the published CSV files into the cache folder manually.
 - A populated cache is reused without network requests unless `--refresh` is supplied.
+- A refresh is downloaded into a separate staging directory and structurally validated before it replaces the active cache. If acquisition or validation fails, the previous known-good cache remains in place.
 - No downloaded Wahapedia data, generated dataset, or ZIP is committed to this repository.
 
 ## Scope and attribution
