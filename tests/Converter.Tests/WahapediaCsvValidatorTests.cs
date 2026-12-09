@@ -41,10 +41,10 @@ public class WahapediaCsvValidatorTests
     public void Recovers_unquoted_multiline_description_at_end_of_pipe_record()
     {
         var records = WahapediaCsvValidator.ParseRecords(
-            "id|name|description|\\n" +
-            "1|Unit|first description line\\n" +
-            "second description line|\\n" +
-            "2|Other|plain text|\\n");
+            "id|name|description|\n" +
+            "1|Unit|first description line\n" +
+            "second description line|\n" +
+            "2|Other|plain text|\n");
 
         Assert.Equal(3, records.Count);
         Assert.Equal(3, records[1].Count);
@@ -56,10 +56,10 @@ public class WahapediaCsvValidatorTests
     public void Attaches_short_unquoted_continuation_after_a_complete_ability_record()
     {
         var records = WahapediaCsvValidator.ParseRecords(
-            "id|name|legend|description|source|\\n" +
-            "000000001|Ability|Lore|first description line|Source|\\n" +
-            "continuation description line|\\n" +
-            "000000002|Other|Lore|plain text|Source|\\n");
+            "id|name|legend|description|source|\n" +
+            "000000001|Ability|Lore|first description line|Source|\n" +
+            "continuation description line|\n" +
+            "000000002|Other|Lore|plain text|Source|\n");
 
         Assert.Equal(3, records.Count);
         Assert.Equal("first description line" + Environment.NewLine + "continuation description line", records[1][3]);
@@ -70,10 +70,10 @@ public class WahapediaCsvValidatorTests
     public void Repairs_pipe_fragments_without_overflowing_the_expected_record_width()
     {
         var records = WahapediaCsvValidator.ParseRecords(
-            "faction_id|name|id|type|cp_cost|legend|turn|phase|detachment|detachment_id|description|\\n" +
-            "faction-1|Green Tide|000000009|Battle Tactic|2|Lore\\n" +
-            "continued lore|Your turn|Fight phase|War Horde|det-1|Effect text|More effect text\\n" +
-            "faction-1|Other|000000010|Battle Tactic|1|Lore|Your turn|Fight phase|War Horde|det-1|Other effect|\\n");
+            "faction_id|name|id|type|cp_cost|legend|turn|phase|detachment|detachment_id|description|\n" +
+            "faction-1|Green Tide|000000009|Battle Tactic|2|Lore\n" +
+            "continued lore|Your turn|Fight phase|War Horde|det-1|Effect text|More effect text\n" +
+            "faction-1|Other|000000010|Battle Tactic|1|Lore|Your turn|Fight phase|War Horde|det-1|Other effect|\n");
 
         Assert.Equal(3, records.Count);
         Assert.Equal(11, records[1].Count);
@@ -98,7 +98,7 @@ public class WahapediaCsvValidatorTests
     public void Accepts_an_empty_optional_chapter_dp_export_table()
     {
         using var cache = new TemporaryDirectory();
-        WriteCompleteCache(cache.Path, "id|name|\\n1|Unit|\\n");
+        WriteCompleteCache(cache.Path, "id|name|\n1|Unit|\n");
         File.WriteAllText(Path.Combine(cache.Path, "Detachments_chapter_dp.csv"), "", new UTF8Encoding(false));
 
         var report = WahapediaCsvValidator.ValidateDirectory(cache.Path);
