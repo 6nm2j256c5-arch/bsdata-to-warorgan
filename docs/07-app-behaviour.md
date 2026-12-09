@@ -108,3 +108,8 @@ sticky part. Use a clearly high `datasetVersion` deliberately, and a different o
 A leftover from a previous installation: **old format**, incompatible with the current app and model
 (`Dettachments`, `InitalWargear`, typed stat fields, `DataInfo.json` / `FactionInfoData.json`, version 1.2.21).
 The user cannot load it in the current app. It is **not** a reference for the format and is not used as a content source.
+
+
+### Duplicate paid weapons in independent slots
+
+The app's points calculation charges `WargearDefinition.Cost` per model carrying that wargear key. Consequently, when one model has two independent slots that can each select the same paid weapon, the converter must preserve two distinct selectable keys for those slots. Each key should use `GrantsWeapons` to point back to the canonical weapon profile ID while retaining the same display name. Otherwise, selecting the same named weapon in both slots can collapse to one key and be undercharged. The Defiler regression fixture covers both mixed selections and two Hades Lascannons (10 points per slot).
