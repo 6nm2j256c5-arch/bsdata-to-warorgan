@@ -199,7 +199,7 @@ public sealed class UnitExtractor(BsdDatabase db)
 
             // Feel No Pain is commonly a game-system rule link with its value appended to the displayed name.
             // Keep it in the model's statline as FNP as well as retaining the full rule in CoreAbilities.
-            var fnp = FeelNoPainValue(f.Owner);
+            var fnp = FeelNoPainValue(f.Owner) ?? FeelNoPainValue(entry);
             if (!string.IsNullOrWhiteSpace(fnp) && !line.Stats.Any(c => c.Id.Equals("FNP", StringComparison.OrdinalIgnoreCase)))
                 line.Stats.Add(new Characteristic { Id = "FNP", Value = fnp });
 
