@@ -15,6 +15,9 @@ public static class MfmOverrideApplier
         public string? OfficialUrl { get; set; }
         public string? CrossCheck { get; set; }
         public string? CrossCheckUrl { get; set; }
+        public string? RulesSource { get; set; }
+        public string? RulesUpdated { get; set; }
+        public string? RulesOfficialUrl { get; set; }
         public List<FactionOverride> Factions { get; set; } = [];
     }
 
@@ -134,6 +137,10 @@ public static class MfmOverrideApplier
             lines.Add($"Official Games Workshop source: {overrides.OfficialUrl}");
         if (!string.IsNullOrWhiteSpace(overrides.CrossCheck))
             lines.Add($"Secondary cross-check: {overrides.CrossCheck}{(string.IsNullOrWhiteSpace(overrides.CrossCheckUrl) ? "" : " — " + overrides.CrossCheckUrl)}");
+        if (!string.IsNullOrWhiteSpace(overrides.RulesSource))
+            lines.Add($"Rules source: {overrides.RulesSource} ({overrides.RulesUpdated ?? "date not specified"}).");
+        if (!string.IsNullOrWhiteSpace(overrides.RulesOfficialUrl))
+            lines.Add($"Official faction rules: {overrides.RulesOfficialUrl}");
         return string.Join(Environment.NewLine, lines);
     }
     private static void ApplyWargear(FactionRoster roster, WargearOverride upgrade, BuildReport report)
