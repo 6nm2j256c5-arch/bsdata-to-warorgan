@@ -1,5 +1,5 @@
-# December release gate: capture official MFM, reconcile four factions, then build the personal ZIP only after validation.
-name: Official MFM browser probe
+# Death Guard release gate: validate the priority faction independently before adding other factions.
+name: Death Guard official MFM build
 
 on:
   push:
@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: official-mfm-${{ github.ref }}
+  group: death-guard-mfm-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -46,12 +46,10 @@ jobs:
           path: bsdata
       - name: Download current Wahapedia CSV cache for detachment cross-check
         run: dotnet run --project tools/Converter -- cache download --cache wahapedia-cache
-      - name: Reconcile all four captured factions against live BSData catalogues
+      - name: Reconcile Death Guard against live BSData catalogue
         run: |
           mkdir -p mfm-reconciliation
           dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/death-guard.json --bsdata bsdata --faction "Chaos - Death Guard" --output mfm-reconciliation/death-guard.json --wahapedia-csv wahapedia-cache
-          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/adeptus-custodes.json --bsdata bsdata --faction "Imperium - Adeptus Custodes" --output mfm-reconciliation/adeptus-custodes.json --wahapedia-csv wahapedia-cache
-          dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/orks.json --bsdata bsdata --faction "Xenos - Orks" --output mfm-reconciliation/orks.json --wahapedia-csv wahapedia-cache
           dotnet run --project tools/Converter -- official mfm-reconcile --input mfm-captures/chaos-knights.json --bsdata bsdata --faction "Chaos - Chaos Knights" --output mfm-reconciliation/chaos-knights.json --wahapedia-csv wahapedia-cache
       - name: Validate downloaded Wahapedia tables
         run: dotnet run --project tools/Converter -- cache validate --cache wahapedia-cache
@@ -60,7 +58,7 @@ jobs:
           python - <<'PY'
           import json
           from pathlib import Path
-          expected = {"death-guard": 63, "adeptus-custodes": 68, "orks": 113, "chaos-knights": 35}
+          expected = {"death-guard": 63}
           for name, count in expected.items():
               capture = json.loads(Path(f"mfm-captures/{name}.json").read_text())
               assert capture["SourceVersion"] == "v1.7", (name, capture["SourceVersion"])
@@ -88,9 +86,6 @@ jobs:
       - name: Validate transactional official MFM apply for priority faction Death Guard
         run: |
           dotnet run --project tools/Converter -- official mfm-apply-check --mfm-points mfm-captures --bsdata bsdata --wahapedia-csv wahapedia-cache --faction "Chaos - Death Guard"
-      - name: Validate official MFM mappings for the three additional factions
-        run: |
-          dotnet run --project tools/Converter -- official mfm-apply-check --mfm-points mfm-captures --bsdata bsdata --wahapedia-csv wahapedia-cache --faction "Imperium - Adeptus Custodes" --faction "Xenos - Orks" --faction "Chaos - Chaos Knights"
       - name: Build and validate December 2026 WarOrgan dataset
         run: |
           mkdir -p warorgan-output
@@ -113,7 +108,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: WH40K-11E-dataset-v1.7-${{ github.run_id }}
+          name: WH40K-11E-DeathGuard-v1.7-${{ github.run_id }}
           path: |
             warorgan-output/WH40K-11E.zip
             warorgan-output/WH40K-11E.zip.sha256
