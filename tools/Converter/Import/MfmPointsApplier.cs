@@ -68,19 +68,26 @@ public static class MfmPointsApplier
                 .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
 
             var unitsByName = roster.Units
-                .Where(u => !string.IsNullOrWhiteSpace(u.DisplayName) && u.Points.Count > 0)
+                .Where(u => !string.IsNullOrWhiteSpace(u.DisplayName))
                 .GroupBy(u => Normalize(u.DisplayName!), StringComparer.Ordinal)
                 .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.Ordinal);
 
             foreach (var (name, units) in unitsByName)
             {
+                if (!candidatesByName.TryGetValue(name, out var candidateRows))
+                {
+                    if (units.Any(unit => unit.Points.Count > 0))
+                        throw new InvalidDataException(
+                            $"Official MFM report for '{roster.Name}' has no point rows for priced BSData unit '{units[0].DisplayName}'.");
+                    continue;
+                }
                 if (units.Count != 1)
                     throw new InvalidDataException(
                         $"MFM application is ambiguous in '{roster.Name}': {units.Count} units normalize to '{name}'.");
-                if (!candidatesByName.TryGetValue(name, out var candidateRows))
-                    throw new InvalidDataException(
-                        $"Official MFM report for '{roster.Name}' has no point rows for '{units[0].DisplayName}'.");
                 var unit = units[0];
+                if (unit.Points.Count == 0)
+                    throw new InvalidDataException(
+                        $"Official MFM has point rows for '{roster.Name}: {unit.DisplayName}', but BSData provides no model-tier template. Refusing to omit this priced unit.");
 
                 // UnitCount is the end of a copy-count band. The MFM can merge/split those bands
                 // between releases, so pair the ordered bands by position, then validate each band's model tiers.
