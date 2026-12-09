@@ -5,6 +5,8 @@ The repository is public, so **do not commit the supplied PDF files or extracted
 Keep source PDFs in a local/private build cache; commit only source metadata, conversion code, and
 non-infringing validation reports.
 
+See also [the structured MFM integration notes](12-official-mfm-structured-integration.md) for the verified capture/parse/validate/diff approach and the boundary between publication metadata and actual faction point rows.
+
 ## Sources received
 
 | Source | Version / status shown in the file | Intended use |
