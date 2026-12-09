@@ -197,8 +197,40 @@ public sealed class UnitExtractor(BsdDatabase db)
             if (!string.IsNullOrWhiteSpace(invul.Value) && !line.Stats.Any(c => c.Id == "InSv"))
                 line.Stats.Add(new Characteristic { Id = "InSv", Value = invul.Value });
 
+            // Feel No Pain is commonly a game-system rule link with its value appended to the displayed name.
+            // Keep it in the model's statline as FNP as well as retaining the full rule in CoreAbilities.
+            var fnp = FeelNoPainValue(f.Owner);
+            if (!string.IsNullOrWhiteSpace(fnp) && !line.Stats.Any(c => c.Id.Equals("FNP", StringComparison.OrdinalIgnoreCase)))
+                line.Stats.Add(new Characteristic { Id = "FNP", Value = fnp });
+
             yield return line;
         }
+    }
+
+    private string? FeelNoPainValue(JsonObject owner)
+    {
+        foreach (var link in BsdDatabase.Arr(owner, "infoLinks").Where(l => BsdDatabase.Str(l, "type") == "rule"))
+        {
+            var targetId = BsdDatabase.Str(link, "targetId");
+            if (targetId is null || !db.ById.TryGetValue(targetId, out var target)) continue;
+            var ruleName = BsdDatabase.Str(target.Node, "name") ?? BsdDatabase.Str(link, "name") ?? "";
+            if (!ruleName.Contains("Feel No Pain", StringComparison.OrdinalIgnoreCase)) continue;
+
+            foreach (var modifier in BsdDatabase.Arr(link, "modifiers"))
+                if (BsdDatabase.Str(modifier, "field") == "name"
+                    && BsdDatabase.Str(modifier, "type") == "append"
+                    && modifier["conditions"] is null && modifier["conditionGroups"] is null
+                    && modifier["value"] is { } value)
+                {
+                    var text = value.ToString().Trim();
+                    if (text.Length > 0) return text;
+                }
+
+            var displayName = BsdDatabase.Str(link, "name") ?? "";
+            var suffix = displayName[ruleName.Length..].Trim();
+            if (suffix.Length > 0) return suffix;
+        }
+        return null;
     }
 
     private IEnumerable<WeaponSet> Weapons(JsonObject entry)
