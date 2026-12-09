@@ -92,6 +92,7 @@ public class MfmOverrideApplierTests
             {
                 Name = "Death Guard",
                 Units = [defiler],
+                ArmyRules = [new UnitInfoSection { Title = "Nurgle's Gift (Aura)", Text = "old army rule" }],
                 Detachments =
                 [
                     new Detachment
