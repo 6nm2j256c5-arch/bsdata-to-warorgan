@@ -74,8 +74,18 @@ def main():
     print("Selected faction coverage:")
     for faction in sorted(FACTIONS):
         ids = {fid for fid, name in faction_ids.items() if name == faction}
-        dets = [r for r in data["Detachments.csv"] if r.get("faction_id") in ids]
+        dets = sorted(
+            (r for r in data["Detachments.csv"] if r.get("faction_id") in ids),
+            key=lambda r: (r.get("name", "").casefold(), r.get("id", "")),
+        )
         print(f"  {faction}: faction_ids={len(ids)} detachments={len(dets)}")
+        for det in dets:
+            print(
+                "    DETACHMENT "
+                + repr(det.get("name", ""))
+                + f" | id={det.get('id', '')} | dp={det.get('dp', '')} "
+                + f"| force_disposition={det.get('force_disposition', '')}"
+            )
     det_rows = {r.get("id",""):r for r in data["Detachments.csv"]}
     selected_det_ids = {r.get("id","") for r in data["Detachments.csv"] if r.get("faction_id") in selected_ids}
     chapter_rows = [r for r in data["Detachments_chapter_dp.csv"] if r.get("detachment_id") in selected_det_ids]
