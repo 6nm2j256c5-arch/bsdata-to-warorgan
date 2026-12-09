@@ -290,7 +290,7 @@ public static class WahapediaUnitCompositionImporter
         if (faction == "CHAOSKNIGHTS" || faction.EndsWith("CHAOSKNIGHTS", StringComparison.Ordinal))
         {
             if (unit == "CULTISTMOB" && normalized == "CHAOSCULTISTS")
-                return "CULTISTWAPISTOLANDBRUTALASSAULTWEAPON";
+                return "CULTISTWAUTOPISTOLANDBRUTALASSAULTWEAPON";
             if (unit == "TRAITORGUARDSMEN SQUAD".Replace(" ", string.Empty) &&
                 normalized == "TRAITORGUARDSMEN")
                 return "9TRAITORGUARDSMEN";
