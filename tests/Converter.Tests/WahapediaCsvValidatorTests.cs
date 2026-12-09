@@ -62,7 +62,7 @@ public class WahapediaCsvValidatorTests
             "000000002|Other|Source|plain text|\n");
 
         Assert.Equal(3, records.Count);
-        Assert.Equal("first description line" + Environment.NewLine + "continuation description line", records[1][4]);
+        Assert.Equal("first description line" + Environment.NewLine + "continuation description line", records[1][3]);
         Assert.Equal("Other", records[2][1]);
     }
 
