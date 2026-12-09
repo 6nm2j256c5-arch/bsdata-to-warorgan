@@ -1,0 +1,78 @@
+using System.Text;
+using WarOrganConverter.Import;
+
+namespace Converter.Tests;
+
+public class WahapediaCsvValidatorTests
+{
+    [Fact]
+    public void Counts_records_without_splitting_newlines_or_pipes_inside_quoted_fields()
+    {
+        using var cache = new TemporaryDirectory();
+        WriteCompleteCache(cache.Path, "id|description|\n1|\"first line\nsecond | line\"|\n2|plain|\n");
+
+        var report = WahapediaCsvValidator.ValidateDirectory(cache.Path);
+
+        Assert.True(report.IsValid, string.Join("; ", report.Files.SelectMany(f => f.Errors)));
+        Assert.Equal(2, report.Files.Single(f => f.FileName == "Datasheets.csv").RowCount);
+        Assert.Equal(2, report.Files.Single(f => f.FileName == "Datasheets.csv").ColumnCount);
+    }
+
+    [Fact]
+    public void Reports_missing_files_and_inconsistent_field_counts()
+    {
+        using var cache = new TemporaryDirectory();
+        WriteCompleteCache(cache.Path, "id|name|\n1|valid|\n2|too|many|fields|\n");
+        File.Delete(Path.Combine(cache.Path, "Abilities.csv"));
+
+        var report = WahapediaCsvValidator.ValidateDirectory(cache.Path);
+
+        Assert.False(report.IsValid);
+        Assert.Contains(report.Files.Single(f => f.FileName == "Abilities.csv").Errors, e => e.Contains("missing", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(report.Files.Single(f => f.FileName == "Datasheets.csv").Errors, e => e.Contains("expected 2"));
+    }
+
+    [Fact]
+    public void Rejects_unclosed_quotes_and_empty_last_update()
+    {
+        using var cache = new TemporaryDirectory();
+        WriteCompleteCache(cache.Path, "id|name|\n1|\"not closed|\n");
+        File.WriteAllText(Path.Combine(cache.Path, "Last_update.csv"), "id|updated_at|\n", Encoding.UTF8);
+
+        var report = WahapediaCsvValidator.ValidateDirectory(cache.Path);
+
+        Assert.False(report.IsValid);
+        Assert.Contains(report.Files.Single(f => f.FileName == "Datasheets.csv").Errors, e => e.Contains("Unclosed"));
+        Assert.Contains(report.Files.Single(f => f.FileName == "Last_update.csv").Errors, e => e.Contains("no update record"));
+    }
+
+    [Fact]
+    public void Rejects_invalid_utf8()
+    {
+        using var cache = new TemporaryDirectory();
+        WriteCompleteCache(cache.Path, "id|name|\n1|valid|\n");
+        File.WriteAllBytes(Path.Combine(cache.Path, "Abilities.csv"), [0xC3, 0x28]);
+
+        var report = WahapediaCsvValidator.ValidateDirectory(cache.Path);
+
+        Assert.Contains(report.Files.Single(f => f.FileName == "Abilities.csv").Errors, e => e.Contains("UTF-8"));
+    }
+
+    private static void WriteCompleteCache(string directory, string datasheets)
+    {
+        foreach (var file in WahapediaCsvDownloader.SupportedFiles)
+        {
+            var content = file == "Datasheets.csv" ? datasheets :
+                file == "Last_update.csv" ? "id|updated_at|\n1|2026-12-09|\n" :
+                "id|name|\n1|sample|\n";
+            File.WriteAllText(Path.Combine(directory, file), content, new UTF8Encoding(false));
+        }
+    }
+
+    private sealed class TemporaryDirectory : IDisposable
+    {
+        public string Path { get; } = System.IO.Path.Combine(System.IO.Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+        public TemporaryDirectory() => Directory.CreateDirectory(Path);
+        public void Dispose() => Directory.Delete(Path, recursive: true);
+    }
+}
