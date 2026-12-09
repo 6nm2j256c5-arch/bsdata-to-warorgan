@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using WarOrgan.Model.Unit;
 using WarOrganConverter.Load;
 using WarOrganConverter.Resolve;
@@ -193,9 +194,10 @@ public sealed class UnitExtractor(BsdDatabase db)
 
             // Invulnerable saves are separate BSData profiles, not part of the Unit profile.
             // Attach the value to the statline belonging to the entry that owns the profile link.
-            var invul = invulnerableSaves.FirstOrDefault(x => ReferenceEquals(x.Owner, f.Owner));
-            if (!string.IsNullOrWhiteSpace(invul.Value) && !line.Stats.Any(c => c.Id == "InSv"))
-                line.Stats.Add(new Characteristic { Id = "InSv", Value = invul.Value });
+            var invul = invulnerableSaves.FirstOrDefault(x => ReferenceEquals(x.Owner, f.Owner)).Value
+                ?? InvulnerableSaveValue(f.Owner) ?? InvulnerableSaveValue(entry);
+            if (!string.IsNullOrWhiteSpace(invul) && !line.Stats.Any(c => c.Id == "InSv"))
+                line.Stats.Add(new Characteristic { Id = "InSv", Value = invul });
 
             // Feel No Pain is commonly a game-system rule link with its value appended to the displayed name.
             // Keep it in the model's statline as FNP as well as retaining the full rule in CoreAbilities.
@@ -205,6 +207,32 @@ public sealed class UnitExtractor(BsdDatabase db)
 
             yield return line;
         }
+    }
+
+    private string? InvulnerableSaveValue(JsonObject owner)
+    {
+        foreach (var link in BsdDatabase.Arr(owner, "infoLinks"))
+        {
+            var targetId = BsdDatabase.Str(link, "targetId");
+            JsonObject? target = targetId is not null && db.ById.TryGetValue(targetId, out var found) ? found.Node : null;
+            var typeName = target is null ? "" : BsdDatabase.Str(target, "typeName") ?? "";
+            var name = (BsdDatabase.Str(link, "name") ?? "") + " " + (target is null ? "" : BsdDatabase.Str(target, "name") ?? "");
+            if (!name.Contains("Invulnerable Save", StringComparison.OrdinalIgnoreCase)
+                && !typeName.Contains("Invulnerable Save", StringComparison.OrdinalIgnoreCase)) continue;
+
+            if (target is not null)
+            {
+                var profileValue = Characteristics(target)
+                    .FirstOrDefault(x => x.Id.Equals("Save", StringComparison.OrdinalIgnoreCase)
+                        || x.Id.Equals("Invulnerable Save", StringComparison.OrdinalIgnoreCase))?.Value;
+                if (!string.IsNullOrWhiteSpace(profileValue)) return profileValue;
+            }
+
+            var description = target is null ? "" : BsdDatabase.Str(target, "description") ?? "";
+            var match = Regex.Match(name + " " + description, @"(?<!\\d)(\\d+\\+)");
+            if (match.Success) return match.Groups[1].Value;
+        }
+        return null;
     }
 
     private string? FeelNoPainValue(JsonObject owner)
