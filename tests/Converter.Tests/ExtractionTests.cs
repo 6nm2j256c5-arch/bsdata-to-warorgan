@@ -57,7 +57,8 @@ public class ExtractionTests
         Assert.Equal("RAPID FIRE 2", bigShoota.Weapons[0].Keywords);
         Assert.Null(bigShoota.Weapons[1].Keywords);                       // empty keywords become null
         Assert.DoesNotContain(bigShoota.Weapons[0].Stats, c => c.Id == "Keywords");
-        Assert.Equal(["Range", "A", "BS"], bigShoota.Weapons[0].Stats.Select(c => c.Id));
+        Assert.Equal(["Range", "A", "BS", "S", "AP", "D"], bigShoota.Weapons[0].Stats.Select(c => c.Id));
+        Assert.Equal(["36\"", "3", "5+", "5", "-1", "2"], bigShoota.Weapons[0].Stats.Select(c => c.Value));
     }
 
     [Fact]
