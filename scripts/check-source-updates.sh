@@ -36,7 +36,11 @@ if [[ -f "$STATE_FILE" ]]; then
       printf '%s\n' "$CURRENT"
       echo
       echo "This is a discovery signal only. No game data was downloaded, imported, or activated."
-      echo "Review the source, run the full validation/diff process, and approve a dataset build separately."
+      echo "To build a candidate dataset, open:"
+      echo "https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/actions/workflows/build-personal-dataset.yml"
+      echo "Use source_ref=wahapedia-integration and dataset_id=WH40K-11E."
+      echo "The workflow uploads a ZIP artifact for 1 day. This repository is public, so repository readers may be able to download it during that period."
+      echo "Review the source and reconciliation report before importing the ZIP into WarOrgan."
     } | tee /tmp/source-update-report.txt
     if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
       cat /tmp/source-update-report.txt >> "$GITHUB_STEP_SUMMARY"
