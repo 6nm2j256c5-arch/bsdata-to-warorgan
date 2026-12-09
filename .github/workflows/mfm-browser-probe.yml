@@ -45,14 +45,18 @@ jobs:
       - name: Validate one transactional in-memory MFM apply across all four factions
         run: |
           dotnet run --project tools/Converter -- official mfm-apply-check --mfm-points mfm-captures --bsdata bsdata --faction "Chaos - Death Guard" --faction "Imperium - Adeptus Custodes" --faction "Xenos - Orks" --faction "Chaos - Chaos Knights"
+      - name: Validate downloaded Wahapedia tables
+        run: dotnet run --project tools/Converter -- cache validate --cache wahapedia-cache
       - name: Enforce complete capture and unambiguous four-faction reconciliation
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
-          for name in ("death-guard", "adeptus-custodes", "orks", "chaos-knights"):
+          expected = {"death-guard": 63, "adeptus-custodes": 68, "orks": 113, "chaos-knights": 35}
+          for name, count in expected.items():
               capture = json.loads(Path(f"mfm-captures/{name}.json").read_text())
-              assert capture["PointRowCount"] == capture["ParsedUnitTierCount"] == len(capture["UnitTiers"]), (
+              assert capture["SourceVersion"] == "v1.7", (name, capture["SourceVersion"])
+              assert capture["PointRowCount"] == capture["ParsedUnitTierCount"] == len(capture["UnitTiers"]) == count, (
                   name, capture["PointRowCount"], capture["ParsedUnitTierCount"], len(capture["UnitTiers"]))
               assert not capture["UnparsedPointRows"], (name, capture["UnparsedPointRows"][:5])
               report = json.loads(Path(f"mfm-reconciliation/{name}.json").read_text())
@@ -62,6 +66,8 @@ jobs:
               bad = {key: statuses.get(key, 0) for key in ("ambiguous", "matched-no-tier")}
               assert not any(bad.values()), (name, bad)
               unmatched = [row["MfmName"] for row in report["Rows"] if row["Status"] == "unmatched"]
+              if name != "death-guard":
+                  assert not unmatched, (name, unmatched)
               print(f"{name}: captured={len(capture['UnitTiers'])}; statuses={statuses}; unmatched={unmatched}")
               detachment_statuses = {}
               for row in report["Detachments"]:
@@ -69,6 +75,34 @@ jobs:
               assert not detachment_statuses.get("ambiguous", 0), (name, detachment_statuses)
               print(f"{name}: detachment statuses={detachment_statuses}")
           PY
+      - name: Build and validate December 2026 WarOrgan dataset
+        run: |
+          mkdir -p warorgan-output
+          dotnet run --project tools/Converter -- convert \
+            --bsdata bsdata \
+            --output warorgan-output \
+            --dataset-id WH40K-11E \
+            --dataset-version 1.7.0.0 \
+            --faction "Chaos - Death Guard" \
+            --faction "Imperium - Adeptus Custodes" \
+            --faction "Xenos - Orks" \
+            --faction "Chaos - Chaos Knights" \
+            --wahapedia-csv wahapedia-cache \
+            --mfm-points mfm-captures \
+            --apply-mfm-points
+          test -s warorgan-output/WH40K-11E.zip
+          unzip -t warorgan-output/WH40K-11E.zip
+          sha256sum warorgan-output/WH40K-11E.zip | tee warorgan-output/WH40K-11E.zip.sha256
+      - name: Upload temporary December dataset ZIP
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: WH40K-11E-dataset-v1.7-${{ github.run_id }}
+          path: |
+            warorgan-output/WH40K-11E.zip
+            warorgan-output/WH40K-11E.zip.sha256
+          if-no-files-found: error
+          retention-days: 1
       - name: Upload structured MFM captures and reconciliation reports
         if: always()
         uses: actions/upload-artifact@v4
