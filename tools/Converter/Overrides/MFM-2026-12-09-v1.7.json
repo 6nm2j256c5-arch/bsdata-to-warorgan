@@ -166,7 +166,7 @@
           "TextReplacements": [
             {
               "Find": "with a S greater than this unit's T",
-              "Replace": "with a Strength greater than this unit’s Toughness"
+              "Replace": "with a Strength greater than this unit's Toughness"
             }
           ]
         },
@@ -177,7 +177,7 @@
           "TextReplacements": [
             {
               "Find": "one of the **Plague** listed",
-              "Replace": "one of the Plagues listed"
+              "Replace": "one of the **Plagues** listed"
             }
           ]
         }
