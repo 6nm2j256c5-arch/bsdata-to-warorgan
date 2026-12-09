@@ -342,7 +342,7 @@ if (command == "official")
         Console.WriteLine("Official PDF cache cleared.");
         return 0;
     }
-    Console.Error.WriteLine("Usage: warorgan-converter official download --manifest <json> [--cache <folder>] [--refresh]\n       warorgan-converter official extract --file <local.pdf> --output <page-text.json>\n       warorgan-converter official mfm-extract --input <page-text.json> --output <candidates.json>");
+    Console.Error.WriteLine("Usage: warorgan-converter official download --manifest <json> [--cache <folder>] [--refresh]\n       warorgan-converter official extract --file <local.pdf> --output <page-text.json>\n       warorgan-converter official mfm-extract --input <page-text.json> --output <candidates.json>\n       warorgan-converter official mfm-reconcile --input <candidates.json> --bsdata <folder> --faction <catalogue> --output <report.json> [--wahapedia-csv <folder>]\n       warorgan-converter official mfm-apply-check --mfm-points <folder> --bsdata <folder> --faction <catalogue>...");
     Console.Error.WriteLine("       warorgan-converter official status|clear [--cache <folder>] [--yes]");
     return 2;
 }
