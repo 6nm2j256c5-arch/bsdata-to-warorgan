@@ -149,13 +149,46 @@ public static class WahapediaCsvDownloader
     {
         if (!Directory.Exists(cacheDirectory)) return $"Wahapedia cache does not exist: {cacheDirectory}";
         var lines = new List<string> { $"Wahapedia cache: {cacheDirectory}" };
-        foreach (var file in RequiredFiles.Append(WorkbookFileName).Append("cache-index.json"))
+        var indexPath = Path.Combine(cacheDirectory, "cache-index.json");
+        if (!File.Exists(indexPath))
+            return string.Join(Environment.NewLine, lines.Append("cache-index.json: missing; integrity cannot be verified"));
+
+        using var document = JsonDocument.Parse(File.ReadAllText(indexPath));
+        var root = document.RootElement;
+        var files = root.TryGetProperty("files", out var fileEntries) ? fileEntries : default;
+        foreach (var file in RequiredFiles)
         {
             var path = Path.Combine(cacheDirectory, file);
-            lines.Add(File.Exists(path)
-                ? $"{file}: {new FileInfo(path).Length:N0} bytes; {File.GetLastWriteTimeUtc(path):u} UTC"
-                : $"{file}: missing");
+            if (!File.Exists(path))
+            {
+                lines.Add($"{file}: MISSING");
+                continue;
+            }
+
+            var bytes = File.ReadAllBytes(path);
+            var actualHash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+            var expectedHash = files.ValueKind == JsonValueKind.Object &&
+                files.TryGetProperty(file, out var metadata) &&
+                metadata.TryGetProperty("sha256", out var hashValue)
+                    ? hashValue.GetString()
+                    : null;
+            var valid = expectedHash is not null && actualHash.Equals(expectedHash, StringComparison.OrdinalIgnoreCase);
+            lines.Add($"{file}: {(valid ? "OK" : "HASH MISMATCH/UNINDEXED")} | {bytes.Length:N0} bytes | SHA-256 {actualHash}");
         }
+
+        var workbookPath = Path.Combine(cacheDirectory, WorkbookFileName);
+        if (!File.Exists(workbookPath))
+            lines.Add($"{WorkbookFileName}: MISSING");
+        else
+        {
+            var workbookBytes = File.ReadAllBytes(workbookPath);
+            var actualHash = Convert.ToHexString(SHA256.HashData(workbookBytes)).ToLowerInvariant();
+            var expectedHash = root.TryGetProperty("workbook", out var workbook) &&
+                workbook.TryGetProperty("sha256", out var hashValue) ? hashValue.GetString() : null;
+            var valid = expectedHash is not null && actualHash.Equals(expectedHash, StringComparison.OrdinalIgnoreCase);
+            lines.Add($"{WorkbookFileName}: {(valid ? "OK" : "HASH MISMATCH/UNINDEXED")} | {workbookBytes.Length:N0} bytes | SHA-256 {actualHash}");
+        }
+        lines.Add($"cache-index.json: {new FileInfo(indexPath).Length:N0} bytes");
         return string.Join(Environment.NewLine, lines);
     }
 
