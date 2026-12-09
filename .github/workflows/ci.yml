@@ -20,3 +20,14 @@ jobs:
       - run: dotnet test bsdata-to-warorgan.slnx
       - name: Validate ZIP audit script syntax
         run: python -m py_compile tools/audit_warorgan_zip.py
+      - name: Survey official BSData 11th-edition catalogues
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 https://github.com/BSData/wh40k-11e.git bsdata
+          dotnet run --project tools/Converter --configuration Release -- survey \
+            --bsdata ./bsdata \
+            --faction "Death Guard" \
+            --faction "Chaos Knights" \
+            --faction "Adeptus Custodes" \
+            --faction "Orks"
