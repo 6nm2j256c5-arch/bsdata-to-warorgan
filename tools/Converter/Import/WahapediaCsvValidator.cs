@@ -179,7 +179,19 @@ public static class WahapediaCsvValidator
         // Recover only short adjacent fragments that can be joined unambiguously into the
         // header's fixed column count; preserve all text and let validation reject ambiguity.
         var expectedColumns = records.Count > 0 ? records[0].Count : 0;
-        if (expectedColumns > 1 && records[0][^1].Length == 0) expectedColumns--;
+        if (expectedColumns > 1 && records[0][^1].Length == 0)
+        {
+            records[0].RemoveAt(records[0].Count - 1);
+            expectedColumns--;
+        }
+        // Normalize the export's trailing pipe before recovery so all row widths
+        // are compared against the same schema width.
+        foreach (var parsedRow in records.Skip(1))
+        {
+            if (parsedRow.Count == expectedColumns + 1 && parsedRow[^1].Length == 0)
+                parsedRow.RemoveAt(parsedRow.Count - 1);
+        }
+
         if (records.Count > 1)
         {
             for (var rowIndex = 1; rowIndex < records.Count - 1; rowIndex++)
@@ -216,8 +228,6 @@ public static class WahapediaCsvValidator
             if (looksLikeSourceId) continue;
 
             var previous = records[rowIndex - 1];
-            if (previous.Count == expectedColumns + 1 && previous[^1].Length == 0)
-                previous.RemoveAt(previous.Count - 1);
             if (previous.Count != expectedColumns) continue;
 
             var fragment = current.ToList();
