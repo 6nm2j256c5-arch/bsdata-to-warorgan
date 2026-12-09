@@ -98,6 +98,7 @@ public static class DatasetBuilder
         if (rosters.Count == 0) throw new InvalidOperationException("No catalogues matched; nothing to convert.");
         if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
             MfmOverrideApplier.Apply(rosters, settings.MfmOverridesPath, report);
+        StatlineNormalizer.Normalize(rosters.SelectMany(r => r.Units));
         report.Rosters = rosters.Count;
         AddAllies(factions, rosters, allyUnits, report);
         report.Units = rosters.Sum(r => r.Units.Count);
