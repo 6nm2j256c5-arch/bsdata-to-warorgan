@@ -145,8 +145,13 @@ try {
       for (const el of pointRows) {
         const rowText = (el.innerText || "").trim();
         const rowMatch = rowText.match(/^\s*(\d+)\s+models?\s*(?:▲\s*\(\+(\d+)\)\s*)?(\d+)\s*pts\b/i);
-        const costContainer = el.parentElement?.parentElement;
-        const costLabel = (costContainer?.innerText || "").split(/\r?\n/).map(x => x.trim()).find(Boolean) || "";
+        let costContainer = el.parentElement;
+        let costLabel = "";
+        while (costContainer && !costLabel) {
+          const firstLine = (costContainer.innerText || "").split(/\r?\n/).map(x => x.trim()).find(Boolean) || "";
+          if (/^YOUR\b.*\bCOSTS?$/i.test(firstLine)) costLabel = firstLine;
+          else costContainer = costContainer.parentElement;
+        }
         let card = el.parentElement;
         while (card && !(card.classList?.contains("flex") && card.classList?.contains("flex-col") && card.classList?.contains("m-1"))) {
           card = card.parentElement;
