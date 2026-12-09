@@ -144,21 +144,23 @@ The December 2026 preview articles are change summaries, not a complete points t
 
 The official online manual is a single interactive application at `https://mfm.warhammer-community.com/en`; faction selection is client-side. The converter fetches this official root page rather than guessing undocumented per-faction routes. It creates local review artifacts scoped to the requested factions, but the retrieved HTML may be only the application shell if the site renders its tables client-side. The first live fetch must confirm that actual points tables are present before the output is treated as usable source data.
 
-The converter now has an initial adapter for the four factions in the supplied review set:
+A relevant upstream project has now been identified: [BSData/wh40k-11e-mfm](https://github.com/BSData/wh40k-11e-mfm). Its published scraper parses the official MFM into structured, versioned faction data; it documents a pure Cheerio HTML parser, polite HTTP fetch/retry, and an optional Playwright capture for Legends and rules panels that are absent from server HTML. This is a much stronger technical lead than inventing endpoints or trying to parse the navigation shell. Before adopting it, inspect its current source, exact license, output schema, update cadence and faction coverage, then decide whether to consume its structured output or port the minimum parser into this C# project. Do not copy its generated game data into this repository without a separate source/licensing review.
+
+The converter's current adapter is only a diagnostic HTML snapshot prototype for the four review factions:
 
 ```bash
 warorgan-converter official live-download --faction "Death Guard" --faction "Chaos Knights" --faction "Adeptus Custodes" --faction "Orks"
 ```
 
-The adapter:
-- requests each faction page over HTTPS from the exact official MFM host;
-- rejects redirects to other hosts;
-- saves the raw HTML, a line-preserving text report, the detected MFM version and a SHA-256 digest in the local official cache;
+The prototype:
+- currently requests the same official root URL once per requested faction; it does not select faction content or prove that faction-specific point rows were retrieved;
+- rejects redirects to hosts other than the official MFM host;
+- saves raw HTML, a line-preserving text report, a detected version string and a SHA-256 digest in the local official cache;
 - does not modify BSData or WarOrgan point values.
 
-Use `--refresh` to fetch again rather than reuse a cached HTML/report pair. The text report can be passed to the existing `official mfm-extract` and `official mfm-reconcile` commands.
+**Do not treat these prototype reports as point data.** The faction-name check can match navigation labels, and the HTML-to-text conversion cannot execute client-side rendering. Consequently, the current report may contain only the application shell. Although the CLI can pass a report to `official mfm-extract`, doing so before structured faction rows are verified is not a valid data update.
 
-This is an initial retrieval adapter, not yet a complete update synchronizer. Its first live fetch must be checked against the actual official pages in the user's environment; page rendering or markup changes may require parser adjustments. Version detection records what the page displays; it does not independently prove the publication is newer than the downloads portal. The current supported faction slug list is deliberately limited to the four initial review factions.
+Use `--refresh` to fetch again rather than reuse a cached HTML/report pair. The next implementation should consume and validate structured faction data from a documented or carefully verified source. Version detection must be paired with actual data validation and source-date tracking; it does not independently prove the publication is newer than the downloads portal. The four-faction list is only the initial review scope, not a limit of the official manual.
 
 ## Page-aware PDF text extraction
 
