@@ -2,22 +2,30 @@
 
 ## Status
 
-Design only. No ability data is imported by this document or by the current converter.
+Design only. No datasheet ability data is imported by the current converter.
 The live 11th-edition export workbook and CSVs have not yet been downloaded and validated
-inside the converter runtime. Treat the field names below as a schema hypothesis to verify
-against that workbook and its linked CSV headers before enabling an importer.
+inside this converter's local runtime. All field names and joins below are hypotheses until
+confirmed against the actual workbook and CSV headers.
 
 Official export entry point:
 https://wahapedia.ru/wh40k11ed/the-rules/data-export/
 
-The export page describes linked pipe-delimited CSV tables for datasheets, abilities and
-other game data. It says the files are refreshed as the site content is updated and recommends
-attribution when publishing a tool. The actual workbook remains the schema authority for each
+The export page confirms that it provides linked CSV files for datasheets, abilities and
+stratagems, and that the files are updated as site content changes. It recommends attribution
+when publishing a tool. The workbook linked from that page is the schema authority for each
 downloaded snapshot.
 
-## Expected ability relationship
+An independent public card-generator project also documents downloading the workbook and
+following its CSV links. Its 11th-edition updater reads `Factions.csv`, `Stratagems.csv` and
+`Last_update.csv`, and handles structured HTML sections in stratagem/ability descriptions.
+That corroborates the workbook-driven acquisition method and the need to preserve structured
+markup. It does **not** validate the datasheet-to-ability relationship or the columns listed
+below; its updater does not consume `Datasheets_abilities.csv` or `Abilities.csv`.
+No third-party game-data files or generated data are copied into this repository.
 
-The currently published schema description indicates this relationship:
+## Hypothesis to verify: ability relationships
+
+The intended relationship to investigate is:
 
 ```text
 Datasheets.id
@@ -27,7 +35,7 @@ Abilities.id
     1 ─── * Datasheets_abilities.ability_id
 ```
 
-Expected fields to confirm at runtime:
+These are candidate fields only, not confirmed live headers:
 
 - `Datasheets.csv`: `id`, `name`, `faction_id`
 - `Datasheets_abilities.csv`: `datasheet_id`, `line`, `ability_id`, `model`,
@@ -35,53 +43,49 @@ Expected fields to confirm at runtime:
 - `Abilities.csv`: `id`, `name`, `legend`, `faction_id`, `description`
 - `Factions.csv`: `id`, `name`, `link`
 
-The association table may contain a populated `ability_id`; where present, the schema
-description says the canonical ability fields should be taken from `Abilities.csv`.
-The association row still carries the datasheet, line and model context. When
-`ability_id` is empty, the association row's own name/description/type/parameter fields
-may be the only available representation. This fallback must be confirmed against real
-rows before implementation.
+Do not implement joins or field fallbacks from this hypothesis. First inspect the actual
+workbook's linked filenames, each CSV header and representative rows. In particular, verify
+whether association rows carry their own text, whether `ability_id` can be empty, and which
+table contains canonical ability text.
 
 ## Target mapping into WarOrgan
 
-The existing `WarOrgan.Model.Unit.Unit` already exposes
+The existing `WarOrgan.Model.Unit.Unit` exposes
 `List<UnitInfoSection> UnitAbilities`. Each section has `Title` and `Text`.
-Therefore a basic ability import does not require changing the shared model.
+Therefore a basic ability import likely does not require changing the shared model.
 
 Proposed mapping, subject to fixture validation:
 
 1. Resolve a Wahapedia datasheet to a generated BSData unit only by an exact normalized
    unit name within the matching faction roster. Do not match globally by name alone.
-2. Resolve `datasheet_id` to `Datasheets.id`; resolve a non-empty `ability_id` to
-   `Abilities.id`. Missing parents and duplicate IDs are reported, never guessed.
-3. Sort association rows by numeric `line` where possible, preserving source order for
-   non-numeric or tied values.
-4. Use the canonical ability name and description when `ability_id` resolves. Otherwise
-   use the association row fields only if the live export confirms that fallback.
+2. Resolve datasheet and ability identifiers only after their actual column names and
+   parent/child cardinalities are verified. Missing parents and duplicate IDs are reported,
+   never guessed.
+3. Preserve source ordering using a verified sequence/line field if one exists.
+4. Use canonical ability text only after confirming which source table owns it. Do not assume
+   an association-row fallback exists.
 5. Preserve model-specific context in the section title (for example, `Model — Ability`)
-   because `UnitInfoSection` has no separate model field.
-6. Use the ability name as `Title`; use the description as `Text`. Do not append the
-   legend, type or parameter to the rules text until examples show how those fields are
-   represented and whether the description already includes them.
-7. Do not automatically move entries into `CoreAbilities`. That property is a list of
-   names consumed by the dataset's core-ability definitions; a Wahapedia ability is not
-   a WarOrgan core ability merely because its source type says so.
-8. Deduplicate only exact repeats for the same unit, model context and canonical ability
-   identity. Do not collapse the same ability across different models when the source
-   associates it with different model entries.
+   only if the actual export associates abilities with individual models; the target model
+   has no separate model field in `UnitInfoSection`.
+6. Use the ability name as `Title` and rules text as `Text`, after inspecting real examples.
+   Do not append legends, type labels or parameters until their semantics are established.
+7. Do not automatically move entries into `CoreAbilities`. That property is a list of names
+   consumed by the dataset's core-ability definitions; a Wahapedia ability is not a WarOrgan
+   core ability merely because its source type says so.
+8. Deduplicate only exact repeats for the same unit, model context and verified ability
+   identity. Do not collapse distinct model associations.
 
 ## Required validation before implementation
 
-- [ ] Download the official workbook and all expected CSVs to the local ignored cache.
-- [ ] Record workbook hash, export retrieval time, `Last_update.csv` value and every CSV hash.
-- [ ] Compare actual headers against the fields listed above; fail closed on missing required
+- [ ] Obtain the export workbook and linked CSVs through the documented local-cache process.
+- [ ] Record workbook hash, retrieval time, `Last_update.csv` value and every CSV hash.
+- [ ] Compare actual headers against the candidate fields above; fail closed on missing required
       columns or unexpected schema changes.
-- [ ] Confirm relationship cardinalities and report orphan `datasheet_id` and `ability_id`
-      references, duplicate IDs and blank IDs.
-- [ ] Inspect representative rows for a unit with several abilities, a model-specific ability,
-      an ability with a populated `ability_id`, and an inline ability with no ID.
-- [ ] Confirm exact unit-name matching coverage against BSData for the four current review
-      factions; produce a mismatch report rather than fuzzy-assigning units.
+- [ ] Confirm relationship cardinalities and report orphan references, duplicate IDs and blanks.
+- [ ] Inspect representative rows for a unit with several abilities, model-specific abilities,
+      referenced abilities and any inline/unreferenced entries.
+- [ ] Confirm exact unit-name matching coverage against BSData for the four review factions;
+      produce a mismatch report rather than fuzzy-assigning units.
 - [ ] Add synthetic tests for each verified row pattern, then a local-only real-export
       validation report. Never commit the CSVs or generated game data.
 
