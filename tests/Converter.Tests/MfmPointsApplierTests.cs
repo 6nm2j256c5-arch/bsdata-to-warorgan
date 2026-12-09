@@ -158,6 +158,32 @@ public class MfmPointsApplierTests
     }
 
     [Fact]
+    public void Accepts_current_official_rules_host_for_MFM_capture()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var unit = new Unit { DisplayName = "Typhus" };
+            unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 90 });
+            var roster = new FactionRoster { Name = "Death Guard" };
+            roster.Units.Add(unit);
+            var report = Report(new MfmUnitPointCandidate { Name = "TYPHUS", Models = 1, Points = 105 });
+            report.SourceUrl = "https://40k-rules.warhammer-community.com/en/death-guard";
+            File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
+
+            var applied = MfmPointsApplier.ApplyDirectory(directory, [roster], []);
+
+            Assert.Equal(1, applied);
+            Assert.Equal(105, unit.Points.Single().Cost);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Rejects_non_official_source_provenance()
     {
         var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
