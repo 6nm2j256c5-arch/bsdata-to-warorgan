@@ -39,3 +39,19 @@ The local PDF cache check verifies only documents explicitly listed in the user'
 ## Privacy and repository policy
 
 Source exports, populated manifests, official PDFs and generated game datasets remain in local/private caches. They must not be committed to this repository or uploaded as public CI artifacts.
+
+
+## Scheduled publisher marker monitor
+
+The `Source update monitor` GitHub Actions workflow runs daily at 06:17 UTC and can also be started manually. It checks the Wahapedia `Last_update.csv` timestamp and the MFM date displayed on the official Warhammer Community downloads listing. It remembers only those two publication markers in the Actions cache.
+
+If either marker changes after the initial baseline, the workflow opens a GitHub issue asking for review. It does not store source CSVs, PDFs, points rows, or generated datasets in the public repository or CI artifacts. It does not automatically import or activate changed game data.
+
+Scheduled workflows run from the repository's default branch. While this work remains on the draft `wahapedia-integration` branch, the monitor can be tested with `workflow_dispatch`; daily scheduling becomes active only after the workflow is merged into the default branch.
+
+This is the safe first automation layer. Full automatic dataset refresh still requires:
+- a complete, validated Wahapedia importer for the tables that contribute to the WarOrgan dataset (currently only stratagem import is implemented);
+- a verified structured capture/parser for faction rows from the interactive official MFM (the current browser probe is diagnostic only);
+- a private delivery/approval path for generated game-data ZIPs.
+
+Until those parts are complete, an alert is a signal to review and build, not a claim that the WarOrgan database has already been updated.
