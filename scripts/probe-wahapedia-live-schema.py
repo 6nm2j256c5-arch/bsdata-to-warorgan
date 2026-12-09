@@ -74,6 +74,16 @@ def csv_rows(data, filename):
     rows = []
     for record_number, row in enumerate(records, start=2):
         if len(row) != len(headers):
+            # Diagnostics intentionally expose only structure, never source text.
+            if filename == "Stratagems.csv":
+                print("DIAGNOSTIC Stratagems headers=" + "|".join(headers), file=sys.stderr)
+                print(
+                    f"DIAGNOSTIC {filename}: record={record_number} fields={len(row)} "
+                    f"expected={len(headers)} first_field_is_numeric_id="
+                    f"{bool(row and len(row[0].strip()) >= 5 and row[0].strip().isdigit())} "
+                    f"overflow_field_indexes={list(range(len(headers), len(row)))}",
+                    file=sys.stderr,
+                )
             raise RuntimeError(
                 f"{filename}: recovered record {record_number} has {len(row)} fields; expected {len(headers)}"
             )
