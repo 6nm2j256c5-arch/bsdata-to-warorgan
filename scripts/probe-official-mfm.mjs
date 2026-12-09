@@ -73,7 +73,7 @@ try {
     });
     await page.waitForTimeout(5000);
 
-    // Some consent managers expose a second explicit rejection control.
+    // Some consent managers expose a second explicit rejection control.\n    // Death Guard is intentionally the first capture and first release gate.
     const rejectAll = page.getByRole("button", { name: "Reject All", exact: true });
     if (await rejectAll.count()) {
       await rejectAll.first().click();
