@@ -11,7 +11,7 @@ using WarOrganConverter.Resolve;
 //   warorgan-converter survey  --bsdata <folder> [--faction <catalogue name>]...
 //   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>]
 //   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--wahapedia-csv <folder>]
-//   warorgan-converter cache download|validate|status|clear [--cache <folder>] [--refresh] [--yes]
+//   warorgan-converter cache download|validate|inspect|status|clear [--cache <folder>] [--refresh] [--yes]
 var argsList = args.ToList();
 string? Opt(string name)
 {
@@ -54,6 +54,20 @@ if (command == "cache")
         Console.WriteLine($"Validated {report.Files.Count} files; {report.TotalRows} records; result: {(report.IsValid ? "PASS" : "FAIL")}.");
         return report.IsValid ? 0 : 1;
     }
+    if (action == "inspect")
+    {
+        var report = WahapediaSchemaInspector.InspectDirectory(cache);
+        foreach (var table in report.Tables)
+        {
+            Console.WriteLine($"{table.FileName}: rows={table.RowCount}, columns={table.Headers.Count}, empty ids={table.EmptyIdCount}, duplicate ids={table.DuplicateIdCount}");
+            Console.WriteLine("  headers: " + string.Join(" | ", table.Headers));
+        }
+        Console.WriteLine("Candidate relationships:");
+        foreach (var link in report.Relationships)
+            Console.WriteLine($"  {link.SourceFile}.{link.ForeignKeyColumn} -> {link.TargetFile}.id: refs={link.ReferenceCount}, matched={link.MatchedCount}, orphans={link.OrphanCount}");
+        Console.WriteLine($"Inspected {report.Tables.Count} tables and {report.Relationships.Count} candidate relationships. Read-only; no dataset was changed.");
+        return report.Relationships.Any(link => link.OrphanCount > 0) ? 1 : 0;
+    }
     if (action == "status")
     {
         Console.WriteLine(WahapediaCsvDownloader.Status(cache));
@@ -70,7 +84,7 @@ if (command == "cache")
         Console.WriteLine("Wahapedia cache cleared.");
         return 0;
     }
-    Console.Error.WriteLine("Usage: warorgan-converter cache download|status|clear [--cache <folder>] [--refresh] [--yes]");
+    Console.Error.WriteLine("Usage: warorgan-converter cache download|validate|inspect|status|clear [--cache <folder>] [--refresh] [--yes]");
     return 2;
 }
 if (command == "official")
