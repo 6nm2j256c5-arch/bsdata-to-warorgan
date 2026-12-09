@@ -344,7 +344,7 @@ public class WahapediaUnitCompositionImporterTests
 
         var updated = WahapediaUnitCompositionImporter.ImportDirectory(directory.Path, [roster], warnings);
 
-        Assert.Equal(4, updated);
+        Assert.True(updated == 4, $"Updated {updated}; warnings: {string.Join(" || ", warnings)}");
         Assert.Empty(warnings);
         Assert.Equal([1, 9], cultists.UnitComposition!.ModelCompositions.Select(model => model.Limit!.Min));
         Assert.Equal([1, 19], cultists.UnitComposition.ModelCompositions.Select(model => model.Limit!.Max));
