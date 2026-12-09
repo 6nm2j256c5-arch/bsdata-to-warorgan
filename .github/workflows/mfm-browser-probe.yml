@@ -1,3 +1,4 @@
+# December release gate: capture official MFM, reconcile four factions, then build the personal ZIP only after validation.
 name: Official MFM browser probe
 
 on:
