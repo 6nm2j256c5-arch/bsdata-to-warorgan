@@ -152,4 +152,117 @@ public class MfmOverrideApplierTests
             File.Delete(path);
         }
     }
+    [Fact]
+    public void Official_death_guard_errata_updates_rules_datasheets_and_detachment_enhancements()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                {
+                  "Factions": [{
+                    "Name": "Death Guard",
+                    "ArmyRules": [{
+                      "Name": "Nurgle's Gift (Aura)",
+                      "TextReplacements": [
+                        { "Find": "3rd Battle Round Onwards: Contagion Range = 9\"", "Replace": "3rd Battle Round Onwards: Contagion Range = 9\"\nContagion Range cannot be greater than 12\" after modifiers." },
+                        { "Find": "Each time a model in this unit makes an attack, subtract 1 from the Hit roll.", "Replace": "Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll." }
+                      ]
+                    }],
+                    "UnitAbilities": [
+                      { "Unit": "Typhus", "Name": "Eater Plague (Psychic)", "TextReplacements": [{ "Find": "not within 12\" of this Psyker and roll one D6", "Replace": "not within 12\" of this Psyker) and roll one D6" }] },
+                      { "Unit": "Deathshroud Terminators", "Name": "Death Approaches", "TextReplacements": [{ "Find": "more than 9\" horizontally away from any other enemy units", "Replace": "more than 8\" horizontally away from all other enemy units" }] }
+                    ],
+                    "WeaponProfiles": [
+                      { "Unit": "Defiler", "Weapon": "Heavy missile launcher - krak", "Stat": "A", "Value": "D6+3" },
+                      { "Unit": "Chaos Predator Destructor", "Weapon": "Predator autocannon", "Stat": "S", "Value": "9" }
+                    ],
+                    "Keywords": [{ "Unit": "Chaos Land Raider", "Add": ["Frame"] }],
+                    "Enhancements": [
+                      { "Detachment": "Paragons of Putrescence", "Name": "Rejuvenating Swarm", "Cost": 30, "TextReplacements": [{ "Find": "with a S greater than this unit’s T", "Replace": "with a Strength greater than this unit’s Toughness" }] },
+                      { "Detachment": "Paragons of Putrescence", "Name": "Host of the Hybridised Pox", "Cost": 25, "TextReplacements": [{ "Find": "one of the Plague listed", "Replace": "one of the Plagues listed" }] },
+                      { "Detachment": "Tallyband Summoners", "Name": "Beckoning Blight", "TextReplacements": [{ "Find": "instead of more than 8\"", "Replace": "instead of more than 6\"" }] }
+                    ],
+                    "RemoveEnhancements": [
+                      { "Detachment": "Flyblown Host", "Name": "Droning Chorus" },
+                      { "Detachment": "Flyblown Host", "Name": "Rejuvenating Swarm" }
+                    ]
+                  }]
+                }
+                """);
+
+            var defiler = new Unit
+            {
+                DisplayName = "Defiler",
+                Weapons = [new WeaponSet { Weapons = [new Weapon {
+                    DisplayName = "➤ Heavy missile launcher - krak",
+                    Stats = [new Characteristic { Id = "A", Value = "2" }]
+                }]}]
+            };
+            var predator = new Unit
+            {
+                DisplayName = "Chaos Predator Destructor",
+                Weapons = [new WeaponSet { Weapons = [new Weapon {
+                    DisplayName = "Predator autocannon",
+                    Stats = [new Characteristic { Id = "S", Value = "8" }]
+                }]}]
+            };
+            var landRaider = new Unit { DisplayName = "Chaos Land Raider", Keywords = ["Vehicle"] };
+            var typhus = new Unit
+            {
+                DisplayName = "Typhus",
+                UnitAbilities = [new UnitInfoSection { Title = "Eater Plague (Psychic)", Text = "not within 12\" of this Psyker and roll one D6" }]
+            };
+            var deathshroud = new Unit
+            {
+                DisplayName = "Deathshroud Terminators",
+                UnitAbilities = [new UnitInfoSection { Title = "Death Approaches", Text = "more than 9\" horizontally away from any other enemy units" }]
+            };
+            var roster = new FactionRoster
+            {
+                Name = "Death Guard",
+                Units = [defiler, predator, landRaider, typhus, deathshroud],
+                ArmyRules = [new UnitInfoSection { Title = "Nurgle's Gift (Aura)", Text = "3rd Battle Round Onwards: Contagion Range = 9\"\nEach time a model in this unit makes an attack, subtract 1 from the Hit roll." }],
+                Detachments =
+                [
+                    new Detachment { Name = "Flyblown Host", Enhancements = [
+                        new Enhancement { Name = "Droning Chorus", Cost = 15 },
+                        new Enhancement { Name = "Rejuvenating Swarm", Cost = 10 }
+                    ]},
+                    new Detachment { Name = "Paragons of Putrescence", Enhancements = [
+                        new Enhancement { Name = "Rejuvenating Swarm", Cost = 20, Description = "Attacks with a S greater than this unit’s T." },
+                        new Enhancement { Name = "Host of the Hybridised Pox", Cost = 40, Description = "Select one of the Plague listed." }
+                    ]},
+                    new Detachment { Name = "Tallyband Summoners", Enhancements = [
+                        new Enhancement { Name = "Beckoning Blight", Cost = 20, Description = "Deep Strike instead of more than 8\"." }
+                    ]}
+                ]
+            };
+
+            var report = new BuildReport();
+            MfmOverrideApplier.Apply([roster], path, report);
+
+            Assert.Contains("Contagion Range cannot be greater than 12\" after modifiers.", roster.ArmyRules.Single().Text);
+            Assert.Contains("makes a melee attack", roster.ArmyRules.Single().Text);
+            Assert.Contains("this Psyker) and roll one D6", typhus.UnitAbilities.Single().Text);
+            Assert.Contains("more than 8\" horizontally away from all other enemy units", deathshroud.UnitAbilities.Single().Text);
+            Assert.Equal("D6+3", defiler.Weapons.Single().Weapons.Single().Stats.Single().Value);
+            Assert.Equal("9", predator.Weapons.Single().Weapons.Single().Stats.Single().Value);
+            Assert.Contains("Frame", landRaider.Keywords);
+            Assert.Empty(roster.Detachments.Single(d => d.Name == "Flyblown Host").Enhancements);
+            var paragons = roster.Detachments.Single(d => d.Name == "Paragons of Putrescence").Enhancements;
+            Assert.Equal(30, paragons.Single(e => e.Name == "Rejuvenating Swarm").Cost);
+            Assert.Equal(25, paragons.Single(e => e.Name == "Host of the Hybridised Pox").Cost);
+            Assert.Contains("Strength greater than this unit’s Toughness", paragons.Single(e => e.Name == "Rejuvenating Swarm").Description);
+            Assert.Contains("one of the Plagues listed", paragons.Single(e => e.Name == "Host of the Hybridised Pox").Description);
+            Assert.Equal(20, roster.Detachments.Single(d => d.Name == "Tallyband Summoners").Enhancements.Single().Cost);
+            Assert.Contains("more than 6\"", roster.Detachments.Single(d => d.Name == "Tallyband Summoners").Enhancements.Single().Description);
+            Assert.Empty(report.Warnings);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
 }
