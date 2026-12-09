@@ -109,7 +109,7 @@ public class MfmBsDataReconcilerTests
         var result = MfmBsDataReconciler.Reconcile(mfm, [("Adeptus Custodes", unit)]);
 
         Assert.All(result.Rows, row => Assert.Equal("matched-no-tier", row.Status));
-        Assert.Contains("ordered tier structures", result.Rows[0].Note);
+        Assert.Contains("model tiers do not align", result.Rows[0].Note);
         Assert.Equal([190, 285], unit.Points.Select(x => x.Cost));
     }
 
