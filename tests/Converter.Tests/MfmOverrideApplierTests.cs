@@ -19,6 +19,7 @@ public class MfmOverrideApplierTests
                   "Updated": "2026-12-09",
                   "Factions": [{
                     "Name": "Death Guard",
+                    "IncludeDetachmentInStratagemCategory": true,
                     "UnitPoints": [{
                       "Unit": "Defiler",
                       "Points": [{ "ModelCount": 1, "Cost": 300 }]
@@ -70,7 +71,8 @@ public class MfmOverrideApplierTests
                     new Detachment
                     {
                         Name = "Champions of Contagion",
-                        Enhancements = [new Enhancement { Name = "Cornucophagus", Cost = 35 }]
+                        Enhancements = [new Enhancement { Name = "Cornucophagus", Cost = 35 }],
+                        Stratagems = [new Stratagem { Name = "Test Stratagem", Category = "Battle Tactic Stratagem", CPCost = 1 }]
                     }
                 ]
             };
@@ -80,6 +82,7 @@ public class MfmOverrideApplierTests
 
             Assert.Equal(300, Assert.Single(defiler.Points).Cost);
             Assert.Equal(20, Assert.Single(roster.Detachments.Single().Enhancements).Cost);
+            Assert.Equal("Champions of Contagion — Battle Tactic Stratagem", Assert.Single(roster.Detachments.Single().Stratagems).Category);
 
             var definitions = defiler.UnitComposition.WargearDefinitions;
             Assert.Equal(2, definitions.Count);
