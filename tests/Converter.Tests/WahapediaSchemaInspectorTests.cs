@@ -38,8 +38,8 @@ public class WahapediaSchemaInspectorTests
     public void Treats_an_empty_optional_chapter_dp_table_as_a_valid_empty_table()
     {
         using var cache = new TemporaryDirectory();
-        Write(cache.Path, "Factions.csv", "id|name|\\nF1|Adeptus Custodes|\\n");
-        Write(cache.Path, "Detachments.csv", "id|faction_id|name|\\nD1|F1|Shield Host|\\n");
+        Write(cache.Path, "Factions.csv", "id|name|\nF1|Adeptus Custodes|\n");
+        Write(cache.Path, "Detachments.csv", "id|faction_id|name|\nD1|F1|Shield Host|\n");
         Write(cache.Path, "Detachments_chapter_dp.csv", "");
 
         var report = WahapediaSchemaInspector.InspectDirectory(cache.Path,
@@ -48,7 +48,7 @@ public class WahapediaSchemaInspectorTests
         var table = Assert.Single(report.Tables, item => item.FileName == "Detachments_chapter_dp.csv");
         Assert.Equal(0, table.RowCount);
         Assert.Empty(table.Headers);
-        Assert.Empty(report.Relationships.Where(item => item.SourceFile == "Detachments_chapter_dp.csv"));
+        Assert.DoesNotContain(report.Relationships, item => item.SourceFile == "Detachments_chapter_dp.csv");
     }
 
     [Fact]

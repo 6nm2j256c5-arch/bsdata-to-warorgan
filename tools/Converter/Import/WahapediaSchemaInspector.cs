@@ -43,7 +43,7 @@ public static class WahapediaSchemaInspector
             var content = File.ReadAllText(path);
             var rows = string.IsNullOrWhiteSpace(content) &&
                        fileName.Equals("Detachments_chapter_dp.csv", StringComparison.OrdinalIgnoreCase)
-                ? new List<Dictionary<string, string>>()
+                ? []
                 : WahapediaStratagemImporter.ParsePipeCsv(content);
             if (rows.Count == 0 &&
                 !fileName.Equals("Detachments_chapter_dp.csv", StringComparison.OrdinalIgnoreCase))
