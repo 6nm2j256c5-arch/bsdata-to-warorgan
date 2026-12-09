@@ -40,6 +40,35 @@ public class MfmPointsApplierTests
     }
 
     [Fact]
+    public void Applies_changed_copy_count_bands_by_order_after_all_model_tiers_validate()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            var unit = new Unit { DisplayName = "Knight Tyrant" };
+            unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 390, UnitCount = 1 });
+            unit.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 410, UnitCount = 2 });
+            var roster = new FactionRoster { Name = "Death Guard" };
+            roster.Units.Add(unit);
+            var report = Report(
+                new MfmUnitPointCandidate { Name = "KNIGHT TYRANT", Models = 1, Points = 400, CostCondition = "first-second", UnitCount = 2 },
+                new MfmUnitPointCandidate { Name = "KNIGHT TYRANT", Models = 1, Points = 420, CostCondition = "third-plus", UnitCount = 3 });
+            File.WriteAllText(Path.Combine(directory, "death-guard.json"), JsonSerializer.Serialize(report));
+
+            var applied = MfmPointsApplier.ApplyDirectory(directory, [roster], []);
+
+            Assert.Equal(2, applied);
+            Assert.Equal([400, 420], unit.Points.Select(x => x.Cost));
+            Assert.Equal([1, 2], unit.Points.Select(x => x.UnitCount));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
     public void Rejects_tier_mismatch_without_partially_changing_any_cost()
     {
         var directory = Path.Combine(Path.GetTempPath(), "mfm-applier-" + Guid.NewGuid().ToString("N"));
