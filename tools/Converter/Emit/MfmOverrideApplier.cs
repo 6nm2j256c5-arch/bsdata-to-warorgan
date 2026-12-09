@@ -164,8 +164,10 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("MFM override file is empty or invalid.");
 
-        if (string.Equals(overrides.PointsValidation, "pending-official-mfm-document", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidDataException("MFM points are pending verification against the official Games Workshop document; this override file must not be used to build a dataset.");
+        var pointsVerified = !string.Equals(
+            overrides.PointsValidation, "pending-official-mfm-document", StringComparison.OrdinalIgnoreCase);
+        if (!pointsVerified)
+            report.Warnings.Add("December MFM point overrides were skipped because the official Games Workshop document has not been verified.");
 
         foreach (var factionOverride in overrides.Factions)
         {
@@ -176,7 +178,7 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
                 continue;
             }
 
-            foreach (var unitOverride in factionOverride.UnitPoints)
+            foreach (var unitOverride in pointsVerified ? factionOverride.UnitPoints : [])
             {
                 var unit = FindUnit(roster, unitOverride.Unit);
                 if (unit is null)
