@@ -64,8 +64,10 @@ public sealed class DetachmentExtractor(BsdDatabase db)
         var detachmentIds = detachments.Select(d => BsdDatabase.Str(d.Entry, "id")!).ToHashSet();
         var containerIds = new HashSet<string>();
         foreach (var name in new[] { "Enhancements", "Enhancements - Upgrades" })
-            var containers = Named(sources, name).Select(container => (Node: container, Chain: new List<JsonObject>()))
-                .Concat(detachments.SelectMany(d => NamedWithChain([d.Entry], name)));
+            var containers = Named(sources, name).Select(container => (Node: container, Chain: new List<JsonObject>()));
+            if (name == "Enhancements")
+                containers = containers.Concat(EnhancementContainers(sources).Select(container => (Node: container, Chain: new List<JsonObject>())));
+            containers = containers.DistinctBy(x => BsdDatabase.Str(x.Node, "id") ?? x.Node.ToJsonString());
             foreach (var (container, chain) in containers)
             {
                 if (BsdDatabase.Str(container, "id") is { } cid) containerIds.Add(cid);
@@ -368,6 +370,10 @@ public sealed class DetachmentExtractor(BsdDatabase db)
     private static IEnumerable<JsonObject> Named(IEnumerable<JsonObject> roots, string name) =>
         roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
             .Where(e => BsdDatabase.Str(e, "name") == name);
+
+    private static IEnumerable<JsonObject> EnhancementContainers(IEnumerable<JsonObject> roots) =>
+        roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
+            .Where(e => BsdDatabase.Str(e, "name") is { } name && name.EndsWith(" Enhancements", StringComparison.Ordinal));
 
     private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedWithChain(IEnumerable<JsonObject> roots, string name)
     {
