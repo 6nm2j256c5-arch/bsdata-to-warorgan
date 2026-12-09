@@ -35,65 +35,122 @@ public static class OfficialPdfDownloader
             throw new InvalidDataException("Official source manifest contains no PDF entries.");
 
         var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var fileNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var source in manifest)
         {
             Validate(source);
             if (!ids.Add(source.Id))
                 throw new InvalidDataException($"Duplicate official PDF source id: {source.Id}");
+            if (!fileNames.Add($"{SafeName(source.Id)}.pdf"))
+                throw new InvalidDataException($"Official PDF source ids collide after filename normalization: {source.Id}");
         }
 
-        Directory.CreateDirectory(cacheDirectory);
-        using var client = new HttpClient();
-        client.DefaultRequestHeaders.UserAgent.ParseAdd(
-            "bsdata-to-warorgan/0.1.1 (+https://github.com/6nm2j256c5-arch/bsdata-to-warorgan; personal-use)");
-
-        var priorIndexPath = Path.Combine(cacheDirectory, "official-pdf-index.json");
-        var priorIndex = File.Exists(priorIndexPath)
-            ? JsonSerializer.Deserialize<OfficialPdfCacheIndex>(await File.ReadAllTextAsync(priorIndexPath, cancellationToken), JsonOptions)
-            : null;
-        var records = new List<OfficialPdfCacheRecord>();
-        foreach (var source in manifest)
+        var fullCache = Path.GetFullPath(cacheDirectory);
+        var parent = Path.GetDirectoryName(fullCache)
+            ?? throw new InvalidOperationException("Official PDF cache must have a parent directory.");
+        Directory.CreateDirectory(parent);
+        var staging = fullCache + ".staging-" + Guid.NewGuid().ToString("N");
+        var backup = fullCache + ".backup-" + Guid.NewGuid().ToString("N");
+        Directory.CreateDirectory(staging);
+        var promoted = false;
+        try
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            var fileName = $"{SafeName(source.Id)}.pdf";
-            var path = Path.Combine(cacheDirectory, fileName);
-            var prior = priorIndex?.Sources.FirstOrDefault(x => x.Id.Equals(source.Id, StringComparison.OrdinalIgnoreCase));
-            var sourceUnchanged = prior is not null &&
-                prior.Version == source.Version &&
-                prior.DownloadUrl == source.DownloadUrl &&
-                prior.FileName == fileName;
-            if (!refresh && sourceUnchanged && File.Exists(path) && new FileInfo(path).Length > 0)
+            // Preserve previously cached files while preparing a complete replacement snapshot.
+            if (Directory.Exists(fullCache))
             {
-                var existing = await File.ReadAllBytesAsync(path, cancellationToken);
-                records.Add(ToRecord(source, fileName, existing, File.GetLastWriteTimeUtc(path)));
-                continue;
+                foreach (var file in Directory.EnumerateFiles(fullCache))
+                    File.Copy(file, Path.Combine(staging, Path.GetFileName(file)), overwrite: true);
             }
 
-            using var response = await client.GetAsync(
-                source.DownloadUrl!, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
-            response.EnsureSuccessStatusCode();
-            var finalUri = response.RequestMessage?.RequestUri;
-            if (finalUri is null || finalUri.Scheme != Uri.UriSchemeHttps || !IsOfficialHost(finalUri.Host))
-                throw new InvalidOperationException($"Download for '{source.Id}' redirected outside the official Warhammer Community domain.");
-            var mediaType = response.Content.Headers.ContentType?.MediaType;
-            var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
-            if (bytes.Length < 5 || !bytes.AsSpan(0, 5).SequenceEqual("%PDF-"u8))
-                throw new InvalidDataException($"Downloaded file for '{source.Id}' is not a PDF (Content-Type: {mediaType ?? "unknown"}).");
+            using var client = new HttpClient();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd(
+                "bsdata-to-warorgan/0.1.1 (+https://github.com/6nm2j256c5-arch/bsdata-to-warorgan; personal-use)");
 
-            await File.WriteAllBytesAsync(path, bytes, cancellationToken);
-            records.Add(ToRecord(source, fileName, bytes, DateTime.UtcNow));
-            // Be polite to the official host when a manifest contains several files.
-            await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+            var priorIndexPath = Path.Combine(fullCache, "official-pdf-index.json");
+            var priorIndex = File.Exists(priorIndexPath)
+                ? JsonSerializer.Deserialize<OfficialPdfCacheIndex>(await File.ReadAllTextAsync(priorIndexPath, cancellationToken), JsonOptions)
+                : null;
+            var records = new List<OfficialPdfCacheRecord>();
+            foreach (var source in manifest)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var fileName = $"{SafeName(source.Id)}.pdf";
+                var path = Path.Combine(staging, fileName);
+                var prior = priorIndex?.Sources.FirstOrDefault(x => x.Id.Equals(source.Id, StringComparison.OrdinalIgnoreCase));
+                var sourceUnchanged = prior is not null &&
+                    prior.Version == source.Version &&
+                    prior.DownloadUrl == source.DownloadUrl &&
+                    prior.FileName == fileName;
+                if (!refresh && sourceUnchanged && File.Exists(path) && new FileInfo(path).Length > 0)
+                {
+                    var existing = await File.ReadAllBytesAsync(path, cancellationToken);
+                    if (existing.Length < 5 || !existing.AsSpan(0, 5).SequenceEqual("%PDF-"u8))
+                        throw new InvalidDataException($"Cached official file '{fileName}' is not a valid PDF.");
+                    records.Add(ToRecord(source, fileName, existing, File.GetLastWriteTimeUtc(path)));
+                    continue;
+                }
+
+                using var response = await client.GetAsync(
+                    source.DownloadUrl!, HttpCompletionOption.ResponseHeadersRead, cancellationToken);
+                response.EnsureSuccessStatusCode();
+                var finalUri = response.RequestMessage?.RequestUri;
+                if (finalUri is null || finalUri.Scheme != Uri.UriSchemeHttps || !IsOfficialHost(finalUri.Host))
+                    throw new InvalidOperationException($"Download for '{source.Id}' redirected outside the official Warhammer Community domain.");
+                var mediaType = response.Content.Headers.ContentType?.MediaType;
+                var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+                if (bytes.Length < 5 || !bytes.AsSpan(0, 5).SequenceEqual("%PDF-"u8))
+                    throw new InvalidDataException($"Downloaded file for '{source.Id}' is not a PDF (Content-Type: {mediaType ?? "unknown"}).");
+
+                await File.WriteAllBytesAsync(path, bytes, cancellationToken);
+                records.Add(ToRecord(source, fileName, bytes, DateTime.UtcNow));
+                await Task.Delay(TimeSpan.FromSeconds(2), cancellationToken);
+            }
+
+            var index = new OfficialPdfCacheIndex
+            {
+                RetrievedUtc = DateTimeOffset.UtcNow,
+                Sources = records
+            };
+            await File.WriteAllTextAsync(Path.Combine(staging, "official-pdf-index.json"),
+                JsonSerializer.Serialize(index, JsonOptions), cancellationToken);
+
+            // Validate every indexed file and its recorded digest before promotion.
+            foreach (var record in records)
+            {
+                var path = Path.Combine(staging, record.FileName);
+                if (!File.Exists(path))
+                    throw new InvalidDataException($"Official cache snapshot is missing {record.FileName}.");
+                var bytes = await File.ReadAllBytesAsync(path, cancellationToken);
+                var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+                if (bytes.Length != record.Bytes || !hash.Equals(record.Sha256, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidDataException($"Official cache snapshot failed integrity validation for {record.FileName}.");
+            }
+
+            if (Directory.Exists(fullCache))
+                Directory.Move(fullCache, backup);
+            try
+            {
+                Directory.Move(staging, fullCache);
+                promoted = true;
+            }
+            catch
+            {
+                if (Directory.Exists(backup) && !Directory.Exists(fullCache))
+                    Directory.Move(backup, fullCache);
+                throw;
+            }
+
+            if (Directory.Exists(backup))
+                Directory.Delete(backup, recursive: true);
+            return fullCache;
         }
-
-        var index = new OfficialPdfCacheIndex
+        finally
         {
-            RetrievedUtc = DateTimeOffset.UtcNow,
-            Sources = records
-        };
-        await File.WriteAllTextAsync(Path.Combine(cacheDirectory, "official-pdf-index.json"),
-            JsonSerializer.Serialize(index, JsonOptions), cancellationToken);
-        return cacheDirectory;
+            if (Directory.Exists(staging))
+                Directory.Delete(staging, recursive: true);
+            if (!promoted && Directory.Exists(backup) && !Directory.Exists(fullCache))
+                Directory.Move(backup, fullCache);
+        }
     }
 
     public static string Status(string cacheDirectory)
