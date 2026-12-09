@@ -139,7 +139,7 @@ public class WargearTests
         var db = Fixtures.Db(("C.json", """
             { "catalogue": { "id": "c", "name": "C", "sharedSelectionEntries": [
               { "id": "u", "name": "Defiler", "type": "model",
-                "profiles": [ { "id": "pu", "name": "Defiler", "typeName": "Unit", "characteristics": [ { "name": "M", "$text": "8\\"" } ] } ],
+                "profiles": [ { "id": "pu", "name": "Defiler", "typeName": "Unit", "characteristics": [ { "name": "M", "$text": "8" } ] } ],
                 "selectionEntries": [
                   { "id": "auto", "name": "Heavy Reaper Autocannon", "type": "upgrade",
                     "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
