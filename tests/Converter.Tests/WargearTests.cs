@@ -174,11 +174,8 @@ public class WargearTests
               "entryLinks": [ { "id": "rl", "targetId": "u", "type": "selectionEntry" } ] } }
             """));
         var unit = ExtractFrom(db, "C.json");
-        var definitions = unit.UnitComposition.WargearDefinitions.OrderBy(d => d.Key).ToList();
-
-        Assert.Equal(2, definitions.Count);
-        Assert.Equal(new[] { ("hades lascannon", 10), ("heavy reaper autocannon", 15) },
-            definitions.Select(d => (d.Key, d.Cost!.Value)).ToArray());
+        var definitions = unit.UnitComposition.WargearDefinitions;
+        Assert.Equal(4, definitions.Count);
 
         var gear = unit.UnitComposition.ModelCompositions.Single().Wargear.Single();
         Assert.Equal(["heavy baleflamer", "heavy missile launcher"], gear.InitialWargear);
@@ -186,21 +183,28 @@ public class WargearTests
 
         var baleflamerSlot = Assert.Single(gear.Options, o => o.Replaces!.Single() == "heavy baleflamer");
         var missileSlot = Assert.Single(gear.Options, o => o.Replaces!.Single() == "heavy missile launcher");
-        foreach (var slot in new[] { baleflamerSlot, missileSlot })
-        {
-            var choices = slot.Options.SelectMany(c => c.Items).ToHashSet();
-            Assert.Contains("hades lascannon", choices);
-            Assert.Contains("heavy reaper autocannon", choices);
-        }
 
-        // Representative legal selection: one paid option in each slot. Both distinct keys
-        // must survive so the app can charge 10 points for each on this model.
-        var mixedSelection = new[] { "hades lascannon", "heavy reaper autocannon" };
+        string ChoiceKey(WargearOption slot, string canonicalWeapon) =>
+            Assert.Single(slot.Options.SelectMany(c => c.Items).Where(k => k.StartsWith(canonicalWeapon + "::", StringComparison.Ordinal)));
+
+        var baleflamerHades = ChoiceKey(baleflamerSlot, "hades lascannon");
+        var missileHades = ChoiceKey(missileSlot, "hades lascannon");
+        var missileReaper = ChoiceKey(missileSlot, "heavy reaper autocannon");
+
+        Assert.NotEqual(baleflamerHades, missileHades);
+        Assert.Equal(10, definitions.Single(d => d.Key == baleflamerHades).Cost);
+        Assert.Equal(10, definitions.Single(d => d.Key == missileHades).Cost);
+        Assert.Equal(15, definitions.Single(d => d.Key == missileReaper).Cost);
+        Assert.Contains("hades lascannon", definitions.Single(d => d.Key == baleflamerHades).GrantsWeapons!);
+        Assert.Contains("hades lascannon", definitions.Single(d => d.Key == missileHades).GrantsWeapons!);
+        Assert.Contains("heavy reaper autocannon", definitions.Single(d => d.Key == missileReaper).GrantsWeapons!);
+
+        // Different selections in the two independent slots are charged separately.
+        var mixedSelection = new[] { baleflamerHades, missileReaper };
         Assert.Equal(25, mixedSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
 
-        // The same paid weapon can also be selected in both slots. Keep the repeated key:
-        // collapsing it to a set would incorrectly charge only 10 instead of 20.
-        var duplicateSelection = new[] { "hades lascannon", "hades lascannon" };
+        // Selecting the same weapon twice still yields two distinct paid keys, one per slot.
+        var duplicateSelection = new[] { baleflamerHades, missileHades };
         Assert.Equal(2, duplicateSelection.Length);
         Assert.Equal(20, duplicateSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
     }
