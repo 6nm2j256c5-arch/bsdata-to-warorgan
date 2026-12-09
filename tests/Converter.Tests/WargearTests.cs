@@ -185,7 +185,7 @@ public class WargearTests
         var missileSlot = Assert.Single(gear.Options, o => o.Replaces!.Single() == "heavy missile launcher");
 
         string ChoiceKey(WargearOption slot, string canonicalWeapon) =>
-            Assert.Single(slot.Options.SelectMany(c => c.Items).Where(k => k.StartsWith(canonicalWeapon + "::", StringComparison.Ordinal)));
+            Assert.Single(slot.Options.SelectMany(c => c.Items), k => k.StartsWith(canonicalWeapon + "::", StringComparison.Ordinal));
 
         var baleflamerHades = ChoiceKey(baleflamerSlot, "hades lascannon");
         var missileHades = ChoiceKey(missileSlot, "hades lascannon");
