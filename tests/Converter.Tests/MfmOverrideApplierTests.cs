@@ -126,6 +126,7 @@ public class MfmOverrideApplierTests
             var beckoning = Assert.Single(roster.Detachments.Single(d => d.Name == "Tallyband Summoners").Enhancements);
             Assert.Equal(50, beckoning.Cost);
             Assert.Contains("instead of more than 6\"", beckoning.Description);
+            Assert.Contains(report.Warnings, w => w.Contains("Tallyband Summoners") && w.Contains("no stratagems were imported"));
             Assert.Equal("Champions of Contagion — Battle Tactic Stratagem", Assert.Single(roster.Detachments.Single(d => d.Name == "Champions of Contagion").Stratagems).Category);
             Assert.Equal("updated army rule", Assert.Single(roster.ArmyRules).Text);
             Assert.Equal("updated ability", Assert.Single(defiler.UnitAbilities).Text);
