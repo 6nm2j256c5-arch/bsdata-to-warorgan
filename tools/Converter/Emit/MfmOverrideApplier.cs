@@ -29,6 +29,7 @@ public static class MfmOverrideApplier
         public List<CoreStratagemOverride> CoreStratagems { get; set; } = [];
         public List<UnitImportOverride> UnitImports { get; set; } = [];
         public List<ModelImportOverride> ModelImports { get; set; } = [];
+        public List<DetachmentKeywordOverride> DetachmentAdditionalFactionKeywords { get; set; } = [];
         public List<FactionOverride> Factions { get; set; } = [];
     }
 
@@ -37,6 +38,15 @@ public static class MfmOverrideApplier
         public string Faction { get; set; } = "";
         public string SourceFile { get; set; } = "";
         public string UnitName { get; set; } = "";
+        public bool PreserveFactionKeywords { get; set; }
+        public List<string> AdditionalKeywords { get; set; } = [];
+    }
+
+    private sealed class DetachmentKeywordOverride
+    {
+        public string Faction { get; set; } = "";
+        public string Detachment { get; set; } = "";
+        public List<string> Keywords { get; set; } = [];
     }
 
     private sealed class ModelImportOverride
@@ -218,6 +228,7 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
         var pointsVerified = string.Equals(
             overrides.PointsValidation, "verified-official-mfm", StringComparison.OrdinalIgnoreCase);
         ImportLibraryUnits(db, rosters, overrides.UnitImports, report);
+        ApplyDetachmentFactionKeywords(rosters, overrides.DetachmentAdditionalFactionKeywords, report);
         ImportModelUpgrades(db, rosters, overrides.ModelImports, report, pointsVerified);
 
         if (!pointsVerified)
@@ -632,14 +643,20 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
 
             // Library entries can retain their original parent faction keyword. Once the official MFM
             // explicitly assigns the datasheet to this faction, align its roster eligibility keyword.
-            var targetFactionKeyword = roster.Units
-                .SelectMany(u => u.FactionKeywords)
-                .GroupBy(k => k, StringComparer.Ordinal)
-                .OrderByDescending(g => g.Count())
-                .Select(g => g.Key)
-                .FirstOrDefault();
-            if (!string.IsNullOrWhiteSpace(targetFactionKeyword))
-                unit.FactionKeywords = [targetFactionKeyword];
+            if (!import.PreserveFactionKeywords)
+            {
+                var targetFactionKeyword = roster.Units
+                    .SelectMany(u => u.FactionKeywords)
+                    .GroupBy(k => k, StringComparer.Ordinal)
+                    .OrderByDescending(g => g.Count())
+                    .Select(g => g.Key)
+                    .FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(targetFactionKeyword))
+                    unit.FactionKeywords = [targetFactionKeyword];
+            }
+            foreach (var keyword in import.AdditionalKeywords)
+                if (!unit.Keywords.Contains(keyword, StringComparer.Ordinal))
+                    unit.Keywords.Add(keyword);
 
             foreach (var weapon in unit.Weapons.SelectMany(set => set.Weapons))
                 if (string.Equals(weapon.Keywords?.Trim(), "-", StringComparison.Ordinal))
@@ -647,6 +664,24 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
 
             roster.Units.Add(unit);
             report.Warnings.Add($"MFM unit import: added '{import.UnitName}' to '{roster.Name}' from '{import.SourceFile}'.");
+        }
+    }
+
+    private static void ApplyDetachmentFactionKeywords(IReadOnlyList<FactionRoster> rosters,
+        IReadOnlyList<DetachmentKeywordOverride> overrides, BuildReport report)
+    {
+        foreach (var item in overrides)
+        {
+            var roster = rosters.SingleOrDefault(r => NameEquals(r.Name, item.Faction));
+            var detachment = roster?.Detachments.SingleOrDefault(d => NameEquals(d.Name, item.Detachment));
+            if (detachment is null)
+            {
+                report.Warnings.Add($"MFM rule override: detachment '{item.Detachment}' in '{item.Faction}' was not found for additional faction keywords.");
+                continue;
+            }
+            foreach (var keyword in item.Keywords)
+                if (!detachment.AdditionalFactionKeywords.Contains(keyword, StringComparer.Ordinal))
+                    detachment.AdditionalFactionKeywords.Add(keyword);
         }
     }
 
