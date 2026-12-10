@@ -65,20 +65,23 @@ public static class StatlineNormalizer
     private static string? ExistingValue(StatLine statline, string id) =>
         statline.Stats.FirstOrDefault(s => s.Id == id)?.Value;
 
-    // The card reads characteristics in list order. Keep defensive saves beside the armour save,
-    // rather than appending them after LD/OC or other characteristics.
+    // The user-specified datasheet card order is M, T, W, InSv, Sv, LD, OC, FNP.
+    // Keep any additional characteristics after these standard fields, preserving their source order.
     private static void PlaceSaveFieldsAfterArmourSave(StatLine statline)
     {
-        var invulnerable = statline.Stats.FirstOrDefault(s => s.Id.Equals("InSv", StringComparison.OrdinalIgnoreCase));
-        var feelNoPain = statline.Stats.FirstOrDefault(s => s.Id.Equals("FNP", StringComparison.OrdinalIgnoreCase));
-        statline.Stats.RemoveAll(s => s.Id.Equals("InSv", StringComparison.OrdinalIgnoreCase)
-                                   || s.Id.Equals("FNP", StringComparison.OrdinalIgnoreCase));
+        var order = new[] { "M", "T", "W", "InSv", "Sv", "LD", "OC", "FNP" };
+        var rank = order.Select((id, index) => (id, index))
+            .ToDictionary(x => x.id, x => x.index, StringComparer.OrdinalIgnoreCase);
 
-        var armourSaveIndex = statline.Stats.FindIndex(s => s.Id.Equals("Sv", StringComparison.OrdinalIgnoreCase)
-                                                         || s.Id.Equals("SV", StringComparison.OrdinalIgnoreCase));
-        var insertAt = armourSaveIndex >= 0 ? armourSaveIndex + 1 : statline.Stats.Count;
-        if (invulnerable is not null) statline.Stats.Insert(insertAt++, invulnerable);
-        if (feelNoPain is not null) statline.Stats.Insert(insertAt, feelNoPain);
+        var ordered = statline.Stats
+            .Select((stat, index) => (stat, index))
+            .OrderBy(x => rank.TryGetValue(x.stat.Id, out var value) ? value : int.MaxValue)
+            .ThenBy(x => x.index)
+            .Select(x => x.stat)
+            .ToList();
+
+        statline.Stats.Clear();
+        statline.Stats.AddRange(ordered);
     }
 
     private static void Set(StatLine statline, string id, string value)
