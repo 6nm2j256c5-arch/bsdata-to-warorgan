@@ -48,6 +48,7 @@ public static class MfmOverrideApplier
         public List<StatlineValueOverride> StatlineValues { get; set; } = [];
         public List<KeywordOverride> Keywords { get; set; } = [];
         public List<EnhancementRemovalOverride> RemoveEnhancements { get; set; } = [];
+        public List<DetachmentRuleOverride> DetachmentRules { get; set; } = [];
         public List<ArmyRuleOverride> ArmyRules { get; set; } = [];
         public List<UnitAbilityOverride> UnitAbilities { get; set; } = [];
         public List<StratagemOverride> Stratagems { get; set; } = [];
@@ -112,6 +113,13 @@ public static class MfmOverrideApplier
     {
         public string Detachment { get; set; } = "";
         public string Name { get; set; } = "";
+    }
+
+    private sealed class DetachmentRuleOverride
+    {
+        public string Detachment { get; set; } = "";
+        public string? Text { get; set; }
+        public List<TextReplacement> TextReplacements { get; set; } = [];
     }
 
     private sealed class ArmyRuleOverride
@@ -314,6 +322,17 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
                     var index = detachment.Stratagems.IndexOf(existing);
                     detachment.Stratagems[index] = stratagem;
                 }
+            }
+
+            foreach (var ruleOverride in factionOverride.DetachmentRules)
+            {
+                var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, ruleOverride.Detachment));
+                if (detachment?.Rule is null)
+                {
+                    report.Warnings.Add($"MFM override '{roster.Name}': detachment rule for '{ruleOverride.Detachment}' was not found.");
+                    continue;
+                }
+                detachment.Rule.Text = ApplyText(detachment.Rule.Text, ruleOverride.Text, ruleOverride.TextReplacements, report, $"{roster.Name}.{ruleOverride.Detachment}.Rule") ?? detachment.Rule.Text;
             }
 
             foreach (var removal in factionOverride.RemoveEnhancements)
