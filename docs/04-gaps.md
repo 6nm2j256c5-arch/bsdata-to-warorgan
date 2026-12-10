@@ -203,7 +203,7 @@ What is still open:
 
 The official Games Workshop MFM v1.7 snapshot is scraped successfully for all four target factions. The candidate converter also builds a structurally valid four-faction ZIP with zero conversion errors. Unit and detachment point overrides remain deliberately disabled (PointsValidation: pending-official-mfm-document) until every official row has a safe WarOrgan mapping.
 
-The strict audit now finds **16 unmatched official unit-price rows**. The Runtherd row has been resolved as a model-level Gretchin upgrade. Detachment-price rows are all matched.
+The strict audit now finds **10 unmatched official unit-price rows**. The Runtherd row and all six Death Guard Plague Legions ally rows have been resolved at the roster/model-mapping level. Detachment-price rows are all matched.
 
 | Faction | Official MFM row | Current source evidence | Required action |
 | --- | --- | --- | --- |
@@ -233,9 +233,16 @@ The strict audit now finds **16 unmatched official unit-price rows**. The Runthe
 - A compatibility overload keeps existing focused tests working after the MFM applier gained catalogue-aware unit imports.
 - The missing Chaos Questoris Knight Magaera is imported from the Chaos Knights Library and its roster eligibility keyword is normalized to the target faction. This was needed to make the candidate pass WarOrgan's faction-keyword validation.
 
-**Release rule:** do not change PointsValidation to verified-official-mfm and do not publish a user ZIP until all 16 remaining rows are either mapped to exact cards/variants or explicitly resolved as not applicable by checking the official source. No point values are copied to a similar-looking unit to make the audit green.
+**Release rule:** do not change PointsValidation to verified-official-mfm and do not publish a user ZIP until all 10 remaining rows are either mapped to exact cards/variants or explicitly resolved as not applicable by checking the official source. No point values are copied to a similar-looking unit to make the audit green.
 
 
+
+
+### Death Guard Plague Legions allies (resolved at roster-mapping level)
+
+The six MFM entries are now imported from the Chaos Daemons Library into the Death Guard roster while preserving the original Legiones Daemonica faction keyword. The six units also receive the Plague Legions unit keyword. Tallyband Summoners receives Legiones Daemonica in AdditionalFactionKeywords, so these imported units are selectable only through that detachment's keyword gate.
+
+The candidate ZIP confirms all six units are present and that the Tallyband keyword gate is serialized. Their MFM prices remain disabled until the overall price release gate is verified. The current WarOrgan model does not express the detachment's battle-size-dependent allied-points cap and no-Warlord restriction as an enforceable list-building constraint; this remains a documented validation limitation, not a reason to block the unit-card mapping.
 
 ### Runtherd reconciliation (resolved in the candidate)
 
@@ -250,3 +257,5 @@ Warhammer Community's Orks example lists Runtherd as a 10-point addition to a Gr
 - 11th-edition Chaos Faction Pack announcement lists Tallyband Summoners among the Death Guard detachments: https://www.warhammer-community.com/en-gb/articles/2wzoc1fz/new40k-download-new-chaos-faction-packs-today/
 
 These articles confirm the existence and context of the missing entries, but they do not replace the full official datasheets needed to construct their statlines, abilities and options. Codex-only details must not be inferred from previews.
+
+Secondary cross-check for the Death Guard Plague Legions structure: https://wahapedia.ru/wh40k11ed/factions/death-guard/ (11th-edition page, used for verification only; no Wahapedia text is copied into repository source).\n
