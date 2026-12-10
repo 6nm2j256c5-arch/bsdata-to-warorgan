@@ -124,6 +124,9 @@ public static class DatasetBuilder
             report.Notes.Add($"MFM candidates at {settings.MfmPointsPath} were supplied for reference but NOT applied. Add --apply-mfm-points to opt in.");
         }
 
+        foreach (var roster in rosters)
+            OfficialDeathGuardRulesApplier.Apply(roster, report.Warnings);
+
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
         {
