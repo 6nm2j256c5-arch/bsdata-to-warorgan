@@ -1,7 +1,7 @@
 export function copyCeiling(range, unit = "unit") {
-  const exclusive = /^\\[(\\d+),(\\d+)\\)$/.exec(range);
-  const inclusive = /^\\[(\\d+),(\\d+)\\]$/.exec(range);
-  const open = /^\\[(\\d+),\\)$/.exec(range);
+  const exclusive = /^\[(\d+),(\d+)\)$/.exec(range);
+  const inclusive = /^\[(\d+),(\d+)\]$/.exec(range);
+  const open = /^\[(\d+),\)$/.exec(range);
   const parsed = exclusive ?? inclusive;
   if (!parsed && !open) throw new Error(`${unit}: unsupported MFM pricing range "${range}"`);
   const start = Number((parsed ?? open)[1]);
