@@ -100,6 +100,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: official-mfm-snapshot
-          path: mfm-data/*.yaml
+          path: |
+            mfm-data/*.yaml
+            mfm-scraper/MFM-2026-12-09-v1.7.candidate.json
           if-no-files-found: warn
           retention-days: 14
