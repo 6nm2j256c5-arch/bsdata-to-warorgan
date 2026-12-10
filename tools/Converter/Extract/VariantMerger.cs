@@ -55,7 +55,7 @@ public static class VariantMerger
                         options[key] = entry = (new WargearOption { Replaces = replaced.Count > 0 ? replaced : null }, 0, false);
                     if (!entry.Option.Options.Any(c => c.Items.SequenceEqual(added)))
                         entry.Option.Options.Add(new WargearChoice { Items = added });
-                    var cap = vinfo.SubGroupMax ?? variant.Limit!.Max;
+                    var cap = vinfo.SubGroupMax ?? (variant.Limit!.Max > 0 ? variant.Limit.Max : info.GroupMax ?? max);
                     // Variants that share a sub-group share its cap; separate variants add up.
                     var total = vinfo.SubGroup is not null ? vinfo.SubGroupMax ?? cap : entry.Cap + cap;
                     options[key] = (entry.Option, total, entry.Unlimited || cap >= max);
