@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
-import { copyCeiling } from "./mfm_ranges.mjs";
+import { copyCeiling, warOrganUnitName } from "./mfm_ranges.mjs";
 
 const [dataDir = "mfm-data", existingPath, outputPath = "MFM-2026-12-09-v1.7.candidate.json"] = process.argv.slice(2);
 const factions = [
@@ -30,7 +30,7 @@ for (const [slug, factionName] of factions) {
   }));
 
   faction.UnitPoints = source.units.map(unit => ({
-    Unit: unit.name,
+    Unit: warOrganUnitName(factionName, unit.name),
     Points: unit.pricing.flatMap(tier => {
       const ceiling = copyCeiling(tier.range, unit.name);
       return tier.costs.map(cost => ({
@@ -63,7 +63,7 @@ for (const [slug, factionName] of factions) {
     enhancements: faction.Enhancements.length,
     detachments: source.detachments.length,
     detachmentPoints: source.detachments.map(d => ({ name: d.name, dp: d.dp })),
-    unitNamesForRosterReconciliation: source.units.map(u => u.name),
+    unitNamesForRosterReconciliation: source.units.map(u => ({ official: u.name, warOrgan: warOrganUnitName(factionName, u.name) })),
     detachmentNamesForRosterReconciliation: source.detachments.map(d => d.name),
     paidWargearSourcePresent: source.units.some(u => Array.isArray(u.wargear)),
   });
