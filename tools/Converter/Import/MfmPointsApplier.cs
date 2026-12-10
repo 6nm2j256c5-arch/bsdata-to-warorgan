@@ -59,6 +59,7 @@ public static class MfmPointsApplier
 
         var plans = new List<(Unit Unit, List<PointsDefinition> NewPoints)>();
         var detachmentPlans = new List<(WarOrgan.Model.Faction.Detachment Detachment, int Cost, List<string>? Dispositions)>();
+        var obsoleteDetachmentPlans = new List<(FactionRoster Roster, List<WarOrgan.Model.Faction.Detachment> Detachments)>();
         var matchedCandidates = new HashSet<MfmUnitPointCandidate>();
         var appliedTiers = 0;
 
@@ -180,6 +181,23 @@ public static class MfmPointsApplier
             if (unmatchedDetachments.Count > 0)
                 warnings.Add($"{roster.Name}: {unmatchedDetachments.Count} MFM detachment candidate(s) were not applied: {string.Join(", ", unmatchedDetachments)}");
 
+            // The official MFM detachment list is the current matched-play allow-list.
+            // Remove catalogue-only legacy detachments that are absent from this complete official snapshot.
+            if (report.Detachments.Count > 0)
+            {
+                var officialDetachmentNames = report.Detachments
+                    .Select(candidate => Normalize(candidate.Name))
+                    .ToHashSet(StringComparer.Ordinal);
+                var obsolete = roster.Detachments
+                    .Where(detachment => !officialDetachmentNames.Contains(Normalize(detachment.Name)))
+                    .ToList();
+                if (obsolete.Count > 0)
+                {
+                    obsoleteDetachmentPlans.Add((roster, obsolete));
+                    warnings.Add($"{roster.Name}: removed {obsolete.Count} detachment(s) absent from the current official MFM matched-play list: {string.Join(", ", obsolete.Select(x => x.Name))}.");
+                }
+            }
+
             // Candidate rows not represented in the selected four-faction roster are reported, never guessed or applied.
             var unmatched = report.UnitTiers.Where(x => !matchedCandidates.Contains(x)).Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (unmatched.Count > 0)
@@ -197,6 +215,9 @@ public static class MfmPointsApplier
             detachment.Cost = cost;
             if (dispositions is not null) detachment.ForceDispositions = dispositions;
         }
+        foreach (var (roster, obsolete) in obsoleteDetachmentPlans)
+            foreach (var detachment in obsolete)
+                roster.Detachments.Remove(detachment);
 
         return appliedTiers + detachmentPlans.Count;
     }
