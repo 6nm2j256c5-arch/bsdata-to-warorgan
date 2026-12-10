@@ -215,11 +215,11 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("MFM override file is empty or invalid.");
 
-        ImportLibraryUnits(db, rosters, overrides.UnitImports, report);
-        ImportModelUpgrades(db, rosters, overrides.ModelImports, report);
-
         var pointsVerified = string.Equals(
             overrides.PointsValidation, "verified-official-mfm", StringComparison.OrdinalIgnoreCase);
+        ImportLibraryUnits(db, rosters, overrides.UnitImports, report);
+        ImportModelUpgrades(db, rosters, overrides.ModelImports, report, pointsVerified);
+
         if (!pointsVerified)
             report.Warnings.Add($"MFM unit and detachment point overrides were skipped because PointsValidation is '{overrides.PointsValidation ?? "missing"}'; only the release-gate status 'verified-official-mfm' enables point imports.");
 
@@ -651,7 +651,7 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
     }
 
     private static void ImportModelUpgrades(BsdDatabase db, IReadOnlyList<FactionRoster> rosters,
-        IReadOnlyList<ModelImportOverride> imports, BuildReport report)
+        IReadOnlyList<ModelImportOverride> imports, BuildReport report, bool applyOfficialPoints)
     {
         foreach (var import in imports)
         {
@@ -693,7 +693,7 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
 
             model.ModelName = import.ModelName;
             model.Limit = new ModelCountLimits { Min = 0, Max = 1 };
-            model.UpgradeCost = import.UpgradeCost;
+            model.UpgradeCost = applyOfficialPoints ? import.UpgradeCost : null;
             target.UnitComposition.ModelCompositions.Add(model);
             target.StatLines.AddRange(extracted.StatLines);
             target.Weapons.AddRange(extracted.Weapons);
