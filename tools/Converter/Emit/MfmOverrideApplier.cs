@@ -694,6 +694,9 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
             model.ModelName = import.ModelName;
             model.Limit = new ModelCountLimits { Min = 0, Max = 1 };
             model.UpgradeCost = applyOfficialPoints ? import.UpgradeCost : null;
+            foreach (var weapon in extracted.Weapons.SelectMany(set => set.Weapons))
+                if (string.Equals(weapon.Keywords?.Trim(), "-", StringComparison.Ordinal))
+                    weapon.Keywords = null;
             target.UnitComposition.ModelCompositions.Add(model);
             target.StatLines.AddRange(extracted.StatLines);
             target.Weapons.AddRange(extracted.Weapons);
