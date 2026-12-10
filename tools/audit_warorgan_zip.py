@@ -2,6 +2,7 @@
 """Structural audit for a generated four-faction WarOrgan ZIP."""
 import json
 import sys
+import unicodedata
 import zipfile
 from pathlib import Path
 
@@ -23,7 +24,12 @@ def find_member(archive, basename):
 
 
 def norm(value):
-    return (value or "").strip().casefold()
+    """Normalize official display names across apostrophe, dash and Unicode variants."""
+    decomposed = unicodedata.normalize("NFKD", value or "")
+    plain = "".join(char for char in decomposed if not unicodedata.combining(char))
+    folded = plain.casefold()
+    normalized = "".join(char if char.isalnum() else " " for char in folded)
+    return " ".join(normalized.split())
 
 
 def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False):
