@@ -64,8 +64,27 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False):
             name = item.get("Unit", "")
             match = next((u for u in units if norm(u.get("DisplayName") or u.get("Id")) == norm(name)), None)
             if match is None:
-                missing_units.append(name)
-                errors.append(f"{faction_name}/{name}: official MFM unit price has no WarOrgan unit mapping")
+                model_import = next((m for m in overrides.get("ModelImports", [])
+                                     if norm(m.get("Faction")) == norm(faction_name)
+                                     and norm(m.get("ModelName")) == norm(name)), None)
+                model_match = None
+                if model_import:
+                    target = next((u for u in units
+                                   if norm(u.get("DisplayName") or u.get("Id")) == norm(model_import.get("TargetUnit"))), None)
+                    model_match = next((m for m in target.get("UnitComposition", {}).get("ModelCompositions", [])
+                                        if norm(m.get("ModelName")) == norm(name)
+                                        and m.get("UpgradeCost") == model_import.get("UpgradeCost")
+                                        and (m.get("Limit") or {}).get("Max") == 1), None) if target else None
+                tiers = item.get("Points", [])
+                model_price_matches = model_match is not None and any(
+                    tier.get("ModelCount") == 1 and tier.get("Cost") == model_match.get("UpgradeCost")
+                    for tier in tiers
+                )
+                if model_price_matches:
+                    matched_units.append(name)
+                else:
+                    missing_units.append(name)
+                    errors.append(f"{faction_name}/{name}: official MFM unit price has no WarOrgan unit/model mapping")
             else:
                 matched_units.append(name)
                 if not item.get("Points"):
