@@ -45,11 +45,11 @@ public static class OfficialDeathGuardRulesApplier
             changes += ApplyWeapon(unit, "Plague knives", ["BIOLOGUSPUTRIFIER", "PLAGUEMARINES"], "AP", "-1");
 
             // Strategic Commander is added to the seven named Death Guard commanders.
-            if (name is "DAEMONPRINCEOFPURGLE" or "DAEMONPRINCEOFPURGLEWITHWINGS" or
+            if (name is "DAEMONPRINCEOFNURGLE" or "DAEMONPRINCEOFNURGLEWITHWINGS" or
                 "LORDOFCONTAGION" or "LORDOFPOXES" or "LORDOFVIRULENCE" or "MORTARION" or "TYPHUS")
                 changes += UpsertAbility(unit, "Strategic Commander", StrategicCommanderText);
 
-            if (name == "DAEMONPRINCEOFPURGLE")
+            if (name == "DAEMONPRINCEOFNURGLE")
                 changes += ReplaceAbility(unit, "Fevered Strategist", "Tactical Leader",
                     "Tactical Leader (Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP.");
 
