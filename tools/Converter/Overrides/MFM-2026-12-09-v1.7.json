@@ -773,6 +773,60 @@
       "Faction": "Chaos Knights",
       "SourceFile": "Chaos - Chaos Knights Library.json",
       "UnitName": "Chaos Questoris Knight Magaera"
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Beasts of Nurgle",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Great Unclean One",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Nurglings",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Plague Drones",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Plaguebearers",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Rotigus",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
     }
   ],
   "ModelImports": [
@@ -782,6 +836,15 @@
       "SourceFile": "Orks.json",
       "ModelName": "Runtherd",
       "UpgradeCost": 10
+    }
+  ],
+  "DetachmentAdditionalFactionKeywords": [
+    {
+      "Faction": "Death Guard",
+      "Detachment": "Tallyband Summoners",
+      "Keywords": [
+        "Legiones Daemonica"
+      ]
     }
   ]
 }
