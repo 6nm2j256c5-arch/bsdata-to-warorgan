@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { copyCeiling } from "./mfm_ranges.mjs";
+import { copyCeiling, warOrganUnitName } from "./mfm_ranges.mjs";
 
 test("finite exclusive ranges convert to inclusive ceilings", () => {
   assert.equal(copyCeiling("[1,3)"), 2);
@@ -19,4 +19,9 @@ test("empty, reversed, and malformed ranges are rejected", () => {
   assert.throws(() => copyCeiling("[3,3)"), /invalid range/);
   assert.throws(() => copyCeiling("[5,3]"), /invalid range/);
   assert.throws(() => copyCeiling("[1,2"), /unsupported/);
+});
+
+test("explicit MFM aliases map to exact WarOrgan display names", () => {
+  assert.equal(warOrganUnitName("Death Guard", "Myphitic Blight-Haulers"), "Myphitic Blight-hauler");
+  assert.equal(warOrganUnitName("Orks", "Myphitic Blight-Haulers"), "Myphitic Blight-Haulers");
 });
