@@ -189,6 +189,10 @@ public static class MfmOverrideApplier
         public string Replace { get; set; } = "";
     }
 
+    // Backward-compatible overload for focused tests and callers that do not import external catalogue units.
+    public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, BuildReport report) =>
+        Apply(new BsdDatabase(), rosters, path, report);
+
 public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
     {
         if (!File.Exists(path))
@@ -612,6 +616,22 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
             var unit = new UnitExtractor(db).Extract(
                 new ResolvedUnit(entry, import.SourceFile, Imported: true),
                 new HashSet<string>(StringComparer.Ordinal), report.Warnings);
+
+            // Library entries can retain their original parent faction keyword. Once the official MFM
+            // explicitly assigns the datasheet to this faction, align its roster eligibility keyword.
+            var targetFactionKeyword = roster.Units
+                .SelectMany(u => u.FactionKeywords)
+                .GroupBy(k => k, StringComparer.Ordinal)
+                .OrderByDescending(g => g.Count())
+                .Select(g => g.Key)
+                .FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(targetFactionKeyword))
+                unit.FactionKeywords = [targetFactionKeyword];
+
+            foreach (var weapon in unit.Weapons.SelectMany(set => set.Weapons))
+                if (string.Equals(weapon.Keywords?.Trim(), "-", StringComparison.Ordinal))
+                    weapon.Keywords = null;
+
             roster.Units.Add(unit);
             report.Warnings.Add($"MFM unit import: added '{import.UnitName}' to '{roster.Name}' from '{import.SourceFile}'.");
         }
