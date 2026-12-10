@@ -74,6 +74,17 @@ jobs:
           pnpm scrape --no-legends --faction adeptus-custodes --out ../mfm-data
           pnpm scrape --no-legends --faction orks --out ../mfm-data
 
+      - name: Test MFM pricing range conversion
+        run: node --test tools/mfm_ranges.test.mjs
+
+      - name: Generate review candidate from official MFM snapshots
+        working-directory: mfm-scraper
+        run: |
+          set -euo pipefail
+          cp ../tools/generate_mfm_overrides.mjs ./generate_mfm_overrides.mjs
+          cp ../tools/mfm_ranges.mjs ./mfm_ranges.mjs
+          node ./generate_mfm_overrides.mjs ../mfm-data ../tools/Converter/Overrides/MFM-2026-12-09-v1.7.json ./MFM-2026-12-09-v1.7.candidate.json
+
       - name: Validate MFM version and four faction snapshots
         working-directory: mfm-scraper
         run: |
