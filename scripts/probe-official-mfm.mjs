@@ -283,7 +283,7 @@ try {
         rows: [...table.querySelectorAll("tr")].slice(0, 8).map(row => [...row.querySelectorAll("th,td")].map(cell => (cell.innerText || "").replace(/\b\d+\b/g, "[number]").trim().slice(0, 60)))
       }));
       const dialogs = [...document.querySelectorAll("dialog,[role=dialog],[aria-modal=true]")].filter(visible);
-      const wargearPriceSamples = [...document.querySelectorAll("span,div,p,li,button")]
+      const wargearPriceSamples = [...document.querySelectorAll("span,li,p,button")]
         .filter(el => {
           const value = (el.textContent || "").trim();
           return value.length > 0 && value.length < 180 && /\b\d{1,4}\s*pts\b/i.test(value);
