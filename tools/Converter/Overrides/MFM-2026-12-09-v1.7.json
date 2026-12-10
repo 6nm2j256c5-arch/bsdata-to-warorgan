@@ -774,5 +774,14 @@
       "SourceFile": "Chaos - Chaos Knights Library.json",
       "UnitName": "Chaos Questoris Knight Magaera"
     }
+  ],
+  "ModelImports": [
+    {
+      "Faction": "Orks",
+      "TargetUnit": "Gretchin",
+      "SourceFile": "Orks.json",
+      "ModelName": "Runtherd",
+      "UpgradeCost": 10
+    }
   ]
 }
