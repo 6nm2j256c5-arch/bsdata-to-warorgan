@@ -124,9 +124,6 @@ public static class DatasetBuilder
             report.Notes.Add($"MFM candidates at {settings.MfmPointsPath} were supplied for reference but NOT applied. Add --apply-mfm-points to opt in.");
         }
 
-        foreach (var roster in rosters)
-            OfficialDeathGuardRulesApplier.Apply(roster, report.Warnings);
-
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
         {
@@ -148,6 +145,10 @@ public static class DatasetBuilder
 
         if (!string.IsNullOrWhiteSpace(settings.WahapediaCsvPath))
             WahapediaStratagemImporter.ImportDirectory(settings.WahapediaCsvPath, definition, rosters, report.Warnings);
+
+        // Apply official faction-pack overrides last so CSV refreshes cannot overwrite official errata.
+        foreach (var roster in rosters)
+            OfficialDeathGuardRulesApplier.Apply(roster, report.Warnings);
 
         var info = new DataSetInfo(settings.DataSetId, settings.Version, DataSetInfo.CurrentDataSetFormatVersion, DateTime.UtcNow);
         var model = new DatasetBuildModel(info, definition, rosters.Select(r => new FactionRosterEntry(r)).ToList(), []);
