@@ -27,6 +27,16 @@ class MfmPointsAuditTests(unittest.TestCase):
         self.assertEqual([], errors)
         self.assertEqual(1, report["Death Guard"]["matched_units"])
 
+    def test_official_typographic_names_match_catalogue_names(self):
+        errors = []
+        overrides = self.complete_overrides(
+            unit="Plague Marines",
+            detachment="Mortarion’s—Hammer"
+        )
+        report = audit_mfm_points(self.rosters, overrides, errors)
+        self.assertEqual([], errors)
+        self.assertEqual([], report["Death Guard"]["unmatched_detachments"])
+
     def test_unmapped_official_rows_fail_closed(self):
         errors = []
         report = audit_mfm_points(self.rosters, self.complete_overrides("Great Unclean One", detachment="Unknown"), errors)
