@@ -251,7 +251,18 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
             foreach (var abilityOverride in factionOverride.UnitAbilities)
             {
                 var unit = FindUnit(roster, abilityOverride.Unit);
-                var ability = unit?.UnitAbilities.SingleOrDefault(a => NameEquals(a.Title, abilityOverride.Name));
+                if (unit is null)
+                {
+                    report.Warnings.Add($"MFM override '{roster.Name}': unit '{abilityOverride.Unit}' was not found for ability '{abilityOverride.Name}'.");
+                    continue;
+                }
+
+                var ability = unit.UnitAbilities.SingleOrDefault(a => NameEquals(a.Title, abilityOverride.Name));
+                if (ability is null && abilityOverride.Text is not null)
+                {
+                    unit.UnitAbilities.Add(new UnitInfoSection { Title = abilityOverride.Name, Text = abilityOverride.Text });
+                    continue;
+                }
                 if (ability is null)
                     report.Warnings.Add($"MFM override '{roster.Name}': ability '{abilityOverride.Name}' on '{abilityOverride.Unit}' was not found.");
                 else
