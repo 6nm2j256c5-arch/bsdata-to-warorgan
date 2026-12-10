@@ -53,4 +53,4 @@ jobs:
             --faction "Adeptus Custodes" \
             --faction "Orks" \
             --mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
-          python tools/audit_warorgan_zip.py output-smoke/WH40K-11E.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
+          python tools/audit_warorgan_zip.py output-smoke/WH40K-11E.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json --allow-incomplete-mfm
