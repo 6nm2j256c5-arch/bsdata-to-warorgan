@@ -9,3 +9,13 @@ export function copyCeiling(range, unit = "unit") {
   if (end !== null && end < start) throw new Error(`${unit}: invalid range "${range}"`);
   return end ?? (start > 1 ? start : null);
 }
+
+// Official MFM labels occasionally differ from the BSData display name used by WarOrgan.
+// Keep aliases explicit; never use fuzzy matching for point overrides.
+const WARORGAN_UNIT_ALIASES = new Map([
+  ["death guard::myphitic blight-haulers", "Myphitic Blight-hauler"],
+]);
+
+export function warOrganUnitName(faction, officialName) {
+  return WARORGAN_UNIT_ALIASES.get(`${faction.toLowerCase()}::${officialName.toLowerCase()}`) ?? officialName;
+}
