@@ -27,11 +27,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          submodules: true
 
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -94,6 +100,33 @@ jobs:
           set -euo pipefail
           cp ../tools/validate_mfm_snapshot.mjs ./validate_mfm_snapshot.mjs
           node ./validate_mfm_snapshot.mjs ../mfm-data
+
+      - name: Download mirrored BSData catalogue for reconciliation
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 https://codeload.github.com/Guil-Lima/wh40k-11e/zip/refs/heads/main --output bsdata-source.zip
+          unzip -q bsdata-source.zip
+          mv wh40k-11e-main bsdata
+
+      - name: Build candidate and reconcile every official MFM row
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p mfm-candidate-output
+          dotnet run --project tools/Converter --configuration Release -- convert \
+            --bsdata ./bsdata \
+            --output ./mfm-candidate-output \
+            --dataset-id "WH40K-11E" \
+            --dataset-version "1.7.0.0" \
+            --faction "Death Guard" \
+            --faction "Chaos Knights" \
+            --faction "Adeptus Custodes" \
+            --faction "Orks" \
+            --mfm-overrides mfm-scraper/MFM-2026-12-09-v1.7.candidate.json
+          python tools/audit_warorgan_zip.py \
+            mfm-candidate-output/WH40K-11E.zip \
+            mfm-scraper/MFM-2026-12-09-v1.7.candidate.json
 
       - name: Upload source snapshots for review
         if: always()
