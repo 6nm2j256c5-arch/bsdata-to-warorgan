@@ -412,4 +412,45 @@ public class MfmOverrideApplierTests
         }
     }
 
+    [Fact]
+    public void Mfm_name_matching_ignores_unicode_apostrophes_and_dash_variants()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                {
+                  "PointsValidation": "pending-roster-reconciliation",
+                  "Factions": [{
+                    "Name": "Death Guard",
+                    "Enhancements": [{
+                      "Detachment": "Mortarion’S—Hammer",
+                      "Name": "Tendrilous Emissions",
+                      "Cost": 30
+                    }]
+                  }]
+                }
+                """);
+
+            var enhancement = new Enhancement { Name = "Tendrilous Emissions", Cost = 10 };
+            var roster = new FactionRoster
+            {
+                Name = "Death Guard",
+                Detachments = [new Detachment
+                {
+                    Name = "Mortarion's Hammer",
+                    Enhancements = [enhancement]
+                }]
+            };
+
+            MfmOverrideApplier.Apply([roster], path, new BuildReport());
+
+            Assert.Equal(30, enhancement.Cost);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
 }
