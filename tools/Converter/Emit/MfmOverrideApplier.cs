@@ -1,3 +1,5 @@
+using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using WarOrgan.Model.DataSet;
 using WarOrgan.Model.Faction;
@@ -640,6 +642,29 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
     private static Unit? FindUnit(FactionRoster roster, string name) =>
         roster.Units.SingleOrDefault(u => NameEquals(u.DisplayName ?? u.Id, name));
 
-    private static bool NameEquals(string a, string b) =>
-        string.Equals(a.Trim(), b.Trim(), StringComparison.OrdinalIgnoreCase);
+    private static bool NameEquals(string? a, string? b) =>
+        string.Equals(NormalizeName(a), NormalizeName(b), StringComparison.Ordinal);
+
+    private static string NormalizeName(string? value)
+    {
+        var decomposed = (value ?? string.Empty).Normalize(NormalizationForm.FormKD);
+        var result = new StringBuilder(decomposed.Length);
+        var pendingSpace = false;
+        foreach (var character in decomposed)
+        {
+            if (CharUnicodeInfo.GetUnicodeCategory(character) == UnicodeCategory.NonSpacingMark)
+                continue;
+            if (char.IsLetterOrDigit(character))
+            {
+                if (pendingSpace && result.Length > 0) result.Append(' ');
+                result.Append(char.ToUpperInvariant(character));
+                pendingSpace = false;
+            }
+            else
+            {
+                pendingSpace = true;
+            }
+        }
+        return result.ToString();
+    }
 }
