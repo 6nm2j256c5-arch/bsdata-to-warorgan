@@ -693,6 +693,12 @@
           "Target": "One friendly unengaged DEATH GUARD VEHICLE unit.",
           "Effect": "Select one visible enemy unit within 12\" of your unit. When that enemy unit declares a charge, it has -1 to Charge rolls."
         }
+      ],
+      "DetachmentRules": [
+        {
+          "Detachment": "Virulent Vectorium",
+          "Text": "At the end of your Command phase, if a friendly DEATH GUARD unit is controlling an objective, that objective is secured. Until you lose control of that objective, while an enemy unit is within range of that objective, that enemy unit is Afflicted (pg 71)."
+        }
       ]
     },
     {
