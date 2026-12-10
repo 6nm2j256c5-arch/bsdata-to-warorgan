@@ -197,3 +197,40 @@ What is still open:
 - **Prices that depend on the count of a model group** (for example "3-6 headtakers" plus an optional wolf pack): reported, base price kept.
 - **Other families.** The large parent faction with its sub-factions, the faction families that include other factions, and the
   library-only catalogues are not converted.
+---
+
+## MFM v1.7 (2026-12-09) — unresolved official price rows
+
+The official Games Workshop MFM v1.7 snapshot is scraped successfully for all four target factions. The candidate converter also builds a structurally valid four-faction ZIP with zero conversion errors. Unit and detachment point overrides remain deliberately disabled (PointsValidation: pending-roster-reconciliation) until every official row has a safe WarOrgan mapping.
+
+The strict audit currently finds **17 unmatched official unit-price rows**. Detachment-price rows are all matched.
+
+| Faction | Official MFM row | Current source evidence | Required action |
+| --- | --- | --- | --- |
+| Adeptus Custodes | Aquilon Terminators with Solarite Power Gauntlets | Source catalogue has one Aquilon Custodians entry with both weapon choices | Split into separately priced, loadout-restricted cards |
+| Adeptus Custodes | Aquilon Terminators with Solarite Power Talons | Same source entry; different official points | Split into separately priced, loadout-restricted cards |
+| Adeptus Custodes | Caladius Annihilator Grav-tank | Source has Caladius Grav-tank with an optional main-gun replacement | Verify official datasheet identity and build a distinct variant if required |
+| Adeptus Custodes | Gyrfalcon Jetbike Sodality | Name appears in a Leader attachment description, not as a unit entry in the selected catalogue | Obtain the official unit datasheet; do not alias to Vertus/Agamatus by guess |
+| Adeptus Custodes | Sentinel Guard Sodality | Name appears in a Leader attachment description, not as a unit entry in the selected catalogue | Obtain the official unit datasheet; do not alias to Custodian Guard by guess |
+| Adeptus Custodes | Venatari with Kinetic Destroyers | Source Venatari entry contains a distinct kinetic-destroyer model composition | Split to a separately priced card |
+| Adeptus Custodes | Venatari with Verutum Lances | Source Venatari entry contains a distinct lance model composition | Split to a separately priced card |
+| Death Guard | Beasts of Nurgle | Present in Chaos Daemons Library, not in the Death Guard roster | Model as a legal allied unit with the correct ally relationship and points |
+| Death Guard | Great Unclean One | Present in Chaos Daemons Library, not in the Death Guard roster | Model as a legal allied unit with the correct ally relationship and points |
+| Death Guard | Nurglings | Present in Chaos Daemons Library, not in the Death Guard roster | Model as a legal allied unit with the correct ally relationship and points |
+| Death Guard | Plague Drones | Present in Chaos Daemons Library, not in the Death Guard roster | Model as a legal allied unit with the correct ally relationship and points |
+| Death Guard | Plaguebearers | Present in Chaos Daemons Library, not in the Death Guard roster | Model as a legal allied unit with the correct ally relationship and points |
+| Death Guard | Rotigus | Present in Chaos Daemons Library, not in the Death Guard roster | Model as a legal allied unit with the correct ally relationship and points |
+| Orks | Gunwagon | No exact unit entry in the selected Orks catalogue | Obtain/verify the official datasheet; do not alias to Battlewagon by guess |
+| Orks | Nazdreg | No exact unit entry in the selected Orks catalogue | Obtain/verify the official datasheet |
+| Orks | Runtherd | Present as a hidden model within Gretchin, not as a standalone unit entry | Verify whether the official MFM row represents a standalone datasheet or model-level price |
+| Orks | Warbuggies | Present as a Legends unit in the Orks catalogue | Import the Legends datasheet explicitly and preserve its Legends status |
+
+### Matching and release-gate changes
+
+- Audit-side name normalization now handles Unicode apostrophes, dashes and punctuation.
+- Converter-side name normalization uses the same canonical comparison.
+- Enhancement matching also ignores explicit (Upgrade), (Aura) and (one per army) qualifiers, while retaining the source's displayed name.
+- A compatibility overload keeps existing focused tests working after the MFM applier gained catalogue-aware unit imports.
+- The missing Chaos Questoris Knight Magaera is imported from the Chaos Knights Library and its roster eligibility keyword is normalized to the target faction. This was needed to make the candidate pass WarOrgan's faction-keyword validation.
+
+**Release rule:** do not change PointsValidation to verified-official-mfm and do not publish a user ZIP until all 17 rows are either mapped to exact cards/variants or explicitly resolved as not applicable by checking the official source. No point values are copied to a similar-looking unit to make the audit green.
