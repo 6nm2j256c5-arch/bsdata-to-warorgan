@@ -203,7 +203,7 @@ What is still open:
 
 The official Games Workshop MFM v1.7 snapshot is scraped successfully for all four target factions. The candidate converter also builds a structurally valid four-faction ZIP with zero conversion errors. Unit and detachment point overrides remain deliberately disabled (PointsValidation: pending-official-mfm-document) until every official row has a safe WarOrgan mapping.
 
-The strict audit currently finds **17 unmatched official unit-price rows**. Detachment-price rows are all matched.
+The strict audit now finds **16 unmatched official unit-price rows**. The Runtherd row has been resolved as a model-level Gretchin upgrade. Detachment-price rows are all matched.
 
 | Faction | Official MFM row | Current source evidence | Required action |
 | --- | --- | --- | --- |
@@ -233,8 +233,13 @@ The strict audit currently finds **17 unmatched official unit-price rows**. Deta
 - A compatibility overload keeps existing focused tests working after the MFM applier gained catalogue-aware unit imports.
 - The missing Chaos Questoris Knight Magaera is imported from the Chaos Knights Library and its roster eligibility keyword is normalized to the target faction. This was needed to make the candidate pass WarOrgan's faction-keyword validation.
 
-**Release rule:** do not change PointsValidation to verified-official-mfm and do not publish a user ZIP until all 17 rows are either mapped to exact cards/variants or explicitly resolved as not applicable by checking the official source. No point values are copied to a similar-looking unit to make the audit green.
+**Release rule:** do not change PointsValidation to verified-official-mfm and do not publish a user ZIP until all 16 remaining rows are either mapped to exact cards/variants or explicitly resolved as not applicable by checking the official source. No point values are copied to a similar-looking unit to make the audit green.
 
+
+
+### Runtherd reconciliation (resolved in the candidate)
+
+Warhammer Community's Orks example lists Runtherd as a 10-point addition to a Gretchin unit, not as a separate unit. The converter now imports the hidden Runtherd model entry into the Gretchin composition as an optional 0–1 model with a separate UpgradeCost. The MFM audit recognizes this as a model-level mapping. The optional model is present in the candidate, but its 10-point UpgradeCost remains unset until the official MFM release gate is verified.
 
 ### Official source cross-checks
 
