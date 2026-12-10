@@ -27,11 +27,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 https://codeload.github.com/Guil-Lima/wh40k-11e/zip/refs/heads/main --output bsdata-source.zip
-          unzip -q bsdata-source.zip
-          mv wh40k-11e-main bsdata
-          git ls-remote https://github.com/Guil-Lima/wh40k-11e.git refs/heads/main | awk '{print $1}' > bsdata-source-commit.txt
-          test -s bsdata-source-commit.txt
+          bsdata_ref="ad3ad6ca2a664455e8380ef67aa708089a47adc9"
+          git init bsdata
+          git -C bsdata remote add origin https://github.com/Guil-Lima/wh40k-11e.git
+          git -C bsdata fetch --depth 1 origin "$bsdata_ref"
+          git -C bsdata checkout --detach FETCH_HEAD
+          git -C bsdata rev-parse HEAD > bsdata-source-commit.txt
+          test "$(cat bsdata-source-commit.txt)" = "$bsdata_ref"
           dotnet run --project tools/Converter --configuration Release -- survey \
             --bsdata ./bsdata \
             --faction "Death Guard" \
