@@ -65,11 +65,11 @@ public static class StatlineNormalizer
     private static string? ExistingValue(StatLine statline, string id) =>
         statline.Stats.FirstOrDefault(s => s.Id == id)?.Value;
 
-    // The user-specified datasheet card order is M, T, W, InSv, Sv, LD, OC, FNP.
-    // Keep any additional characteristics after these standard fields, preserving their source order.
+    // Primary row: M, T, W, Sv, LD, OC. Secondary row below Sv: InSv and FNP side by side.
+    // Keep additional characteristics after these standard fields, preserving their source order.
     private static void PlaceSaveFieldsAfterArmourSave(StatLine statline)
     {
-        var order = new[] { "M", "T", "W", "InSv", "Sv", "LD", "OC", "FNP" };
+        var order = new[] { "M", "T", "W", "Sv", "LD", "OC", "InSv", "FNP" };
         var rank = order.Select((id, index) => (id, index))
             .ToDictionary(x => x.id, x => x.index, StringComparer.OrdinalIgnoreCase);
 
