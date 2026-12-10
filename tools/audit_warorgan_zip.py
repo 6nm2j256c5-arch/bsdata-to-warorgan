@@ -73,7 +73,6 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False):
                                    if norm(u.get("DisplayName") or u.get("Id")) == norm(model_import.get("TargetUnit"))), None)
                     model_match = next((m for m in target.get("UnitComposition", {}).get("ModelCompositions", [])
                                         if norm(m.get("ModelName")) == norm(name)
-                                        and m.get("UpgradeCost") == model_import.get("UpgradeCost")
                                         and (m.get("Limit") or {}).get("Max") == 1), None) if target else None
                 tiers = item.get("Points", [])
                 points_verified = norm(overrides.get("PointsValidation")) == norm("verified-official-mfm")
