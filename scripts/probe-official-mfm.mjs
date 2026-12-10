@@ -283,6 +283,27 @@ try {
         rows: [...table.querySelectorAll("tr")].slice(0, 8).map(row => [...row.querySelectorAll("th,td")].map(cell => (cell.innerText || "").replace(/\b\d+\b/g, "[number]").trim().slice(0, 60)))
       }));
       const dialogs = [...document.querySelectorAll("dialog,[role=dialog],[aria-modal=true]")].filter(visible);
+      const wargearPriceSamples = [...document.querySelectorAll("*")]
+        .filter(visible)
+        .filter(el => /\\b\\d{1,4}\\s*pts\\b/i.test(el.innerText || ""))
+        .filter(el => ![...el.children].some(child => /\\b\\d{1,4}\\s*pts\\b/i.test(child.innerText || "")))
+        .map(el => ({
+          text: (el.innerText || "").trim().slice(0, 180),
+          parentText: (el.parentElement?.innerText || "").trim().slice(0, 320)
+        }))
+        .filter(row => /wargear|enhancement|hades|reaper|per\\s+/i.test(row.text + " " + row.parentText))
+        .slice(0, 120);
+      const wargearTextSamples = ["WARGEAR OPTIONS", "HADES LASCANNON", "HEAVY REAPER AUTOCANNON", "ENHANCEMENTS"]
+        .map(phrase => {
+          const index = text.toUpperCase().indexOf(phrase);
+          return index < 0 ? null : { phrase, context: text.slice(Math.max(0, index - 180), Math.min(text.length, index + 420)) };
+        })
+        .filter(Boolean);
+      const defilerCardSamples = [...document.querySelectorAll("div.flex.flex-col.m-1")]
+        .filter(visible)
+        .filter(el => /\\bDEFILER\\b/i.test(el.innerText || "") && /\\bpts\\b/i.test(el.innerText || ""))
+        .slice(0, 4)
+        .map(el => (el.innerText || "").trim().slice(0, 4000));
       return {
         factionVisible: text.toLocaleLowerCase().includes(name.toLocaleLowerCase()),
         textLength: text.length,
@@ -313,6 +334,9 @@ try {
         pointRowSamples,
         clickableSamples,
         tableShapes,
+        wargearPriceSamples,
+        wargearTextSamples,
+        defilerCardSamples,
         headings,
         controls,
         dialogHeadings: dialogs.map(d => [...d.querySelectorAll("h1,h2,h3")].map(h => h.innerText.trim()).filter(Boolean)),
@@ -354,6 +378,9 @@ try {
       TargetUnitSamples: result.targetUnitSamples,
       UnparsedPointRows: result.unparsedPointRows,
       PointRows: result.pointRowSamples,
+      WargearPriceSamples: result.wargearPriceSamples,
+      WargearTextSamples: result.wargearTextSamples,
+      DefilerCardSamples: result.defilerCardSamples,
       Headings: result.headings
     }, null, 2));
     console.log(JSON.stringify({ faction, factionHttpStatus: factionResponse?.status() ?? null, ...result }));
