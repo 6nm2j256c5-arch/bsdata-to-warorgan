@@ -767,5 +767,12 @@
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "PointsValidation": "pending-official-mfm-document",
   "CrossCheck": "Wahapedia 11e Adeptus Custodes datasheets used only to fill blank BSData Sv fields; official Warhammer Community faction packs and MFM are primary where available.",
-  "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/datasheets.html"
+  "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/datasheets.html",
+  "UnitImports": [
+    {
+      "Faction": "Chaos Knights",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Chaos Questoris Knight Magaera"
+    }
+  ]
 }
