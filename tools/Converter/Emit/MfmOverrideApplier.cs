@@ -679,6 +679,7 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
                 report.Warnings.Add($"MFM rule override: detachment '{item.Detachment}' in '{item.Faction}' was not found for additional faction keywords.");
                 continue;
             }
+            detachment.AdditionalFactionKeywords ??= [];
             foreach (var keyword in item.Keywords)
                 if (!detachment.AdditionalFactionKeywords.Contains(keyword, StringComparer.Ordinal))
                     detachment.AdditionalFactionKeywords.Add(keyword);
