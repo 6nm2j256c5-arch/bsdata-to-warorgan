@@ -28,6 +28,7 @@ public static class MfmOverrideApplier
         public string? RulesOfficialUrl { get; set; }
         public List<CoreStratagemOverride> CoreStratagems { get; set; } = [];
         public List<UnitImportOverride> UnitImports { get; set; } = [];
+        public List<ModelImportOverride> ModelImports { get; set; } = [];
         public List<FactionOverride> Factions { get; set; } = [];
     }
 
@@ -36,6 +37,15 @@ public static class MfmOverrideApplier
         public string Faction { get; set; } = "";
         public string SourceFile { get; set; } = "";
         public string UnitName { get; set; } = "";
+    }
+
+    private sealed class ModelImportOverride
+    {
+        public string Faction { get; set; } = "";
+        public string TargetUnit { get; set; } = "";
+        public string SourceFile { get; set; } = "";
+        public string ModelName { get; set; } = "";
+        public int UpgradeCost { get; set; }
     }
 
     private sealed class CoreStratagemOverride
@@ -206,6 +216,7 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
             ?? throw new InvalidDataException("MFM override file is empty or invalid.");
 
         ImportLibraryUnits(db, rosters, overrides.UnitImports, report);
+        ImportModelUpgrades(db, rosters, overrides.ModelImports, report);
 
         var pointsVerified = string.Equals(
             overrides.PointsValidation, "verified-official-mfm", StringComparison.OrdinalIgnoreCase);
@@ -636,6 +647,60 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
 
             roster.Units.Add(unit);
             report.Warnings.Add($"MFM unit import: added '{import.UnitName}' to '{roster.Name}' from '{import.SourceFile}'.");
+        }
+    }
+
+    private static void ImportModelUpgrades(BsdDatabase db, IReadOnlyList<FactionRoster> rosters,
+        IReadOnlyList<ModelImportOverride> imports, BuildReport report)
+    {
+        foreach (var import in imports)
+        {
+            var roster = rosters.SingleOrDefault(r => NameEquals(r.Name, import.Faction));
+            var target = roster is null ? null : FindUnit(roster, import.TargetUnit);
+            if (target is null)
+            {
+                report.Warnings.Add($"MFM model import '{import.ModelName}': target unit '{import.TargetUnit}' in '{import.Faction}' was not found.");
+                continue;
+            }
+            if (!db.Roots.TryGetValue(import.SourceFile, out var root))
+            {
+                report.Warnings.Add($"MFM model import '{import.ModelName}': source catalogue '{import.SourceFile}' was not found.");
+                continue;
+            }
+            var entry = BsdDatabase.Arr(root, "sharedSelectionEntries")
+                .SingleOrDefault(e => NameEquals(BsdDatabase.Str(e, "name"), import.ModelName)
+                    && BsdDatabase.Str(e, "type") == "model");
+            if (entry is null)
+            {
+                report.Warnings.Add($"MFM model import '{import.ModelName}': source model was not found in '{import.SourceFile}'.");
+                continue;
+            }
+            if (target.UnitComposition.ModelCompositions.Any(m => NameEquals(m.ModelName, import.ModelName)))
+            {
+                report.Warnings.Add($"MFM model import '{import.ModelName}': model already exists in '{import.TargetUnit}'.");
+                continue;
+            }
+
+            var extracted = new UnitExtractor(db).Extract(
+                new ResolvedUnit(entry, import.SourceFile, Imported: true),
+                new HashSet<string>(StringComparer.Ordinal), report.Warnings);
+            var model = extracted.UnitComposition.ModelCompositions.FirstOrDefault();
+            if (model is null)
+            {
+                report.Warnings.Add($"MFM model import '{import.ModelName}': no model composition could be extracted.");
+                continue;
+            }
+
+            model.ModelName = import.ModelName;
+            model.Limit = new ModelCountLimits { Min = 0, Max = 1 };
+            model.UpgradeCost = import.UpgradeCost;
+            target.UnitComposition.ModelCompositions.Add(model);
+            target.StatLines.AddRange(extracted.StatLines);
+            target.Weapons.AddRange(extracted.Weapons);
+            target.UnitComposition.WargearDefinitions.AddRange(extracted.UnitComposition.WargearDefinitions);
+            target.UnitAbilities.AddRange(extracted.UnitAbilities);
+            target.CoreAbilities.AddRange(extracted.CoreAbilities);
+            report.Warnings.Add($"MFM model import: added optional '{import.ModelName}' to '{import.TargetUnit}' for {import.UpgradeCost} points.");
         }
     }
 
