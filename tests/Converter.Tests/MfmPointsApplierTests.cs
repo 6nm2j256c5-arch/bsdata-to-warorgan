@@ -360,6 +360,7 @@ public class MfmPointsApplierTests
             var roster = new FactionRoster { Name = "Death Guard" };
             roster.Units.Add(unit);
             roster.Detachments.Add(detachment);
+            roster.Detachments.Add(new Detachment { Name = "Legacy Detachment", Cost = 1 });
             var report = Report(new MfmUnitPointCandidate { Name = "TYPHUS", Models = 1, Points = 105 });
             report.Detachments.Add(new MfmDetachmentPointCandidate
             {
@@ -376,6 +377,8 @@ public class MfmPointsApplierTests
             Assert.Equal(2, applied);
             Assert.Equal(2, detachment.Cost);
             Assert.Equal(["Purge the Foe"], detachment.ForceDispositions);
+            Assert.Single(roster.Detachments);
+            Assert.DoesNotContain(roster.Detachments, x => x.Name == "Legacy Detachment");
         }
         finally
         {
