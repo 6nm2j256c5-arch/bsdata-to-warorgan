@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { copyCeiling } from "./mfm_ranges.mjs";
 
 const [dataDir = "mfm-data", existingPath, outputPath = "MFM-2026-12-09-v1.7.candidate.json"] = process.argv.slice(2);
 const factions = [
@@ -14,19 +15,6 @@ const base = existingPath
   : { Source: "Games Workshop — Munitorum Field Manual", Updated: "2026-12-09", Factions: [] };
 const byName = new Map((base.Factions ?? []).map(f => [f.Name.toLowerCase(), f]));
 const report = [];
-
-function copyCeiling(range, unit) {
-  const match = /^\[(\d+),(\d+)\)$/.exec(range)
-    ?? /^\[(\d+),(\d+)\]$/.exec(range)
-    ?? /^\[(\d+),\)$/.exec(range);
-  if (!match) throw new Error(`${unit}: unsupported MFM pricing range "${range}"`);
-  const start = Number(match[1]);
-  const end = match[2] === undefined ? null : Number(match[2]);
-  if (end !== null && end < start) throw new Error(`${unit}: invalid range "${range}"`);
-  // WarOrgan UnitCount represents the upper limit for a finite tier, but
-  // the lower bound for an open-ended tier (e.g. 3+ units).
-  return end ?? (start > 1 ? start : null);
-}
 
 for (const [slug, factionName] of factions) {
   const source = parse(readFileSync(join(dataDir, `${slug}.yaml`), "utf8"));
