@@ -75,14 +75,13 @@ public class VariantMergerTests
         Assert.Equal([(9, 18), (1, 2)], u.UnitComposition.ModelCompositions.Select(m => (m.Limit!.Min, m.Limit.Max)));
     }
 
-    [Theory]
-    [InlineData("Boyz")]
-    [InlineData("Deffkoptas")]
-    [InlineData("Nobz")]
-    public void Variants_without_individual_model_max_do_not_create_zero_cap_wargear_options(string unitName)
+    [Fact]
+    public void Boyz_variants_without_individual_model_max_do_not_create_zero_cap_wargear_options()
     {
+        // This synthetic fixture contains Boyz only. Real-catalogue coverage for Deffkoptas and Nobz
+        // belongs in the opt-in integration suite, not in this fixture-backed unit test.
         var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Orks.json", Fixtures.Orks));
-        var resolved = new RosterResolver(db).Resolve("Orks.json").Single(r => BsdDatabase.Str(r.Entry, "name") == unitName);
+        var resolved = new RosterResolver(db).Resolve("Orks.json").Single(r => BsdDatabase.Str(r.Entry, "name") == "Boyz");
         var unit = new UnitExtractor(db).Extract(resolved, new HashSet<string>(), []);
 
         var options = unit.UnitComposition.ModelCompositions.SelectMany(m => m.Wargear).SelectMany(w => w.Options).ToList();
