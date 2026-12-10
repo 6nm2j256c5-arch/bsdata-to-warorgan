@@ -252,7 +252,7 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
             foreach (var enhancementOverride in factionOverride.Enhancements)
             {
                 var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, enhancementOverride.Detachment));
-                var enhancement = detachment?.Enhancements.SingleOrDefault(e => NameEquals(e.Name, enhancementOverride.Name));
+                var enhancement = detachment?.Enhancements.SingleOrDefault(e => EnhancementNameEquals(e.Name, enhancementOverride.Name));
                 if (enhancement is null)
                 {
                     report.Warnings.Add($"MFM override '{roster.Name}': enhancement '{enhancementOverride.Name}' in '{enhancementOverride.Detachment}' was not found.");
@@ -375,7 +375,7 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
             foreach (var removal in factionOverride.RemoveEnhancements)
             {
                 var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, removal.Detachment));
-                var removed = detachment?.Enhancements.RemoveAll(e => NameEquals(e.Name, removal.Name)) ?? 0;
+                var removed = detachment?.Enhancements.RemoveAll(e => EnhancementNameEquals(e.Name, removal.Name)) ?? 0;
                 if (removed == 0)
                     report.Warnings.Add($"MFM override '{roster.Name}': enhancement '{removal.Name}' in '{removal.Detachment}' was not found for removal.");
             }
@@ -641,6 +641,18 @@ public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, s
 
     private static Unit? FindUnit(FactionRoster roster, string name) =>
         roster.Units.SingleOrDefault(u => NameEquals(u.DisplayName ?? u.Id, name));
+
+    private static bool EnhancementNameEquals(string? a, string? b) =>
+        NameEquals(StripEnhancementQualifier(a), StripEnhancementQualifier(b));
+
+    private static string StripEnhancementQualifier(string? value)
+    {
+        var normalized = NormalizeName(value);
+        foreach (var suffix in new[] { " UPGRADE", " AURA", " ONE PER ARMY" })
+            if (normalized.EndsWith(suffix, StringComparison.Ordinal))
+                normalized = normalized[..^suffix.Length].TrimEnd();
+        return normalized;
+    }
 
     private static bool NameEquals(string? a, string? b) =>
         string.Equals(NormalizeName(a), NormalizeName(b), StringComparison.Ordinal);
