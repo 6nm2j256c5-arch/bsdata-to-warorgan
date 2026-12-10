@@ -201,7 +201,7 @@ What is still open:
 
 ## MFM v1.7 (2026-12-09) — unresolved official price rows
 
-The official Games Workshop MFM v1.7 snapshot is scraped successfully for all four target factions. The candidate converter also builds a structurally valid four-faction ZIP with zero conversion errors. Unit and detachment point overrides remain deliberately disabled (PointsValidation: pending-roster-reconciliation) until every official row has a safe WarOrgan mapping.
+The official Games Workshop MFM v1.7 snapshot is scraped successfully for all four target factions. The candidate converter also builds a structurally valid four-faction ZIP with zero conversion errors. Unit and detachment point overrides remain deliberately disabled (PointsValidation: pending-official-mfm-document) until every official row has a safe WarOrgan mapping.
 
 The strict audit currently finds **17 unmatched official unit-price rows**. Detachment-price rows are all matched.
 
@@ -234,3 +234,14 @@ The strict audit currently finds **17 unmatched official unit-price rows**. Deta
 - The missing Chaos Questoris Knight Magaera is imported from the Chaos Knights Library and its roster eligibility keyword is normalized to the target faction. This was needed to make the candidate pass WarOrgan's faction-keyword validation.
 
 **Release rule:** do not change PointsValidation to verified-official-mfm and do not publish a user ZIP until all 17 rows are either mapped to exact cards/variants or explicitly resolved as not applicable by checking the official source. No point values are copied to a similar-looking unit to make the audit green.
+
+
+### Official source cross-checks
+
+- Current MFM landing page: https://mfm.warhammer-community.com/en (snapshot date recorded in the override is 2026-12-09).
+- Adeptus Custodes: Warhammer Community lists the new Codex datasheets, including the Aquilon weapon variants, Sentinel Guard Sodality, Gyrfalcon Jetbike Sodality, both Venatari variants and Caladius Annihilator Grav-tank: https://www.warhammer-community.com/en-gb/articles/axmsjwwa/new-custodes-what-you-need-to-know/
+- Orks: Warhammer Community's sample army lists Gunwagons, Warbuggies and Runtherd as a Gretchin squad addition: https://www.warhammer-community.com/en-gb/articles/fvsvtvtu/build-a-better-waaagh-warhammer-community-cooks-up-their-ideal-ork-armies/
+- Nazdreg is confirmed as a new Codex: Orks datasheet character by Warhammer Community: https://www.warhammer-community.com/en-gb/articles/5vutonxu/the-baddest-bad-moon-is-coming-to-warhammer-40000-and-total-war/
+- 11th-edition Chaos Faction Pack announcement lists Tallyband Summoners among the Death Guard detachments: https://www.warhammer-community.com/en-gb/articles/2wzoc1fz/new40k-download-new-chaos-faction-packs-today/
+
+These articles confirm the existence and context of the missing entries, but they do not replace the full official datasheets needed to construct their statlines, abilities and options. Codex-only details must not be inferred from previews.
