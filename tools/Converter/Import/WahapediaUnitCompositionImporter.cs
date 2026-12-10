@@ -8,10 +8,10 @@ namespace WarOrganConverter.Import;
 public static class WahapediaUnitCompositionImporter
 {
     private static readonly Regex NamedRange = new(
-        @"(?<min>\\d+)(?:\\s*[-–—]\\s*(?<max>\\d+))?\\s+(?<model>[^,;.!\\r\\n]+?)\\s+models?\\b",
+        @"(?<min>\d+)(?:\s*[-–—]\s*(?<max>\d+))?\s+(?<model>[^,;.!\r\n]+?)\s+models?\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex GenericRange = new(
-        @"(?<min>\\d+)(?:\\s*[-–—]\\s*(?<max>\\d+))?\\s+models?\\b",
+        @"(?<min>\d+)(?:\s*[-–—]\s*(?<max>\d+))?\s+models?\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     public static int ImportDirectory(string directory, IReadOnlyList<FactionRoster> rosters, List<string> warnings)
