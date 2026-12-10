@@ -416,11 +416,11 @@
     }
   ],
   "OfficialUrl": "https://mfm.warhammer-community.com/en",
-  "RulesSource": "Games Workshop Death Guard Faction Pack Version 1.3",
-  "RulesUpdated": "2026-09-30",
-  "RulesOfficialUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
+  "RulesSource": "Games Workshop Death Guard Faction Pack Version 1.4",
+  "RulesUpdated": "2026-12-09",
+  "RulesOfficialUrl": "https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "PointsValidation": "pending-official-mfm-document",
-  "CrossCheck": "Wahapedia 11e Adeptus Custodes datasheets used only to fill blank BSData Sv fields; official faction pack is primary where available.",
+  "CrossCheck": "Wahapedia 11e Adeptus Custodes datasheets used only to fill blank BSData Sv fields; official Warhammer Community faction packs and MFM are primary where available.",
   "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/datasheets.html"
 }
