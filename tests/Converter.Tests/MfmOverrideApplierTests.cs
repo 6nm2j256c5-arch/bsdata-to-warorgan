@@ -18,7 +18,7 @@ public class MfmOverrideApplierTests
                 {
                   "Source": "test MFM",
                   "Updated": "2026-12-09",
-                  "PointsValidation": "verified",
+                  "PointsValidation": "verified-official-mfm",
                   "Factions": [{
                     "Name": "Death Guard",
                     "IncludeDetachmentInStratagemCategory": true,
@@ -186,7 +186,7 @@ public class MfmOverrideApplierTests
         {
             File.WriteAllText(path, """
                 {
-                  "PointsValidation": "verified",
+                  "PointsValidation": "verified-official-mfm",
                   "Factions": [{
                     "Name": "Death Guard",
                     "ArmyRules": [{
@@ -372,7 +372,7 @@ public class MfmOverrideApplierTests
         {
             File.WriteAllText(path, """
                 {
-                  "PointsValidation": "verified",
+                  "PointsValidation": "verified-official-mfm",
                   "Factions": [{
                     "Name": "Adeptus Custodes",
                     "StatlineValues": [{
