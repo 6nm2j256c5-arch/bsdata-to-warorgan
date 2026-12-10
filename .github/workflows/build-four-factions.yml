@@ -9,8 +9,9 @@ on:
         default: "https://github.com/Guil-Lima/wh40k-11e.git"
         type: string
       bsdata_ref:
-        description: Branch, tag or commit to use (leave blank for the repository default branch)
-        required: false
+        description: Immutable BSData commit SHA (branch/tag also accepted for deliberate refreshes)
+        required: true
+        default: "ad3ad6ca2a664455e8380ef67aa708089a47adc9"
         type: string
       dataset_version:
         description: WarOrgan dataset version (a.b.c.d)
@@ -43,21 +44,15 @@ jobs:
             echo "A public catalogue repository URL is required." >&2
             exit 2
           fi
-          if [[ "$BSDATA_REPOSITORY" == "https://github.com/Guil-Lima/wh40k-11e.git" ]]; then
-            source_ref="${BSDATA_REF:-main}"
-            curl --fail --location --retry 3 "https://codeload.github.com/Guil-Lima/wh40k-11e/zip/refs/heads/$source_ref" --output bsdata-source.zip
-            unzip -q bsdata-source.zip
-            mv "wh40k-11e-$source_ref" bsdata
-            curl --fail --location --retry 3 "https://api.github.com/repos/Guil-Lima/wh40k-11e/commits/$source_ref" --output bsdata-commit.json
-            python -c "import json; print(json.load(open('bsdata-commit.json'))['sha'])" > output/BSData-source-commit.txt
+          if [[ -n "$BSDATA_REF" ]]; then
+            git init bsdata
+            git -C bsdata remote add origin "$BSDATA_REPOSITORY"
+            git -C bsdata fetch --depth 1 origin "$BSDATA_REF"
+            git -C bsdata checkout --detach FETCH_HEAD
           else
-            if [[ -n "$BSDATA_REF" ]]; then
-              git clone --depth 1 --branch "$BSDATA_REF" "$BSDATA_REPOSITORY" bsdata
-            else
-              git clone --depth 1 "$BSDATA_REPOSITORY" bsdata
-            fi
-            git -C bsdata rev-parse HEAD > output/BSData-source-commit.txt
+            git clone --depth 1 "$BSDATA_REPOSITORY" bsdata
           fi
+          git -C bsdata rev-parse HEAD > output/BSData-source-commit.txt
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v4

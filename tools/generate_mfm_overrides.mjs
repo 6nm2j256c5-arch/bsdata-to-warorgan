@@ -69,7 +69,7 @@ for (const [slug, factionName] of factions) {
   });
 }
 base.PointsValidation = "pending-roster-reconciliation";
-base.OfficialUrl = "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/";
+base.OfficialUrl = "https://mfm.warhammer-community.com/en";
 base.Factions.sort((a, b) => a.Name.localeCompare(b.Name));
 writeFileSync(outputPath, JSON.stringify(base, null, 2) + "\n");
 console.log(JSON.stringify({ outputPath, report }, null, 2));

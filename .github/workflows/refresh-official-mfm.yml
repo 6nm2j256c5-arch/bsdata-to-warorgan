@@ -27,11 +27,17 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: false
+          submodules: true
 
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
@@ -94,6 +100,48 @@ jobs:
           set -euo pipefail
           cp ../tools/validate_mfm_snapshot.mjs ./validate_mfm_snapshot.mjs
           node ./validate_mfm_snapshot.mjs ../mfm-data
+
+      - name: Download pinned BSData catalogue for reconciliation
+        shell: bash
+        run: |
+          set -euo pipefail
+          bsdata_ref="ad3ad6ca2a664455e8380ef67aa708089a47adc9"
+          git init bsdata
+          git -C bsdata remote add origin https://github.com/Guil-Lima/wh40k-11e.git
+          git -C bsdata fetch --depth 1 origin "$bsdata_ref"
+          git -C bsdata checkout --detach FETCH_HEAD
+          mkdir -p mfm-candidate-output
+          git -C bsdata rev-parse HEAD > mfm-candidate-output/BSData-source-commit.txt
+
+      - name: Build candidate and reconcile every official MFM row
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p mfm-candidate-output
+          dotnet run --project tools/Converter --configuration Release -- convert \
+            --bsdata ./bsdata \
+            --output ./mfm-candidate-output \
+            --dataset-id "WH40K-11E" \
+            --dataset-version "1.7.0.0" \
+            --faction "Death Guard" \
+            --faction "Chaos Knights" \
+            --faction "Adeptus Custodes" \
+            --faction "Orks" \
+            --mfm-overrides mfm-scraper/MFM-2026-12-09-v1.7.candidate.json
+          python tools/audit_warorgan_zip.py \
+            mfm-candidate-output/WH40K-11E.zip \
+            mfm-scraper/MFM-2026-12-09-v1.7.candidate.json
+
+      - name: Upload temporary WarOrgan reconciliation ZIP
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: warorgan-mfm-reconciliation-candidate
+          path: |
+            mfm-candidate-output/WH40K-11E.zip
+            mfm-candidate-output/BSData-source-commit.txt
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Upload source snapshots for review
         if: always()

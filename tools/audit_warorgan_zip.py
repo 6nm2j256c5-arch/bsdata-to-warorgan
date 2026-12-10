@@ -2,6 +2,7 @@
 """Structural audit for a generated four-faction WarOrgan ZIP."""
 import json
 import sys
+import unicodedata
 import zipfile
 from pathlib import Path
 
@@ -23,7 +24,12 @@ def find_member(archive, basename):
 
 
 def norm(value):
-    return (value or "").strip().casefold()
+    """Normalize official display names across apostrophe, dash and Unicode variants."""
+    decomposed = unicodedata.normalize("NFKD", value or "")
+    plain = "".join(char for char in decomposed if not unicodedata.combining(char))
+    folded = plain.casefold()
+    normalized = "".join(char if char.isalnum() else " " for char in folded)
+    return " ".join(normalized.split())
 
 
 def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False):
@@ -58,8 +64,29 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False):
             name = item.get("Unit", "")
             match = next((u for u in units if norm(u.get("DisplayName") or u.get("Id")) == norm(name)), None)
             if match is None:
-                missing_units.append(name)
-                errors.append(f"{faction_name}/{name}: official MFM unit price has no WarOrgan unit mapping")
+                model_import = next((m for m in overrides.get("ModelImports", [])
+                                     if norm(m.get("Faction")) == norm(faction_name)
+                                     and norm(m.get("ModelName")) == norm(name)), None)
+                model_match = None
+                if model_import:
+                    target = next((u for u in units
+                                   if norm(u.get("DisplayName") or u.get("Id")) == norm(model_import.get("TargetUnit"))), None)
+                    model_match = next((m for m in target.get("UnitComposition", {}).get("ModelCompositions", [])
+                                        if norm(m.get("ModelName")) == norm(name)
+                                        and (m.get("Limit") or {}).get("Max") == 1), None) if target else None
+                tiers = item.get("Points", [])
+                points_verified = norm(overrides.get("PointsValidation")) == norm("verified-official-mfm")
+                model_mapping_matches = model_match is not None and (
+                    not points_verified
+                    or model_match.get("UpgradeCost") == model_import.get("UpgradeCost")
+                    and any(tier.get("ModelCount") == 1 and tier.get("Cost") == model_import.get("UpgradeCost")
+                            for tier in tiers)
+                )
+                if model_mapping_matches:
+                    matched_units.append(name)
+                else:
+                    missing_units.append(name)
+                    errors.append(f"{faction_name}/{name}: official MFM unit price has no WarOrgan unit/model mapping")
             else:
                 matched_units.append(name)
                 if not item.get("Points"):

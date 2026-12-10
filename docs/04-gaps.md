@@ -197,3 +197,71 @@ What is still open:
 - **Prices that depend on the count of a model group** (for example "3-6 headtakers" plus an optional wolf pack): reported, base price kept.
 - **Other families.** The large parent faction with its sub-factions, the faction families that include other factions, and the
   library-only catalogues are not converted.
+---
+
+## MFM v1.7 (2026-12-09) — unresolved official price rows
+
+The official Games Workshop MFM v1.7 snapshot is scraped successfully for all four target factions. The candidate converter also builds a structurally valid four-faction ZIP with zero conversion errors. Unit and detachment point overrides remain deliberately disabled (PointsValidation: pending-official-mfm-document) until every official row has a safe WarOrgan mapping.
+
+The strict audit now finds **10 unmatched official unit-price rows**. The Runtherd row and all six Death Guard Plague Legions ally rows have been resolved at the roster/model-mapping level. Detachment-price rows are all matched.
+
+| Faction | Official MFM row | Current source evidence | Required action |
+| --- | --- | --- | --- |
+| Adeptus Custodes | Aquilon Terminators with Solarite Power Gauntlets | Source catalogue has one Aquilon Custodians entry with both weapon choices | Split into separately priced, loadout-restricted cards |
+| Adeptus Custodes | Aquilon Terminators with Solarite Power Talons | Same source entry; different official points | Split into separately priced, loadout-restricted cards |
+| Adeptus Custodes | Caladius Annihilator Grav-tank | Source has Caladius Grav-tank with an optional main-gun replacement | Verify official datasheet identity and build a distinct variant if required |
+| Adeptus Custodes | Gyrfalcon Jetbike Sodality | Name appears in a Leader attachment description, not as a unit entry in the selected catalogue | Obtain the official unit datasheet; do not alias to Vertus/Agamatus by guess |
+| Adeptus Custodes | Sentinel Guard Sodality | Name appears in a Leader attachment description, not as a unit entry in the selected catalogue | Obtain the official unit datasheet; do not alias to Custodian Guard by guess |
+| Adeptus Custodes | Venatari with Kinetic Destroyers | Source Venatari entry contains a distinct kinetic-destroyer model composition | Split to a separately priced card |
+| Adeptus Custodes | Venatari with Verutum Lances | Source Venatari entry contains a distinct lance model composition | Split to a separately priced card |
+| Death Guard | Beasts of Nurgle | Present in Chaos Daemons Library, not in the Death Guard roster | Model as a legal allied unit with the correct ally relationship and points |
+| Death Guard | Great Unclean One | Present in Chaos Daemons Library, not in the Death Guard roster | Model as a legal allied unit with the correct ally relationship and points |
+| Death Guard | Nurglings | Present in Chaos Daemons Library, not in the Death Guard roster | Model as a legal allied unit with the correct ally relationship and points |
+| Death Guard | Plague Drones | Present in Chaos Daemons Library, not in the Death Guard roster | Model as a legal allied unit with the correct ally relationship and points |
+| Death Guard | Plaguebearers | Present in Chaos Daemons Library, not in the Death Guard roster | Model as a legal allied unit with the correct ally relationship and points |
+| Death Guard | Rotigus | Present in Chaos Daemons Library, not in the Death Guard roster | Model as a legal allied unit with the correct ally relationship and points |
+| Orks | Gunwagon | No exact unit entry in the selected Orks catalogue | Obtain/verify the official datasheet; do not alias to Battlewagon by guess |
+| Orks | Nazdreg | No exact unit entry in the selected Orks catalogue | Obtain/verify the official datasheet |
+| Orks | Runtherd | Present as a hidden model within Gretchin, not as a standalone unit entry | Verify whether the official MFM row represents a standalone datasheet or model-level price |
+| Orks | Warbuggies | Present as a Legends unit in the Orks catalogue | Import the Legends datasheet explicitly and preserve its Legends status |
+
+### Matching and release-gate changes
+
+- Audit-side name normalization now handles Unicode apostrophes, dashes and punctuation.
+- Converter-side name normalization uses the same canonical comparison.
+- Enhancement matching also ignores explicit (Upgrade), (Aura) and (one per army) qualifiers, while retaining the source's displayed name.
+- A compatibility overload keeps existing focused tests working after the MFM applier gained catalogue-aware unit imports.
+- The missing Chaos Questoris Knight Magaera is imported from the Chaos Knights Library and its roster eligibility keyword is normalized to the target faction. This was needed to make the candidate pass WarOrgan's faction-keyword validation.
+
+**Release rule:** do not change PointsValidation to verified-official-mfm and do not publish a user ZIP until all 10 remaining rows are either mapped to exact cards/variants or explicitly resolved as not applicable by checking the official source. No point values are copied to a similar-looking unit to make the audit green.
+
+
+
+
+### Death Guard Plague Legions allies (resolved at roster-mapping level)
+
+The six MFM entries are now imported from the Chaos Daemons Library into the Death Guard roster while preserving the original Legiones Daemonica faction keyword. The six units also receive the Plague Legions unit keyword. Tallyband Summoners receives Legiones Daemonica in AdditionalFactionKeywords, so these imported units are selectable only through that detachment's keyword gate.
+
+The candidate ZIP confirms all six units are present and that the Tallyband keyword gate is serialized. Their MFM prices remain disabled until the overall price release gate is verified. The current WarOrgan model does not express the detachment's battle-size-dependent allied-points cap and no-Warlord restriction as an enforceable list-building constraint; this remains a documented validation limitation, not a reason to block the unit-card mapping.
+
+### Runtherd reconciliation (resolved in the candidate)
+
+Warhammer Community's Orks example lists Runtherd as a 10-point addition to a Gretchin unit, not as a separate unit. The converter now imports the hidden Runtherd model entry into the Gretchin composition as an optional 0–1 model with a separate UpgradeCost. The MFM audit recognizes this as a model-level mapping. The optional model is present in the candidate, but its 10-point UpgradeCost remains unset until the official MFM release gate is verified.
+
+### Official source cross-checks
+
+- Current MFM landing page: https://mfm.warhammer-community.com/en (snapshot date recorded in the override is 2026-12-09).
+- Adeptus Custodes: Warhammer Community lists the new Codex datasheets, including the Aquilon weapon variants, Sentinel Guard Sodality, Gyrfalcon Jetbike Sodality, both Venatari variants and Caladius Annihilator Grav-tank: https://www.warhammer-community.com/en-gb/articles/axmsjwwa/new-custodes-what-you-need-to-know/
+- Orks: Warhammer Community's sample army lists Gunwagons, Warbuggies and Runtherd as a Gretchin squad addition: https://www.warhammer-community.com/en-gb/articles/fvsvtvtu/build-a-better-waaagh-warhammer-community-cooks-up-their-ideal-ork-armies/
+- Nazdreg is confirmed as a new Codex: Orks datasheet character by Warhammer Community: https://www.warhammer-community.com/en-gb/articles/5vutonxu/the-baddest-bad-moon-is-coming-to-warhammer-40000-and-total-war/
+- 11th-edition Chaos Faction Pack announcement lists Tallyband Summoners among the Death Guard detachments: https://www.warhammer-community.com/en-gb/articles/2wzoc1fz/new40k-download-new-chaos-faction-packs-today/
+
+These articles confirm the existence and context of the missing entries, but they do not replace the full official datasheets needed to construct their statlines, abilities and options. Codex-only details must not be inferred from previews.
+
+Secondary cross-check for the Death Guard Plague Legions structure: https://wahapedia.ru/wh40k11ed/factions/death-guard/ (11th-edition page, used for verification only; no Wahapedia text is copied into repository source).\n
+
+
+### Supplemental source candidate — approval required
+
+The current 11th-edition files in https://github.com/game-datacards/datasources contain all 10 remaining Custodes and Orks datasheet names, including Caladius Annihilator Grav-Tank, Gunwagon, Nazdreg and Warbuggies. This is a third-party community data repository, not a Warhammer Community publication; no explicit licence was found in its repository root. It has not been imported into the candidate. Use it only if the project owner approves it as a technical fallback, with official Warhammer Community/MFM remaining the primary authority and all points reconciled against the official MFM. Otherwise obtain the missing Codex datasheet pages from an official source.
+

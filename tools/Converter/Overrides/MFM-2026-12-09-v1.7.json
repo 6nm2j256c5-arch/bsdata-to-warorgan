@@ -765,7 +765,86 @@
   "RulesUpdated": "2026-12-09",
   "RulesOfficialUrl": "https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
-  "PointsValidation": "pending-official-mfm-document",
+  "PointsValidation": "pending-roster-reconciliation",
   "CrossCheck": "Wahapedia 11e Adeptus Custodes datasheets used only to fill blank BSData Sv fields; official Warhammer Community faction packs and MFM are primary where available.",
-  "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/datasheets.html"
+  "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/datasheets.html",
+  "UnitImports": [
+    {
+      "Faction": "Chaos Knights",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Chaos Questoris Knight Magaera"
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Beasts of Nurgle",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Great Unclean One",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Nurglings",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Plague Drones",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Plaguebearers",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Rotigus",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    }
+  ],
+  "ModelImports": [
+    {
+      "Faction": "Orks",
+      "TargetUnit": "Gretchin",
+      "SourceFile": "Orks.json",
+      "ModelName": "Runtherd",
+      "UpgradeCost": 10
+    }
+  ],
+  "DetachmentAdditionalFactionKeywords": [
+    {
+      "Faction": "Death Guard",
+      "Detachment": "Tallyband Summoners",
+      "Keywords": [
+        "Legiones Daemonica"
+      ]
+    }
+  ]
 }
