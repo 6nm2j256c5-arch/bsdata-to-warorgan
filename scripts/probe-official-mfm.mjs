@@ -286,14 +286,14 @@ try {
       const wargearPriceSamples = [...document.querySelectorAll("span,div,p,li,button")]
         .filter(el => {
           const value = (el.textContent || "").trim();
-          return value.length > 0 && value.length < 180 && /\\b\\d{1,4}\\s*pts\\b/i.test(value);
+          return value.length > 0 && value.length < 180 && /\b\d{1,4}\s*pts\b/i.test(value);
         })
-        .filter(el => ![...el.children].some(child => /\\b\\d{1,4}\\s*pts\\b/i.test((child.textContent || "").trim())))
+        .filter(el => ![...el.children].some(child => /\b\d{1,4}\s*pts\b/i.test((child.textContent || "").trim())))
         .map(el => ({
           text: (el.textContent || "").trim().slice(0, 180),
           parentText: (el.parentElement?.textContent || "").trim().slice(0, 320)
         }))
-        .filter(row => /wargear|enhancement|hades|reaper|per\\s+/i.test(row.text + " " + row.parentText))
+        .filter(row => /wargear|enhancement|hades|reaper|per\s+/i.test(row.text + " " + row.parentText))
         .slice(0, 120);
       const wargearTextSamples = ["WARGEAR OPTIONS", "HADES LASCANNON", "HEAVY REAPER AUTOCANNON", "ENHANCEMENTS"]
         .map(phrase => {
