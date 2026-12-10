@@ -101,13 +101,17 @@ jobs:
           cp ../tools/validate_mfm_snapshot.mjs ./validate_mfm_snapshot.mjs
           node ./validate_mfm_snapshot.mjs ../mfm-data
 
-      - name: Download mirrored BSData catalogue for reconciliation
+      - name: Download pinned BSData catalogue for reconciliation
         shell: bash
         run: |
           set -euo pipefail
-          curl --fail --location --retry 3 https://codeload.github.com/Guil-Lima/wh40k-11e/zip/refs/heads/main --output bsdata-source.zip
-          unzip -q bsdata-source.zip
-          mv wh40k-11e-main bsdata
+          bsdata_ref="ad3ad6ca2a664455e8380ef67aa708089a47adc9"
+          git init bsdata
+          git -C bsdata remote add origin https://github.com/Guil-Lima/wh40k-11e.git
+          git -C bsdata fetch --depth 1 origin "$bsdata_ref"
+          git -C bsdata checkout --detach FETCH_HEAD
+          mkdir -p mfm-candidate-output
+          git -C bsdata rev-parse HEAD > mfm-candidate-output/BSData-source-commit.txt
 
       - name: Build candidate and reconcile every official MFM row
         shell: bash
