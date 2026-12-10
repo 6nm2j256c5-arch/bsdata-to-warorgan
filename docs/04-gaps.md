@@ -259,3 +259,9 @@ Warhammer Community's Orks example lists Runtherd as a 10-point addition to a Gr
 These articles confirm the existence and context of the missing entries, but they do not replace the full official datasheets needed to construct their statlines, abilities and options. Codex-only details must not be inferred from previews.
 
 Secondary cross-check for the Death Guard Plague Legions structure: https://wahapedia.ru/wh40k11ed/factions/death-guard/ (11th-edition page, used for verification only; no Wahapedia text is copied into repository source).\n
+
+
+### Supplemental source candidate — approval required
+
+The current 11th-edition files in https://github.com/game-datacards/datasources contain all 10 remaining Custodes and Orks datasheet names, including Caladius Annihilator Grav-Tank, Gunwagon, Nazdreg and Warbuggies. This is a third-party community data repository, not a Warhammer Community publication; no explicit licence was found in its repository root. It has not been imported into the candidate. Use it only if the project owner approves it as a technical fallback, with official Warhammer Community/MFM remaining the primary authority and all points reconciled against the official MFM. Otherwise obtain the missing Codex datasheet pages from an official source.
+
