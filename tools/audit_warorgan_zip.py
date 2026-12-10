@@ -26,6 +26,45 @@ def norm(value):
     return (value or "").strip().casefold()
 
 
+def audit_mfm_points(rosters, overrides, errors):
+    """Fail closed when an official MFM unit or detachment price cannot map to the emitted roster."""
+    roster_by_name = {norm(name): roster for name, roster in rosters.items()}
+    report = {}
+    for faction_override in overrides.get("Factions", []):
+        faction_name = faction_override.get("Name", "")
+        roster = roster_by_name.get(norm(faction_name))
+        if roster is None:
+            if faction_override.get("UnitPoints") or faction_override.get("DetachmentPoints"):
+                errors.append(f"{faction_name}: official MFM prices exist but faction roster is absent")
+            continue
+        units = roster.get("Units", [])
+        matched_units, missing_units = [], []
+        for item in faction_override.get("UnitPoints", []):
+            name = item.get("Unit", "")
+            match = next((u for u in units if norm(u.get("DisplayName") or u.get("Id")) == norm(name)), None)
+            if match is None:
+                missing_units.append(name)
+                errors.append(f"{faction_name}/{name}: official MFM unit price has no WarOrgan unit mapping")
+            else:
+                matched_units.append(name)
+                if not item.get("Points"):
+                    errors.append(f"{faction_name}/{name}: official MFM price entry has no tiers")
+        detachment_names = {norm(d.get("Name")) for d in roster.get("Detachments", [])}
+        missing_detachments = []
+        for item in faction_override.get("DetachmentPoints", []):
+            name = item.get("Detachment", "")
+            if norm(name) not in detachment_names:
+                missing_detachments.append(name)
+                errors.append(f"{faction_name}/{name}: official MFM detachment price has no WarOrgan detachment mapping")
+        report[faction_name] = {
+            "official_unit_rows": len(faction_override.get("UnitPoints", [])),
+            "matched_units": len(matched_units),
+            "unmatched_units": missing_units,
+            "official_detachment_rows": len(faction_override.get("DetachmentPoints", [])),
+            "unmatched_detachments": missing_detachments,
+        }
+    return report
+
 def audit_paid_wargear(rosters, overrides, errors):
     """Validate every paid-wargear override, regardless of faction or unit."""
     roster_by_name = {norm(name): roster for name, roster in rosters.items()}
@@ -167,6 +206,7 @@ def main(zip_path, overrides_path):
         summary["paid_wargear_overrides"] = sum(
             len(f.get("Wargear", [])) for f in overrides.get("Factions", [])
         )
+        summary["mfm_points_reconciliation"] = audit_mfm_points(rosters, overrides, errors)
         audit_paid_wargear(rosters, overrides, errors)
 
     print(json.dumps(summary, indent=2, ensure_ascii=False))
