@@ -58,12 +58,32 @@ jobs:
           import json
           from pathlib import Path
           expected = {"death-guard": 63}
+          expected_detachments = {
+              "death-guard": {
+                  "CHAMPIONS OF CONTAGION",
+                  "CONTAGION ENGINES",
+                  "DEATH LORD’S CHOSEN",
+                  "FLYBLOWN HOST",
+                  "MORTARION’S HAMMER",
+                  "PARAGONS OF PUTRESCENCE",
+                  "SHAMBLEROT VECTORIUM",
+                  "TALLYBAND SUMMONERS",
+                  "VIRULENT VECTORIUM",
+              }
+          }
           for name, count in expected.items():
               capture = json.loads(Path(f"mfm-captures/{name}.json").read_text())
               assert capture["SourceVersion"] == "v1.7", (name, capture["SourceVersion"])
               assert capture["PointRowCount"] == capture["ParsedUnitTierCount"] == len(capture["UnitTiers"]) == count, (
                   name, capture["PointRowCount"], capture["ParsedUnitTierCount"], len(capture["UnitTiers"]))
               assert not capture["UnparsedPointRows"], (name, capture["UnparsedPointRows"][:5])
+              detachment_names = [row["Name"] for row in capture["Detachments"]]
+              assert len(detachment_names) == len(set(detachment_names)) == len(expected_detachments[name]), (
+                  name, "duplicate or missing official detachment cards", detachment_names)
+              assert set(detachment_names) == expected_detachments[name], (
+                  name, "official MFM detachment list changed", detachment_names)
+              assert all(row["DetachmentPoints"] > 0 and row["ForceDispositions"] for row in capture["Detachments"]), (
+                  name, "detachment DP or disposition missing", capture["Detachments"])
               report = json.loads(Path(f"mfm-reconciliation/{name}.json").read_text())
               statuses = {}
               for row in report["Rows"]:
