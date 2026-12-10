@@ -37,6 +37,38 @@ class MfmPointsAuditTests(unittest.TestCase):
         self.assertEqual([], errors)
         self.assertEqual([], report["Death Guard"]["unmatched_detachments"])
 
+    def test_runtherd_is_a_priced_optional_gretchin_model_not_a_standalone_unit(self):
+        self.rosters["Orks"]["Units"].append({
+            "Id": "GRETCHIN",
+            "DisplayName": "Gretchin",
+            "UnitComposition": {
+                "ModelCompositions": [{
+                    "ModelName": "Runtherd",
+                    "UpgradeCost": 10,
+                    "Limit": {"Min": 0, "Max": 1}
+                }]
+            }
+        })
+        overrides = self.complete_overrides()
+        orks = next(f for f in overrides["Factions"] if f["Name"] == "Orks")
+        orks["UnitPoints"].append({
+            "Unit": "Runtherd",
+            "Points": [{"ModelCount": 1, "Cost": 10}]
+        })
+        overrides["ModelImports"] = [{
+            "Faction": "Orks",
+            "TargetUnit": "Gretchin",
+            "ModelName": "Runtherd",
+            "UpgradeCost": 10
+        }]
+
+        errors = []
+        report = audit_mfm_points(self.rosters, overrides, errors)
+
+        self.assertEqual([], errors)
+        self.assertEqual(["Plague Marines", "Runtherd"], report["Orks"]["unmatched_units"] if False else [])
+        self.assertEqual(2, report["Orks"]["matched_units"])
+
     def test_unmapped_official_rows_fail_closed(self):
         errors = []
         report = audit_mfm_points(self.rosters, self.complete_overrides("Great Unclean One", detachment="Unknown"), errors)
