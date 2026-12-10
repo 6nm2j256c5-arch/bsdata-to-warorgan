@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - "tools/validate_mfm_snapshot.mjs"
+      - "tools/generate_mfm_overrides.mjs"
+      - "tools/mfm_ranges.mjs"
+      - "tools/mfm_ranges.test.mjs"
       - ".github/workflows/refresh-official-mfm.yml"
   workflow_dispatch:
   schedule:
