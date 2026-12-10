@@ -532,6 +532,11 @@
           "Text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
         },
         {
+          "Unit": "Daemon Prince of Nurgle With Wings",
+          "Name": "Strategic Commander",
+          "Text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
           "Unit": "Lord of Contagion",
           "Name": "Strategic Commander",
           "Text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
