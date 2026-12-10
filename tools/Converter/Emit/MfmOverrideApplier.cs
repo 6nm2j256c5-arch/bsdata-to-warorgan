@@ -42,6 +42,7 @@ public static class MfmOverrideApplier
     {
         public string Name { get; set; } = "";
         public List<UnitPointsOverride> UnitPoints { get; set; } = [];
+        public List<DetachmentPointsOverride> DetachmentPoints { get; set; } = [];
         public List<EnhancementOverride> Enhancements { get; set; } = [];
         public List<WargearOverride> Wargear { get; set; } = [];
         public List<WeaponProfileOverride> WeaponProfiles { get; set; } = [];
@@ -60,6 +61,12 @@ public static class MfmOverrideApplier
     {
         public string Unit { get; set; } = "";
         public List<PointTier> Points { get; set; } = [];
+    }
+
+    private sealed class DetachmentPointsOverride
+    {
+        public string Detachment { get; set; } = "";
+        public int Cost { get; set; }
     }
 
     private sealed class PointTier
@@ -181,10 +188,10 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("MFM override file is empty or invalid.");
 
-        var pointsVerified = !string.Equals(
-            overrides.PointsValidation, "pending-official-mfm-document", StringComparison.OrdinalIgnoreCase);
+        var pointsVerified = string.Equals(
+            overrides.PointsValidation, "verified", StringComparison.OrdinalIgnoreCase);
         if (!pointsVerified)
-            report.Warnings.Add("December MFM point overrides were skipped because the official Games Workshop document has not been verified.");
+            report.Warnings.Add($"MFM unit and detachment point overrides were skipped because PointsValidation is '{overrides.PointsValidation ?? "missing"}'; only an explicit 'verified' status enables point imports.");
 
         foreach (var factionOverride in overrides.Factions)
         {
@@ -193,6 +200,17 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
             {
                 report.Warnings.Add($"MFM override '{factionOverride.Name}': faction is not part of this dataset.");
                 continue;
+            }
+
+            foreach (var detachmentOverride in pointsVerified ? factionOverride.DetachmentPoints : [])
+            {
+                var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, detachmentOverride.Detachment));
+                if (detachment is null)
+                {
+                    report.Warnings.Add($"MFM override '{roster.Name}': detachment '{detachmentOverride.Detachment}' was not found for detachment points.");
+                    continue;
+                }
+                detachment.Cost = detachmentOverride.Cost;
             }
 
             foreach (var unitOverride in pointsVerified ? factionOverride.UnitPoints : [])
