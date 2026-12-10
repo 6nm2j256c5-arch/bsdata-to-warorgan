@@ -34,6 +34,11 @@ for (const [slug, factionName] of factions) {
     throw new Error(`${slug}: missing units or detachments arrays`);
 
   const faction = byName.get(factionName.toLowerCase()) ?? { Name: factionName };
+  faction.DetachmentPoints = source.detachments.map(detachment => ({
+    Detachment: detachment.name,
+    Cost: detachment.dp,
+  }));
+
   faction.UnitPoints = source.units.map(unit => ({
     Unit: unit.name,
     Points: unit.pricing.flatMap(tier => {
