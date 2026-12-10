@@ -21,6 +21,8 @@ jobs:
       - run: dotnet test bsdata-to-warorgan.slnx
       - name: Validate ZIP audit script syntax
         run: python -m py_compile tools/audit_warorgan_zip.py
+      - name: Test MFM reconciliation audit
+        run: python -m unittest discover -s tools -p 'test_*.py' -v
       - name: Survey mirrored BSData 11th-edition catalogues
         shell: bash
         run: |
