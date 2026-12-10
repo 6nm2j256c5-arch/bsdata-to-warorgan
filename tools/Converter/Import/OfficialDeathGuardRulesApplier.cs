@@ -122,7 +122,7 @@ public static class OfficialDeathGuardRulesApplier
 
     private static int UpdateNurglesGift(FactionRoster roster)
     {
-        var rule = roster.ArmyRules.FirstOrDefault(x => Normalize(x.Title ?? string.Empty) == "NURGLES GIFTAURA");
+        var rule = roster.ArmyRules.FirstOrDefault(x => Normalize(x.Title ?? string.Empty) == "NURGLESGIFTAURA");
         if (rule is null) return 0;
 
         var original = rule.Text ?? string.Empty;
