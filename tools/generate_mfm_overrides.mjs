@@ -23,7 +23,9 @@ function copyCeiling(range, unit) {
   const start = Number(match[1]);
   const end = match[2] === undefined ? null : Number(match[2]);
   if (end !== null && end < start) throw new Error(`${unit}: invalid range "${range}"`);
-  return end;
+  // WarOrgan UnitCount represents the upper limit for a finite tier, but
+  // the lower bound for an open-ended tier (e.g. 3+ units).
+  return end ?? (start > 1 ? start : null);
 }
 
 for (const [slug, factionName] of factions) {
