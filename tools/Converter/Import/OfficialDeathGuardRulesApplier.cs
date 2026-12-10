@@ -125,7 +125,7 @@ public static class OfficialDeathGuardRulesApplier
         var rule = roster.ArmyRules.FirstOrDefault(x => Normalize(x.Title ?? string.Empty) == "NURGLES GIFTAURA");
         if (rule is null) return 0;
 
-        var original = rule.Text;
+        var original = rule.Text ?? string.Empty;
         var updated = original.Replace(
             "3rd Battle Round Onwards: Contagion Range = 9\"",
             "3rd Battle Round Onwards: Contagion Range = 9\"\nContagion Range cannot be greater than 12\" after modifiers.",
