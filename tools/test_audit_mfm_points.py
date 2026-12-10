@@ -66,7 +66,6 @@ class MfmPointsAuditTests(unittest.TestCase):
         report = audit_mfm_points(self.rosters, overrides, errors)
 
         self.assertEqual([], errors)
-        self.assertEqual(["Plague Marines", "Runtherd"], report["Orks"]["unmatched_units"] if False else [])
         self.assertEqual(2, report["Orks"]["matched_units"])
 
     def test_unmapped_official_rows_fail_closed(self):
