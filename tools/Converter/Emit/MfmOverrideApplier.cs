@@ -189,9 +189,9 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
             ?? throw new InvalidDataException("MFM override file is empty or invalid.");
 
         var pointsVerified = string.Equals(
-            overrides.PointsValidation, "verified", StringComparison.OrdinalIgnoreCase);
+            overrides.PointsValidation, "verified-official-mfm", StringComparison.OrdinalIgnoreCase);
         if (!pointsVerified)
-            report.Warnings.Add($"MFM unit and detachment point overrides were skipped because PointsValidation is '{overrides.PointsValidation ?? "missing"}'; only an explicit 'verified' status enables point imports.");
+            report.Warnings.Add($"MFM unit and detachment point overrides were skipped because PointsValidation is '{overrides.PointsValidation ?? "missing"}'; only the release-gate status 'verified-official-mfm' enables point imports.");
 
         foreach (var factionOverride in overrides.Factions)
         {
