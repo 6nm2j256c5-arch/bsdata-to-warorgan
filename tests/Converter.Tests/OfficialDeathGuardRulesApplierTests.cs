@@ -49,8 +49,8 @@ public class OfficialDeathGuardRulesApplierTests
         var applied = OfficialDeathGuardRulesApplier.Apply(roster, warnings);
 
         Assert.True(applied >= 5);
-        Assert.Equal("5", marines.Weapons.Single().Weapons.Single().Stats.Single(x => x.Id == "S").Value);
-        Assert.Equal("-1", marines.Weapons.Single().Weapons.Single().Stats.Single(x => x.Id == "AP").Value);
+        Assert.Equal("5", marines.Weapons.Single(x => x.DisplayName == "Boltgun").Weapons.Single().Stats.Single(x => x.Id == "S").Value);
+        Assert.Equal("-1", marines.Weapons.Single(x => x.DisplayName == "Boltgun").Weapons.Single().Stats.Single(x => x.Id == "AP").Value);
         Assert.Equal("5", marines.Weapons.Single(x => x.DisplayName == "Plague knives").Weapons.Single().Stats.Single(x => x.Id == "S").Value);
         Assert.Contains(typhus.UnitAbilities, x => x.Title == "Strategic Commander");
         Assert.Contains(typhus.UnitAbilities, x => x.Title == "Eater Plague" && x.Text.Contains("D3+3 mortal wounds"));
