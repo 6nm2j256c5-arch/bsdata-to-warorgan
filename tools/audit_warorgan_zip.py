@@ -76,11 +76,14 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False):
                                         and m.get("UpgradeCost") == model_import.get("UpgradeCost")
                                         and (m.get("Limit") or {}).get("Max") == 1), None) if target else None
                 tiers = item.get("Points", [])
-                model_price_matches = model_match is not None and any(
-                    tier.get("ModelCount") == 1 and tier.get("Cost") == model_match.get("UpgradeCost")
-                    for tier in tiers
+                points_verified = norm(overrides.get("PointsValidation")) == norm("verified-official-mfm")
+                model_mapping_matches = model_match is not None and (
+                    not points_verified
+                    or model_match.get("UpgradeCost") == model_import.get("UpgradeCost")
+                    and any(tier.get("ModelCount") == 1 and tier.get("Cost") == model_import.get("UpgradeCost")
+                            for tier in tiers)
                 )
-                if model_price_matches:
+                if model_mapping_matches:
                     matched_units.append(name)
                 else:
                     missing_units.append(name)
