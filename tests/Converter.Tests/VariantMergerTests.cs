@@ -75,6 +75,27 @@ public class VariantMergerTests
         Assert.Equal([(9, 18), (1, 2)], u.UnitComposition.ModelCompositions.Select(m => (m.Limit!.Min, m.Limit.Max)));
     }
 
+    [Theory]
+    [InlineData("Boyz")]
+    [InlineData("Deffkoptas")]
+    [InlineData("Nobz")]
+    public void Variants_without_individual_model_max_do_not_create_zero_cap_wargear_options(string unitName)
+    {
+        var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Orks.json", Fixtures.Orks));
+        var resolved = new RosterResolver(db).Resolve("Orks.json").Single(r => BsdDatabase.Str(r.Entry, "name") == unitName);
+        var unit = new UnitExtractor(db).Extract(resolved, new HashSet<string>(), []);
+
+        var options = unit.UnitComposition.ModelCompositions.SelectMany(m => m.Wargear).SelectMany(w => w.Options).ToList();
+
+        Assert.NotEmpty(options);
+        Assert.All(options, option =>
+        {
+            Assert.NotEmpty(option.Options);
+            Assert.NotEqual(0, option.Max);
+            Assert.NotEqual(0, option.PerXModels);
+        });
+    }
+
     [Fact]
     public void Variants_sharing_a_sub_group_share_its_cap_in_one_option()
     {
