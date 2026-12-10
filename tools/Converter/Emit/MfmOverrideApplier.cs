@@ -3,6 +3,9 @@ using WarOrgan.Model.DataSet;
 using WarOrgan.Model.Faction;
 using WarOrgan.Model.Unit;
 using WarOrgan.Model.Unit.Wargear;
+using WarOrganConverter.Extract;
+using WarOrganConverter.Load;
+using WarOrganConverter.Resolve;
 
 namespace WarOrganConverter.Emit;
 
@@ -22,7 +25,15 @@ public static class MfmOverrideApplier
         public string? RulesUpdated { get; set; }
         public string? RulesOfficialUrl { get; set; }
         public List<CoreStratagemOverride> CoreStratagems { get; set; } = [];
+        public List<UnitImportOverride> UnitImports { get; set; } = [];
         public List<FactionOverride> Factions { get; set; } = [];
+    }
+
+    private sealed class UnitImportOverride
+    {
+        public string Faction { get; set; } = "";
+        public string SourceFile { get; set; } = "";
+        public string UnitName { get; set; } = "";
     }
 
     private sealed class CoreStratagemOverride
@@ -178,7 +189,7 @@ public static class MfmOverrideApplier
         public string Replace { get; set; } = "";
     }
 
-public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
+public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
     {
         if (!File.Exists(path))
             throw new FileNotFoundException("MFM override file was not found.", path);
@@ -187,6 +198,8 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
             File.ReadAllText(path),
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
             ?? throw new InvalidDataException("MFM override file is empty or invalid.");
+
+        ImportLibraryUnits(db, rosters, overrides.UnitImports, report);
 
         var pointsVerified = string.Equals(
             overrides.PointsValidation, "verified-official-mfm", StringComparison.OrdinalIgnoreCase);
@@ -567,6 +580,40 @@ public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, Buil
                         || o.Options.Any(c => c.Items.Contains(staleKey))));
             if (!stillUsed)
                 unit.UnitComposition.WargearDefinitions.RemoveAll(d => d.Key == staleKey);
+        }
+    }
+
+    private static void ImportLibraryUnits(BsdDatabase db, IReadOnlyList<FactionRoster> rosters,
+        IReadOnlyList<UnitImportOverride> imports, BuildReport report)
+    {
+        foreach (var import in imports)
+        {
+            var roster = rosters.SingleOrDefault(r => NameEquals(r.Name, import.Faction));
+            if (roster is null)
+            {
+                report.Warnings.Add($"MFM unit import '{import.UnitName}': target faction '{import.Faction}' was not found.");
+                continue;
+            }
+            if (roster.Units.Any(u => NameEquals(u.DisplayName ?? u.Id, import.UnitName)))
+                continue;
+            if (!db.Roots.TryGetValue(import.SourceFile, out var root))
+            {
+                report.Warnings.Add($"MFM unit import '{import.UnitName}': source catalogue '{import.SourceFile}' was not found.");
+                continue;
+            }
+            var entry = BsdDatabase.Arr(root, "sharedSelectionEntries")
+                .SingleOrDefault(e => NameEquals(BsdDatabase.Str(e, "name") ?? "", import.UnitName)
+                    && BsdDatabase.Str(e, "type") is "unit" or "model");
+            if (entry is null)
+            {
+                report.Warnings.Add($"MFM unit import '{import.UnitName}': source entry was not found in '{import.SourceFile}'.");
+                continue;
+            }
+            var unit = new UnitExtractor(db).Extract(
+                new ResolvedUnit(entry, import.SourceFile, Imported: true),
+                new HashSet<string>(StringComparer.Ordinal), report.Warnings);
+            roster.Units.Add(unit);
+            report.Warnings.Add($"MFM unit import: added '{import.UnitName}' to '{roster.Name}' from '{import.SourceFile}'.");
         }
     }
 
