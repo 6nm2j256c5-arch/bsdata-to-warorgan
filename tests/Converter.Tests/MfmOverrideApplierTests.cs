@@ -18,6 +18,7 @@ public class MfmOverrideApplierTests
                 {
                   "Source": "test MFM",
                   "Updated": "2026-12-09",
+                  "PointsValidation": "verified",
                   "Factions": [{
                     "Name": "Death Guard",
                     "IncludeDetachmentInStratagemCategory": true,
@@ -43,6 +44,7 @@ public class MfmOverrideApplierTests
                       "Unit": "Defiler",
                       "Points": [{ "ModelCount": 1, "Cost": 300 }]
                     }],
+                    "DetachmentPoints": [{ "Detachment": "Champions of Contagion", "Cost": 2 }],
                     "Enhancements": [{
                       "Detachment": "Champions of Contagion",
                       "Name": "Cornucophagus",
@@ -135,6 +137,7 @@ public class MfmOverrideApplierTests
             MfmOverrideApplier.Apply([roster], path, report);
 
             Assert.Equal(300, Assert.Single(defiler.Points).Cost);
+            Assert.Equal(2, roster.Detachments.Single(d => d.Name == "Champions of Contagion").Cost);
             Assert.Equal(20, Assert.Single(roster.Detachments.Single(d => d.Name == "Champions of Contagion").Enhancements).Cost);
             Assert.Equal("updated enhancement", Assert.Single(roster.Detachments.Single(d => d.Name == "Champions of Contagion").Enhancements).Description);
             var beckoning = Assert.Single(roster.Detachments.Single(d => d.Name == "Tallyband Summoners").Enhancements);
@@ -183,6 +186,7 @@ public class MfmOverrideApplierTests
         {
             File.WriteAllText(path, """
                 {
+                  "PointsValidation": "verified",
                   "Factions": [{
                     "Name": "Death Guard",
                     "ArmyRules": [{
@@ -368,6 +372,7 @@ public class MfmOverrideApplierTests
         {
             File.WriteAllText(path, """
                 {
+                  "PointsValidation": "verified",
                   "Factions": [{
                     "Name": "Adeptus Custodes",
                     "StatlineValues": [{
