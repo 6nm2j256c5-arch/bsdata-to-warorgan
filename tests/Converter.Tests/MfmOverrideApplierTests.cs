@@ -423,29 +423,38 @@ public class MfmOverrideApplierTests
                   "PointsValidation": "pending-roster-reconciliation",
                   "Factions": [{
                     "Name": "Death Guard",
-                    "Enhancements": [{
-                      "Detachment": "Mortarion’S—Hammer",
-                      "Name": "Tendrilous Emissions",
-                      "Cost": 30
-                    }]
+                    "Enhancements": [
+                      {
+                        "Detachment": "Mortarion’S—Hammer",
+                        "Name": "Tendrilous Emissions",
+                        "Cost": 30
+                      },
+                      {
+                        "Detachment": "Mortarion’S—Hammer",
+                        "Name": "Anti-gravitic Mobility (Upgrade)",
+                        "Cost": 15
+                      }
+                    ]
                   }]
                 }
                 """);
 
             var enhancement = new Enhancement { Name = "Tendrilous Emissions", Cost = 10 };
+            var upgrade = new Enhancement { Name = "Anti-gravitic Mobility", Cost = 5 };
             var roster = new FactionRoster
             {
                 Name = "Death Guard",
                 Detachments = [new Detachment
                 {
                     Name = "Mortarion's Hammer",
-                    Enhancements = [enhancement]
+                    Enhancements = [enhancement, upgrade]
                 }]
             };
 
             MfmOverrideApplier.Apply([roster], path, new BuildReport());
 
             Assert.Equal(30, enhancement.Cost);
+            Assert.Equal(15, upgrade.Cost);
         }
         finally
         {
