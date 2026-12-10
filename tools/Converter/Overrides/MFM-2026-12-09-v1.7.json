@@ -180,6 +180,16 @@
               "Replace": "one of the **Plagues** listed"
             }
           ]
+        },
+        {
+          "Detachment": "Tallyband Summoners",
+          "Name": "Beckoning Blight",
+          "TextReplacements": [
+            {
+              "Find": "instead of more than 8\"",
+              "Replace": "instead of more than 6\""
+            }
+          ]
         }
       ],
       "Wargear": [
@@ -215,16 +225,250 @@
       "IncludeDetachmentInStratagemCategory": true,
       "WeaponProfiles": [
         {
-          "Unit": "Defiler",
-          "Weapon": "Heavy missile launcher - krak",
-          "Stat": "A",
-          "Value": "D6+3"
+          "Unit": "Plague Marines",
+          "Weapon": "Bolt Pistol",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Plague Marines",
+          "Weapon": "Bolt Pistol",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Plague Surgeon",
+          "Weapon": "Bolt Pistol",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Plague Surgeon",
+          "Weapon": "Bolt Pistol",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Malignant Plaguecaster",
+          "Weapon": "Bolt Pistol",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Malignant Plaguecaster",
+          "Weapon": "Bolt Pistol",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Icon Bearer",
+          "Weapon": "Boltgun",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Icon Bearer",
+          "Weapon": "Boltgun",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Plague Marines",
+          "Weapon": "Boltgun",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Plague Marines",
+          "Weapon": "Boltgun",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Blightlord Terminators",
+          "Weapon": "Combi-bolter",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Blightlord Terminators",
+          "Weapon": "Combi-bolter",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Chaos Land Raider",
+          "Weapon": "Combi-bolter",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Chaos Land Raider",
+          "Weapon": "Combi-bolter",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Chaos Predator Annihilator",
+          "Weapon": "Combi-bolter",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Chaos Predator Annihilator",
+          "Weapon": "Combi-bolter",
+          "Stat": "AP",
+          "Value": "-1"
         },
         {
           "Unit": "Chaos Predator Destructor",
-          "Weapon": "Predator autocannon",
+          "Weapon": "Combi-bolter",
           "Stat": "S",
-          "Value": "9"
+          "Value": "5"
+        },
+        {
+          "Unit": "Chaos Predator Destructor",
+          "Weapon": "Combi-bolter",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Chaos Rhino",
+          "Weapon": "Combi-bolter",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Chaos Rhino",
+          "Weapon": "Combi-bolter",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Helbrute",
+          "Weapon": "Combi-bolter",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Helbrute",
+          "Weapon": "Combi-bolter",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Blightlord Terminators",
+          "Weapon": "Combi-weapon",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Blightlord Terminators",
+          "Weapon": "Combi-weapon",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Chaos Land Raider",
+          "Weapon": "Combi-weapon",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Chaos Land Raider",
+          "Weapon": "Combi-weapon",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Chaos Predator Annihilator",
+          "Weapon": "Combi-weapon",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Chaos Predator Annihilator",
+          "Weapon": "Combi-weapon",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Chaos Predator Destructor",
+          "Weapon": "Combi-weapon",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Chaos Predator Destructor",
+          "Weapon": "Combi-weapon",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Chaos Rhino",
+          "Weapon": "Combi-weapon",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Chaos Rhino",
+          "Weapon": "Combi-weapon",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Blightlord Terminators",
+          "Weapon": "Close Combat Weapon",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Foul Blightspawn",
+          "Weapon": "Close Combat Weapon",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Tallyman",
+          "Weapon": "Close Combat Weapon",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Icon Bearer",
+          "Weapon": "Plague Knife",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Icon Bearer",
+          "Weapon": "Plague Knife",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Biologus Putrifier",
+          "Weapon": "Plague Knives",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Biologus Putrifier",
+          "Weapon": "Plague Knives",
+          "Stat": "AP",
+          "Value": "-1"
+        },
+        {
+          "Unit": "Plague Marines",
+          "Weapon": "Plague Knives",
+          "Stat": "S",
+          "Value": "5"
+        },
+        {
+          "Unit": "Plague Marines",
+          "Weapon": "Plague Knives",
+          "Stat": "AP",
+          "Value": "-1"
         }
       ],
       "Keywords": [
@@ -266,8 +510,78 @@
         }
       ],
       "RemoveEnhancements": [],
-      "ArmyRules": [],
-      "UnitAbilities": [],
+      "ArmyRules": [
+        {
+          "Name": "Nurgle's Gift (Aura)",
+          "TextReplacements": [
+            {
+              "Find": "3rd Battle Round Onwards: Contagion Range = 9\"",
+              "Replace": "3rd Battle Round Onwards: Contagion Range = 9\"\nContagion Range cannot be greater than 12\" after modifiers."
+            },
+            {
+              "Find": "Each time a model in this unit makes an attack, subtract 1 from the Hit roll.",
+              "Replace": "Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll."
+            }
+          ]
+        }
+      ],
+      "UnitAbilities": [
+        {
+          "Unit": "Daemon Prince of Nurgle",
+          "Name": "Strategic Commander",
+          "Text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "Unit": "Lord of Contagion",
+          "Name": "Strategic Commander",
+          "Text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "Unit": "Lord of Poxes",
+          "Name": "Strategic Commander",
+          "Text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "Unit": "Lord of Virulence",
+          "Name": "Strategic Commander",
+          "Text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "Unit": "Mortarion",
+          "Name": "Strategic Commander",
+          "Text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "Unit": "Typhus",
+          "Name": "Strategic Commander",
+          "Text": "At the start of the battle round, if a model with this ability is your WARLORD, gain 1CP."
+        },
+        {
+          "Unit": "Daemon Prince of Nurgle",
+          "Name": "Fevered Strategist",
+          "Text": "Tactical Leader (Once per battle round, per army): When you target this unit with a core stratagem, that use is -1 CP."
+        },
+        {
+          "Unit": "Deathshroud Terminators",
+          "Name": "Death Approaches",
+          "Text": "In your Movement phase, each time this unit is set up on the battlefield using the Deep Strike ability, it can be set up anywhere on the battlefield that is more than 6\" horizontally away from all Afflicted enemy units, and more than 8\" horizontally away from all other enemy units."
+        },
+        {
+          "Unit": "Mortarion",
+          "Name": "Diseased Influence",
+          "Text": "Just after an enemy unit ends a Normal, Advance or Fall Back move within 8\" of a friendly DEATH GUARD unit that is within 6\" of this model, if that DEATH GUARD unit is not within Engagement Range of one or more enemy units, it can make a Normal move of up to 5\"."
+        },
+        {
+          "Unit": "Mortarion",
+          "Name": "Inflamed Reprisal",
+          "Text": "In your opponent’s Shooting phase, when a friendly DEATH GUARD unit within 6\" of this model is selected as the target of an attack, this model can use this ability. If it does, after the attacking unit has finished making its attacks, that DEATH GUARD unit can shoot as if it were your Shooting phase, but when resolving those attacks, worsen the BS characteristic of that attack by 1 and it can only target that enemy unit (and only if it is an eligible target)."
+        },
+        {
+          "Unit": "Typhus",
+          "Name": "Eater Plague",
+          "Text": "In your Shooting phase, you can select one enemy unit within 18\" of and visible to this PSYKER (excluding units with the Lone Operative ability that are not part of an Attached unit and are not within 12\" of this PSYKER) and roll one D6: on a 1, this PSYKER’s unit suffers D3 mortal wounds; on a 2-5, that enemy unit suffers D6 mortal wounds; on a 6, that enemy unit suffers D3+3 mortal wounds."
+        }
+      ],
       "Stratagems": [
         {
           "Detachment": "Contagion Engines",
@@ -358,6 +672,26 @@
           "When": "When a friendly DEATH GUARD CHARACTER unit starts an action.",
           "Target": "That DEATH GUARD CHARACTER unit.",
           "Effect": "That action does not prevent your unit from being eligible to shoot."
+        },
+        {
+          "Detachment": "Shamblerot Vectorium",
+          "Name": "Shambling Wall",
+          "Category": "Stratagem",
+          "CPCost": 1,
+          "Phase": "Opponent’s Shooting phase",
+          "When": "When an enemy unit is making attacks.",
+          "Target": "That DEATH GUARD unit and one friendly visible POXWALKERS unit.",
+          "Effect": "At the end of the Wound Rolls step, if those attacks target that DEATH GUARD unit and your POXWALKERS unit is visible to the attacking unit, your opponent selects one wound, ends the attack sequence for that wound, and destroys a number of models in your POXWALKERS unit equal to that attack’s Damage characteristic. Repeat until there are no wounds to resolve or the POXWALKERS unit is destroyed. When it is destroyed, the attack sequence continues for any remaining attacks."
+        },
+        {
+          "Detachment": "Mortarion’s Hammer",
+          "Name": "Stinking Mire",
+          "Category": "Stratagem",
+          "CPCost": 1,
+          "Phase": "Opponent’s Charge phase",
+          "When": "When an enemy unit declares a charge.",
+          "Target": "One friendly unengaged DEATH GUARD VEHICLE unit.",
+          "Effect": "Select one visible enemy unit within 12\" of your unit. When that enemy unit declares a charge, it has -1 to Charge rolls."
         }
       ]
     },
