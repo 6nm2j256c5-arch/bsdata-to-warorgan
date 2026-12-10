@@ -36,6 +36,8 @@ jobs:
           npm install --no-save playwright robots-parser
           npx playwright install --with-deps chromium
       - name: Inspect rendered official MFM interface
+        env:
+          MFM_FACTIONS: "Death Guard"
         run: node scripts/probe-official-mfm.mjs
       - uses: actions/setup-dotnet@v4
         with:
