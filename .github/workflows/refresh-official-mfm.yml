@@ -137,7 +137,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: warorgan-mfm-reconciliation-candidate
-          path: mfm-candidate-output/WH40K-11E.zip
+          path: |
+            mfm-candidate-output/WH40K-11E.zip
+            mfm-candidate-output/BSData-source-commit.txt
           if-no-files-found: warn
           retention-days: 7
 
