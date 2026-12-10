@@ -26,10 +26,18 @@ def norm(value):
     return (value or "").strip().casefold()
 
 
-def audit_mfm_points(rosters, overrides, errors):
+def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False):
     """Fail closed when an official MFM unit or detachment price cannot map to the emitted roster."""
     roster_by_name = {norm(name): roster for name, roster in rosters.items()}
     report = {}
+    override_names = {norm(f.get("Name")) for f in overrides.get("Factions", [])}
+    for expected in EXPECTED_FACTIONS:
+        if norm(expected) not in override_names:
+            message = f"{expected}: no official MFM override section is present"
+            if allow_incomplete:
+                print(f"WARNING: {message}", file=sys.stderr)
+            else:
+                errors.append(message)
     for faction_override in overrides.get("Factions", []):
         faction_name = faction_override.get("Name", "")
         roster = roster_by_name.get(norm(faction_name))
@@ -38,6 +46,13 @@ def audit_mfm_points(rosters, overrides, errors):
                 errors.append(f"{faction_name}: official MFM prices exist but faction roster is absent")
             continue
         units = roster.get("Units", [])
+        for field, label in (("UnitPoints", "unit price"), ("DetachmentPoints", "detachment price")):
+            if not faction_override.get(field):
+                message = f"{faction_name}: official MFM {label} table is empty"
+                if allow_incomplete:
+                    print(f"WARNING: {message}", file=sys.stderr)
+                else:
+                    errors.append(message)
         matched_units, missing_units = [], []
         for item in faction_override.get("UnitPoints", []):
             name = item.get("Unit", "")
@@ -117,7 +132,7 @@ def audit_paid_wargear(rosters, overrides, errors):
                 errors.append(f"{label}: paid key '{key}' is not selectable in slot '{slot}'")
 
 
-def main(zip_path, overrides_path):
+def main(zip_path, overrides_path, allow_incomplete=False):
     errors = []
     summary = {"zip": str(zip_path), "factions": {}, "paid_wargear_overrides": 0, "errors": errors}
 
@@ -206,7 +221,7 @@ def main(zip_path, overrides_path):
         summary["paid_wargear_overrides"] = sum(
             len(f.get("Wargear", [])) for f in overrides.get("Factions", [])
         )
-        summary["mfm_points_reconciliation"] = audit_mfm_points(rosters, overrides, errors)
+        summary["mfm_points_reconciliation"] = audit_mfm_points(rosters, overrides, errors, allow_incomplete)
         audit_paid_wargear(rosters, overrides, errors)
 
     print(json.dumps(summary, indent=2, ensure_ascii=False))
@@ -218,7 +233,10 @@ def main(zip_path, overrides_path):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        print("Usage: audit_warorgan_zip.py <dataset.zip> <mfm-overrides.json>", file=sys.stderr)
+    args = sys.argv[1:]
+    allow_incomplete = "--allow-incomplete-mfm" in args
+    args = [arg for arg in args if arg != "--allow-incomplete-mfm"]
+    if len(args) != 2:
+        print("Usage: audit_warorgan_zip.py <dataset.zip> <mfm-overrides.json> [--allow-incomplete-mfm]", file=sys.stderr)
         raise SystemExit(2)
-    raise SystemExit(main(Path(sys.argv[1]), Path(sys.argv[2])))
+    raise SystemExit(main(Path(args[0]), Path(args[1]), allow_incomplete))
