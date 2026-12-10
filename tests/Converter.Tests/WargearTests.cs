@@ -189,12 +189,14 @@ public class WargearTests
 
         var baleflamerHades = ChoiceKey(baleflamerSlot, "hades lascannon");
         var missileHades = ChoiceKey(missileSlot, "hades lascannon");
+        var baleflamerReaper = ChoiceKey(baleflamerSlot, "heavy reaper autocannon");
         var missileReaper = ChoiceKey(missileSlot, "heavy reaper autocannon");
 
         Assert.NotEqual(baleflamerHades, missileHades);
         Assert.Equal(10, definitions.Single(d => d.Key == baleflamerHades).Cost);
         Assert.Equal(10, definitions.Single(d => d.Key == missileHades).Cost);
         Assert.Equal(15, definitions.Single(d => d.Key == missileReaper).Cost);
+        Assert.Equal(30, new[] { baleflamerReaper, missileReaper }.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
         Assert.Contains("hades lascannon", definitions.Single(d => d.Key == baleflamerHades).GrantsWeapons!);
         Assert.Contains("hades lascannon", definitions.Single(d => d.Key == missileHades).GrantsWeapons!);
         Assert.Contains("heavy reaper autocannon", definitions.Single(d => d.Key == missileReaper).GrantsWeapons!);
