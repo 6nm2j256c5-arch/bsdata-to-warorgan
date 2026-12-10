@@ -1,6 +1,6 @@
 # Stratagems
 
-## Current source priority (updated 2026-12-09)
+## Current source priority (updated 2026-12-10)
 
 1. **Warhammer Community is authoritative**: use the current Rules, Updates and Points download, the matching faction pack, official datasheets, FAQs and the current Munitorum Field Manual.
 2. **Wahapedia is secondary only**: use it only when its page explicitly matches the same edition and rules version. A 10th-edition page must not be used to fill gaps in an 11th-edition dataset.
@@ -8,7 +8,7 @@
 
 The current secondary reference is the 11th-edition Death Guard page at `https://wahapedia.ru/wh40k11ed/factions/death-guard/`; its Books section identifies Death Guard Faction Pack v1.1 (July 2026). The separate `/wh40k10ed/` page is excluded. The 11th-edition page also lists Boarding Actions as a 10th-edition expansion, so those detachments are not included in the standard 11th-edition roster data.
 
-**Implementation status (2026-12-09):** the local versioned override contains all nine stratagems in the public Death Guard Faction Pack detachments (Contagion Engines, Flyblown Host and Paragons of Putrescence). The converter imports them into their matching detachment records and prefixes the detachment name in the category. Automatic PDF extraction, Codex-only detachment stratagems and core stratagems remain unimplemented. This is a verified partial set, not a complete Death Guard stratagem catalogue.
+**Implementation status (verified against official Faction Pack v1.4 on 2026-12-10):** the local versioned override contains all nine stratagems in the three public Death Guard Faction Pack detachments (Contagion Engines, Flyblown Host and Paragons of Putrescence). The converter imports them into their matching detachment records and prefixes the detachment name in the category. Automatic PDF extraction, Codex-only detachment stratagems and core stratagems remain unimplemented. This is a verified partial set, not a complete Death Guard stratagem catalogue.
 
 
 **Historical implementation notes:** the first-target BSData catalogue set has no stratagem entries (only prose in abilities that mentions them). Earlier project notes proposed Wahapedia as a source, but the current source-of-truth decision is Warhammer Community. Wahapedia remains a secondary cross-check only:
