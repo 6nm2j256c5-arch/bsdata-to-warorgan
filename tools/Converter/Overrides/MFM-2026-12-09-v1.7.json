@@ -765,7 +765,7 @@
   "RulesUpdated": "2026-12-09",
   "RulesOfficialUrl": "https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
-  "PointsValidation": "pending-official-mfm-document",
+  "PointsValidation": "pending-roster-reconciliation",
   "CrossCheck": "Wahapedia 11e Adeptus Custodes datasheets used only to fill blank BSData Sv fields; official Warhammer Community faction packs and MFM are primary where available.",
   "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/datasheets.html",
   "UnitImports": [
