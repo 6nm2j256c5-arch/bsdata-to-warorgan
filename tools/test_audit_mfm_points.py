@@ -1,55 +1,58 @@
 #!/usr/bin/env python3
-"""Unit tests for official MFM-to-WarOrgan reconciliation checks."""
 import unittest
-
 from audit_warorgan_zip import audit_mfm_points
 
+FACTIONS = ("Death Guard", "Chaos Knights", "Adeptus Custodes", "Orks")
 
 class MfmPointsAuditTests(unittest.TestCase):
     def setUp(self):
         self.rosters = {
-            "Death Guard": {
-                "Units": [{"Id": "plague-marines", "DisplayName": "Plague Marines"}],
-                "Detachments": [{"Name": "Mortarion's Hammer"}],
-            }
+            name: {"Units": [{"Id": "unit", "DisplayName": "Plague Marines"}],
+                   "Detachments": [{"Name": "Mortarion's Hammer"}]}
+            for name in FACTIONS
         }
+
+    def complete_overrides(self, unit="Plague Marines", points=None, detachment="Mortarion's Hammer"):
+        tiers = points if points is not None else [{"ModelCount": 5, "Cost": 90}]
+        return {"Factions": [
+            {"Name": name,
+             "UnitPoints": [{"Unit": unit, "Points": tiers}],
+             "DetachmentPoints": [{"Detachment": detachment, "Cost": 2}]}
+            for name in FACTIONS
+        ]}
 
     def test_exact_unit_and_detachment_matches(self):
         errors = []
-        report = audit_mfm_points(self.rosters, {
-            "Factions": [{
-                "Name": "Death Guard",
-                "UnitPoints": [{"Unit": "Plague Marines", "Points": [{"ModelCount": 5, "Cost": 90}]}],
-                "DetachmentPoints": [{"Detachment": "Mortarion's Hammer", "Cost": 2}],
-            }]
-        }, errors)
+        report = audit_mfm_points(self.rosters, self.complete_overrides(), errors)
         self.assertEqual([], errors)
         self.assertEqual(1, report["Death Guard"]["matched_units"])
-        self.assertEqual([], report["Death Guard"]["unmatched_detachments"])
 
     def test_unmapped_official_rows_fail_closed(self):
         errors = []
-        report = audit_mfm_points(self.rosters, {
-            "Factions": [{
-                "Name": "Death Guard",
-                "UnitPoints": [{"Unit": "Great Unclean One", "Points": [{"ModelCount": 1, "Cost": 250}]}],
-                "DetachmentPoints": [{"Detachment": "Unknown Detachment", "Cost": 2}],
-            }]
-        }, errors)
-        self.assertEqual(2, len(errors))
+        report = audit_mfm_points(self.rosters, self.complete_overrides("Great Unclean One", detachment="Unknown"), errors)
+        self.assertEqual(8, len(errors))
         self.assertEqual(["Great Unclean One"], report["Death Guard"]["unmatched_units"])
-        self.assertEqual(["Unknown Detachment"], report["Death Guard"]["unmatched_detachments"])
 
     def test_empty_price_tiers_are_rejected(self):
         errors = []
-        audit_mfm_points(self.rosters, {
-            "Factions": [{
-                "Name": "Death Guard",
-                "UnitPoints": [{"Unit": "Plague Marines", "Points": []}],
-            }]
-        }, errors)
-        self.assertTrue(any("no tiers" in error for error in errors))
+        audit_mfm_points(self.rosters, self.complete_overrides(points=[]), errors)
+        self.assertEqual(4, len(errors))
+        self.assertTrue(all("no tiers" in e for e in errors))
 
+    def test_missing_faction_sections_and_empty_tables_fail_closed(self):
+        errors = []
+        partial = {"Factions": [{"Name": "Death Guard", "UnitPoints": [], "DetachmentPoints": []}]}
+        audit_mfm_points(self.rosters, partial, errors)
+        self.assertTrue(any("Chaos Knights: no official MFM override section" in e for e in errors))
+        self.assertTrue(any("Death Guard: official MFM unit price table is empty" in e for e in errors))
+        self.assertTrue(any("Death Guard: official MFM detachment price table is empty" in e for e in errors))
+
+    def test_explicit_smoke_mode_warns_but_does_not_fail(self):
+        errors = []
+        partial = {"Factions": [{"Name": "Death Guard", "UnitPoints": [], "DetachmentPoints": []}]}
+        report = audit_mfm_points(self.rosters, partial, errors, allow_incomplete=True)
+        self.assertEqual([], errors)
+        self.assertIn("Death Guard", report)
 
 if __name__ == "__main__":
     unittest.main()
