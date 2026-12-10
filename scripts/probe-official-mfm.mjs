@@ -3,7 +3,9 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import robotsParser from "robots-parser";
 
-const factions = ["Death Guard", "Chaos Knights", "Orks", "Adeptus Custodes"];
+const defaultFactions = ["Death Guard", "Chaos Knights", "Orks", "Adeptus Custodes"];
+const factions = (process.env.MFM_FACTIONS ?? defaultFactions.join(","))
+  .split(",").map(value => value.trim()).filter(Boolean);
 const baseUrl = "https://mfm.warhammer-community.com/en";
 const userAgent = "WarOrganMFMProbe";
 const browser = await chromium.launch({ headless: true });
