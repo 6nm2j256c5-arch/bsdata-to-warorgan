@@ -113,3 +113,10 @@ The user cannot load it in the current app. It is **not** a reference for the fo
 ### Duplicate paid weapons in independent slots
 
 The app's points calculation charges `WargearDefinition.Cost` per model carrying that wargear key. Consequently, when one model has two independent slots that can each select the same paid weapon, the converter must preserve two distinct selectable keys for those slots. Each key should use `GrantsWeapons` to point back to the canonical weapon profile ID while retaining the same display name. Otherwise, selecting the same named weapon in both slots can collapse to one key and be undercharged. The Defiler regression fixture covers both mixed selections and two Hades Lascannons (10 points per slot).
+
+## 6. Datasheet card presentation requirements (user review, 2026-12-10)
+
+- The unit datasheet card must show only weapon profiles granted by the roster's current selected wargear. Available-but-unselected alternatives remain visible in the roster editor, but their profile headings and weapon rows must be omitted from the read-only unit card. Do not remove those alternatives from the dataset: the editor needs them to make or change selections.
+- The current converter/data model can represent the available choices and their grants, but this filtering is a **WarOrgan UI/runtime responsibility**. A dataset-only change cannot safely implement it without making legal options unavailable in the editor.
+- Unit characteristic display order must be: Movement, Toughness, Armour Save, Invulnerable Save, Feel No Pain, then Wounds, Leadership, Objective Control (and any remaining characteristics). The converter now emits InSv and FNP directly after Sv; the UI must preserve the characteristic array order.
+- Acceptance checks from the supplied Death Guard screenshots: a Plague Marine card shows only the chosen weapons; the Defiler card shows only the chosen cannon/launcher profiles; Mortarion's 4+ invulnerable save and 5+ Feel No Pain appear immediately after the 2+ armour save, not at the end of the row.
