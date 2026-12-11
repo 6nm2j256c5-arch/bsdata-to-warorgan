@@ -58,6 +58,15 @@ public class LeaderTests
     }
 
     [Fact]
+    public void A_leader_can_reference_bodyguard_unit_entries_directly()
+    {
+        var (units, warnings) = WithLeaders(Entry("u2", "Captain", "model", ["c-g"], Assoc("Leader", Or(Cond("u0"), Cond("u1")))));
+        var info = Info(units, "Captain")!;
+        Assert.Equal(["ALPHA SQUAD", "BETA SQUAD"], info.UnitNames);
+        Assert.DoesNotContain(warnings, warning => warning.Contains("Captain") && warning.Contains("no unit of this roster"));
+    }
+
+    [Fact]
     public void A_category_shared_by_several_units_becomes_an_attachable_keyword()
     {
         var (units, _) = WithLeaders(Entry("u2", "Captain", "model", ["c-g"], Assoc("Leader", Or(Cond("c-inf")))));
@@ -130,7 +139,7 @@ public class LeaderTests
 public class LeaderGrantTests
 {
     private const string Catalogue = """
-    { "catalogue": { "id": "c", "name": "C", "type": "catalogue",
+    { "catalogue": { "id": "c", "name": "C", "type": "catalogue", "gameSystemId": "gs",
       "categoryEntries": [ { "id": "c-a", "name": "Alpha" }, { "id": "c-g", "name": "Gamma" } ],
       "sharedSelectionEntries": [
         { "id": "u0", "name": "Alpha Squad", "type": "unit", "categoryLinks": [ { "targetId": "c-a" } ],

@@ -88,21 +88,24 @@ public sealed class DetachmentEffectExtractor
         Dictionary<(string, int), Effect> effects, Dictionary<string, HashSet<string>> unsupported, HashSet<JsonObject> seen, bool isRoot)
     {
         if (!seen.Add(node)) return;
-        if (!isRoot && Scope.IsSkippedEntry(BsdDatabase.Str(node, "name"))) return;
+        var nodeName = BsdDatabase.Str(node, "name");
+        var deathGuardUpgradeGroup = string.Equals(nodeName, "Upgrades", StringComparison.OrdinalIgnoreCase)
+            && _db.FileOf(node)?.Contains("Death Guard", StringComparison.OrdinalIgnoreCase) == true;
+        if (!isRoot && (Scope.IsSkippedEntry(nodeName) || deathGuardUpgradeGroup)) return;
         Modifiers(node, node, unitIndex, unit, byId, effects, unsupported);
         foreach (var key in new[] { "selectionEntries", "selectionEntryGroups" })
             foreach (var child in BsdDatabase.Arr(node, key))
                 Walk(child, root, unitIndex, unit, byId, effects, unsupported, seen, isRoot: false);
         foreach (var l in BsdDatabase.Arr(node, "entryLinks"))
         {
-            if (BsdDatabase.Str(l, "targetId") is not { } id || !_db.ById.TryGetValue(id, out var t) || Scope.IsSkippedEntry(BsdDatabase.Str(t.Node, "name"))) continue;
+            if (BsdDatabase.Str(l, "targetId") is not { } id || !_db.TryResolve(node, id, out var t) || Scope.IsSkippedEntry(BsdDatabase.Str(t.Node, "name"))) continue;
             Modifiers(l, t.Node, unitIndex, unit, byId, effects, unsupported);   // a modifier on a weapon link affects that weapon
             Walk(t.Node, root, unitIndex, unit, byId, effects, unsupported, seen, isRoot: false);
         }
         foreach (var l in BsdDatabase.Arr(node, "infoLinks"))
         {
             Modifiers(l, node, unitIndex, unit, byId, effects, unsupported);
-            if (BsdDatabase.Str(l, "targetId") is { } tid && _db.ById.TryGetValue(tid, out var info))
+            if (BsdDatabase.Str(l, "targetId") is { } tid && _db.TryResolve(node, tid, out var info))
                 AbilityOfDetachment(info.Node, BsdDatabase.Str(l, "name"), unitIndex, byId, effects);
         }
         foreach (var p in BsdDatabase.Arr(node, "profiles").Where(p => BsdDatabase.Str(p, "typeName") == "Abilities"))
@@ -248,7 +251,7 @@ public sealed class DetachmentEffectExtractor
             return false;
         }
 
-        if (field == "add-info" && type == "add" && _db.ById.TryGetValue(value, out var info))
+        if (field == "add-info" && type == "add" && _db.TryResolve(scope, value, out var info))
         {
             var title = BsdDatabase.Str(info.Node, "name")?.Trim();
             var text = BsdDatabase.Arr(info.Node, "characteristics").Select(c => BsdDatabase.Str(c, "$text")).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t))
@@ -259,7 +262,7 @@ public sealed class DetachmentEffectExtractor
         }
         if (field == "category" && type is "add" or "set-primary")
         {
-            var name = _db.Name(value)?.Trim();
+            var name = _db.Name(scope, value)?.Trim();
             if (string.IsNullOrEmpty(name) || name.StartsWith("Faction: ", StringComparison.Ordinal)) return false;
             if (!effect.Keywords.Contains(name)) effect.Keywords.Add(name);
             return true;

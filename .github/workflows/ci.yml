@@ -12,9 +12,108 @@ jobs:
       # WarOrgan.Data comes with the repository as a git submodule, pinned to the commit the tool is built and tested against.
       - uses: actions/checkout@v4
         with:
+          persist-credentials: false
           submodules: true
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: 10.0.x
       # Unit tests use synthetic fixtures only; the integration tests skip themselves without BSDATA_SRC.
       - run: dotnet test bsdata-to-warorgan.slnx
+      - name: Validate audit and roster reconciliation scripts
+        run: python -m py_compile tools/audit_warorgan_zip.py tools/validate_mfm_roster.py
+      - name: Test MFM reconciliation audit
+        run: python -m unittest discover -s tools -p 'test_*.py' -v
+      - name: Survey mirrored BSData 11th-edition catalogues
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 https://codeload.github.com/Guil-Lima/wh40k-11e/zip/refs/heads/main --output bsdata-source.zip
+          unzip -q bsdata-source.zip
+          mv wh40k-11e-main bsdata
+          git ls-remote https://github.com/Guil-Lima/wh40k-11e.git refs/heads/main | awk '{print $1}' > bsdata-source-commit.txt
+          test -s bsdata-source-commit.txt
+          dotnet run --project tools/Converter --configuration Release -- survey \
+            --bsdata ./bsdata \
+            --faction "Death Guard" \
+            --faction "Chaos Knights" \
+            --faction "Adeptus Custodes" \
+            --faction "Orks"
+      - name: Reconcile Death Guard MFM points and enhancements to BSData roster
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run --project tools/Converter --configuration Release -- extract \
+            --bsdata ./bsdata \
+            --faction "Death Guard" \
+            --json > death-guard-roster.json
+          python tools/validate_mfm_roster.py \
+            tools/Converter/Overrides/MFM-2026-12-09-v1.7.json \
+            death-guard-roster.json
+      - name: Preserve Death Guard reconciliation input for diagnosis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: death-guard-reconciliation-input
+          path: death-guard-roster.json
+          if-no-files-found: ignore
+
+
+      - name: Smoke-build four factions without releasing unverified points
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output-smoke
+          dotnet run --project tools/Converter --configuration Release -- convert \
+            --bsdata ./bsdata \
+            --output ./output-smoke \
+            --dataset-id "WH40K-11E" \
+            --dataset-version "1.7.0.0" \
+            --faction "Death Guard" \
+            --faction "Chaos Knights" \
+            --faction "Adeptus Custodes" \
+            --faction "Orks" \
+            --mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
+          python tools/audit_warorgan_zip.py output-smoke/WH40K-11E.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json --allow-incomplete-mfm --allow-missing-stratagems
+
+      - name: Build Death Guard-only preview dataset
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output-death-guard
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          source = Path("tools/Converter/Overrides/MFM-2026-12-09-v1.7.json")
+          data = json.loads(source.read_text(encoding="utf-8"))
+          data["Factions"] = [f for f in data.get("Factions", []) if f.get("Name") == "Death Guard"]
+          if len(data["Factions"]) != 1:
+              raise SystemExit("Expected exactly one Death Guard MFM override section.")
+          Path("output-death-guard/DEATH-GUARD-MFM.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+          dotnet run --project tools/Converter --configuration Release -- convert \
+            --bsdata ./bsdata \
+            --output ./output-death-guard \
+            --dataset-id "WH40K-11E-DG" \
+            --dataset-version "1.7.0.0" \
+            --faction "Death Guard" \
+            --mfm-overrides ./output-death-guard/DEATH-GUARD-MFM.json
+          python tools/audit_warorgan_zip.py output-death-guard/WH40K-11E-DG.zip ./output-death-guard/DEATH-GUARD-MFM.json --death-guard-only --allow-missing-stratagems
+
+      - name: Label CI-only Death Guard smoke artifact
+        run: |
+          echo "CI smoke artifact only. Do not import this ZIP into WarOrgan. Use the build-death-guard workflow for the project dataset ID 40K 11th Four Armies." > output-death-guard/DO_NOT_IMPORT.txt
+
+      - name: Upload CI-only Death Guard smoke ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-smoke-only-do-not-import-death-guard
+          path: |
+            output-death-guard/WH40K-11E-DG.zip
+            output-death-guard/DO_NOT_IMPORT.txt
+          if-no-files-found: error
+
+      - name: Test WarOrgan dataset publisher
+        shell: bash
+        run: bash deploy/test-deployment.sh

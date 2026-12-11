@@ -1,4 +1,5 @@
 using System.Text.Json;
+using WarOrganConverter;
 using WarOrgan.Data.BuildDataset.Utils;
 using WarOrgan.Model.DataSet;
 using WarOrganConverter.Emit;
@@ -9,9 +10,11 @@ using WarOrganConverter.Resolve;
 // Usage:
 //   warorgan-converter survey  --bsdata <folder> [--faction <catalogue name>]...
 //   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>]
-//   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]...
-// (cache commands follow in later phases, see docs/05-plan.md)
+//   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--mfm-overrides <json>] [--stratagem-overrides <json>]
+// Cache commands use a separate external directory; see docs/06-stratagems.md.
 var argsList = args.ToList();
+if (argsList.FirstOrDefault()?.Equals("cache", StringComparison.OrdinalIgnoreCase) == true)
+    return await WahapediaCacheCommand.RunAsync(argsList.Skip(1).ToArray());
 string? Opt(string name)
 {
     var i = argsList.IndexOf(name);
@@ -33,8 +36,9 @@ if (command is "--version" or "version")
 }
 if (command is not ("survey" or "extract" or "convert"))
 {
-    Console.WriteLine("Usage: warorgan-converter survey|extract|convert --bsdata <folder> [--faction <catalogue name>]...");
-    Console.WriteLine("  convert also needs --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0]");
+    Console.WriteLine("Usage: warorgan-converter survey|extract|convert|cache --bsdata <folder> [--faction <catalogue name>]...");
+    Console.WriteLine("  cache status|rebuild|refresh|clear manages the external Wahapedia cache.");
+    Console.WriteLine("  convert also needs --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--mfm-overrides <json>] [--stratagem-overrides <json>]");
     return command == "help" ? 0 : 2;
 }
 
@@ -63,7 +67,7 @@ if (command == "convert")
         Console.Error.WriteLine("--dataset-version must look like 1.0.0.0");
         return 2;
     }
-    var settings = new BuildSettings(id, version, output, Opts("--faction").ToList());
+    var settings = new BuildSettings(id, version, output, Opts("--faction").ToList(), Opt("--mfm-overrides"), Opt("--stratagem-overrides"));
     var report = new BuildReport();
     try
     {
@@ -88,14 +92,31 @@ var factions = Opts("--faction").ToList();
 foreach (var (file, root) in db.Roots.Where(kv => BsdDatabase.Str(kv.Value, "type") != "gameSystem" && !Scope.IsExcludedFile(kv.Key)))
 {
     var name = BsdDatabase.Str(root, "name")!;
-    if (factions.Count > 0 && !factions.Contains(name, StringComparer.OrdinalIgnoreCase)) continue;
+    if (factions.Count > 0 && !factions.Contains(name, StringComparer.OrdinalIgnoreCase)
+        && !factions.Contains(DatasetBuilder.DisplayName(name), StringComparer.OrdinalIgnoreCase)) continue;
     var units = resolver.Resolve(file);
     if (command == "extract")
     {
         var warnings = new List<string>();
         var roster = RosterExtractor.Extract(db, file, warnings);
+        if (argsList.Contains("--json"))
+        {
+            var summary = new
+            {
+                Name = DatasetBuilder.DisplayName(name),
+                Units = roster.Units.Select(u => new { Name = u.DisplayName ?? u.Id }).ToList(),
+                Detachments = roster.Detachments.Select(d => new
+                {
+                    Name = d.Name,
+                    Enhancements = d.Enhancements.Select(e => e.Name).ToList(),
+                    Stratagems = d.Stratagems.Select(s => s.Name).ToList(),
+                }).ToList(),
+            };
+            Console.WriteLine(JsonSerializer.Serialize(summary));
+            continue;
+        }
         var armyRules = roster.ArmyRules;
-        Console.WriteLine($"  army rules: {string.Join(", ", armyRules.Select(db.Name))}");
+        Console.WriteLine($"  army rules: {string.Join(", ", armyRules.Select(rule => db.Name(db.Roots[rule.File], rule.Id)))}");
         var extracted = roster.Units;
         Console.WriteLine($"  keywords {extracted.Sum(u => u.Keywords.Count)}, faction keywords {extracted.Sum(u => u.FactionKeywords.Count)}, core abilities {extracted.Sum(u => u.CoreAbilities.Count)}, unit abilities {extracted.Sum(u => u.UnitAbilities.Count)}");
         Console.WriteLine($"  core abilities used: {string.Join("; ", extracted.SelectMany(u => u.CoreAbilities).Distinct().Order())}");

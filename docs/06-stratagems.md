@@ -1,7 +1,20 @@
 # Stratagems
 
-**Status: source and acquisition method chosen (D12, D13), nothing built yet.** The first-target BSData catalogue set has no stratagem entries (only prose in abilities that mentions
-them). The user pointed to **Wahapedia (current edition)** as the source:
+## Current source priority (updated 2026-12-10)
+
+1. **Warhammer Community is authoritative**: use the current Rules, Updates and Points download, the matching faction pack, official datasheets, FAQs and the current Munitorum Field Manual.
+2. **Wahapedia is secondary only**: use it only when its page explicitly matches the same edition and rules version. A 10th-edition page must not be used to fill gaps in an 11th-edition dataset.
+3. If the sources conflict, keep the Warhammer Community version and record the discrepancy; do not silently blend editions.
+
+The current official source is Death Guard Faction Pack v1.4, legal for matched play from 9 December 2026. Its contents list three public detachments — Contagion Engines, Flyblown Host and Paragons of Putrescence — and their nine stratagems. The other six Death Guard detachments and their 36 stratagems are Codex-only and are not reproduced in this public Faction Pack. The current 11th-edition Wahapedia page at `https://wahapedia.ru/wh40k11ed/factions/death-guard/` is a secondary cross-check only; the separate `/wh40k10ed/` page is excluded. Boarding Actions detachments are outside the standard 11th-edition roster data.
+
+**Implementation status (checked 2026-12-11):** the repository intentionally contains **no Wahapedia stratagem rules text** (D5). The reproducible CI preview therefore still builds with **zero stratagem entries** unless an external local-cache overlay is supplied. The manual `build-death-guard.yml` workflow accepts an optional HTTPS `stratagem_overlay_url`; when supplied, it validates a Death Guard-only overlay with exactly 10 Core and 45 detachment entries, requires an explicit `Detachment` on every entry, rejects any `SUMMARY ONLY` marker, passes it through `--stratagem-overrides`, and runs the strict ZIP audit. If the URL is blank, the workflow remains explicitly in no-stratagem preview mode.
+
+For local review, the user's Library contains a Death Guard 11e workbook (Wahapedia app 2.8.1, October 2026) with summaries for all **45 detachment stratagems**, a Wahapedia page screenshot containing the full **6 Virulent Vectorium** entries, the June 2026 Core Rules PDF with all **10 Core Stratagems**, and a Games Workshop Faction Pack v1.3 PDF with the **9 public** entries for Contagion Engines, Flyblown Host and Paragons of Putrescence. A local-only preview ZIP was assembled from those user-supplied files: 10 Core + 45 detachment entries. The nine public Faction Pack entries were cross-checked against Games Workshop Faction Pack v1.4 (9 December 2026); the current v1.4 wording for **Shambling Wall** and **Stinking Mire** was applied. The six Virulent Vectorium entries are full text from the user-supplied October 2026 Wahapedia screenshot and should be rechecked against the current page. The remaining **28 Codex-only entries are summaries**, explicitly marked `SUMMARY ONLY` in the preview's Restrictions field; they are not full rules text and still need full current wording verification. The local preview is not committed to GitHub. Detachment-name prefixes and category labels are implemented in the importer; detachment colours remain a WarOrgan UI/runtime requirement.
+
+**Official v1.4 rules-data corrections now pinned in the converter:** the Defiler's Heavy missile launcher - krak attack characteristic is D6+3; the Chaos Predator Destructor's Predator autocannon Strength is 9; the official weapon-profile overrides are audited against the built ZIP. Beckoning Blight uses a full replacement summary of the v1.4 6-inch Deep Strike wording. Host of the Hybridised Pox now has a full v1.4 text override correcting the missing plural in “Plagues” and restoring the explicit Codex reference. The local review overlay now uses the updated Shambling Wall wound-redirection effect and the unengaged Vehicle target for Stinking Mire.
+
+**Historical implementation notes:** the first-target BSData catalogue set has no stratagem entries (only prose in abilities that mentions them). Earlier project notes proposed Wahapedia as a source, but the current source-of-truth decision is Warhammer Community. Wahapedia remains a secondary cross-check only:
 
 - Core stratagems: the site's core-rules page (core stratagems section) (they apply to every army and detachment).
 - Detachment stratagems: on each faction page, each faction page of the site, in each detachment's section;
@@ -14,6 +27,24 @@ them). The user pointed to **Wahapedia (current edition)** as the source:
 with `DataSetFeatures.Stratagems` enabled. In the app, `Stratagem` text is shown in the viewer; core stratagems are optional
 in the viewer settings.
 
+## Verified Core Stratagem index (user-supplied Core Rules, June 2026)
+
+The user-supplied 11th-edition Core Rules PDF, printed pages 54–57, confirms these ten entries and CP costs:
+
+| Core Stratagem | CP |
+| --- | ---: |
+| Command Re-roll | 1 |
+| Epic Challenge | 1 |
+| Insane Bravery | 1 |
+| Explosives | 1 |
+| Crushing Impact | 1 |
+| Rapid Ingress | 1 |
+| Fire Overwatch | 1 |
+| Smokescreen | 1 |
+| Heroic Intervention | 1 |
+| Counteroffensive | 2 |
+
+Heroic Intervention has an optional **Into the Fray** mode for an additional +1CP; this must be represented as a StratagemOption, not folded into the base CP cost. Rapid Ingress is restricted during the first battle round. Insane Bravery is limited to once per battle. These are source/index checks only; full rule text remains in the user's PDF and is not copied into the repository.
 ## What a first look at Wahapedia shows
 
 Retrieved by a sub-agent through a fetch tool that returns **model-written summaries** for long pages, so everything marked
@@ -50,7 +81,7 @@ Retrieved by a sub-agent through a fetch tool that returns **model-written summa
 - Wahapedia states no licence, so treat the content as copyrighted: acquire it only for the user's own local use and credit Wahapedia in
   the dataset README. Do not circumvent blocks: the site answered 403 to an automated fetch of one page, so the downloader must
   stop and report on a block instead of trying to get around it (see D13).
-- The data must be re-checked against the real HTML; summaries are not a basis for a parser.
+- The data must be re-checked against the authoritative current rules source; model-written summaries are not a basis for a parser.
 
 ## Decision D13 - built-in downloader with a persistent local cache
 
@@ -75,7 +106,12 @@ later run (no network access needed after the first successful download). Specif
 - [x] Decided (D13): built-in downloader with a persistent file-system cache.
 - [ ] Obtain real HTML for the core-rules page and the Faction AE page (one real example of each) and write the parser against it;
       replace every *(summary)* row above with verified facts.
-- [ ] Define the stratagem schema in the converter (plain C# records mapping to the model) and a phase-normalisation table.
+- [x] Define the structured stratagem schema in the converter and support local JSON import into detachment stratagem lists.
+- [ ] Import the nine public Death Guard faction-pack stratagems from the external cache after official-source cross-check; do not commit their text.
+- [ ] Independently verify the 36 Codex-detachment stratagems against an official source before marking them fully verified.
+- [ ] Import the ten Core Stratagems from the external cache, including Heroic Intervention's +1CP mode; do not commit their text.
+- [ ] Add verified official-source data for Codex-only Death Guard detachments and core stratagems; do not fill gaps from 10th-edition pages.
+- [ ] Define and test a phase-normalisation table against the current 11th-edition official rules.
 - [ ] Name matching: Wahapedia detachment name -> BSData detachment name, with a report for mismatches; check faction page
       names against `FactionInfo.Name`.
 - [ ] Verify the 10 core stratagems and their costs (the summary reported "Rule 23 2CP", all others 1CP).

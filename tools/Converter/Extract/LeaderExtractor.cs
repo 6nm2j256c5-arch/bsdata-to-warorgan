@@ -46,9 +46,15 @@ public sealed class LeaderExtractor(BsdDatabase db)
         // category id -> indexes of the roster units that carry it
         var carriers = new Dictionary<string, List<int>>(StringComparer.Ordinal);
         for (var i = 0; i < resolved.Count; i++)
+        {
+            // Newer BSData catalogues point leader associations directly at a unit entry id,
+            // while older catalogues use a category id. Support both representations.
+            if (BsdDatabase.Str(resolved[i].Entry, "id") is { } entryId)
+                (carriers.TryGetValue(entryId, out var entryList) ? entryList : carriers[entryId] = []).Add(i);
             foreach (var l in BsdDatabase.Arr(resolved[i].Entry, "categoryLinks"))
                 if (BsdDatabase.Str(l, "targetId") is { } cid)
                     (carriers.TryGetValue(cid, out var list) ? list : carriers[cid] = []).Add(i);
+        }
 
         for (var i = 0; i < resolved.Count; i++)
         {
@@ -62,7 +68,7 @@ public sealed class LeaderExtractor(BsdDatabase db)
             var label = Kind(association);
             var categories = new List<string>();
             var gated = new List<(string Category, string Option)>();
-            Collect(association, carriers, categories, gated, []);
+            Collect(association, carriers, categories, gated, [], resolved[i].Entry);
 
             var info = new LeaderInfo
             {
@@ -72,7 +78,7 @@ public sealed class LeaderExtractor(BsdDatabase db)
             {
                 var members = carriers[cid].Where(m => m != i).ToList();
                 if (members.Count == 1) AddUnique(info.UnitNames, units[members[0]].Id);
-                else if (members.Count > 1) AddUnique(info.AttachableByKeyword ??= [], db.Name(cid)!.Trim());
+                else if (members.Count > 1) AddUnique(info.AttachableByKeyword ??= [], db.Name(resolved[i].Entry, cid)!.Trim());
             }
             foreach (var group in gated.Distinct().Where(g => !categories.Contains(g.Category)).GroupBy(g => g.Option))
             {
@@ -85,7 +91,7 @@ public sealed class LeaderExtractor(BsdDatabase db)
                 // Retainers join a unit that already has a leader with the keyword they name; the units are filled in below.
                 info.UnitNames = [];
                 info.AttachableByKeyword = null;
-                info.RequiredLeaderKeywords = categories.Distinct().Select(c => db.Name(c)!.Trim()).ToList();
+                info.RequiredLeaderKeywords = categories.Distinct().Select(c => db.Name(resolved[i].Entry, c)!.Trim()).ToList();
             }
             else if (info.UnitNames.Count == 0 && info.AttachableByKeyword is not { Count: > 0 })
             {
@@ -116,12 +122,12 @@ public sealed class LeaderExtractor(BsdDatabase db)
     /// Walks the condition tree. Categories named under a condition that needs a selected option are "gated" by that option;
     /// the others are free.
     /// </summary>
-    private void Collect(JsonObject node, Dictionary<string, List<int>> carriers, List<string> free, List<(string, string)> gated, List<string> gates)
+    private void Collect(JsonObject node, Dictionary<string, List<int>> carriers, List<string> free, List<(string, string)> gated, List<string> gates, JsonObject context)
     {
         var here = new List<string>(gates);
         foreach (var c in BsdDatabase.Arr(node, "conditions"))
             if (BsdDatabase.Str(c, "childId") is { } id && BsdDatabase.Str(c, "type") is "atLeast" or "greaterThan" && !carriers.ContainsKey(id))
-                here.Add(db.Name(id) ?? id);
+                here.Add(db.Name(context, id) ?? id);
         foreach (var c in BsdDatabase.Arr(node, "conditions"))
         {
             if (BsdDatabase.Str(c, "type") != "instanceOf" || BsdDatabase.Str(c, "childId") is not { } id || !carriers.ContainsKey(id)) continue;
@@ -129,7 +135,7 @@ public sealed class LeaderExtractor(BsdDatabase db)
             else gated.Add((id, string.Join(" + ", here.Distinct())));
         }
         foreach (var g in BsdDatabase.Arr(node, "conditionGroups").Concat(BsdDatabase.Arr(node, "localConditionGroups")))
-            Collect(g, carriers, free, gated, here);
+            Collect(g, carriers, free, gated, here, context);
     }
 
     private static void AddUnique(List<string> list, string value)

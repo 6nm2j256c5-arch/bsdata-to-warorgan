@@ -1,0 +1,119 @@
+name: Build four-faction WarOrgan dataset
+
+on:
+  workflow_dispatch:
+    inputs:
+      bsdata_repository:
+        description: BSData 11th-edition catalogue repository (public source)
+        required: true
+        default: "https://github.com/Guil-Lima/wh40k-11e.git"
+        type: string
+      bsdata_ref:
+        description: Branch, tag or commit to use (leave blank for the repository default branch)
+        required: false
+        type: string
+      dataset_version:
+        description: WarOrgan dataset version (a.b.c.d)
+        required: true
+        default: "1.7.0.0"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout converter
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          submodules: recursive
+
+      - name: Download selected catalogue source
+        shell: bash
+        env:
+          BSDATA_REPOSITORY: ${{ inputs.bsdata_repository }}
+          BSDATA_REF: ${{ inputs.bsdata_ref }}
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          if [[ -z "$BSDATA_REPOSITORY" ]]; then
+            echo "A public catalogue repository URL is required." >&2
+            exit 2
+          fi
+          if [[ "$BSDATA_REPOSITORY" == "https://github.com/Guil-Lima/wh40k-11e.git" ]]; then
+            source_ref="${BSDATA_REF:-main}"
+            curl --fail --location --retry 3 "https://codeload.github.com/Guil-Lima/wh40k-11e/zip/refs/heads/$source_ref" --output bsdata-source.zip
+            unzip -q bsdata-source.zip
+            mv "wh40k-11e-$source_ref" bsdata
+            curl --fail --location --retry 3 "https://api.github.com/repos/Guil-Lima/wh40k-11e/commits/$source_ref" --output bsdata-commit.json
+            python -c "import json; print(json.load(open('bsdata-commit.json'))['sha'])" > output/BSData-source-commit.txt
+          else
+            if [[ -n "$BSDATA_REF" ]]; then
+              git clone --depth 1 --branch "$BSDATA_REF" "$BSDATA_REPOSITORY" bsdata
+            else
+              git clone --depth 1 "$BSDATA_REPOSITORY" bsdata
+            fi
+            git -C bsdata rev-parse HEAD > output/BSData-source-commit.txt
+          fi
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run converter tests
+        run: dotnet test bsdata-to-warorgan.slnx --configuration Release
+
+      - name: Require official MFM verification before dataset release
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("tools/Converter/Overrides/MFM-2026-12-09-v1.7.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          status = data.get("PointsValidation")
+          if status != "verified-official-mfm":
+              raise SystemExit(
+                  "Release blocked: December points are not marked as verified against the official "
+                  "Games Workshop Munitorum Field Manual. Do not publish a dataset with unverified points."
+              )
+          PY
+
+      - name: Build Death Guard, Chaos Knights, Adeptus Custodes and Orks
+        shell: bash
+        run: |
+          set -euo pipefail
+          dataset_version="${{ inputs.dataset_version }}"
+          dotnet run --project tools/Converter --configuration Release -- convert \
+            --bsdata ./bsdata \
+            --output ./output \
+            --dataset-id "WH40K-11E" \
+            --dataset-version "$dataset_version" \
+            --faction "Death Guard" \
+            --faction "Chaos Knights" \
+            --faction "Adeptus Custodes" \
+            --faction "Orks" \
+            --mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json \
+            2>&1 | tee output/build-report.txt
+
+          test -s output/WH40K-11E.zip
+          python tools/audit_warorgan_zip.py output/WH40K-11E.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json 2>&1 | tee output/structural-audit.txt
+          git rev-parse HEAD > output/Converter-source-commit.txt
+
+      - name: Upload importable dataset and build report
+        uses: actions/upload-artifact@v4
+        with:
+          name: WH40K-11E-${{ inputs.dataset_version }}
+          path: |
+            output/WH40K-11E.zip
+            output/README.md
+            output/build-report.txt
+            output/structural-audit.txt
+            output/BSData-source-commit.txt
+            output/Converter-source-commit.txt
+          if-no-files-found: error
+          retention-days: 14

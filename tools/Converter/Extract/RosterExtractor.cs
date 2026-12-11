@@ -4,7 +4,7 @@ using WarOrganConverter.Resolve;
 
 namespace WarOrganConverter.Extract;
 
-public sealed record RosterResult(IReadOnlyList<ResolvedUnit> Resolved, List<Unit> Units, HashSet<string> ArmyRules, List<WarOrgan.Model.Faction.Detachment> Detachments,
+public sealed record RosterResult(IReadOnlyList<ResolvedUnit> Resolved, List<Unit> Units, HashSet<(string File, string Id)> ArmyRules, List<WarOrgan.Model.Faction.Detachment> Detachments,
     Dictionary<string, List<string>>? ImportedByFaction = null, string? ParentKeyword = null);
 
 /// <summary>Everything that is extracted for one catalogue's roster, in the order the stages depend on each other.</summary>
@@ -44,7 +44,7 @@ public static class RosterExtractor
                 if (!imported.TryGetValue(keyword, out var ids)) imported[keyword] = ids = [];
                 ids.Add((BsdDatabase.Str(r.Entry, "name") ?? "UNKNOWN").ToUpperInvariant());
             }
-        var armyRules = UnitExtractor.FindArmyRules(resolved);
+        var armyRules = UnitExtractor.FindArmyRules(db, resolved);
         var extractor = new UnitExtractor(db);
         var units = resolved.Select(r => extractor.Extract(r, armyRules, warnings)).ToList();
         var gated = new LeaderExtractor(db).Apply(resolved, units, warnings);
@@ -55,7 +55,7 @@ public static class RosterExtractor
     }
 
     private static List<string> FactionKeywords(BsdDatabase db, System.Text.Json.Nodes.JsonObject entry) =>
-        BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(BsdDatabase.Str(l, "targetId"))?.Trim())
+        BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(entry, BsdDatabase.Str(l, "targetId"))?.Trim())
             .Where(n => n is not null && n.StartsWith("Faction: ", StringComparison.Ordinal)).Select(n => n!["Faction: ".Length..].Trim()).ToList();
 
     /// <summary>The keyword of the units of a library named after the catalogue ("Chaos Daemons" and "Chaos - Chaos Daemons Library").</summary>

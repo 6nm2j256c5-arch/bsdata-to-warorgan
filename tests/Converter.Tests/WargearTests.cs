@@ -132,4 +132,82 @@ public class WargearTests
         Assert.Contains(unit.UnitAbilities, a => a.Title == "Rally Banner" && a.Text == "Rally!");
         Assert.Contains("banner", unit.UnitComposition.ModelCompositions.Single().Wargear.Single().InitialWargear);
     }
+
+    [Fact]
+    public void Defiler_paid_weapons_are_available_in_both_independent_replacement_slots()
+    {
+        // A Defiler has two separate weapon slots: Heavy Baleflamer and Heavy Missile Launcher.
+        // Each slot can independently replace its default weapon with a Hades Lascannon or
+        // Heavy Reaper Autocannon. Paid keys must remain distinct between the slots.
+        var db = Fixtures.Db(("C.json", """
+            { "catalogue": { "id": "c", "name": "C", "sharedSelectionEntries": [
+              { "id": "u", "name": "Defiler", "type": "model",
+                "profiles": [ { "id": "pu", "name": "Defiler", "typeName": "Unit", "characteristics": [ { "name": "M", "$text": "8" } ] } ],
+                "selectionEntryGroups": [
+                  { "id": "baleflamer-slot", "name": "Heavy Baleflamer",
+                    "defaultSelectionEntryId": "baleflamer",
+                    "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" }, { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ],
+                    "selectionEntries": [
+                      { "id": "baleflamer", "name": "Heavy Baleflamer", "type": "upgrade",
+                        "profiles": [ { "id": "p-bf", "name": "Heavy Baleflamer", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "D6" } ] } ] },
+                      { "id": "baleflamer-hades", "name": "Hades Lascannon", "type": "upgrade",
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 10 } ],
+                        "profiles": [ { "id": "p-hl-1", "name": "Hades Lascannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "2" } ] } ] },
+                      { "id": "baleflamer-reaper", "name": "Heavy Reaper Autocannon", "type": "upgrade",
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
+                        "profiles": [ { "id": "p-ra-1", "name": "Heavy Reaper Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
+                    ] },
+                  { "id": "missile-slot", "name": "Heavy Missile Launcher",
+                    "defaultSelectionEntryId": "missile",
+                    "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" }, { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ],
+                    "selectionEntries": [
+                      { "id": "missile", "name": "Heavy Missile Launcher", "type": "upgrade",
+                        "profiles": [ { "id": "p-ml", "name": "Heavy Missile Launcher", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "1" } ] } ] },
+                      { "id": "missile-hades", "name": "Hades Lascannon", "type": "upgrade",
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 10 } ],
+                        "profiles": [ { "id": "p-hl-2", "name": "Hades Lascannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "2" } ] } ] },
+                      { "id": "missile-reaper", "name": "Heavy Reaper Autocannon", "type": "upgrade",
+                        "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 15 } ],
+                        "profiles": [ { "id": "p-ra-2", "name": "Heavy Reaper Autocannon", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] }
+                    ] }
+                ] } ],
+              "entryLinks": [ { "id": "rl", "targetId": "u", "type": "selectionEntry" } ] } }
+            """));
+        var unit = ExtractFrom(db, "C.json");
+        var definitions = unit.UnitComposition.WargearDefinitions;
+        Assert.Equal(4, definitions.Count);
+
+        var gear = unit.UnitComposition.ModelCompositions.Single().Wargear.Single();
+        Assert.Equal(["heavy baleflamer", "heavy missile launcher"], gear.InitialWargear);
+        Assert.Equal(2, gear.Options.Count);
+
+        var baleflamerSlot = Assert.Single(gear.Options, o => o.Replaces!.Single() == "heavy baleflamer");
+        var missileSlot = Assert.Single(gear.Options, o => o.Replaces!.Single() == "heavy missile launcher");
+
+        string ChoiceKey(WargearOption slot, string canonicalWeapon) =>
+            Assert.Single(slot.Options.SelectMany(c => c.Items), k => k.StartsWith(canonicalWeapon + "::", StringComparison.Ordinal));
+
+        var baleflamerHades = ChoiceKey(baleflamerSlot, "hades lascannon");
+        var missileHades = ChoiceKey(missileSlot, "hades lascannon");
+        var baleflamerReaper = ChoiceKey(baleflamerSlot, "heavy reaper autocannon");
+        var missileReaper = ChoiceKey(missileSlot, "heavy reaper autocannon");
+
+        Assert.NotEqual(baleflamerHades, missileHades);
+        Assert.Equal(10, definitions.Single(d => d.Key == baleflamerHades).Cost);
+        Assert.Equal(10, definitions.Single(d => d.Key == missileHades).Cost);
+        Assert.Equal(15, definitions.Single(d => d.Key == missileReaper).Cost);
+        Assert.Equal(30, new[] { baleflamerReaper, missileReaper }.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
+        Assert.Contains("hades lascannon", definitions.Single(d => d.Key == baleflamerHades).GrantsWeapons!);
+        Assert.Contains("hades lascannon", definitions.Single(d => d.Key == missileHades).GrantsWeapons!);
+        Assert.Contains("heavy reaper autocannon", definitions.Single(d => d.Key == missileReaper).GrantsWeapons!);
+
+        // Different selections in the two independent slots are charged separately.
+        var mixedSelection = new[] { baleflamerHades, missileReaper };
+        Assert.Equal(25, mixedSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
+
+        // Selecting the same weapon twice still yields two distinct paid keys, one per slot.
+        var duplicateSelection = new[] { baleflamerHades, missileHades };
+        Assert.Equal(2, duplicateSelection.Length);
+        Assert.Equal(20, duplicateSelection.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
+    }
 }

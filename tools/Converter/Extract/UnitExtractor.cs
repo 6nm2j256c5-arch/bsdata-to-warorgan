@@ -16,7 +16,17 @@ public sealed class UnitExtractor(BsdDatabase db)
     /// <summary>Game-system rules that are modelled elsewhere (leader attachment) and so are not core abilities.</summary>
     private static readonly HashSet<string> NotCoreAbilities = new(StringComparer.Ordinal) { "Leader", "Support", "Crucible" };
 
+    /// <summary>Compatibility overload for callers that supply rule ids without catalogue scope.</summary>
     public Unit Extract(ResolvedUnit resolved, ISet<string> armyRuleIds, List<string> warnings)
+    {
+        var scoped = new HashSet<(string File, string Id)>();
+        foreach (var id in armyRuleIds)
+            if (db.TryResolve(resolved.Entry, id, out var target))
+                scoped.Add((target.File, id));
+        return Extract(resolved, scoped, warnings);
+    }
+
+    public Unit Extract(ResolvedUnit resolved, ISet<(string File, string Id)> armyRuleIds, List<string> warnings)
     {
         var entry = resolved.Entry;
         var name = BsdDatabase.Str(entry, "name") ?? "UNKNOWN";
@@ -60,7 +70,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         var modelIds = comp.Sources.Values.Select(m => BsdDatabase.Str(m, "id")).OfType<string>().ToHashSet();
         foreach (var group in BsdDatabase.Arr(unitEntry, "selectionEntryGroups"))
             if (modelIds.Count > 0 && BsdDatabase.Str(group, "name") is { } gn && modelIds.IsSubsetOf(ReachableIds(group))) whole.Add(gn.Trim());
-        return new PointsExtractor.Context(db.Name, whole, perModel);
+        return new PointsExtractor.Context(id => db.Name(unitEntry, id), whole, perModel);
     }
 
     /// <summary>Ids of everything below a node, following entry links to their targets.</summary>
@@ -73,19 +83,26 @@ public sealed class UnitExtractor(BsdDatabase db)
             foreach (var key in new[] { "selectionEntries", "selectionEntryGroups" })
                 foreach (var c in BsdDatabase.Arr(n, key)) Visit(c);
             foreach (var l in BsdDatabase.Arr(n, "entryLinks"))
-                if (BsdDatabase.Str(l, "targetId") is { } t && db.ById.TryGetValue(t, out var target)) Visit(target.Node);
+                if (BsdDatabase.Str(l, "targetId") is { } t && db.TryResolve(n, t, out var target)) Visit(target.Node);
         }
         Visit(node);
         return ids;
     }
 
     /// <summary>Rule ids linked by the roster's units, with the number of units linking each.</summary>
-    public static HashSet<string> FindArmyRules(IReadOnlyList<ResolvedUnit> units)
+    public static HashSet<(string File, string Id)> FindArmyRules(BsdDatabase db, IReadOnlyList<ResolvedUnit> units)
     {
-        var counts = new Dictionary<string, int>();
+        var counts = new Dictionary<(string File, string Id), int>();
         foreach (var u in units)
-            foreach (var id in BsdDatabase.Arr(u.Entry, "infoLinks").Where(l => BsdDatabase.Str(l, "type") == "rule").Select(l => BsdDatabase.Str(l, "targetId")).OfType<string>().Distinct())
-                counts[id] = counts.GetValueOrDefault(id) + 1;
+            foreach (var id in BsdDatabase.Arr(u.Entry, "infoLinks")
+                         .Where(l => BsdDatabase.Str(l, "type") == "rule")
+                         .Select(l => BsdDatabase.Str(l, "targetId"))
+                         .OfType<string>().Distinct())
+                if (db.TryResolve(u.Entry, id, out var target))
+                {
+                    var key = (target.File, id);
+                    counts[key] = counts.GetValueOrDefault(key) + 1;
+                }
         return counts.Where(kv => kv.Value > units.Count * ArmyRuleShare).Select(kv => kv.Key).ToHashSet();
     }
 
@@ -94,7 +111,7 @@ public sealed class UnitExtractor(BsdDatabase db)
     {
         foreach (var l in BsdDatabase.Arr(entry, "categoryLinks"))
         {
-            var name = db.Name(BsdDatabase.Str(l, "targetId"))?.Trim();
+            var name = db.Name(entry, BsdDatabase.Str(l, "targetId"))?.Trim();
             if (string.IsNullOrEmpty(name)) continue;
             if (name.StartsWith("Faction: ", StringComparison.Ordinal))
             {
@@ -109,17 +126,17 @@ public sealed class UnitExtractor(BsdDatabase db)
     /// Rules owned by the game system become core abilities (name plus an unconditional appended value, e.g. "Deadly Demise D6");
     /// "Abilities" profiles and unit-specific rules become UnitAbilities. Army rules are skipped here.
     /// </summary>
-    private void Abilities(JsonObject entry, Unit unit, ISet<string> armyRuleIds)
+    private void Abilities(JsonObject entry, Unit unit, ISet<(string File, string Id)> armyRuleIds)
     {
         foreach (var l in BsdDatabase.Arr(entry, "infoLinks"))
         {
             var tid = BsdDatabase.Str(l, "targetId");
-            if (tid is null || !db.ById.TryGetValue(tid, out var t)) continue;
+            if (tid is null || !db.TryResolve(entry, tid, out var t)) continue;
             var type = BsdDatabase.Str(l, "type");
             if (IsHiddenByDefault(l) || IsHiddenByDefault(t.Node)) continue;
             if (type == "rule")
             {
-                if (armyRuleIds.Contains(tid)) continue;
+                if (armyRuleIds.Contains((t.File, tid))) continue;
                 var name = BsdDatabase.Str(t.Node, "name") ?? "";
                 if (db.Roots.TryGetValue(t.File, out var owner) && BsdDatabase.Str(owner, "type") == "gameSystem")
                 {

@@ -36,9 +36,9 @@ Close the "open data questions" in [01-source-data](01-source-data.md):
 
 Deliverable (delivered): [08-phase1-findings](08-phase1-findings.md), updates to the mapping and gap docs, and `tools/analysis/p1_*.py`. The open items that remain are listed in section 10 of that document.
 
-## Phase 2 - Stratagem source: Wahapedia (decision D12; method O11 open)
+## Phase 2 - Stratagem source: official Warhammer Community first
 
-Follow [06-stratagems](06-stratagems.md): obtain real Wahapedia HTML, write and verify a parser, define the in-memory stratagem schema and the phase-normalisation table, and match detachments by name against BSData. **Nothing from Wahapedia is stored in this repo** (D5); the converter reads it from a user-supplied location at run time, and the dataset README credits Wahapedia.
+Follow [06-stratagems](06-stratagems.md): use current official faction packs, Core Rules and FAQs as the source of truth; Wahapedia is secondary cross-check only and must match the same edition. D5 prohibits committing rules text: all Core and detachment stratagem text must be fetched into the external local cache and imported from there. A prior local-only build proved that 45 Death Guard detachment entries and 10 Core Stratagems can be mapped, but those texts have been removed from the repository. Remaining work: implement the D13 downloader/cache/parser, verify the nine public Faction Pack entries against GW, reconcile Codex-only entries against official sources where possible, and test phase normalisation. Do not mix 10th-edition pages into the 11th-edition dataset.
 
 ## Phase 3 - Converter design and skeleton
 
@@ -207,3 +207,23 @@ report. The diff is the changelog.
 | Stratagem source licence blocks publication | Keep stratagems in a separate overlay that can be omitted; check terms before choosing |
 | Unit IDs must be stable for saved lists | Derive IDs from names with a deterministic slug and a stored rename map; never use BSData ids |
 | Licensing of generated dataset | Open decision O8; resolve before publishing |
+
+
+## Current verified status (2026-12-11)
+
+- **Death Guard is the only faction in the current dataset build.** The project dataset identity is `40K 11th Four Armies`; the current target version is `1.7.0.0`. The earlier four-faction dataset with this ID was generated at `1.0.0.0`; its import status is not confirmed. Do not use the rejected `WH40K-11E.zip` or create a separate `DEATH-GUARD-11E` identity.
+- **Official MFM 2026-12-09 v1.7 reconciliation:** 30 Death Guard unit-point rows, 9 detachment costs, 30 enhancement prices, and 4 paid Defiler wargear-slot rows. CI release gate passed on the base build. Six Plague Legions allied datasheets remain excluded from this Death Guard-only phase.
+- **Converter regression:** BSData IDs are now resolved within their owning catalogue before global fallback, preventing Aeldari/other-faction linked entries from leaking into Death Guard. Regression tests cover duplicate IDs across catalogues and curly-apostrophe detachment names. CI passed for these converter changes.
+- **Local stratagem review preview:** 10 Core + 45 Death Guard detachment entries. The 9 public Faction Pack entries are based on the user-supplied GW Faction Pack v1.3 and cross-checked against v1.4; Shambling Wall and Stinking Mire use current v1.4 wording. Six Virulent Vectorium entries use the user-supplied Wahapedia screenshot (October 2026). The remaining 28 Codex-only entries are summaries from the user's October 2026 workbook, not full rules text. The overlay is local-only and is not committed to the repository.
+- **Reproducible stratagem release path:** `.github/workflows/build-death-guard.yml` accepts an optional HTTPS `stratagem_overlay_url`; it requires a Death Guard-only overlay with 10 Core and 45 detachment entries, an explicit `Detachment` field per entry, and runs the strict ZIP audit. A blank URL intentionally produces a no-stratagem preview.
+- **Nginx delivery:** `deploy/nginx-warorgan-datasets.conf.example` and `deploy/publish-dataset.sh` are in place. The publisher was tested against the inner review ZIP; Nginx syntax and a local HTTPS serving test passed. No live server/domain has been configured. The exact WarOrgan `DataSets/config.json` `Sources` schema still needs confirmation before adding a source entry.
+- **App/runtime requirements documented but not implemented by this converter:** stat-card order (M, T, Sv, W, LD, OC; InSv and FNP together directly below Sv), FNP prominence for Characters, selected-weapon-only card display while retaining editor choices, Character attachment selection/persistence, detachment-specific stratagem colours, and the expandable **Secondary Missions** panel in roster view.
+- **Secondary Missions source gap:** current pack is Chapter Approved Mission Deck 2026-27. The repository has no complete verified official card-by-card text source. Until the actual deck content is supplied or verified from an official GW source, the app must show an unavailable/not-yet-imported state rather than a guessed list.
+
+### Remaining release blockers
+
+1. Obtain/verify full current rules text for the 28 Codex-only stratagem summaries; recheck the six Virulent Vectorium entries against the current Wahapedia page or a newer user-supplied source.
+2. Obtain the official Chapter Approved 2026-27 Secondary Mission card content and implement the reader panel in the WarOrgan app/runtime (not possible through the converter ZIP alone).
+3. Confirm the installed WarOrgan data-source `Sources` JSON schema, then deploy the Nginx host and configure the direct ZIP URL.
+4. Obtain app/runtime source or a supported integration path for the requested card layout, weapon filtering, attachment editor, and detachment colours.
+5. After blockers 1–4 are resolved, run the strict build/audit with the full overlay, publish one final inner dataset ZIP, and only then label it release-ready.

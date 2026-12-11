@@ -15,7 +15,9 @@ public sealed record BuildSettings(
     string DataSetId,
     Version Version,
     string OutputPath,
-    IReadOnlyList<string> Catalogues);
+    IReadOnlyList<string> Catalogues,
+    string? MfmOverridesPath = null,
+    string? StratagemOverridesPath = null);
 
 public sealed class BuildReport
 {
@@ -44,6 +46,12 @@ public static class DatasetBuilder
         ("#5B7DB1", "#2F4568"), ("#B15B5B", "#682F2F"), ("#B1A05B", "#686030"), ("#8A5BB1", "#512F68"),
         ("#5BB1A8", "#2F6862"), ("#B1795B", "#684630"),
     ];
+
+    public static DataSetFeatures FeaturesFor(IReadOnlyList<FactionRoster> rosters) =>
+        DataSetFeatures.ArmyRules
+        | (rosters.Any(r => r.Detachments.Count > 0) ? DataSetFeatures.Detachments | DataSetFeatures.Dispositions : 0)
+        | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0)
+        | (rosters.Any(r => r.Detachments.Any(d => d.Stratagems.Count > 0)) ? DataSetFeatures.Stratagems : 0);
 
     public static List<BattleSizeDefinition> BattleSizes() =>
     [
@@ -75,8 +83,8 @@ public static class DatasetBuilder
                 roster.Units.Add(unit);
             }
             roster.Detachments.AddRange(extracted.Detachments);
-            foreach (var id in army.Order())
-                if (db.ById.TryGetValue(id, out var r) && BsdDatabase.Str(r.Node, "description") is { } text && !string.IsNullOrWhiteSpace(text))
+            foreach (var (ruleFile, id) in army.OrderBy(x => x.File, StringComparer.Ordinal).ThenBy(x => x.Id, StringComparer.Ordinal))
+                if (db.TryResolve(db.Roots[ruleFile], id, out var r) && BsdDatabase.Str(r.Node, "description") is { } text && !string.IsNullOrWhiteSpace(text))
                     roster.ArmyRules.Add(new UnitInfoSection { Title = BsdDatabase.Str(r.Node, "name")!.Trim(), Text = text.Trim() });
             foreach (var w in warnings) report.Warnings.Add($"{roster.Name}: {w}");
             rosters.Add(roster);
@@ -89,6 +97,13 @@ public static class DatasetBuilder
             report.Units += roster.Units.Count;
         }
         if (rosters.Count == 0) throw new InvalidOperationException("No catalogues matched; nothing to convert.");
+        if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
+            MfmOverrideApplier.Apply(rosters, settings.MfmOverridesPath, report);
+        if (!string.IsNullOrWhiteSpace(settings.StratagemOverridesPath))
+            MfmOverrideApplier.ApplyStratagems(rosters, settings.StratagemOverridesPath, report);
+        else
+            report.Warnings.Add("Stratagem rules were not imported: no external Wahapedia cache overlay was supplied (D5/D13).");
+        StatlineNormalizer.Normalize(rosters.SelectMany(r => r.Units));
         report.Rosters = rosters.Count;
         AddAllies(factions, rosters, allyUnits, report);
         report.Units = rosters.Sum(r => r.Units.Count);
@@ -96,9 +111,7 @@ public static class DatasetBuilder
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
         {
-            Features = DataSetFeatures.ArmyRules
-                       | (rosters.Any(r => r.Detachments.Count > 0) ? DataSetFeatures.Detachments | DataSetFeatures.Dispositions : 0)
-                       | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0),
+            Features = FeaturesFor(rosters),
             Factions = factions,
             BattleSizeDefinitions = BattleSizes(),
             CoreAbilities = AbilityDefinitions.Build(rosters.SelectMany(r => r.Units).SelectMany(u => u.CoreAbilities), rules, unmatched),
@@ -108,6 +121,8 @@ public static class DatasetBuilder
                         .Where(a => a.TargetStatId == "Keywords").SelectMany(a => AbilityDefinitions.SplitKeywords(a.Value))),
                 rules, unmatched),
         };
+        if (!string.IsNullOrWhiteSpace(settings.StratagemOverridesPath))
+            MfmOverrideApplier.ApplyCoreStratagems(definition, settings.StratagemOverridesPath, report);
         var present = rosters.SelectMany(r => r.Units).SelectMany(u => u.Keywords).ToHashSet(StringComparer.Ordinal);
         definition.CategoryKeywords = CategoryOrder.Where(present.Contains).Select(k => new CategoryKeyword(k)).ToList();
         foreach (var t in unmatched.Distinct()) report.Warnings.Add($"no rule text found for ability or keyword '{t}'");
@@ -167,17 +182,24 @@ public static class DatasetBuilder
     {
         var output = settings.OutputPath.EnsureDirectoryExists();
         var readme = Path.Combine(output, "README.md");
-        File.WriteAllText(readme, ReadmeText(model, sourceDescription), new UTF8Encoding(false));
+        File.WriteAllText(readme, ReadmeText(model, sourceDescription, settings.MfmOverridesPath, settings.StratagemOverridesPath), new UTF8Encoding(false));
         model.WithAdditionalFiles(readme).PublishToZipArchive(output);
         return Path.Combine(output, $"{model.Info.Id}.zip");
     }
 
-    private static string ReadmeText(DatasetBuildModel model, string source)
+    private static string ReadmeText(DatasetBuildModel model, string source, string? mfmOverridesPath, string? stratagemOverridesPath)
     {
+        var mfmNote = MfmOverrideApplier.ReadmeNote(mfmOverridesPath);
+        var stratagemNote = MfmOverrideApplier.StratagemReadmeNote(stratagemOverridesPath)
+            ?? "## Stratagem source\nNo external Wahapedia cache overlay was supplied; Core and detachment stratagem text was not imported.";
         return $"""
             # {model.Info.Id}
 
             Generated by bsdata-to-warorgan on {DateTime.UtcNow:yyyy-MM-dd} from {source}.
+
+            {mfmNote}
+
+            {stratagemNote}
 
             This dataset contains game content converted from community BattleScribe (BSData) catalogues.
             It was generated for personal use on the machine of whoever ran the converter. The game content belongs to

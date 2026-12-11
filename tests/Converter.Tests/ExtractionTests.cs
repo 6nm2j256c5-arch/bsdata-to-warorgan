@@ -109,9 +109,9 @@ public class ExtractionTests
         var boyz = roster.Single(u => BsdDatabase.Str(u.Entry, "name") == "Boyz");
         var warboss = roster.Single(u => BsdDatabase.Str(u.Entry, "name") == "Warboss");
         var many = new[] { boyz, warboss, warboss, warboss, warboss };       // 1 of 5 link Waaagh!, 4 of 5 link Da Boss
-        var armyRules = UnitExtractor.FindArmyRules(many);
-        Assert.Contains("r-da-boss", armyRules);
-        Assert.DoesNotContain("r-waaagh", armyRules);
+        var armyRules = UnitExtractor.FindArmyRules(db, many);
+        Assert.Contains(("Orks.json", "r-da-boss"), armyRules);
+        Assert.DoesNotContain(("Orks.json", "r-waaagh"), armyRules);
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public class ExtractionTests
 public class ConditionalAbilityTests
 {
     private const string Catalogue = """
-    { "catalogue": { "id": "cat-x", "name": "Test - X", "type": "catalogue",
+    { "catalogue": { "id": "cat-x", "name": "Test - X", "type": "catalogue", "gameSystemId": "gs",
       "sharedSelectionEntries": [
         { "id": "u-x", "name": "Guards", "type": "unit", "hidden": false,
           "infoLinks": [

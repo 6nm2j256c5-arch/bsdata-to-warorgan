@@ -13,9 +13,16 @@ namespace WarOrganConverter.Extract;
 /// optional groups are additions. Upgrades that cost points or grant an ability become WargearDefinitions.
 /// Conditional visibility (hidden modifiers) is not evaluated; this is the baseline view.
 /// </summary>
-public sealed class WargearExtractor(BsdDatabase db)
+public sealed class WargearExtractor
 {
-    private readonly EntryWalker _walker = new(db);
+    private readonly BsdDatabase _db;
+    private readonly EntryWalker _walker;
+
+    public WargearExtractor(BsdDatabase db)
+    {
+        _db = db;
+        _walker = new EntryWalker(db);
+    }
 
     private sealed record Node(JsonObject Entry, int? Min, int? Max, string? LinkId = null);
 
@@ -53,6 +60,11 @@ public sealed class WargearExtractor(BsdDatabase db)
         var selectable = comp.Models.SelectMany(m => m.Wargear)
             .SelectMany(w => w.InitialWargear.Concat(w.Options.SelectMany(o => o.Options).SelectMany(c => c.Items)))
             .ToHashSet(StringComparer.Ordinal);
+        // Slot-specific paid keys grant the canonical weapon profile through WargearDefinition.GrantsWeapons.
+        // Count those profiles as selectable so the fallback below does not add a duplicate free option.
+        selectable.UnionWith(unit.UnitComposition.WargearDefinitions
+            .Where(d => selectable.Contains(d.Key))
+            .SelectMany(d => d.GrantsWeapons ?? []));
         // A weapon no path of options reaches would be unselectable (the builder rejects that): offer it as an optional addition to the
         // model whose entry contains it, and say so.
         foreach (var id in unit.Weapons.SelectMany(w => w.Weapons).Select(w => w.Id!).Distinct().Where(id => !selectable.Contains(id)).ToList())
@@ -97,7 +109,7 @@ public sealed class WargearExtractor(BsdDatabase db)
     }
 
     /// <summary>The wargear keys an item stands for: its own key, or for a wrapper entry the required keys of its children.</summary>
-    private List<string> KeysOf(Node item, ModelWargear gear, Unit unit, string unitName, List<string> warnings)
+    private List<string> KeysOf(Node item, ModelWargear gear, Unit unit, string unitName, List<string> warnings, string? slotKey = null)
     {
         var e = item.Entry;
         if (IsGear(e) && !HasOwnGear(e) && HasChildren(e))
@@ -109,7 +121,7 @@ public sealed class WargearExtractor(BsdDatabase db)
             gear.Options.AddRange(inner.Options);
             return inner.InitialWargear;
         }
-        return IsGear(e) && Register(e, unit, unitName, warnings) is { } key ? [key] : [];
+        return IsGear(e) && Register(e, unit, unitName, warnings, slotKey) is { } key ? [key] : [];
     }
 
     private void MapGroup(JsonObject group, string? groupLinkId, List<Node> items, int gmin, int? gmax, ModelWargear gear, Unit unit, string unitName, List<string> warnings)
@@ -121,7 +133,9 @@ public sealed class WargearExtractor(BsdDatabase db)
             else MapGroup(sub.Entry, sub.LinkId, Children(sub.Entry, true).ToList(), sub.Min ?? 0, sub.Max, gear, unit, unitName, warnings);
         }
         items = items.Where(i => !IsGroup(i.Entry)).ToList();
-        var keyed = items.Select(i => (Node: i, Keys: KeysOf(i, gear, unit, unitName, warnings))).Where(x => x.Keys.Count > 0).ToList();
+        var slotId = groupLinkId ?? BsdDatabase.Str(group, "id") ?? BsdDatabase.Str(group, "name") ?? "group";
+        var slotKey = $"slot:{slotId}";
+        var keyed = items.Select(i => (Node: i, Keys: KeysOf(i, gear, unit, unitName, warnings, slotKey))).Where(x => x.Keys.Count > 0).ToList();
         if (keyed.Count == 0) return;
         var groupName = BsdDatabase.Str(group, "name");
         if (gmin >= 1 && gmax == 1)
@@ -147,19 +161,26 @@ public sealed class WargearExtractor(BsdDatabase db)
         || BsdDatabase.Arr(e, "costs").Any(c => BsdDatabase.Str(c, "typeId") == PointsExtractor.PtsTypeId && c["value"] is JsonValue v && v.TryGetValue<double>(out var d) && d > 0);
 
     /// <summary>Creates the weapon/definition entries an upgrade needs and returns its wargear key.</summary>
-    private string? Register(JsonObject e, Unit unit, string unitName, List<string> warnings)
+    private string? Register(JsonObject e, Unit unit, string unitName, List<string> warnings, string? slotKey = null)
     {
         var name = BsdDatabase.Str(e, "name")?.Trim();
         if (string.IsNullOrEmpty(name)) return null;
-        var key = name.ToLowerInvariant();
+        var weaponKey = name.ToLowerInvariant();
+        var key = weaponKey;
         var cost = BsdDatabase.Arr(e, "costs").Where(c => BsdDatabase.Str(c, "typeId") == PointsExtractor.PtsTypeId)
             .Select(c => c["value"] is JsonValue v && v.TryGetValue<double>(out var d) ? (int)d : 0).FirstOrDefault();
         var abilities = BsdDatabase.Arr(e, "profiles").Where(p => BsdDatabase.Str(p, "typeName") == "Abilities").ToList();
         var hasWeapon = BsdDatabase.Arr(e, "profiles").Any(p => BsdDatabase.Str(p, "typeName") is "Ranged Weapons" or "Melee Weapons")
-            || BsdDatabase.Arr(e, "infoLinks").Any(l => BsdDatabase.Str(l, "type") == "profile" && db.ById.TryGetValue(BsdDatabase.Str(l, "targetId") ?? "", out var t)
+            || BsdDatabase.Arr(e, "infoLinks").Any(l => BsdDatabase.Str(l, "type") == "profile" && _db.TryResolve(e, BsdDatabase.Str(l, "targetId") ?? "", out var t)
                                                         && BsdDatabase.Str(t.Node, "typeName") is "Ranged Weapons" or "Melee Weapons");
         if (cost <= 0 && abilities.Count == 0)
             return hasWeapon ? key : null; // plain weapon: its key is the weapon id, no definition needed
+
+        // The app charges a definition cost per model carrying its key. A paid item offered
+        // in two independent slots therefore needs a slot-specific key; GrantsWeapons below
+        // maps each slot key back to the shared weapon profile.
+        if (cost > 0 && slotKey is not null)
+            key = $"{weaponKey}::{slotKey}";
 
         var def = unit.UnitComposition.WargearDefinitions.FirstOrDefault(d => d.Key == key);
         if (def is null)
@@ -168,6 +189,8 @@ public sealed class WargearExtractor(BsdDatabase db)
             unit.UnitComposition.WargearDefinitions.Add(def);
         }
         if (cost > 0) def.Cost = cost;
+        if (key != weaponKey && hasWeapon && !(def.GrantsWeapons ?? []).Contains(weaponKey))
+            (def.GrantsWeapons ??= []).Add(weaponKey);
         foreach (var p in abilities)
         {
             var title = BsdDatabase.Str(p, "name")?.Trim();
@@ -192,7 +215,7 @@ public sealed class WargearExtractor(BsdDatabase db)
                 if (Include(c, skipModels)) yield return new Node(c, Limits(c).Min, Limits(c).Max);
         foreach (var l in BsdDatabase.Arr(container, "entryLinks"))
         {
-            if (BsdDatabase.Str(l, "targetId") is not { } id || !db.ById.TryGetValue(id, out var t)) continue;
+            if (BsdDatabase.Str(l, "targetId") is not { } id || !_db.TryResolve(container, id, out var t)) continue;
             if (!Include(t.Node, skipModels) || IsHidden(l)) continue;
             var (tmin, tmax) = Limits(t.Node);
             var (lmin, lmax) = Limits(l);
@@ -207,7 +230,12 @@ public sealed class WargearExtractor(BsdDatabase db)
     {
         if (IsHidden(c)) return false;
         if (skipModels && BsdDatabase.Str(c, "type") == "model") return false;
-        return !Scope.IsSkippedEntry(BsdDatabase.Str(c, "name"));
+        var name = BsdDatabase.Str(c, "name");
+        // In the Death Guard catalogue, "Upgrades" is a shared detachment-enhancement group,
+        // not selectable model wargear. Other faction catalogues may use that label legitimately.
+        if (string.Equals(name, "Upgrades", StringComparison.OrdinalIgnoreCase)
+            && _db.FileOf(c)?.Contains("Death Guard", StringComparison.OrdinalIgnoreCase) == true) return false;
+        return !Scope.IsSkippedEntry(name);
     }
 
     private static bool IsHidden(JsonObject n) => n["hidden"] is JsonValue v && v.TryGetValue<bool>(out var h) && h;

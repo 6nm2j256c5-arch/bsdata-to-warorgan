@@ -43,7 +43,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
         var detachments = new List<(JsonObject Entry, Detachment Model)>();
         var allDetachmentIds = new HashSet<string>();
 
-        foreach (var container in Named(sources, "Detachment"))
+        foreach (var container in NamedWithChain(sources, "Detachment").Select(x => x.Node))
             foreach (var entry in UpgradeEntries(container, []))
             {
                 var name = BsdDatabase.Str(entry.Node, "name") ?? "?";
@@ -57,18 +57,34 @@ public sealed class DetachmentExtractor(BsdDatabase db)
         // category id -> roster units carrying it (names a unit or becomes a keyword)
         var carriers = new Dictionary<string, List<int>>(StringComparer.Ordinal);
         for (var i = 0; i < resolved.Count; i++)
+        {
+            // Newer catalogues can target a unit entry id directly; older ones target category ids.
+            if (BsdDatabase.Str(resolved[i].Entry, "id") is { } entryId)
+                (carriers.TryGetValue(entryId, out var entryList) ? entryList : carriers[entryId] = []).Add(i);
             foreach (var l in BsdDatabase.Arr(resolved[i].Entry, "categoryLinks"))
                 if (BsdDatabase.Str(l, "targetId") is { } cid)
                     (carriers.TryGetValue(cid, out var list) ? list : carriers[cid] = []).Add(i);
+        }
 
         var detachmentIds = detachments.Select(d => BsdDatabase.Str(d.Entry, "id")!).ToHashSet();
         var containerIds = new HashSet<string>();
         foreach (var name in new[] { "Enhancements", "Enhancements - Upgrades" })
-            foreach (var container in Named(sources, name))
+        {
+            var containers = Named(sources, name).Select(container => (Node: container, Chain: new List<JsonObject>()));
+            if (name == "Enhancements")
+                containers = containers.Concat(EnhancementContainers(sources).Select(container => (Node: container, Chain: new List<JsonObject>())));
+            if (name == "Enhancements - Upgrades")
+                containers = containers.Concat(UpgradeContainers(sources).Select(container => (Node: container, Chain: new List<JsonObject>())))
+                    .Concat(NamedWithChain(sources, "Upgrades").SelectMany(parent =>
+                        NamedSuffixDescendantsWithChain(parent.Node, " Upgrades", parent.Chain)));
+            containers = containers.DistinctBy(x => BsdDatabase.Str(x.Node, "id") ?? x.Node.ToJsonString());
+            foreach (var (container, chain) in containers)
             {
                 if (BsdDatabase.Str(container, "id") is { } cid) containerIds.Add(cid);
-                var isUpgrade = name.EndsWith("Upgrades", StringComparison.Ordinal);
-                foreach (var entry in UpgradeEntries(container, []))
+                var containerName = BsdDatabase.Str(container, "name") ?? name;
+                var isUpgrade = name.EndsWith("Upgrades", StringComparison.Ordinal)
+                    || containerName.EndsWith(" Upgrades", StringComparison.Ordinal);
+                foreach (var entry in UpgradeEntries(container, chain))
                 {
                     var e = BuildEnhancement(entry, isUpgrade, detachmentIds, carriers, resolved, units, warnings, out var owners);
                     if (e is null) continue;
@@ -85,6 +101,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
                     }
                 }
             }
+        }
 
         // Some enhancements sit inside one unit's own entry (an "Enhancements" group below the datasheet): they are Upgrade
         // enhancements tied to that unit.
@@ -123,7 +140,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
             warnings.Add($"detachment '{name}': no detachment point cost, using 1");
             cost = 1;
         }
-        var categories = BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(BsdDatabase.Str(l, "targetId"))?.Trim()).OfType<string>().ToList();
+        var categories = BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(entry, BsdDatabase.Str(l, "targetId"))?.Trim()).OfType<string>().ToList();
         var model = new Detachment
         {
             Name = name,
@@ -141,7 +158,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
             if (BsdDatabase.Str(r, "name") is { } n && BsdDatabase.Str(r, "description") is { } t && !string.IsNullOrWhiteSpace(t))
                 parts.Add((n.Trim(), t.Trim()));
         foreach (var l in BsdDatabase.Arr(entry, "infoLinks"))
-            if (BsdDatabase.Str(l, "type") == "rule" && BsdDatabase.Str(l, "targetId") is { } id && db.ById.TryGetValue(id, out var t)
+            if (BsdDatabase.Str(l, "type") == "rule" && BsdDatabase.Str(l, "targetId") is { } id && db.TryResolve(entry, id, out var t)
                 && BsdDatabase.Str(t.Node, "description") is { } text && !string.IsNullOrWhiteSpace(text))
                 parts.Add(((BsdDatabase.Str(l, "name") ?? BsdDatabase.Str(t.Node, "name"))!.Trim(), text.Trim()));
         if (parts.Count == 0)
@@ -158,7 +175,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
     /// <summary>Detachments that exist only in Boarding Actions are hidden by "not in Boarding Actions" (docs/08 section 12).</summary>
     private bool IsBoardingOnly(JsonObject entry) =>
         HideModifiers(entry).Any(m => AllConditions(m).Any(c => BsdDatabase.Str(c, "type") == "notInstanceOf"
-                                                                && db.Name(BsdDatabase.Str(c, "childId")) is { } n && n.Contains("Boarding Actions", StringComparison.OrdinalIgnoreCase)));
+                                                                && db.Name(entry, BsdDatabase.Str(c, "childId")) is { } n && n.Contains("Boarding Actions", StringComparison.OrdinalIgnoreCase)));
 
     // ---- enhancements ----
 
@@ -189,7 +206,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
                         owners.Add(id);
                 Analyse(m, carriers, elig, selfId, detachmentIds);
             }
-        ApplyEligibility(e, elig, carriers, units, warnings, name);
+        ApplyEligibility(e, elig, carriers, units, warnings, name, node);
         if (forcedUnit is not null) AddUnique(e.RequiredUnitNames, forcedUnit);
 
         if (text is not null && (!isUpgrade || (e.RequiredUnitNames.Count == 0 && e.RequiredKeywords.Count == 0 && e.RequiredOneOfKeywords.Count == 0))
@@ -295,9 +312,9 @@ public sealed class DetachmentExtractor(BsdDatabase db)
         AnalyseGroup(BsdDatabase.Str(group, "type") ?? "and", BsdDatabase.Arr(group, "conditions").ToList(),
             BsdDatabase.Arr(group, "conditionGroups").Concat(BsdDatabase.Arr(group, "localConditionGroups")).ToList(), carriers, elig, selfId, detachmentIds);
 
-    private void ApplyEligibility(Enhancement e, Eligibility elig, Dictionary<string, List<int>> carriers, IReadOnlyList<Unit> units, List<string> warnings, string name)
+    private void ApplyEligibility(Enhancement e, Eligibility elig, Dictionary<string, List<int>> carriers, IReadOnlyList<Unit> units, List<string> warnings, string name, JsonObject context)
     {
-        string Name(string cid) => db.Name(cid)!.Trim();
+        string Name(string cid) => db.Name(context, cid)!.Trim();
         foreach (var cid in elig.Required.Distinct())
         {
             if (carriers[cid].Count == 1) AddUnique(e.RequiredUnitNames, units[carriers[cid][0]].Id);
@@ -354,7 +371,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
 
     /// <summary>"The detachment is not selected": fewer than one, or exactly (at most) none.</summary>
     private static bool IsNotSelected(JsonObject c) =>
-        BsdDatabase.Str(c, "type") is "lessThan" ||
+        BsdDatabase.Str(c, "type") is "lessThan" or "notInstanceOf" ||
         (BsdDatabase.Str(c, "type") is "equalTo" or "atMost" && c["value"]?.ToString() is "0");
 
     private static bool MentionsKnownDetachment((JsonObject Node, List<JsonObject> Chain) entry, HashSet<string> ids) =>
@@ -366,6 +383,50 @@ public sealed class DetachmentExtractor(BsdDatabase db)
     private static IEnumerable<JsonObject> Named(IEnumerable<JsonObject> roots, string name) =>
         roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
             .Where(e => BsdDatabase.Str(e, "name") == name);
+
+    private static IEnumerable<JsonObject> EnhancementContainers(IEnumerable<JsonObject> roots) =>
+        roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
+            .Where(e => BsdDatabase.Str(e, "name") is { } name && name.EndsWith(" Enhancements", StringComparison.Ordinal));
+
+    private static IEnumerable<JsonObject> UpgradeContainers(IEnumerable<JsonObject> roots) =>
+        roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
+            .Where(e => BsdDatabase.Str(e, "name") is { } name && name.EndsWith(" Upgrades", StringComparison.Ordinal));
+
+    private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedSuffixWithChain(JsonObject root, string suffix) =>
+        NamedSuffixDescendantsWithChain(root, suffix, []);
+
+    private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedSuffixDescendantsWithChain(
+        JsonObject node, string suffix, List<JsonObject> chain)
+    {
+        if (BsdDatabase.Str(node, "name") is { } name && name.EndsWith(suffix, StringComparison.Ordinal))
+            yield return (node, chain);
+
+        var next = new List<JsonObject>(chain) { node };
+        foreach (var key in new[] { "selectionEntries", "selectionEntryGroups" })
+            foreach (var child in BsdDatabase.Arr(node, key))
+                foreach (var match in NamedSuffixDescendantsWithChain(child, suffix, next))
+                    yield return match;
+    }
+
+    private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedWithChain(IEnumerable<JsonObject> roots, string name)
+    {
+        foreach (var root in roots)
+            foreach (var match in NamedDescendantsWithChain(root, name, []))
+                yield return match;
+    }
+
+    private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedDescendantsWithChain(
+        JsonObject node, string name, List<JsonObject> chain)
+    {
+        if (BsdDatabase.Str(node, "name") == name)
+            yield return (node, chain);
+
+        var next = new List<JsonObject>(chain) { node };
+        foreach (var key in new[] { "sharedSelectionEntries", "sharedSelectionEntryGroups", "selectionEntries", "selectionEntryGroups" })
+            foreach (var child in BsdDatabase.Arr(node, key))
+                foreach (var match in NamedDescendantsWithChain(child, name, next))
+                    yield return match;
+    }
 
     /// <summary>
     /// A library entry hidden by "the primary catalogue is (not) X": hidden when that is the case for this catalogue.
