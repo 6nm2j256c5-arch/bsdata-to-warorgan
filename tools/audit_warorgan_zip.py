@@ -2,6 +2,7 @@
 """Structural audit for a generated four-faction WarOrgan ZIP."""
 import json
 import sys
+import unicodedata
 import zipfile
 from pathlib import Path
 
@@ -31,8 +32,8 @@ def find_member(archive, basename):
 
 
 def norm(value):
-    value = (value or "").strip().casefold()
-    return " ".join(value.replace("’", "'").replace("‘", "'")
+    value = unicodedata.normalize("NFKC", value or "").casefold()
+    return " ".join(value.replace("’", "'").replace("‘", "'").replace("ʼ", "'")
                     .replace("–", "-").replace("—", "-").replace("‑", "-").split())
 
 
