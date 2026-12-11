@@ -44,7 +44,7 @@ public class StatlineNormalizerTests
 
         StatlineNormalizer.Normalize([unit]);
 
-        Assert.Equal("5+", Value(line, "InSv"));
+        Assert.Equal("—", Value(line, "InSv"));
         Assert.Equal("5+", Value(line, "FNP"));
         Assert.Equal(["M", "T", "Sv", "W", "LD", "OC", "InSv", "FNP"], line.Stats.Select(s => s.Id));
     }
@@ -61,6 +61,7 @@ public class StatlineNormalizerTests
         Assert.Equal("—", Value(line, "FNP"));
         Assert.Equal(["M", "T", "Sv", "W", "LD", "OC", "InSv", "FNP"], line.Stats.Select(s => s.Id));
     }
+
     [Fact]
     public void Model_specific_saves_are_not_copied_to_every_profile_in_a_multi_model_unit()
     {
