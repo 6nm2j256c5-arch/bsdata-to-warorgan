@@ -34,6 +34,12 @@ spuriously depending on how closely our names match.
 
 Everything else (list building, points, leaders, wargear, detachments, PDF/text/share-code export) works for any ID.
 
+### Known per-unit copy-limit gap: Poxwalkers
+
+- BSData sets a Poxwalkers copy limit of 2 in Incursion, and Shamblerot Vectorium grants Poxwalkers **Battleline** (which the app can represent as a detachment keyword effect and therefore gives the usual doubled copy limit in larger battle sizes).
+- The current WarOrgan model exposes only a dataset-wide UnitLimit plus the generic Battleline multiplier; Unit and DetachmentEffect have no per-unit, per-battle-size copy-limit override.
+- The converter preserves the Shamblerot Vectorium Battleline effect and reports the unsupported Incursion-only Poxwalkers cap instead of silently pretending it is enforced. Exact enforcement needs a WarOrgan validation/runtime change, not just another ZIP field.
+
 ## 2. Answers to the open questions
 
 | # | Question | Answer (source) |
