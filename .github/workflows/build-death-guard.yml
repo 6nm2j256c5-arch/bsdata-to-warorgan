@@ -90,8 +90,11 @@ jobs:
           if data.get("PointsValidation") != "verified-official-mfm":
               raise SystemExit("Release blocked: all Death Guard points, detachment costs, enhancements and paid wargear must be reconciled against the official GW MFM before release.")
           faction = next((f for f in data.get("Factions", []) if f.get("Name") == "Death Guard"), {})
-          if len(faction.get("UnitPoints", [])) != 36:
-              raise SystemExit("Release blocked: expected all 36 Death Guard unit price rows.")
+          if len(faction.get("UnitPoints", [])) != 30:
+              raise SystemExit("Release blocked: expected all 30 Death Guard roster unit price rows.")
+          expected_allies = {"Beasts Of Nurgle", "Great Unclean One", "Nurglings", "Plague Drones", "Plaguebearers", "Rotigus"}
+          if set(faction.get("ExcludedAlliedUnits", [])) != expected_allies:
+              raise SystemExit("Release blocked: six Plague Legions allied datasheets must be explicitly excluded from the Death Guard-only roster.")
           if len(faction.get("DetachmentPoints", [])) != 9:
               raise SystemExit("Release blocked: expected all 9 Death Guard detachment costs.")
           if len(faction.get("Enhancements", [])) != 30:
