@@ -55,7 +55,7 @@ public static class RosterExtractor
     }
 
     private static List<string> FactionKeywords(BsdDatabase db, System.Text.Json.Nodes.JsonObject entry) =>
-        BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(BsdDatabase.Str(l, "targetId"))?.Trim())
+        BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(entry, BsdDatabase.Str(l, "targetId"))?.Trim())
             .Where(n => n is not null && n.StartsWith("Faction: ", StringComparison.Ordinal)).Select(n => n!["Faction: ".Length..].Trim()).ToList();
 
     /// <summary>The keyword of the units of a library named after the catalogue ("Chaos Daemons" and "Chaos - Chaos Daemons Library").</summary>
