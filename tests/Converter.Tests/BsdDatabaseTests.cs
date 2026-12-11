@@ -1,0 +1,58 @@
+using System.Text.Json.Nodes;
+using WarOrganConverter.Load;
+
+namespace Converter.Tests;
+
+public class BsdDatabaseTests
+{
+    [Fact]
+    public void Duplicate_entry_ids_resolve_to_the_definition_in_the_owning_catalogue()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "bsdata-id-scope-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            File.WriteAllText(Path.Combine(directory, "A.json"),
+                """{"catalogue":{"id":"catalogue-a","name":"A","selectionEntries":[{"id":"shared-id","name":"Wrong Aeldari entry"}]}}""");
+            File.WriteAllText(Path.Combine(directory, "B.json"),
+                """{"catalogue":{"id":"catalogue-b","name":"B","selectionEntries":[{"id":"shared-id","name":"Correct Death Guard entry"}]}}""");
+
+            var db = BsdDatabase.Load(directory);
+            var context = db.Roots["B.json"];
+
+            Assert.Equal("Wrong Aeldari entry", BsdDatabase.Str(db.ById["shared-id"].Node, "name"));
+            Assert.True(db.TryResolve(context, "shared-id", out var resolved));
+            Assert.Equal("B.json", resolved.File);
+            Assert.Equal("Correct Death Guard entry", BsdDatabase.Str(resolved.Node, "name"));
+            Assert.Equal("Correct Death Guard entry", db.Name(context, "shared-id"));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void Linked_nodes_keep_their_own_catalogue_scope_for_nested_links()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "bsdata-id-scope-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            File.WriteAllText(Path.Combine(directory, "A.json"),
+                """{"catalogue":{"id":"catalogue-a","name":"A","selectionEntries":[{"id":"shared-child","name":"Wrong Aeldari child"}]}}""");
+            File.WriteAllText(Path.Combine(directory, "B.json"),
+                """{"catalogue":{"id":"catalogue-b","name":"B","selectionEntries":[{"id":"shared-child","name":"Correct Death Guard child"},{"id":"parent","name":"Parent","entryLinks":[{"targetId":"shared-child"}]}]}}""");
+
+            var db = BsdDatabase.Load(directory);
+            var parent = db.TryResolve(db.Roots["B.json"], "parent", out var p) ? p.Node : throw new InvalidOperationException();
+            Assert.True(db.TryResolve(parent, "shared-child", out var child));
+            Assert.Equal("B.json", child.File);
+            Assert.Equal("Correct Death Guard child", BsdDatabase.Str(child.Node, "name"));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+}
