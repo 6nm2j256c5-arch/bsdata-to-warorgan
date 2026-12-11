@@ -6,12 +6,14 @@ import zipfile
 from pathlib import Path
 
 EXPECTED_FACTIONS = {"Death Guard", "Chaos Knights", "Adeptus Custodes", "Orks"}
+DEATH_GUARD_ONLY = {"Death Guard"}
 REQUIRED_STATS = {"M", "T", "Sv", "W", "LD", "OC", "InSv", "FNP"}
 REQUIRED_WEAPON_STATS = {"Range", "A", "S", "AP", "D"}
 EXPECTED_DG_STRATAGEMS = {
     "Fresh Vectors", "Bloodrust Deluge", "Soulrot Flux",
     "Nauseating Paroxysms", "Droning Horror", "Eye of the Swarm",
     "Territorial Infection", "Aggravus Spasms", "Simultaneous Contamination",
+    "Shambling Wall", "Stinking Mire",
 }
 
 
@@ -23,15 +25,17 @@ def find_member(archive, basename):
 
 
 def norm(value):
-    return (value or "").strip().casefold()
+    value = (value or "").strip().casefold()
+    return " ".join(value.replace("’", "'").replace("‘", "'")
+                    .replace("–", "-").replace("—", "-").replace("‑", "-").split())
 
 
-def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False):
+def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expected_factions=EXPECTED_FACTIONS):
     """Fail closed when an official MFM unit or detachment price cannot map to the emitted roster."""
     roster_by_name = {norm(name): roster for name, roster in rosters.items()}
     report = {}
     override_names = {norm(f.get("Name")) for f in overrides.get("Factions", [])}
-    for expected in EXPECTED_FACTIONS:
+    for expected in expected_factions:
         if norm(expected) not in override_names:
             message = f"{expected}: no official MFM override section is present"
             if allow_incomplete:
@@ -132,7 +136,8 @@ def audit_paid_wargear(rosters, overrides, errors):
                 errors.append(f"{label}: paid key '{key}' is not selectable in slot '{slot}'")
 
 
-def main(zip_path, overrides_path, allow_incomplete=False):
+def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=False):
+    expected_factions = DEATH_GUARD_ONLY if death_guard_only else EXPECTED_FACTIONS
     errors = []
     summary = {"zip": str(zip_path), "factions": {}, "paid_wargear_overrides": 0, "errors": errors}
 
@@ -140,13 +145,13 @@ def main(zip_path, overrides_path, allow_incomplete=False):
     with zipfile.ZipFile(zip_path) as archive:
         definition = find_member(archive, "DataSetDefinition.json")
         actual_factions = {item["Name"] for item in definition.get("Factions", [])}
-        if actual_factions != EXPECTED_FACTIONS:
+        if actual_factions != expected_factions:
             errors.append(
-                f"Faction set mismatch: expected {sorted(EXPECTED_FACTIONS)}, got {sorted(actual_factions)}"
+                f"Faction set mismatch: expected {sorted(expected_factions)}, got {sorted(actual_factions)}"
             )
 
         rosters = {}
-        for faction in sorted(EXPECTED_FACTIONS):
+        for faction in sorted(expected_factions):
             roster = find_member(archive, f"{faction}.json")
             rosters[faction] = roster
             units = roster.get("Units", [])
@@ -202,10 +207,10 @@ def main(zip_path, overrides_path, allow_incomplete=False):
             if not detachments:
                 errors.append(f"{faction}: no detachments were emitted")
 
-        dg = rosters["Death Guard"]
+        dg = rosters.get("Death Guard")
         dg_stratagems = {
             stratagem.get("Name"): (detachment.get("Name"), stratagem)
-            for detachment in dg.get("Detachments", [])
+            for detachment in (dg or {}).get("Detachments", [])
             for stratagem in detachment.get("Stratagems", [])
         }
         missing_stratagems = EXPECTED_DG_STRATAGEMS - dg_stratagems.keys()
@@ -221,7 +226,9 @@ def main(zip_path, overrides_path, allow_incomplete=False):
         summary["paid_wargear_overrides"] = sum(
             len(f.get("Wargear", [])) for f in overrides.get("Factions", [])
         )
-        summary["mfm_points_reconciliation"] = audit_mfm_points(rosters, overrides, errors, allow_incomplete)
+        summary["mfm_points_reconciliation"] = audit_mfm_points(
+            rosters, overrides, errors, allow_incomplete, expected_factions
+        )
         audit_paid_wargear(rosters, overrides, errors)
 
     print(json.dumps(summary, indent=2, ensure_ascii=False))
@@ -235,8 +242,9 @@ def main(zip_path, overrides_path, allow_incomplete=False):
 if __name__ == "__main__":
     args = sys.argv[1:]
     allow_incomplete = "--allow-incomplete-mfm" in args
-    args = [arg for arg in args if arg != "--allow-incomplete-mfm"]
+    death_guard_only = "--death-guard-only" in args
+    args = [arg for arg in args if arg not in ("--allow-incomplete-mfm", "--death-guard-only")]
     if len(args) != 2:
-        print("Usage: audit_warorgan_zip.py <dataset.zip> <mfm-overrides.json> [--allow-incomplete-mfm]", file=sys.stderr)
+        print("Usage: audit_warorgan_zip.py <dataset.zip> <mfm-overrides.json> [--death-guard-only] [--allow-incomplete-mfm]", file=sys.stderr)
         raise SystemExit(2)
-    raise SystemExit(main(Path(args[0]), Path(args[1]), allow_incomplete))
+    raise SystemExit(main(Path(args[0]), Path(args[1]), allow_incomplete, death_guard_only))
