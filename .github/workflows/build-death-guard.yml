@@ -98,6 +98,23 @@ jobs:
               raise SystemExit("Release blocked: expected all 30 Death Guard enhancement prices.")
           if len(faction.get("Wargear", [])) != 4:
               raise SystemExit("Release blocked: expected all 4 Defiler paid-wargear slot prices.")
+          if len(faction.get("Stratagems", [])) != 45:
+              raise SystemExit("Release blocked: expected all 45 Death Guard detachment stratagems.")
+          from collections import Counter
+          expected = {
+              "Champions of Contagion": 6,
+              "Contagion Engines": 3,
+              "Death Lord’s Chosen": 6,
+              "Flyblown Host": 3,
+              "Mortarion’s Hammer": 6,
+              "Paragons of Putrescence": 3,
+              "Shamblerot Vectorium": 6,
+              "Tallyband Summoners": 6,
+              "Virulent Vectorium": 6,
+          }
+          actual = Counter(item["Detachment"] for item in faction["Stratagems"])
+          if actual != Counter(expected):
+              raise SystemExit(f"Release blocked: stratagem distribution mismatch: {dict(actual)}")
           PY
 
       - name: Build Death Guard dataset
