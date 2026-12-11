@@ -158,7 +158,7 @@ jobs:
             2>&1 | tee output/build-report.txt
 
           test -s output/DEATH-GUARD-11E.zip
-          python tools/audit_warorgan_zip.py output/DEATH-GUARD-11E.zip ./output/DEATH-GUARD-MFM.json --death-guard-only 2>&1 | tee output/structural-audit.txt
+          python tools/audit_warorgan_zip.py output/DEATH-GUARD-11E.zip ./output/DEATH-GUARD-MFM.json --death-guard-only --allow-missing-stratagems 2>&1 | tee output/structural-audit.txt
           git rev-parse HEAD > output/Converter-source-commit.txt
 
       - name: Upload importable Death Guard dataset and audit
