@@ -25,6 +25,24 @@ For local review, the user's Library contains a Death Guard 11e workbook (Wahape
 with `DataSetFeatures.Stratagems` enabled. In the app, `Stratagem` text is shown in the viewer; core stratagems are optional
 in the viewer settings.
 
+## Verified Core Stratagem index (user-supplied Core Rules, June 2026)
+
+The user-supplied 11th-edition Core Rules PDF, printed pages 54–57, confirms these ten entries and CP costs:
+
+| Core Stratagem | CP |
+| --- | ---: |
+| Command Re-roll | 1 |
+| Epic Challenge | 1 |
+| Insane Bravery | 1 |
+| Explosives | 1 |
+| Crushing Impact | 1 |
+| Rapid Ingress | 1 |
+| Fire Overwatch | 1 |
+| Smokescreen | 1 |
+| Heroic Intervention | 1 |
+| Counteroffensive | 2 |
+
+Heroic Intervention has an optional **Into the Fray** mode for an additional +1CP; this must be represented as a StratagemOption, not folded into the base CP cost. Rapid Ingress is restricted during the first battle round. Insane Bravery is limited to once per battle. These are source/index checks only; full rule text remains in the user's PDF and is not copied into the repository.
 ## What a first look at Wahapedia shows
 
 Retrieved by a sub-agent through a fetch tool that returns **model-written summaries** for long pages, so everything marked
