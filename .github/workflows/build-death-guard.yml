@@ -199,6 +199,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p output/deploy
+          cp "output/40K 11th Four Armies.zip" "output/40K-11th-Four-Armies.zip"
           cp deploy/README.md deploy/nginx-warorgan-datasets.conf.example deploy/manifest.json.example deploy/publish-dataset.sh deploy/test-deployment.sh output/deploy/
 
       - name: Upload Death Guard dataset artifact
@@ -207,6 +208,7 @@ jobs:
           name: ${{ inputs.stratagem_overlay_url != '' && format('40K-11th-Four-Armies-build-{0}', inputs.dataset_version || '1.7.0.0') || format('40K-11th-Four-Armies-preview-no-stratagems-{0}', inputs.dataset_version || '1.7.0.0') }}
           path: |
             output/40K 11th Four Armies.zip
+            output/40K-11th-Four-Armies.zip
             output/README.md
             output/build-report.txt
             output/structural-audit.txt
