@@ -7,6 +7,7 @@ on:
       - "tools/Converter/**"
       - "tools/audit_warorgan_zip.py"
       - "tools/validate_mfm_roster.py"
+      - "tests/Converter.Tests/**"
   workflow_dispatch:
     inputs:
       bsdata_repository:
