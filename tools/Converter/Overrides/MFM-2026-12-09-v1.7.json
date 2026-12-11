@@ -526,13 +526,8 @@
         {
           "Detachment": "Tallyband Summoners",
           "Name": "Beckoning Blight",
-          "TextReplacements": [
-            {
-              "Find": "instead of more than 8\"",
-              "Replace": "instead of more than 6\""
-            }
-          ],
-          "Cost": 20
+          "Cost": 20,
+          "Text": "DEATH GUARD model only. When a PLAGUE LEGIONS unit from your army is set up using Deep Strike, if it is set up wholly within 12 inches of the bearer, it can be set up more than 6 inches horizontally from all enemy models (rather than the normal 8-inch distance)."
         },
         {
           "Detachment": "Tallyband Summoners",
