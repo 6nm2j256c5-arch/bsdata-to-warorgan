@@ -1517,7 +1517,7 @@
   "RulesOfficialUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "PointsValidation": "verified-official-mfm",
-  "CrossCheck": "Verified 2026-12-11 against official Games Workshop MFM v1.7 and the current Death Guard BSData roster: 30 roster datasheets, 53 pricing tiers, 9 detachment costs, 30 enhancement costs, four slot-specific Defiler paid-wargear rows and 45 detachment stratagems. Six Plague Legions allied datasheets are excluded from this Death Guard-only roster.",
+  "CrossCheck": "Verified 2026-12-11 against official Games Workshop MFM v1.7 and the current Death Guard BSData roster: 30 roster datasheets, 53 pricing tiers, 9 detachment costs, 30 enhancement costs, four slot-specific Defiler paid-wargear rows, 10 Core Stratagems from the official 11th-edition Core Rules PDF, and 45 detachment stratagem records. The nine public Faction Pack stratagems are official-source checked; the other 36 Codex-detachment entries are secondary-source cross-checks against Wahapedia and remain pending independent official Codex verification. Six Chaos Daemons allied datasheets are excluded from this Death Guard-only roster.",
   "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/death-guard/",
   "CoreStratagems": [
     {
