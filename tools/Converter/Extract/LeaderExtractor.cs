@@ -91,7 +91,7 @@ public sealed class LeaderExtractor(BsdDatabase db)
                 // Retainers join a unit that already has a leader with the keyword they name; the units are filled in below.
                 info.UnitNames = [];
                 info.AttachableByKeyword = null;
-                info.RequiredLeaderKeywords = categories.Distinct().Select(c => db.Name(c)!.Trim()).ToList();
+                info.RequiredLeaderKeywords = categories.Distinct().Select(c => db.Name(resolved[i].Entry, c)!.Trim()).ToList();
             }
             else if (info.UnitNames.Count == 0 && info.AttachableByKeyword is not { Count: > 0 })
             {
