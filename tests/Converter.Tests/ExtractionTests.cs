@@ -129,7 +129,7 @@ public class ExtractionTests
 public class ConditionalAbilityTests
 {
     private const string Catalogue = """
-    { "catalogue": { "id": "cat-x", "name": "Test - X", "type": "catalogue",
+    { "catalogue": { "id": "cat-x", "name": "Test - X", "type": "catalogue", "gameSystemId": "gs",
       "sharedSelectionEntries": [
         { "id": "u-x", "name": "Guards", "type": "unit", "hidden": false,
           "infoLinks": [
