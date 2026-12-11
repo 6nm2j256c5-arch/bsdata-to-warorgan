@@ -7,7 +7,7 @@ using System.Text.Json;
 
 namespace WarOrganConverter.Cache;
 
-public sealed class WahapediaCacheService
+public sealed class WahapediaCacheService : IDisposable
 {
     private const string CoreRulesUrl = "https://wahapedia.ru/wh40k11ed/the-rules/";
     private const string RobotsUrl = "https://wahapedia.ru/robots.txt";
@@ -79,7 +79,7 @@ public sealed class WahapediaCacheService
         var index = await ReadIndexAsync(cancellationToken);
         var result = new CacheFetchResult();
         var robots = await GetRobotsRulesAsync(cancellationToken);
-        var lastRequestAt = DateTimeOffset.MinValue;
+        var lastRequestAt = DateTimeOffset.UtcNow;
 
         foreach (var page in pages)
         {
@@ -240,29 +240,43 @@ public sealed class WahapediaCacheService
 
     private static IReadOnlyList<RobotsRule> ParseRobots(string text)
     {
-        var rules = new List<RobotsRule>();
-        var active = false;
-        var sawAgent = false;
+        var selectedRules = new List<RobotsRule>();
+        var agents = new List<string>();
+        var groupRules = new List<RobotsRule>();
+
+        void Flush()
+        {
+            if (agents.Any(agent => agent == "*" || agent.Contains("bsdata-to-warorgan", StringComparison.OrdinalIgnoreCase)))
+                selectedRules.AddRange(groupRules);
+            agents.Clear();
+            groupRules.Clear();
+        }
+
         foreach (var raw in text.Split('\n'))
         {
             var line = raw.Split('#', 2)[0].Trim();
-            if (line.Length == 0) continue;
+            if (line.Length == 0)
+            {
+                if (agents.Count > 0) Flush();
+                continue;
+            }
+
             var colon = line.IndexOf(':');
             if (colon < 0) continue;
             var key = line[..colon].Trim();
             var value = line[(colon + 1)..].Trim();
             if (key.Equals("User-agent", StringComparison.OrdinalIgnoreCase))
             {
-                if (sawAgent && rules.Count > 0) active = false;
-                sawAgent = true;
-                active = value == "*" || value.Contains("bsdata-to-warorgan", StringComparison.OrdinalIgnoreCase);
+                if (groupRules.Count > 0) Flush();
+                agents.Add(value);
             }
-            else if (active && key.Equals("Disallow", StringComparison.OrdinalIgnoreCase) && value.Length > 0)
-                rules.Add(new RobotsRule(false, value));
-            else if (active && key.Equals("Allow", StringComparison.OrdinalIgnoreCase) && value.Length > 0)
-                rules.Add(new RobotsRule(true, value));
+            else if (key.Equals("Disallow", StringComparison.OrdinalIgnoreCase) && value.Length > 0)
+                groupRules.Add(new RobotsRule(false, value));
+            else if (key.Equals("Allow", StringComparison.OrdinalIgnoreCase) && value.Length > 0)
+                groupRules.Add(new RobotsRule(true, value));
         }
-        return rules;
+        if (agents.Count > 0) Flush();
+        return selectedRules;
     }
 
     private static bool RobotsAllows(string path, IReadOnlyList<RobotsRule> rules)
