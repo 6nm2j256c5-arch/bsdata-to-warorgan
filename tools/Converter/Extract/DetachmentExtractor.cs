@@ -75,7 +75,8 @@ public sealed class DetachmentExtractor(BsdDatabase db)
                 containers = containers.Concat(EnhancementContainers(sources).Select(container => (Node: container, Chain: new List<JsonObject>())));
             if (name == "Enhancements - Upgrades")
                 containers = containers.Concat(UpgradeContainers(sources).Select(container => (Node: container, Chain: new List<JsonObject>())))
-                    .Concat(Named(sources, "Upgrades").SelectMany(parent => NamedSuffixWithChain(parent, " Upgrades")));
+                    .Concat(NamedWithChain(sources, "Upgrades").SelectMany(parent =>
+                        NamedSuffixDescendantsWithChain(parent.Node, " Upgrades", parent.Chain)));
             containers = containers.DistinctBy(x => BsdDatabase.Str(x.Node, "id") ?? x.Node.ToJsonString());
             foreach (var (container, chain) in containers)
             {
