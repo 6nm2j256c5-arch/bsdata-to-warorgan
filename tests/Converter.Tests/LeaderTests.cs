@@ -139,7 +139,7 @@ public class LeaderTests
 public class LeaderGrantTests
 {
     private const string Catalogue = """
-    { "catalogue": { "id": "c", "name": "C", "type": "catalogue",
+    { "catalogue": { "id": "c", "name": "C", "type": "catalogue", "gameSystemId": "gs",
       "categoryEntries": [ { "id": "c-a", "name": "Alpha" }, { "id": "c-g", "name": "Gamma" } ],
       "sharedSelectionEntries": [
         { "id": "u0", "name": "Alpha Squad", "type": "unit", "categoryLinks": [ { "targetId": "c-a" } ],
