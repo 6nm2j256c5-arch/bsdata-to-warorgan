@@ -66,6 +66,15 @@ def main(override_path, roster_path):
         problems.append("Stratagem override detachments not found: " + ", ".join(missing_stratagem_detachments))
     if len(faction.get("Stratagems", [])) != 45 or actual_stratagem_counts != expected_stratagem_counts:
         problems.append("Death Guard must contain all 45 stratagems with the expected per-detachment distribution")
+    expected_excluded_allies = {
+        "beasts of nurgle", "great unclean one", "nurglings",
+        "plague drones", "plaguebearers", "rotigus",
+    }
+    actual_excluded_allies = {norm(name) for name in faction.get("ExcludedAlliedUnits", [])}
+    if len(faction.get("UnitPoints", [])) != 30:
+        problems.append("Death Guard-only MFM override must contain exactly 30 roster datasheet price rows")
+    if actual_excluded_allies != expected_excluded_allies:
+        problems.append("Six Plague Legions ally datasheets must be explicitly excluded from the Death Guard-only roster")
     report = {
         "faction": roster.get("Name"),
         "rosterUnits": len(units),
