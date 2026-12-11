@@ -8,7 +8,7 @@ from pathlib import Path
 
 def norm(value):
     value = unicodedata.normalize("NFKC", value or "").casefold()
-    for old, new in (("’", "'"), ("‘", "'"), ("ʼ", "'"), ("‑", "-"), ("–", "-"), ("—", "-")):
+    for old, new in (("’", "'"), ("‘", "'"), ("ʼ", "'"), ("‑", "-"), ("‐", "-"), ("−", "-"), ("–", "-"), ("—", "-")):
         value = value.replace(old, new)
     return " ".join(value.split())
 
