@@ -151,7 +151,7 @@
             "Phase": "Shooting phase",
             "When": "Start of your Shooting phase.",
             "Target": "One friendly DEATH GUARD CHARACTER unit.",
-            "Effect": "Select one visible enemy unit within Contagion Range of your unit. That enemy unit has +6 inches detection range.",
+            "Effect": "Select one visible enemy unit within Contagion Range of your unit. That enemy unit has +6\" detection range.",
             "Restrictions": ""
           }
         },
