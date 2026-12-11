@@ -54,10 +54,10 @@ jobs:
             echo "A public catalogue repository URL is required." >&2
             exit 2
           fi
+          git clone --depth 1 "$BSDATA_REPOSITORY" bsdata
           if [[ -n "$BSDATA_REF" ]]; then
-            git clone --depth 1 --branch "$BSDATA_REF" "$BSDATA_REPOSITORY" bsdata
-          else
-            git clone --depth 1 "$BSDATA_REPOSITORY" bsdata
+            git -C bsdata fetch --depth 1 origin "$BSDATA_REF"
+            git -C bsdata checkout --detach FETCH_HEAD
           fi
           git -C bsdata rev-parse HEAD > output/BSData-source-commit.txt
 
