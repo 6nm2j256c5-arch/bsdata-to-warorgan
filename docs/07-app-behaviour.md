@@ -109,6 +109,14 @@ dataset of that ID makes ours the one selected for that ID, and it is undone by 
 with a higher version). Lists created while using it keep the ID but reference our unit IDs, which is the only truly
 sticky part. Use a clearly high `datasetVersion` deliberately, and a different one when you do not want to override.
 
+
+### Current project ID decision (2026-12-11)
+
+- The user's previously imported four-faction dataset is **`40K 11th Four Armies`**, version **`1.0.0.0`**. The Death Guard-only build must retain this exact ID so existing army lists remain attached to the same dataset identity.
+- The current Death Guard build version is **`1.7.0.0`**, which is higher than the previously imported version. Later factions can be added under the same ID with a higher version.
+- Do not use `DEATH-GUARD-11E` for the user's update: it creates a different dataset identity and existing lists will not match it. `WH40K-11E` appeared in a CI smoke build but was not confirmed as the installed app's built-in 11th-edition ID.
+- The exact built-in IDs for the app's two supported editions were not recorded in the decompilation notes. Do not guess them. The chosen custom ID preserves the user's existing lists, but the app's hard-wired edition-specific validation and attachment enforcement remain unavailable for custom IDs as described above.
+
 ## 5. What the data folder in `%APPDATA%\WarOrgan` is
 
 A leftover from a previous installation: **old format**, incompatible with the current app and model
