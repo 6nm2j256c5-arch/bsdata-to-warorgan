@@ -107,3 +107,7 @@ jobs:
           name: death-guard-preview-no-stratagems
           path: output-death-guard/WH40K-11E-DG.zip
           if-no-files-found: error
+
+      - name: Test WarOrgan dataset publisher
+        shell: bash
+        run: bash deploy/test-deployment.sh
