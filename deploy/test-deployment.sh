@@ -7,6 +7,8 @@ trap 'rm -rf "$TMP"' EXIT
 
 bash -n "$ROOT/deploy/publish-dataset.sh"
 python3 -m json.tool "$ROOT/deploy/manifest.json.example" >/dev/null
+grep -q 'Access-Control-Allow-Methods "GET, HEAD, OPTIONS"' "$ROOT/deploy/nginx-warorgan-datasets.conf.example"
+grep -q 'limit_except GET HEAD OPTIONS' "$ROOT/deploy/nginx-warorgan-datasets.conf.example"
 
 # Build a tiny synthetic WarOrgan archive with the expected identity.
 python3 - "$TMP/input.zip" <<'PY'
