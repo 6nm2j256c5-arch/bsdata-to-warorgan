@@ -24,7 +24,7 @@ public sealed class EntryWalker(BsdDatabase db)
             {
                 if (BsdDatabase.Str(l, "type") != "profile") continue;
                 var tid = BsdDatabase.Str(l, "targetId");
-                if (tid is not null && db.ById.TryGetValue(tid, out var t) && !IsHidden(t.Node)
+                if (tid is not null && db.TryResolve(node, tid, out var t) && !IsHidden(t.Node)
                     && typeNames.Contains(BsdDatabase.Str(t.Node, "typeName")))
                     results.Add(new Found(t.Node, node));
             }
