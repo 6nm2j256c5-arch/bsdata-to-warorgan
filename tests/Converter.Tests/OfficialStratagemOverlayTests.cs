@@ -53,6 +53,10 @@ public class OfficialStratagemOverlayTests
         var definition = new DataSetDefinition();
         var roster = new FactionRoster { Name = "Death Guard" };
         roster.Detachments.Add(new Detachment { Name = "Contagion Engines" });
+        var legacy = new Detachment { Name = "Virulent Vectorium" };
+        legacy.Stratagems.Add(new WarOrgan.Model.Faction.Stratagem { Name = "Unverified legacy entry", Category = "Virulent Vectorium", CPCost = 1, When = "Old trigger", Effect = "Old effect" });
+        roster.Detachments.Add(legacy);
+        definition.CoreStratagems.Add(new WarOrgan.Model.Faction.Stratagem { Name = "Legacy core", Category = "Core", CPCost = 1, When = "Old trigger", Effect = "Old effect" });
         return (definition, [roster], new BuildReport());
     }
 
@@ -71,6 +75,8 @@ public class OfficialStratagemOverlayTests
             var detachment = Assert.Single(rosters[0].Detachments[0].Stratagems);
             Assert.Equal("Contagion Engines", detachment.Category);
             Assert.Equal("Detachment Test", detachment.Name);
+            Assert.Empty(rosters[0].Detachments.Single(d => d.Name == "Virulent Vectorium").Stratagems);
+            Assert.DoesNotContain(definition.CoreStratagems, x => x.Name == "Legacy core");
             Assert.Contains(report.Notes, n => n.Contains("Official stratagem overlay applied", StringComparison.Ordinal));
         }
         finally { File.Delete(path); }
