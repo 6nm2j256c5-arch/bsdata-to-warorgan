@@ -268,6 +268,21 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
             if not detachments:
                 errors.append(f"{faction}: no detachments were emitted")
 
+            if faction == "Death Guard":
+                unit_ids = {unit.get("Id") for unit in units}
+                for unit in units:
+                    leader = unit.get("LeaderInfo") or {}
+                    targets = leader.get("UnitNames", [])
+                    missing_targets = [target for target in targets if target not in unit_ids]
+                    if missing_targets:
+                        errors.append(
+                            f"Death Guard/{unit.get('DisplayName')}: LeaderInfo references missing bodyguard IDs {missing_targets}"
+                        )
+                    if leader and not targets and not leader.get("AttachableByKeyword") and not leader.get("RequiredLeaderKeywords"):
+                        errors.append(
+                            f"Death Guard/{unit.get('DisplayName')}: LeaderInfo has no legal target restrictions"
+                        )
+
         dg = rosters.get("Death Guard")
         dg_override = next((f for f in overrides.get("Factions", []) if norm(f.get("Name")) == "death guard"), {})
         expected_stratagems = {
