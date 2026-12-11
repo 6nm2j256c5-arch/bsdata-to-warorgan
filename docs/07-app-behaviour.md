@@ -120,3 +120,14 @@ The app's points calculation charges `WargearDefinition.Cost` per model carrying
 - The current converter/data model can represent the available choices and their grants, but this filtering is a **WarOrgan UI/runtime responsibility**. A dataset-only change cannot safely implement it without making legal options unavailable in the editor.
 - Unit characteristic display order must be: Primary stat row: Movement, Toughness, Armour Save, Wounds, Leadership, Objective Control (M, T, Sv, W, LD, OC). A second row directly below the Armour Save column shows Invulnerable Save and Feel No Pain side by side (InSv | FNP). The converter emits the primary-row fields first, then InSv and FNP; the UI must render the two defensive saves together on the secondary row.
 - Acceptance checks from the supplied Death Guard screenshots: a Plague Marine card shows only the chosen weapons; the Defiler card shows only the chosen cannon/launcher profiles; Mortarion's primary row follows M, T, Sv, W, LD, OC; directly below Sv, InSv and FNP appear side by side on one secondary row.
+
+
+## 7. Character attachment selection in roster editing (user requirement, 2026-12-11)
+
+- When editing a roster, the user must be able to choose which eligible friendly unit each attachable Character joins.
+- The editor must show only legal attachment targets for that Character, using the datasheet's LeaderInfo restrictions (including required unit keywords, exclusions, and leader/support type where applicable). Do not offer arbitrary units.
+- The selected attachment must be saved with the roster and remain visible when reopening/editing it.
+- The roster/card view should make the attachment relationship clear: which Character is leading which unit. A Character with no selected attachment remains unattached.
+- Where the rules permit multiple Characters to join the same bodyguard unit, the editor must allow the legal combination; where the rules prohibit it, prevent that combination.
+- Acceptance checks for Death Guard: test Characters with different eligible bodyguard lists, verify invalid targets cannot be selected, verify a legal attachment persists after save/reopen, and verify the roster view clearly groups or labels the attached Character and bodyguard unit.
+- This is an app roster-editor/runtime requirement as well as a dataset requirement: the converter must preserve complete LeaderInfo eligibility data, while WarOrgan must expose and persist the user's chosen attachment.
