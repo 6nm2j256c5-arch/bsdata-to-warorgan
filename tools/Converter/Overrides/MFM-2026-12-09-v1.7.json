@@ -1512,11 +1512,112 @@
     }
   ],
   "OfficialUrl": "https://mfm.warhammer-community.com/en",
-  "RulesSource": "Games Workshop Death Guard Faction Pack v1.4 (December 2026); codex detachment stratagems cross-checked against Wahapedia 11th-edition Death Guard rules",
+  "RulesSource": "Games Workshop Death Guard Faction Pack v1.4 (December 2026); Games Workshop Warhammer 40,000 11th-edition Core Rules (June 2026); 36 Codex-detachment stratagems cross-checked against Wahapedia 11th-edition Death Guard rules as a secondary source.",
   "RulesUpdated": "2026-12-11",
   "RulesOfficialUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "PointsValidation": "verified-official-mfm",
   "CrossCheck": "Verified 2026-12-11 against official Games Workshop MFM v1.7 and the current Death Guard BSData roster: 30 roster datasheets, 53 pricing tiers, 9 detachment costs, 30 enhancement costs, four slot-specific Defiler paid-wargear rows and 45 detachment stratagems. Six Plague Legions allied datasheets are excluded from this Death Guard-only roster.",
-  "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/death-guard/"
+  "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/death-guard/",
+  "CoreStratagems": [
+    {
+      "Name": "Command Re-roll",
+      "Category": "Core Stratagem",
+      "CPCost": 1,
+      "Phase": "Any phase",
+      "When": "Any phase, just after you make one of the following rolls for a friendly unit or model: Advance roll, Charge roll, Damage roll, Hazard roll, Hit roll, Save roll, Wound roll, or a roll to determine the number of attacks generated with a weapon.",
+      "Target": "That unit or model.",
+      "Effect": "You re-roll that roll. If you are rolling more than one dice together, select one of those dice to re-roll (excluding charge rolls, which you must re-roll in full)."
+    },
+    {
+      "Name": "Epic Challenge",
+      "Category": "Core Stratagem",
+      "CPCost": 1,
+      "Phase": "Fight phase",
+      "When": "Fight phase, just after a friendly CHARACTER unit is selected to fight.",
+      "Target": "That CHARACTER unit.",
+      "Effect": "Select one CHARACTER model in your unit. Until the end of the phase, that model’s melee weapons have the [PRECISION] ability."
+    },
+    {
+      "Name": "Insane Bravery",
+      "Category": "Core Stratagem",
+      "CPCost": 1,
+      "Phase": "Command phase",
+      "When": "Battle-shock step of your Command phase, just before you make a battle-shock roll for a friendly unit.",
+      "Target": "That unit.",
+      "Effect": "That battle-shock roll is automatically successful.",
+      "Restrictions": "You cannot use this stratagem more than once per battle."
+    },
+    {
+      "Name": "Explosives",
+      "Category": "Core Stratagem",
+      "CPCost": 1,
+      "Phase": "Shooting phase",
+      "When": "Your Shooting phase.",
+      "Target": "One friendly unengaged EXPLOSIVES/GRENADES unit that is eligible to shoot and did not make an Advance move this turn.",
+      "Effect": "Resolve the following sequence: 1. Select one EXPLOSIVES/GRENADES model in your unit. 2. Select one unengaged enemy unit within 8\" of and visible to that model. 3. Roll six D6: for each 4+, that enemy unit suffers 1 mortal wound."
+    },
+    {
+      "Name": "Crushing Impact",
+      "Category": "Core Stratagem",
+      "CPCost": 1,
+      "Phase": "Charge phase",
+      "When": "Your Charge phase, just after a friendly MONSTER/VEHICLE unit ends a charge move.",
+      "Target": "That MONSTER/VEHICLE unit.",
+      "Effect": "Resolve the following sequence: 1. Select one enemy unit engaged with your unit. 2. Select one model in your unit engaged with that enemy unit. 3. Roll a number of D6 equal to the T characteristic of that model: for each 1, your unit suffers 1 mortal wound; for each 5+, that enemy unit suffers 1 mortal wound (to a maximum of 6 mortal wounds per unit)."
+    },
+    {
+      "Name": "Rapid Ingress",
+      "Category": "Core Stratagem",
+      "CPCost": 1,
+      "Phase": "Movement phase",
+      "When": "End of your opponent’s Movement phase.",
+      "Target": "One friendly unit that is in Strategic Reserves (excluding AIRCRAFT).",
+      "Effect": "Your unit makes an Ingress move (20.04).",
+      "Restrictions": "You cannot use this stratagem during the first battle round."
+    },
+    {
+      "Name": "Fire Overwatch",
+      "Category": "Core Stratagem",
+      "CPCost": 1,
+      "Phase": "Movement phase",
+      "When": "End of your opponent’s Movement phase.",
+      "Target": "One friendly unengaged unit (excluding TITANIC units).",
+      "Effect": "Your unit shoots using Snap Shooting. While shooting: you can only target one visible enemy unit within 24\" of your unit (and only if it is an eligible target); each attack only hits on an unmodified Hit roll of 6 (irrespective of the attacking weapon’s BS characteristic or any modifiers); you cannot re-roll Hit rolls. After shooting, until the end of the phase, your unit is not eligible to start an action."
+    },
+    {
+      "Name": "Smokescreen",
+      "Category": "Core Stratagem",
+      "CPCost": 1,
+      "Phase": "Shooting phase",
+      "When": "Start of your opponent’s Shooting phase.",
+      "Target": "One friendly SMOKE unit.",
+      "Effect": "Until the end of the phase, each time an attack targets either your SMOKE unit, or a unit that is not fully visible to the attacking model because of one or more models in your SMOKE unit, the target has the benefit of cover against that attack (13.08)."
+    },
+    {
+      "Name": "Heroic Intervention",
+      "Category": "Core Stratagem",
+      "CPCost": 1,
+      "Phase": "Charge phase",
+      "When": "End of your opponent’s Charge phase.",
+      "Target": "One friendly unengaged unit within 12\" of one or more enemy units. You can only select a VEHICLE unit if it is a CHARACTER/WALKER unit.",
+      "Effect": "Resolve a charge with your unit (11.02). Before making the charge roll, select one of the following modes: Leap to Defend — when selecting charge targets, you can only select enemy units that made a charge move this phase and are within the maximum distance; or Into the Fray (additional +1CP).",
+      "Options": [
+        {
+          "Title": "Into the Fray",
+          "Text": "When making the charge roll, if the result is greater than 6 (after modifiers), change it to 6. When selecting charge targets, you can select any enemy units that are within 6\" of your unit and within the maximum distance.",
+          "CPCost": 1
+        }
+      ]
+    },
+    {
+      "Name": "Counteroffensive",
+      "Category": "Core Stratagem",
+      "CPCost": 2,
+      "Phase": "Fight phase",
+      "When": "Fight step of your opponent’s Fight phase, just after an enemy unit has resolved its attacks.",
+      "Target": "One friendly unit that is eligible to fight.",
+      "Effect": "Until the end of the phase, your unit has the Fights First ability and it must be the next unit you select to fight (12.04)."
+    }
+  ]
 }
