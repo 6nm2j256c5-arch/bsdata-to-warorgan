@@ -846,6 +846,12 @@
           "Weapon": "Plague Knives",
           "Stat": "AP",
           "Value": "-1"
+        },
+        {
+          "Unit": "Defiler",
+          "Weapon": "Heavy missile launcher - krak",
+          "Stat": "A",
+          "Value": "D6+3"
         }
       ],
       "Keywords": [
