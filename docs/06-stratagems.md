@@ -8,7 +8,6 @@ Use the latest applicable **official Warhammer Community / Games Workshop public
 
 - Core Stratagems: current official Core Rules and their FAQs/errata.
 - Death Guard Stratagems: current official Death Guard Faction Pack, plus any later official update that changes or replaces it.
-- Chaos Knights Stratagems: current official Chaos Knights Faction Pack, plus applicable official updates.
 
 Wahapedia may be consulted only as a secondary aid to locate or cross-check a rule. It must not be used as the authority for wording, CP cost, timing, target, effect, restrictions, or detachment assignment. If an official source cannot confirm a field, leave it explicitly unconfirmed in the conversion report; do not silently fill it from a secondary source. See [authoritative source policy](09-authoritative-source-policy.md).
 
@@ -38,7 +37,6 @@ The faction pack is not a substitute for Core Stratagems. Obtain those from the 
 
 - [ ] Extract the current official Core Stratagems and verify count, names, CP costs, timing, targets, effects and restrictions.
 - [ ] Extract every Stratagem from the current official Death Guard Faction Pack and later updates.
-- [ ] Extract every Stratagem from the current official Chaos Knights Faction Pack and later updates.
 - [ ] Implement/confirm the model mapping and Phase normalisation against official WHEN text.
 - [ ] Preserve official options and alternate modes without losing their CP surcharge.
 - [ ] Add tests for complete required fields, valid CP costs, detachment ownership and option costs.
