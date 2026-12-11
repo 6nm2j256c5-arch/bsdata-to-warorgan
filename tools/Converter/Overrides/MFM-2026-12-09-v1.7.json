@@ -888,21 +888,7 @@
         }
       ],
       "RemoveEnhancements": [],
-      "ArmyRules": [
-        {
-          "Name": "Nurgle's Gift (Aura)",
-          "TextReplacements": [
-            {
-              "Find": "3rd Battle Round Onwards: Contagion Range = 9\"",
-              "Replace": "3rd Battle Round Onwards: Contagion Range = 9\"\nContagion Range cannot be greater than 12\" after modifiers."
-            },
-            {
-              "Find": "Each time a model in this unit makes an attack, subtract 1 from the Hit roll.",
-              "Replace": "Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll."
-            }
-          ]
-        }
-      ],
+      "ArmyRules": [],
       "UnitAbilities": [
         {
           "Unit": "Daemon Prince of Nurgle",
@@ -1531,6 +1517,6 @@
   "RulesOfficialUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "PointsValidation": "pending-roster-reconciliation",
-  "CrossCheck": "Death Guard unit prices, detachment costs and enhancement costs copied from the 2026-12-09 v1.7 official MFM snapshot and reconciled to the paired YAML. Six Plague Legions allied datasheets are recorded separately and excluded from this Death Guard-only roster. Final roster reconciliation is pending.",
+  "CrossCheck": "Death Guard prices reconciled to the official 2026-12-09 v1.7 MFM snapshot and all 30 roster datasheets, 9 detachments and 30 enhancements mapped to BSData. Six Plague Legions allied datasheets are recorded separately and excluded from this Death Guard-only roster. Current BSData already contains the Nurgle’s Gift errata; no stale text replacement is applied.",
   "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/datasheets.html"
 }
