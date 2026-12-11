@@ -10,7 +10,7 @@ namespace WarOrganConverter.Emit;
 public static class StatlineNormalizer
 {
     private static readonly Regex InvulnerableSave = new(@"\b(?<value>\d+\+)\s+invulnerable save\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    private static readonly Regex FeelNoPain = new(@"\bFeel No Pain\s+(?<value>\d+\+)\s+ability\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex FeelNoPain = new(@"\bFeel No Pain\s+(?<value>\d+\+)(?:\s+ability)?\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
     private static readonly Regex ConditionalLeaderFnp = new(
         @"^\s*While\s+(?:a|the)\s+Character\s+model\s+is\s+leading\s+this\s+unit.*?Feel No Pain\s+\d+\+",
         RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
@@ -19,7 +19,7 @@ public static class StatlineNormalizer
     {
         foreach (var unit in units)
         {
-            var texts = unit.UnitAbilities.Select(a => a.Text ?? string.Empty).ToList();
+            // Core abilities are emitted separately from descriptive UnitAbilities. Rules such as\n            // Mortarion/Poxwalkers Feel No Pain 5+ live here as concise labels, not prose.\n            var texts = unit.UnitAbilities.Select(a => a.Text ?? string.Empty)\n                .Concat(unit.CoreAbilities ?? [])\n                .ToList();
             var invulnerable = FindInvulnerableSave(texts, unit.StatLines.Count);
             var universalFnp = texts
                 .Where(t => IsUnitWideFnpText(t, unit.StatLines.Count))
