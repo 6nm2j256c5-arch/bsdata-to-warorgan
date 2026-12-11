@@ -9,7 +9,7 @@ using WarOrganConverter.Resolve;
 // Usage:
 //   warorgan-converter survey  --bsdata <folder> [--faction <catalogue name>]...
 //   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>]
-//   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--mfm-overrides <json>]
+//   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--mfm-overrides <json>] [--stratagem-overrides <json>]
 // (cache commands follow in later phases, see docs/05-plan.md)
 var argsList = args.ToList();
 string? Opt(string name)
@@ -34,7 +34,7 @@ if (command is "--version" or "version")
 if (command is not ("survey" or "extract" or "convert"))
 {
     Console.WriteLine("Usage: warorgan-converter survey|extract|convert --bsdata <folder> [--faction <catalogue name>]...");
-    Console.WriteLine("  convert also needs --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--mfm-overrides <json>]");
+    Console.WriteLine("  convert also needs --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--mfm-overrides <json>] [--stratagem-overrides <json>]");
     return command == "help" ? 0 : 2;
 }
 
@@ -63,7 +63,7 @@ if (command == "convert")
         Console.Error.WriteLine("--dataset-version must look like 1.0.0.0");
         return 2;
     }
-    var settings = new BuildSettings(id, version, output, Opts("--faction").ToList(), Opt("--mfm-overrides"));
+    var settings = new BuildSettings(id, version, output, Opts("--faction").ToList(), Opt("--mfm-overrides"), Opt("--stratagem-overrides"));
     var report = new BuildReport();
     try
     {
