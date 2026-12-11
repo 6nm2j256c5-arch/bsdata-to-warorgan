@@ -36,9 +36,11 @@ Close the "open data questions" in [01-source-data](01-source-data.md):
 
 Deliverable (delivered): [08-phase1-findings](08-phase1-findings.md), updates to the mapping and gap docs, and `tools/analysis/p1_*.py`. The open items that remain are listed in section 10 of that document.
 
-## Phase 2 - Stratagem source: Wahapedia (decision D12; method O11 open)
+## Phase 2 - Official Death Guard rules overlay (active)
 
-Follow [06-stratagems](06-stratagems.md): obtain real Wahapedia HTML, write and verify a parser, define the in-memory stratagem schema and the phase-normalisation table, and match detachments by name against BSData. **Nothing from Wahapedia is stored in this repo** (D5); the converter reads it from a user-supplied location at run time, and the dataset README credits Wahapedia.
+The earlier Wahapedia-first plan is superseded by [09-authoritative-source-policy](09-authoritative-source-policy.md) and [11-official-source-overlay](11-official-source-overlay.md). Warhammer Community / Games Workshop publications are the authority for every gameplay field. Wahapedia is secondary cross-check material only and must never override an official source.
+
+Active scope is Death Guard only. Build curated, versioned official overlays for Core Stratagems, faction/detachment rules, datasheet corrections, points and paid wargear, Leader eligibility, Detachment Points/tags, Enhancements and Secondary Missions. Every gameplay record must carry source provenance and must be rejected from a release build unless official-verified. Keep incomplete coverage explicitly marked; an omitted record must never be interpreted as proof that no rule exists.
 
 ## Phase 3 - Converter design and skeleton
 
