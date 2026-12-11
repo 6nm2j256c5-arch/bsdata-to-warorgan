@@ -38,7 +38,7 @@ Deliverable (delivered): [08-phase1-findings](08-phase1-findings.md), updates to
 
 ## Phase 2 - Stratagem source: official Warhammer Community first
 
-Follow [06-stratagems](06-stratagems.md): use the current official faction packs, core rules and FAQs as the source of truth; Wahapedia is secondary cross-check only and must match the same edition. Nine Death Guard faction-pack stratagems are now imported through the versioned official-source override. Remaining work: obtain authoritative public data for Codex-only Death Guard detachments and core stratagems, define and test phase normalisation, and add an automatic or verified local update workflow. Do not mix 10th-edition pages into the 11th-edition dataset.
+Follow [06-stratagems](06-stratagems.md): use current official faction packs, Core Rules and FAQs as the source of truth; Wahapedia is secondary cross-check only and must match the same edition. D5 prohibits committing rules text: all Core and detachment stratagem text must be fetched into the external local cache and imported from there. A prior local-only build proved that 45 Death Guard detachment entries and 10 Core Stratagems can be mapped, but those texts have been removed from the repository. Remaining work: implement the D13 downloader/cache/parser, verify the nine public Faction Pack entries against GW, reconcile Codex-only entries against official sources where possible, and test phase normalisation. Do not mix 10th-edition pages into the 11th-edition dataset.
 
 ## Phase 3 - Converter design and skeleton
 
