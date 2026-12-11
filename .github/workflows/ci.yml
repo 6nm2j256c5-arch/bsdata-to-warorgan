@@ -67,7 +67,7 @@ jobs:
             --bsdata ./bsdata \
             --output ./output-smoke \
             --dataset-id "WH40K-11E" \
-            --dataset-version "1.6.0.0" \
+            --dataset-version "1.7.0.0" \
             --faction "Death Guard" \
             --faction "Chaos Knights" \
             --faction "Adeptus Custodes" \
@@ -84,7 +84,7 @@ jobs:
             --bsdata ./bsdata \
             --output ./output-death-guard \
             --dataset-id "WH40K-11E-DG" \
-            --dataset-version "1.6.0.0" \
+            --dataset-version "1.7.0.0" \
             --faction "Death Guard" \
             --mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
           python tools/audit_warorgan_zip.py output-death-guard/WH40K-11E-DG.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json --allow-incomplete-mfm
