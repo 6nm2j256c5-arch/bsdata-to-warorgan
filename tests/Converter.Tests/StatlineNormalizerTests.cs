@@ -83,7 +83,7 @@ public class StatlineNormalizerTests
     [Fact]
     public void Character_model_wide_invulnerable_save_and_fnp_are_both_preserved()
     {
-        var line = Stats(("M", "10\\""), ("T", "12"), ("Sv", "2+"), ("W", "16"), ("LD", "5+"), ("OC", "6"));
+        var line = Stats(("M", "10"), ("T", "12"), ("Sv", "2+"), ("W", "16"), ("LD", "5+"), ("OC", "6"));
         var unit = new Unit
         {
             DisplayName = "Mortarion",
