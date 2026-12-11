@@ -11,7 +11,7 @@ This audit is a transcription and implementation checklist. It does not certify 
 ### Army rules
 - Add **Strategic Commander**: at the start of the battle round, if a model with this ability is the WARLORD, gain 1CP.
 - Nurgle's Gift: Contagion Range cannot exceed 12 inches after modifiers.
-- Skullsquirm Blight: ranged attacks made by models in an Afflicted enemy unit give enemy units the Benefit of Cover against those attacks; melee attacks subtract 1 from the Hit roll. The effect applies to Afflicted enemy units, as confirmed by the FAQ.
+- Skullsquirm Blight: each time a model in the affected unit makes a ranged attack, enemy units have the Benefit of Cover against that attack; each time it makes a melee attack, subtract 1 from the Hit roll. The FAQ confirms this affects Afflicted enemy units, not Death Guard units.
 
 ### Detachment-specific corrections
 - **Shamblerot Vectorium — Shambling Wall:** the updated effect resolves one allocated wound at a time; the opponent selects a wound, ends that wound's attack sequence, and destroys a number of Poxwalkers equal to that attack's Damage. Repeat until no wounds remain or the Poxwalkers unit is destroyed. Once destroyed, remaining attack sequences continue against the original target.
@@ -33,10 +33,10 @@ This audit is a transcription and implementation checklist. It does not certify 
 ### Character ability updates
 - Add Strategic Commander to Daemon Prince of Nurgle (both variants), Lord of Contagion, Lord of Poxes, Lord of Virulence, Mortarion and Typhus.
 - Daemon Prince of Nurgle — Fevered Strategist becomes Tactical Leader (once per battle round, per army): when targeted with a Core Stratagem, that use costs 1 fewer CP.
-- Deathshroud Terminators — Death Approaches: on arrival using Deep Strike, set up more than 6 inches horizontally from Afflicted enemy units and more than 8 inches from all other enemy units.
-- Lord of Contagion — Unholy Resilience: once per battle per unit, when destroyed, roll at end of phase; on 2+, set the model back up as close as possible to its former position, unengaged, with 3 wounds remaining.
+- Deathshroud Terminators — Death Approaches: in your Movement phase, when set up using Deep Strike, set up more than 6 inches horizontally from Afflicted enemy units and more than 8 inches horizontally from all other enemy units.
+- Lord of Contagion — Unholy Resilience: once per battle, per unit, when a friendly model with this ability is destroyed, roll at the end of the phase; on 2+, set that model back up as close as possible to where it was destroyed, unengaged, with 3 wounds remaining. The v1.4 text removes the former once-per-model restriction.
 - Mortarion — Diseased Influence: after an enemy ends a Normal, Advance or Fall Back move within 8 inches of a friendly DEATH GUARD unit within 6 inches of Mortarion, if that friendly unit is not engaged, it can make a Normal move up to 5 inches.
-- Mortarion — Inflamed Reprisal: after an enemy finishes attacks against a friendly DEATH GUARD unit within 6 inches, that unit can shoot as in the Shooting phase, with BS worsened by 1, targeting only that enemy unit if eligible.
+- Mortarion — Inflamed Reprisal: in your opponent’s Shooting phase, when a friendly DEATH GUARD unit within 6 inches of Mortarion is selected as the target of an attack, Mortarion can use this ability; after the attacking unit finishes its attacks, the friendly unit can shoot as in your Shooting phase, with the BS characteristic of those attacks worsened by 1 and targeting only that enemy unit if eligible.
 - Typhus — Eater Plague: in the Shooting phase, select a visible enemy unit within 18 inches (with the stated Lone Operative exclusion) and roll D6; on 1 Typhus's PSYKER unit suffers D3 mortal wounds; on 2–5 the enemy suffers D6 mortal wounds; on 6 it suffers D3+3 mortal wounds.
 
 ### Faction Pack FAQ
