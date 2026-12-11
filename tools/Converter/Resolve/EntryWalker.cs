@@ -51,7 +51,7 @@ public sealed class EntryWalker(BsdDatabase db)
         foreach (var l in BsdDatabase.Arr(node, "entryLinks"))
         {
             var tid = BsdDatabase.Str(l, "targetId");
-            if (tid is not null && db.ById.TryGetValue(tid, out var t) && !IsHidden(t.Node) && !IsHidden(l))
+            if (tid is not null && db.TryResolve(node, tid, out var t) && !IsHidden(t.Node) && !IsHidden(l))
                 Visit(t.Node, path, action);
         }
         path.Remove(node);
