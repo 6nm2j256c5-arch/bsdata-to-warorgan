@@ -25,6 +25,8 @@ public sealed class BsdDatabase
     public string? Name(JsonObject context, string? id) =>
         id is not null && TryResolve(context, id, out var e) ? Str(e.Node, "name") : id;
 
+    public string? FileOf(JsonObject context) => _fileByNode.TryGetValue(context, out var file) ? file : null;
+
     public static BsdDatabase Load(string directory)
     {
         if (!Directory.Exists(directory))
