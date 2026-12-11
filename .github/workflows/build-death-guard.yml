@@ -166,13 +166,13 @@ jobs:
           fi
           dotnet run --project tools/Converter --configuration Release -- convert "${args[@]}" 2>&1 | tee output/build-report.txt
 
-          test -s output/40K 11th Four Armies.zip
+          test -s "output/40K 11th Four Armies.zip"
           if [[ -s output/DEATH-GUARD-stratagem-overlay.json ]]; then
             # Strict audit: the overlay must provide all 45 detachment and 10 Core Stratagems.
-            python tools/audit_warorgan_zip.py output/40K 11th Four Armies.zip ./output/DEATH-GUARD-MFM.json --death-guard-only 2>&1 | tee output/structural-audit.txt
+            python tools/audit_warorgan_zip.py "output/40K 11th Four Armies.zip" ./output/DEATH-GUARD-MFM.json --death-guard-only 2>&1 | tee output/structural-audit.txt
           else
             # Preview mode only; never treat this as a complete release.
-            python tools/audit_warorgan_zip.py output/40K 11th Four Armies.zip ./output/DEATH-GUARD-MFM.json --death-guard-only --allow-missing-stratagems 2>&1 | tee output/structural-audit.txt
+            python tools/audit_warorgan_zip.py "output/40K 11th Four Armies.zip" ./output/DEATH-GUARD-MFM.json --death-guard-only --allow-missing-stratagems 2>&1 | tee output/structural-audit.txt
           fi
           git rev-parse HEAD > output/Converter-source-commit.txt
 
