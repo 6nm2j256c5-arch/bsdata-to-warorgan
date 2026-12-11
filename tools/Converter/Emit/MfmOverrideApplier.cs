@@ -41,6 +41,7 @@ public static class MfmOverrideApplier
     private sealed class FactionOverride
     {
         public string Name { get; set; } = "";
+        public List<string> ExcludedAlliedUnits { get; set; } = [];
         public List<UnitPointsOverride> UnitPoints { get; set; } = [];
         public List<DetachmentPointsOverride> DetachmentPoints { get; set; } = [];
         public List<EnhancementOverride> Enhancements { get; set; } = [];
@@ -441,6 +442,8 @@ public static class MfmOverrideApplier
             lines.Add($"Rules source: {overrides.RulesSource} ({overrides.RulesUpdated ?? "date not specified"}).");
         if (!string.IsNullOrWhiteSpace(overrides.RulesOfficialUrl))
             lines.Add($"Official faction rules: {overrides.RulesOfficialUrl}");
+        foreach (var faction in overrides.Factions.Where(f => f.ExcludedAlliedUnits.Count > 0))
+            lines.Add($"{faction.Name}: allied datasheets excluded from this faction-only roster: {string.Join(", ", faction.ExcludedAlliedUnits)}.");
         return string.Join(Environment.NewLine, lines);
     }
 
