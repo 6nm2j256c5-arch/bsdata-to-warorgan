@@ -88,7 +88,8 @@ public sealed class DetachmentEffectExtractor
         Dictionary<(string, int), Effect> effects, Dictionary<string, HashSet<string>> unsupported, HashSet<JsonObject> seen, bool isRoot)
     {
         if (!seen.Add(node)) return;
-        if (!isRoot && Scope.IsSkippedEntry(BsdDatabase.Str(node, "name"))) return;
+        var nodeName = BsdDatabase.Str(node, "name");
+        if (!isRoot && (Scope.IsSkippedEntry(nodeName) || string.Equals(nodeName, "Upgrades", StringComparison.OrdinalIgnoreCase))) return;
         Modifiers(node, node, unitIndex, unit, byId, effects, unsupported);
         foreach (var key in new[] { "selectionEntries", "selectionEntryGroups" })
             foreach (var child in BsdDatabase.Arr(node, key))
@@ -259,7 +260,7 @@ public sealed class DetachmentEffectExtractor
         }
         if (field == "category" && type is "add" or "set-primary")
         {
-            var name = _db.Name(value)?.Trim();
+            var name = _db.Name(scope, value)?.Trim();
             if (string.IsNullOrEmpty(name) || name.StartsWith("Faction: ", StringComparison.Ordinal)) return false;
             if (!effect.Keywords.Contains(name)) effect.Keywords.Add(name);
             return true;
