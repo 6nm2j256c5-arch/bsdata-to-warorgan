@@ -99,7 +99,7 @@ foreach (var (file, root) in db.Roots.Where(kv => BsdDatabase.Str(kv.Value, "typ
         {
             var summary = new
             {
-                Name = roster.Name,
+                Name = DatasetBuilder.DisplayName(name),
                 Units = roster.Units.Select(u => new { Name = u.DisplayName ?? u.Id }).ToList(),
                 Detachments = roster.Detachments.Select(d => new
                 {
