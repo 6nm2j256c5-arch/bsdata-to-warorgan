@@ -15,6 +15,7 @@ namespace WarOrganConverter.Extract;
 /// </summary>
 public sealed class WargearExtractor(BsdDatabase db)
 {
+    private readonly BsdDatabase _db = db;
     private readonly EntryWalker _walker = new(db);
 
     private sealed record Node(JsonObject Entry, int? Min, int? Max, string? LinkId = null);
@@ -224,9 +225,10 @@ public sealed class WargearExtractor(BsdDatabase db)
         if (IsHidden(c)) return false;
         if (skipModels && BsdDatabase.Str(c, "type") == "model") return false;
         var name = BsdDatabase.Str(c, "name");
-        // The Death Guard catalogue links a shared "Upgrades" group from every datasheet.
-        // That group contains detachment enhancements, not selectable model wargear.
-        if (string.Equals(name, "Upgrades", StringComparison.OrdinalIgnoreCase)) return false;
+        // In the Death Guard catalogue, "Upgrades" is a shared detachment-enhancement group,
+        // not selectable model wargear. Other faction catalogues may use that label legitimately.
+        if (string.Equals(name, "Upgrades", StringComparison.OrdinalIgnoreCase)
+            && _db.FileOf(c)?.Contains("Death Guard", StringComparison.OrdinalIgnoreCase) == true) return false;
         return !Scope.IsSkippedEntry(name);
     }
 
