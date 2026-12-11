@@ -233,7 +233,7 @@ public static class MfmOverrideApplier
             foreach (var enhancementOverride in factionOverride.Enhancements)
             {
                 var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, enhancementOverride.Detachment));
-                var enhancement = detachment?.Enhancements.SingleOrDefault(e => NameEquals(e.Name, enhancementOverride.Name));
+                var enhancement = detachment?.Enhancements.SingleOrDefault(e => EnhancementNameEquals(e.Name, enhancementOverride.Name));
                 if (enhancement is null)
                 {
                     report.Warnings.Add($"MFM override '{roster.Name}': enhancement '{enhancementOverride.Name}' in '{enhancementOverride.Detachment}' was not found.");
@@ -356,7 +356,7 @@ public static class MfmOverrideApplier
             foreach (var removal in factionOverride.RemoveEnhancements)
             {
                 var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, removal.Detachment));
-                var removed = detachment?.Enhancements.RemoveAll(e => NameEquals(e.Name, removal.Name)) ?? 0;
+                var removed = detachment?.Enhancements.RemoveAll(e => EnhancementNameEquals(e.Name, removal.Name)) ?? 0;
                 if (removed == 0)
                     report.Warnings.Add($"MFM override '{roster.Name}': enhancement '{removal.Name}' in '{removal.Detachment}' was not found for removal.");
             }
@@ -584,6 +584,18 @@ public static class MfmOverrideApplier
             .Replace('‑', '-')
             .Replace('–', '-')
             .Replace('—', '-');
+
+    private static string NormalizeEnhancementName(string value)
+    {
+        var normalized = NormalizeName(value).Trim();
+        const string upgradeSuffix = " (Upgrade)";
+        if (normalized.EndsWith(upgradeSuffix, StringComparison.OrdinalIgnoreCase))
+            normalized = normalized[..^upgradeSuffix.Length].TrimEnd();
+        return normalized;
+    }
+
+    private static bool EnhancementNameEquals(string a, string b) =>
+        string.Equals(NormalizeEnhancementName(a), NormalizeEnhancementName(b), StringComparison.OrdinalIgnoreCase);
 
     private static bool NameEquals(string a, string b) =>
         string.Equals(NormalizeName(a), NormalizeName(b), StringComparison.OrdinalIgnoreCase);
