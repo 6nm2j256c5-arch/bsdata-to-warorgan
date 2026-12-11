@@ -272,7 +272,7 @@ public sealed class CompositionExtractor(BsdDatabase db)
         var own = BsdDatabase.Arr(entry, "profiles").FirstOrDefault(p => BsdDatabase.Str(p, "typeName") == "Unit");
         if (own is not null) return BsdDatabase.Str(own, "name");
         foreach (var l in BsdDatabase.Arr(entry, "infoLinks"))
-            if (BsdDatabase.Str(l, "type") == "profile" && BsdDatabase.Str(l, "targetId") is { } id && db.ById.TryGetValue(id, out var t)
+            if (BsdDatabase.Str(l, "type") == "profile" && BsdDatabase.Str(l, "targetId") is { } id && db.TryResolve(entry, id, out var t)
                 && BsdDatabase.Str(t.Node, "typeName") == "Unit")
                 return BsdDatabase.Str(t.Node, "name");
         return null;
@@ -298,7 +298,7 @@ public sealed class CompositionExtractor(BsdDatabase db)
             foreach (var c in BsdDatabase.Arr(node, key))
                 if (!IsHidden(c)) yield return c;
         foreach (var l in BsdDatabase.Arr(node, "entryLinks"))
-            if (BsdDatabase.Str(l, "targetId") is { } id && db.ById.TryGetValue(id, out var t) && !IsHidden(t.Node) && !IsHidden(l))
+            if (BsdDatabase.Str(l, "targetId") is { } id && db.TryResolve(node, id, out var t) && !IsHidden(t.Node) && !IsHidden(l))
                 yield return t.Node;
     }
 
