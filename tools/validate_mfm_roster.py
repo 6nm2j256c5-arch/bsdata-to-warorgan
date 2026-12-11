@@ -13,6 +13,12 @@ def norm(value):
     return " ".join(value.split())
 
 
+def norm_enhancement(value):
+    value = norm(value)
+    suffix = " (upgrade)"
+    return value[:-len(suffix)].rstrip() if value.endswith(suffix) else value
+
+
 def main(override_path, roster_path):
     overrides = json.loads(Path(override_path).read_text(encoding="utf-8"))
     roster = json.loads(Path(roster_path).read_text(encoding="utf-8"))
@@ -29,8 +35,8 @@ def main(override_path, roster_path):
         detachment = detachments.get(norm(enhancement["Detachment"]))
         if detachment is None:
             continue
-        present = {norm(name) for name in detachment.get("Enhancements", [])}
-        if norm(enhancement["Name"]) not in present:
+        present = {norm_enhancement(name) for name in detachment.get("Enhancements", [])}
+        if norm_enhancement(enhancement["Name"]) not in present:
             missing_enhancements.append(f'{enhancement["Detachment"]} / {enhancement["Name"]}')
 
     missing_wargear_units = [w["Unit"] for w in faction.get("Wargear", []) if norm(w["Unit"]) not in units]
