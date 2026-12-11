@@ -190,7 +190,8 @@ public static class DatasetBuilder
     private static string ReadmeText(DatasetBuildModel model, string source, string? mfmOverridesPath, string? stratagemOverridesPath)
     {
         var mfmNote = MfmOverrideApplier.ReadmeNote(mfmOverridesPath);
-        var stratagemNote = MfmOverrideApplier.StratagemReadmeNote(stratagemOverridesPath);
+        var stratagemNote = MfmOverrideApplier.StratagemReadmeNote(stratagemOverridesPath)
+            ?? "## Stratagem source\nNo external Wahapedia cache overlay was supplied; Core and detachment stratagem text was not imported.";
         return $"""
             # {model.Info.Id}
 
