@@ -150,7 +150,7 @@ console.log(JSON.stringify({
     detachments: actualDetachments.length,
     enhancements: actualEnhancements.length,
     paidWargearSlotRows: dgCandidate.Wargear.length,
-    officialFactionPackStratagemsInSnapshot: dgCandidate.Stratagems.length,
+    officialFactionPackStratagemsInSnapshot: (dgCandidate.Stratagems ?? []).length,
     ruleTextStoredInRepo: false,
     overrideParity: "PASS",
     result: "PASS",
