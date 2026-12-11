@@ -151,6 +151,76 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expecte
                 f"{faction_name}: enhancements not present in the official MFM override: {sorted(unexpected_enhancements)}"
             )
 
+        enhancement_text_mismatches = []
+        for item in faction_override.get("Enhancements", []):
+            if item.get("Text") is None and not item.get("TextReplacements"):
+                continue
+            detachment = detachment_by_name.get(norm(item.get("Detachment", "")))
+            enhancement = next(
+                (e for e in (detachment or {}).get("Enhancements", [])
+                 if norm_enhancement(e.get("Name")) == norm_enhancement(item.get("Name", ""))),
+                None,
+            )
+            if enhancement is None:
+                continue
+            actual_text = enhancement.get("Description") or ""
+            if item.get("Text") is not None and actual_text != item.get("Text"):
+                enhancement_text_mismatches.append(f"{item.get('Detachment')}/{item.get('Name')}")
+            for replacement in item.get("TextReplacements", []):
+                if replacement.get("Replace", "") not in actual_text or replacement.get("Find", "") in actual_text:
+                    enhancement_text_mismatches.append(f"{item.get('Detachment')}/{item.get('Name')}")
+        for name in sorted(set(enhancement_text_mismatches)):
+            errors.append(f"{faction_name}/{name}: official enhancement text override was not applied")
+
+        unit_ability_text_mismatches = []
+        for item in faction_override.get("UnitAbilities", []):
+            unit = next((u for u in units if norm(u.get("DisplayName") or u.get("Id")) == norm(item.get("Unit", ""))), None)
+            ability = next(
+                (a for a in (unit or {}).get("UnitAbilities", [])
+                 if norm(a.get("Title")) == norm(item.get("Name", ""))),
+                None,
+            )
+            if ability is None or (item.get("Text") is not None and ability.get("Text") != item.get("Text")):
+                unit_ability_text_mismatches.append(f"{item.get('Unit')}/{item.get('Name')}")
+        for name in unit_ability_text_mismatches:
+            errors.append(f"{faction_name}/{name}: official unit ability override was not applied")
+
+        army_rule_text_mismatches = []
+        for item in faction_override.get("ArmyRules", []):
+            rule = next((r for r in roster.get("ArmyRules", []) if norm(r.get("Title")) == norm(item.get("Name", ""))), None)
+            if rule is None or (item.get("Text") is not None and rule.get("Text") != item.get("Text")):
+                army_rule_text_mismatches.append(item.get("Name", "unnamed"))
+        for name in army_rule_text_mismatches:
+            errors.append(f"{faction_name}/{name}: official army rule override was not applied")
+
+        detachment_rule_text_mismatches = []
+        for item in faction_override.get("DetachmentRules", []):
+            detachment = detachment_by_name.get(norm(item.get("Detachment", "")))
+            rule = (detachment or {}).get("Rule") or {}
+            if not rule or (item.get("Text") is not None and rule.get("Text") != item.get("Text")):
+                detachment_rule_text_mismatches.append(item.get("Detachment", "unnamed"))
+        for name in detachment_rule_text_mismatches:
+            errors.append(f"{faction_name}/{name}: official detachment rule override was not applied")
+
+        weapon_profile_mismatches = []
+        for item in faction_override.get("WeaponProfiles", []):
+            unit = next((u for u in units if norm(u.get("DisplayName") or u.get("Id")) == norm(item.get("Unit", ""))), None)
+            matches = [
+                weapon for weapon_set in (unit or {}).get("Weapons", [])
+                for weapon in weapon_set.get("Weapons", [])
+                if norm(weapon.get("DisplayName")) == norm(item.get("Weapon", ""))
+            ]
+            if not matches:
+                weapon_profile_mismatches.append(f"{item.get('Unit')}/{item.get('Weapon')}/{item.get('Stat')}")
+                continue
+            for weapon in matches:
+                stat = next((v for v in weapon.get("Stats", []) if norm(v.get("Id")) == norm(item.get("Stat", ""))), None)
+                if stat is None or str(stat.get("Value")) != str(item.get("Value")):
+                    weapon_profile_mismatches.append(f"{item.get('Unit')}/{item.get('Weapon')}/{item.get('Stat')}")
+                    break
+        for name in sorted(set(weapon_profile_mismatches)):
+            errors.append(f"{faction_name}/{name}: official weapon profile override was not applied")
+
         report[faction_name] = {
             "official_unit_rows": len(faction_override.get("UnitPoints", [])),
             "matched_units": len(matched_units),
@@ -163,6 +233,11 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expecte
             "missing_enhancements": missing_enhancements,
             "enhancement_price_mismatches": mismatched_enhancement_prices,
             "unexpected_enhancements": sorted(unexpected_enhancements),
+            "enhancement_text_mismatches": sorted(set(enhancement_text_mismatches)),
+            "unit_ability_text_mismatches": unit_ability_text_mismatches,
+            "army_rule_text_mismatches": army_rule_text_mismatches,
+            "detachment_rule_text_mismatches": detachment_rule_text_mismatches,
+            "weapon_profile_mismatches": sorted(set(weapon_profile_mismatches)),
         }
     return report
 
