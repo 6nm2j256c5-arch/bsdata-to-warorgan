@@ -1,8 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { copyCeiling, warOrganUnitName } from "./mfm_ranges.mjs";
 
 const dataDir = process.argv[2] ?? "mfm-data";
+const candidatePath = process.argv[3] ?? "MFM-2026-12-09-v1.7.candidate.json";
 
 const expected = [
   ["death-guard", "Death Guard"],
@@ -11,7 +13,12 @@ const expected = [
   ["orks", "Orks"],
 ];
 
+const norm = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase("en")
+  .replace(/[’‘ʼ]/g, "'").replace(/[‑–—]/g, "-").replace(/\s+/g, " ").trim();
+const sortRows = rows => rows.map(row => JSON.stringify(row)).sort();
+
 const report = [];
+const snapshots = new Map();
 for (const [slug, name] of expected) {
   const path = join(dataDir, `${slug}.yaml`);
   const faction = parse(readFileSync(path, "utf8"));
@@ -30,7 +37,7 @@ for (const [slug, name] of expected) {
       }
     }
   }
-
+  snapshots.set(name, faction);
   report.push({
     faction: name,
     version: faction.version,
@@ -41,4 +48,68 @@ for (const [slug, name] of expected) {
     unitsWithWargearCosts: faction.units.filter(u => (u.wargear ?? []).length > 0).length,
   });
 }
-console.log(JSON.stringify(report, null, 2));
+
+const candidate = JSON.parse(readFileSync(candidatePath, "utf8"));
+const candidateFactions = new Map((candidate.Factions ?? []).map(f => [norm(f.Name), f]));
+const dgSource = snapshots.get("Death Guard");
+const dgCandidate = candidateFactions.get(norm("Death Guard"));
+if (!dgCandidate) throw new Error("Generated MFM candidate has no Death Guard faction section");
+
+if (dgSource.units.length !== 36) throw new Error(`Death Guard: expected 36 official unit rows, got ${dgSource.units.length}`);
+if (dgSource.detachments.length !== 9) throw new Error(`Death Guard: expected 9 official detachments, got ${dgSource.detachments.length}`);
+const enhancementCount = dgSource.detachments.reduce((sum, d) => sum + (d.enhancements ?? []).length, 0);
+if (enhancementCount !== 30) throw new Error(`Death Guard: expected 30 official enhancements, got ${enhancementCount}`);
+
+const expectedUnitRows = dgSource.units.flatMap(unit => unit.pricing.flatMap(tier => {
+  const unitCount = copyCeiling(tier.range, unit.name);
+  return tier.costs.map(cost => ({
+    Unit: warOrganUnitName("Death Guard", unit.name),
+    ...(unitCount === null ? {} : { UnitCount: unitCount }),
+    ModelCount: cost.models,
+    Cost: cost.points,
+  }));
+}));
+const actualUnitRows = (dgCandidate.UnitPoints ?? []).flatMap(unit => unit.Points.map(point => ({
+  Unit: unit.Unit,
+  ...(point.UnitCount == null ? {} : { UnitCount: point.UnitCount }),
+  ModelCount: point.ModelCount,
+  Cost: point.Cost,
+})));
+if (sortRows(expectedUnitRows) .join("\n") !== sortRows(actualUnitRows).join("\n"))
+  throw new Error("Death Guard: generated unit point rows do not exactly match the official YAML pricing tiers.");
+
+const expectedDetachments = dgSource.detachments.map(d => ({ Detachment: d.name, Cost: d.dp }));
+const actualDetachments = dgCandidate.DetachmentPoints ?? [];
+if (sortRows(expectedDetachments).join("\n") !== sortRows(actualDetachments).join("\n"))
+  throw new Error("Death Guard: generated detachment points do not exactly match the official YAML.");
+
+const expectedEnhancements = dgSource.detachments.flatMap(d => (d.enhancements ?? []).map(e => ({
+  Detachment: d.name, Name: e.name, Cost: e.points,
+})));
+const actualEnhancements = (dgCandidate.Enhancements ?? []).map(e => ({
+  Detachment: e.Detachment, Name: e.Name, Cost: e.Cost,
+}));
+const enhancementKey = e => `${norm(e.Detachment)}::${norm(e.Name)}::${e.Cost}`;
+if (expectedEnhancements.map(enhancementKey).sort().join("\n") !== actualEnhancements.map(enhancementKey).sort().join("\n"))
+  throw new Error("Death Guard: generated enhancement costs do not exactly match the official YAML.");
+if ((dgCandidate.Wargear ?? []).length !== 4)
+  throw new Error(`Death Guard: expected four slot-specific Defiler paid-wargear rows, got ${(dgCandidate.Wargear ?? []).length}`);
+if ((dgCandidate.Stratagems ?? []).length !== 11)
+  throw new Error(`Death Guard: expected 11 official faction-pack stratagem overrides, got ${(dgCandidate.Stratagems ?? []).length}`);
+for (const stratagem of dgCandidate.Stratagems) {
+  if (!stratagem.Name || !stratagem.Detachment || !stratagem.Effect || stratagem.CPCost !== 1)
+    throw new Error(`Death Guard/${stratagem.Name ?? "unnamed"}: incomplete or invalid stratagem override`);
+}
+
+console.log(JSON.stringify({
+  factions: report,
+  deathGuardReconciliation: {
+    unitRows: actualUnitRows.length,
+    unitDatasheets: dgCandidate.UnitPoints.length,
+    detachments: actualDetachments.length,
+    enhancements: actualEnhancements.length,
+    paidWargearSlotRows: dgCandidate.Wargear.length,
+    stratagemOverrides: dgCandidate.Stratagems.length,
+    result: "PASS",
+  },
+}, null, 2));
