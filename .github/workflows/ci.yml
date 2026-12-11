@@ -19,8 +19,8 @@ jobs:
           dotnet-version: 10.0.x
       # Unit tests use synthetic fixtures only; the integration tests skip themselves without BSDATA_SRC.
       - run: dotnet test bsdata-to-warorgan.slnx
-      - name: Validate ZIP audit script syntax
-        run: python -m py_compile tools/audit_warorgan_zip.py
+      - name: Validate audit and roster reconciliation scripts
+        run: python -m py_compile tools/audit_warorgan_zip.py tools/validate_mfm_roster.py
       - name: Test MFM reconciliation audit
         run: python -m unittest discover -s tools -p 'test_*.py' -v
       - name: Survey mirrored BSData 11th-edition catalogues
@@ -38,6 +38,18 @@ jobs:
             --faction "Chaos Knights" \
             --faction "Adeptus Custodes" \
             --faction "Orks"
+      - name: Reconcile Death Guard MFM points and enhancements to BSData roster
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run --project tools/Converter --configuration Release -- extract \
+            --bsdata ./bsdata \
+            --faction "Death Guard" \
+            --json > death-guard-roster.json
+          python tools/validate_mfm_roster.py \
+            tools/Converter/Overrides/MFM-2026-12-09-v1.7.json \
+            death-guard-roster.json
+
       - name: Smoke-build four factions without releasing unverified points
         shell: bash
         run: |
