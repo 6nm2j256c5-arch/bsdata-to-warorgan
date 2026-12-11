@@ -8,6 +8,22 @@ public sealed class BsdDatabase
 {
     public Dictionary<string, JsonObject> Roots { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, (JsonObject Node, string File)> ById { get; } = new(StringComparer.Ordinal);
+    private readonly Dictionary<(string File, string Id), JsonObject> _byIdInFile = [];
+    private readonly Dictionary<JsonObject, string> _fileByNode = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>Resolve an entry link in its owning catalogue first; BSData IDs can collide between catalogues.</summary>
+    public bool TryResolve(JsonObject context, string id, out (JsonObject Node, string File) entry)
+    {
+        if (_fileByNode.TryGetValue(context, out var file) && _byIdInFile.TryGetValue((file, id), out var local))
+        {
+            entry = (local, file);
+            return true;
+        }
+        return ById.TryGetValue(id, out entry);
+    }
+
+    public string? Name(JsonObject context, string? id) =>
+        id is not null && TryResolve(context, id, out var e) ? Str(e.Node, "name") : id;
 
     public static BsdDatabase Load(string directory)
     {
@@ -33,8 +49,12 @@ public sealed class BsdDatabase
         switch (n)
         {
             case JsonObject o:
+                _fileByNode[o] = file;
                 if (o["id"] is JsonValue v && v.TryGetValue<string>(out var id))
+                {
                     ById.TryAdd(id, (o, file));
+                    _byIdInFile.TryAdd((file, id), o);
+                }
                 foreach (var kv in o) Index(kv.Value, file);
                 break;
             case JsonArray a:
