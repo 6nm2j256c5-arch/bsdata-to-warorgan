@@ -154,3 +154,11 @@ The app's points calculation charges `WargearDefinition.Cost` per model carrying
 - Core Stratagems, when added, must be visually separate from detachment-specific stratagems and must not inherit a detachment colour.
 - Acceptance checks: all nine Death Guard detachments have stable distinct visual identifiers; each of the 45 detachment stratagems displays the correct detachment label and colour; no core stratagem is shown as belonging to a detachment.
 - This is a WarOrgan UI/runtime requirement. The converter supplies the detachment category and text, but cannot change the viewer's rendering by itself.
+
+
+## 10. Conditional datasheet copy limits (known Death Guard gap, 2026-12-11)
+
+- The current Death Guard BSData catalogue applies conditional Poxwalkers selection limits: a maximum of 2 Poxwalkers units in Incursion, and a maximum of 6 when Shamblerot Vectorium is selected (the catalogue also has a Crusade-force condition).
+- The current WarOrgan dataset model exposes a general `BattleSizeDefinition.UnitLimit` and detachment deny-lists, but no per-unit maximum that varies by battle size and selected detachment. The converter therefore reports this as an unsupported detachment effect instead of silently inventing a rule.
+- This is a roster-validation/runtime gap, not a points gap. Poxwalkers points (including the 20-model 140-point tier) are still imported from the official MFM.
+- Acceptance checks: enforce the Incursion Poxwalkers limit; enforce the Shamblerot Vectorium-specific maximum; preserve normal limits in other detachments and battle sizes; keep Crusade-specific behavior separate from matched play.
