@@ -19,7 +19,7 @@
 After the strict Death Guard release audit succeeds, extract the inner dataset ZIP from the CI artifact and run:
 
 ```bash
-sudo deploy/publish-dataset.sh "40K 11th Four Armies.zip" 1.7.0.0 /srv/warorgan
+sudo bash deploy/publish-dataset.sh "40K 11th Four Armies.zip" 1.7.0.0 /srv/warorgan
 ```
 
 The direct dataset URL is:
