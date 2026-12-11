@@ -25,8 +25,9 @@ The official-source requirement covers, without exception:
 
 ## Current project scope
 
-- Complete **Death Guard** and **Chaos Knights**.
-- Defer **Orks** and **Adeptus Custodes**; do not include them in the deliverable.
+- Current active scope: complete **Death Guard** only.
+- **Chaos Knights** are explicitly deferred until the Death Guard dataset is complete and validated.
+- Defer **Orks** and **Adeptus Custodes**; do not include them in the current deliverable.
 - No automatic update feature in this phase. The dataset is updated manually after official publications, with AI-assisted reconciliation when requested.
 - The deliverable is an importable WarOrgan 3.1 ZIP, accompanied by a conversion/validation report.
 
