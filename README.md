@@ -10,7 +10,7 @@ computer.
 
 > **Status: early development; release 0.1.0 is published on the Releases page (the repo is private, so collaborators only).** The tool converts BSData catalogues for one tabletop wargame (the first
 > target of the project): units, statlines, weapons, wargear, points, army rules, leaders, detachments, enhancements and
-> detachment effects. Allies are converted when both catalogues are in the same run; stratagems are not converted yet. Generated datasets
+> detachment effects. The current user deliverable is Death Guard only; cross-faction allies are out of scope. An official Death Guard stratagem overlay is implemented, but Core Stratagems and older Codex detachment coverage remain pending. The current dataset is not yet certified for release. Generated datasets
 > have been imported into WarOrgan and used to build army lists. See [What works today](#3-what-works-today).
 
 ---
