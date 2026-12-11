@@ -116,7 +116,7 @@ public sealed class UnitExtractor(BsdDatabase db)
     /// Rules owned by the game system become core abilities (name plus an unconditional appended value, e.g. "Deadly Demise D6");
     /// "Abilities" profiles and unit-specific rules become UnitAbilities. Army rules are skipped here.
     /// </summary>
-    private void Abilities(JsonObject entry, Unit unit, ISet<string> armyRuleIds)
+    private void Abilities(JsonObject entry, Unit unit, ISet<(string File, string Id)> armyRuleIds)
     {
         foreach (var l in BsdDatabase.Arr(entry, "infoLinks"))
         {
