@@ -41,8 +41,22 @@ def norm(value):
                     .replace("–", "-").replace("—", "-").replace("‑", "-").replace("‐", "-").replace("−", "-").split())
 
 
+def norm_enhancement(value):
+    value = norm(value)
+    suffix = " (upgrade)"
+    return value[:-len(suffix)].rstrip() if value.endswith(suffix) else value
+
+
+def point_tiers(entries):
+    return sorted(
+        (-1 if item.get("UnitCount") is None else int(item.get("UnitCount")),
+         int(item.get("ModelCount", 0)), int(item.get("Cost", 0)))
+        for item in entries
+    )
+
+
 def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expected_factions=EXPECTED_FACTIONS):
-    """Fail closed when an official MFM unit or detachment price cannot map to the emitted roster."""
+    """Compare every applied unit, detachment and enhancement price with the verified official MFM override."""
     roster_by_name = {norm(name): roster for name, roster in rosters.items()}
     report = {}
     override_names = {norm(f.get("Name")) for f in overrides.get("Factions", [])}
@@ -60,38 +74,88 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expecte
             if faction_override.get("UnitPoints") or faction_override.get("DetachmentPoints"):
                 errors.append(f"{faction_name}: official MFM prices exist but faction roster is absent")
             continue
+
         units = roster.get("Units", [])
-        for field, label in (("UnitPoints", "unit price"), ("DetachmentPoints", "detachment price")):
-            if not faction_override.get(field):
-                message = f"{faction_name}: official MFM {label} table is empty"
-                if allow_incomplete:
-                    print(f"WARNING: {message}", file=sys.stderr)
-                else:
-                    errors.append(message)
-        matched_units, missing_units = [], []
+        matched_units, missing_units, mismatched_unit_prices = [], [], []
         for item in faction_override.get("UnitPoints", []):
             name = item.get("Unit", "")
             match = next((u for u in units if norm(u.get("DisplayName") or u.get("Id")) == norm(name)), None)
             if match is None:
                 missing_units.append(name)
                 errors.append(f"{faction_name}/{name}: official MFM unit price has no WarOrgan unit mapping")
-            else:
-                matched_units.append(name)
-                if not item.get("Points"):
-                    errors.append(f"{faction_name}/{name}: official MFM price entry has no tiers")
-        detachment_names = {norm(d.get("Name")) for d in roster.get("Detachments", [])}
-        missing_detachments = []
+                continue
+            matched_units.append(name)
+            expected_tiers = point_tiers(item.get("Points", []))
+            actual_tiers = point_tiers(match.get("Points", []))
+            if not expected_tiers:
+                errors.append(f"{faction_name}/{name}: official MFM price entry has no tiers")
+            elif expected_tiers != actual_tiers:
+                mismatched_unit_prices.append(name)
+                errors.append(
+                    f"{faction_name}/{name}: applied unit price tiers differ from official MFM; "
+                    f"expected {expected_tiers}, got {actual_tiers}"
+                )
+
+        detachments = roster.get("Detachments", [])
+        detachment_by_name = {norm(d.get("Name")): d for d in detachments}
+        missing_detachments, mismatched_detachment_prices = [], []
         for item in faction_override.get("DetachmentPoints", []):
             name = item.get("Detachment", "")
-            if norm(name) not in detachment_names:
+            match = detachment_by_name.get(norm(name))
+            if match is None:
                 missing_detachments.append(name)
                 errors.append(f"{faction_name}/{name}: official MFM detachment price has no WarOrgan detachment mapping")
+            elif match.get("Cost") != item.get("Cost"):
+                mismatched_detachment_prices.append(name)
+                errors.append(
+                    f"{faction_name}/{name}: expected detachment cost {item.get('Cost')}, got {match.get('Cost')}"
+                )
+
+        missing_enhancements, mismatched_enhancement_prices = [], []
+        expected_enhancements = set()
+        for item in faction_override.get("Enhancements", []):
+            detachment_name = item.get("Detachment", "")
+            enhancement_name = item.get("Name", "")
+            detachment = detachment_by_name.get(norm(detachment_name))
+            enhancement = next(
+                (e for e in (detachment or {}).get("Enhancements", [])
+                 if norm_enhancement(e.get("Name")) == norm_enhancement(enhancement_name)),
+                None,
+            )
+            expected_enhancements.add((norm(detachment_name), norm_enhancement(enhancement_name)))
+            if enhancement is None:
+                missing_enhancements.append(f"{detachment_name}/{enhancement_name}")
+                errors.append(f"{faction_name}/{detachment_name}/{enhancement_name}: official MFM enhancement has no WarOrgan mapping")
+            elif item.get("Cost") is not None and enhancement.get("Cost") != item.get("Cost"):
+                mismatched_enhancement_prices.append(f"{detachment_name}/{enhancement_name}")
+                errors.append(
+                    f"{faction_name}/{detachment_name}/{enhancement_name}: expected enhancement cost "
+                    f"{item.get('Cost')}, got {enhancement.get('Cost')}"
+                )
+
+        actual_enhancements = {
+            (norm(detachment.get("Name")), norm_enhancement(enhancement.get("Name")))
+            for detachment in detachments
+            for enhancement in detachment.get("Enhancements", [])
+        }
+        unexpected_enhancements = actual_enhancements - expected_enhancements
+        if unexpected_enhancements:
+            errors.append(
+                f"{faction_name}: enhancements not present in the official MFM override: {sorted(unexpected_enhancements)}"
+            )
+
         report[faction_name] = {
             "official_unit_rows": len(faction_override.get("UnitPoints", [])),
             "matched_units": len(matched_units),
             "unmatched_units": missing_units,
+            "unit_price_mismatches": mismatched_unit_prices,
             "official_detachment_rows": len(faction_override.get("DetachmentPoints", [])),
             "unmatched_detachments": missing_detachments,
+            "detachment_price_mismatches": mismatched_detachment_prices,
+            "official_enhancement_rows": len(faction_override.get("Enhancements", [])),
+            "missing_enhancements": missing_enhancements,
+            "enhancement_price_mismatches": mismatched_enhancement_prices,
+            "unexpected_enhancements": sorted(unexpected_enhancements),
         }
     return report
 
