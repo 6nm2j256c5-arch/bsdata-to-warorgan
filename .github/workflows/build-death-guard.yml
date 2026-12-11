@@ -7,6 +7,10 @@ on:
       - "tools/Converter/**"
       - "tools/audit_warorgan_zip.py"
       - "tools/validate_mfm_roster.py"
+      - "tools/test_audit_mfm_points.py"
+      - "deploy/**"
+      - "docs/06-stratagems.md"
+      - "docs/07-app-behaviour.md"
       - "tests/Converter.Tests/**"
   workflow_dispatch:
     inputs:
@@ -68,6 +72,9 @@ jobs:
 
       - name: Run converter tests
         run: dotnet test bsdata-to-warorgan.slnx --configuration Release
+
+      - name: Test MFM audit scripts
+        run: python -m unittest discover -s tools -p 'test_*.py' -v
 
       - name: Test Nginx deployment package
         run: bash deploy/test-deployment.sh
