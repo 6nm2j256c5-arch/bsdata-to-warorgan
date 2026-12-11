@@ -167,6 +167,25 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
 
             for unit in units:
                 unit_name = unit.get("DisplayName", unit.get("Id", "<unnamed>"))
+                if faction == "Death Guard":
+                    # Guard against cross-catalogue BSData ID collisions that can attach another faction's
+                    # shared upgrades/profiles to every unit while still passing the structural schema audit.
+                    foreign_markers = (
+                        "aeldari rangers", "rangers unit only", "rangers/shroud runners",
+                        "path of the outcast", "shadowfall masks", "cronos/talos",
+                        "harlequin", "troupe unit only",
+                    )
+                    unit_text = " ".join(
+                        [section.get("Title", "") + " " + section.get("Text", "")
+                         for section in unit.get("UnitAbilities", [])]
+                        + [definition.get("DisplayName", "")
+                           for definition in unit.get("UnitComposition", {}).get("WargearDefinitions", [])]
+                    ).casefold()
+                    for marker in foreign_markers:
+                        if marker in unit_text:
+                            errors.append(
+                                f"Death Guard/{unit_name}: foreign catalogue content detected ({marker})"
+                            )
                 lines = unit.get("StatLines", [])
                 if not lines:
                     errors.append(f"{faction}/{unit_name}: no statlines")
