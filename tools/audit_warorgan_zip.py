@@ -283,6 +283,20 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                                 f"Death Guard/Plague Marines: expected {item} option cap {expected_cap}, got {option_caps.get(item)}"
                             )
 
+                shamblerot = next((d for d in roster.get("Detachments", [])
+                                   if norm(d.get("Name")) == norm("Shamblerot Vectorium")), None)
+                pox_battleline = any(
+                    "POXWALKERS" in (effect.get("AffectedUnits") or [])
+                    and any(
+                        adjustment.get("Target") == "Keywords"
+                        and "Battleline" in (adjustment.get("Values") or [])
+                        for adjustment in (effect.get("DatasheetAdjustments") or [])
+                    )
+                    for effect in (shamblerot or {}).get("Effects", [])
+                )
+                if not pox_battleline:
+                    errors.append("Death Guard/Shamblerot Vectorium: Poxwalkers Battleline effect is missing")
+
             detachments = roster.get("Detachments", [])
             summary["factions"][faction] = {
                 "units": len(units),
