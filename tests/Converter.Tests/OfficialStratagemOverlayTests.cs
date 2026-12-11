@@ -1,0 +1,114 @@
+using System.Text.Json;
+using WarOrgan.Model.DataSet;
+using WarOrgan.Model.Faction;
+using WarOrganConverter.Emit;
+
+namespace Converter.Tests;
+
+public class OfficialStratagemOverlayTests
+{
+    private static string WriteOverlay(string faction = "Death Guard", string status = "official-verified", string detachment = "Contagion Engines")
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"dg-overlay-{Guid.NewGuid():N}.json");
+        var overlay = new
+        {
+            schemaVersion = "1.0",
+            faction,
+            rulesetVersion = "Faction Pack v1.4",
+            effectiveDate = "2026-12-09",
+            sources = new[]
+            {
+                new { id = "dg-pack", title = "Death Guard Faction Pack", url = "https://www.warhammer-community.com/example.pdf", version = "v1.4", publicationDate = "2026-12-09" }
+            },
+            coreStratagems = new[]
+            {
+                new
+                {
+                    sourceId = "dg-pack", sourceVersion = "v1.4", effectiveDate = "2026-12-09", verificationStatus = status,
+                    data = new { Name = "Core Test", CPCost = 1, Phase = "Shooting", When = "When a unit is selected.", Target = "One unit.", Effect = "Resolve the effect.", Restrictions = "" }
+                }
+            },
+            detachments = new[]
+            {
+                new
+                {
+                    name = detachment,
+                    stratagems = new[]
+                    {
+                        new
+                        {
+                            sourceId = "dg-pack", sourceVersion = "v1.4", effectiveDate = "2026-12-09", verificationStatus = "official-verified",
+                            data = new { Name = "Detachment Test", CPCost = 2, Phase = "Fight", When = "When a unit fights.", Target = "One unit.", Effect = "Resolve the effect.", Restrictions = "" }
+                        }
+                    }
+                }
+            }
+        };
+        File.WriteAllText(path, JsonSerializer.Serialize(overlay));
+        return path;
+    }
+
+    private static (DataSetDefinition Definition, List<FactionRoster> Rosters, BuildReport Report) Model()
+    {
+        var definition = new DataSetDefinition();
+        var roster = new FactionRoster { Name = "Death Guard" };
+        roster.Detachments.Add(new Detachment { Name = "Contagion Engines" });
+        return (definition, [roster], new BuildReport());
+    }
+
+    [Fact]
+    public void Applies_core_and_detachment_stratagems_with_model_supported_category_identity()
+    {
+        var path = WriteOverlay();
+        try
+        {
+            var (definition, rosters, report) = Model();
+            OfficialStratagemOverlay.Apply(path, definition, rosters, report);
+
+            var core = Assert.Single(definition.CoreStratagems);
+            Assert.Equal("Core", core.Category);
+            Assert.Equal("Core Test", core.Name);
+            var detachment = Assert.Single(rosters[0].Detachments[0].Stratagems);
+            Assert.Equal("Contagion Engines", detachment.Category);
+            Assert.Equal("Detachment Test", detachment.Name);
+            Assert.Contains(report.Notes, n => n.Contains("Official stratagem overlay applied", StringComparison.Ordinal));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void Rejects_non_death_guard_overlay()
+    {
+        var path = WriteOverlay(faction: "Chaos Knights");
+        try
+        {
+            var (definition, rosters, report) = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void Rejects_records_without_official_verification()
+    {
+        var path = WriteOverlay(status: "official-partial");
+        try
+        {
+            var (definition, rosters, report) = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void Rejects_unknown_detachment_names()
+    {
+        var path = WriteOverlay(detachment: "Not a real detachment");
+        try
+        {
+            var (definition, rosters, report) = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+        }
+        finally { File.Delete(path); }
+    }
+}
