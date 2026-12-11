@@ -149,8 +149,12 @@ jobs:
           p = Path("output/DEATH-GUARD-stratagem-overlay.json")
           data = json.loads(p.read_text(encoding="utf-8"))
           factions = [f for f in data.get("Factions", []) if f.get("Name") == "Death Guard"]
-          if len(factions) != 1 or len(data.get("CoreStratagems", [])) != 10 or len(factions[0].get("Stratagems", [])) != 45:
+          if len(factions) != 1 or len(data.get("Factions", [])) != 1:
+              raise SystemExit("Overlay must contain Death Guard only.")
+          if len(data.get("CoreStratagems", [])) != 10 or len(factions[0].get("Stratagems", [])) != 45:
               raise SystemExit("Overlay must contain exactly 10 Core Stratagems and 45 Death Guard detachment stratagems.")
+          if factions[0].get("IncludeDetachmentInStratagemCategory") is not True:
+              raise SystemExit("Overlay must prefix stratagem categories with their detachment name.")
           PY
 
       - name: Build Death Guard dataset
