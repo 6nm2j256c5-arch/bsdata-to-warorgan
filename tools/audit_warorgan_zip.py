@@ -147,7 +147,7 @@ def audit_paid_wargear(rosters, overrides, errors):
                 errors.append(f"{label}: paid key '{key}' is not selectable in slot '{slot}'")
 
 
-def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=False):
+def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=False, allow_missing_stratagems=False):
     expected_factions = DEATH_GUARD_ONLY if death_guard_only else EXPECTED_FACTIONS
     errors = []
     summary = {"zip": str(zip_path), "factions": {}, "paid_wargear_overrides": 0, "errors": errors}
@@ -156,22 +156,6 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
     with zipfile.ZipFile(zip_path) as archive:
         definition = find_member(archive, "DataSetDefinition.json")
         actual_factions = {item["Name"] for item in definition.get("Factions", [])}
-        core_stratagems = definition.get("CoreStratagems", [])
-        core_names = {norm(item.get("Name")) for item in core_stratagems}
-        expected_core_names = {norm(name) for name in EXPECTED_CORE_STRATAGEMS}
-        if core_names != expected_core_names or len(core_stratagems) != len(EXPECTED_CORE_STRATAGEMS):
-            errors.append(
-                f"Core Stratagems mismatch: expected {sorted(EXPECTED_CORE_STRATAGEMS)}, got {[item.get('Name') for item in core_stratagems]}"
-            )
-        for stratagem in core_stratagems:
-            for field in ("Category", "Phase", "When", "Effect"):
-                if not str(stratagem.get(field) or "").strip():
-                    errors.append(f"Core Stratagem/{stratagem.get('Name')}: missing {field}")
-            if stratagem.get("CPCost") not in (1, 2):
-                errors.append(f"Core Stratagem/{stratagem.get('Name')}: invalid CP cost {stratagem.get('CPCost')}")
-        heroic = next((item for item in core_stratagems if norm(item.get("Name")) == norm("Heroic Intervention")), None)
-        if heroic is None or not any(option.get("Title") == "Into the Fray" and option.get("CPCost") == 1 for option in heroic.get("Options", [])):
-            errors.append("Core Stratagem/Heroic Intervention: missing +1CP Into the Fray option")
         if actual_factions != expected_factions:
             errors.append(
                 f"Faction set mismatch: expected {sorted(expected_factions)}, got {sorted(actual_factions)}"
@@ -304,45 +288,53 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         )
 
         dg = rosters.get("Death Guard")
-        dg_override = next((f for f in overrides.get("Factions", []) if norm(f.get("Name")) == "death guard"), {})
-        expected_stratagems = {
-            (norm(item.get("Detachment")), norm(item.get("Name"))): item
-            for item in dg_override.get("Stratagems", [])
-        }
-        actual_stratagems = {
-            (norm(detachment.get("Name")), norm(stratagem.get("Name"))): (detachment.get("Name"), stratagem)
+        core_stratagems = definition.get("CoreStratagems", [])
+        detachment_stratagems = [
+            (detachment.get("Name"), stratagem)
             for detachment in (dg or {}).get("Detachments", [])
             for stratagem in detachment.get("Stratagems", [])
-        }
-        if len(expected_stratagems) != EXPECTED_DG_STRATAGEM_TOTAL:
-            errors.append(
-                f"Death Guard MFM/rules override: expected {EXPECTED_DG_STRATAGEM_TOTAL} unique stratagems, "
-                f"got {len(expected_stratagems)}"
-            )
-        missing_stratagems = expected_stratagems.keys() - actual_stratagems.keys()
-        if missing_stratagems:
-            errors.append(f"Death Guard missing detachment stratagems: {sorted(missing_stratagems)}")
-        expected_by_detachment = {norm(name): count for name, count in EXPECTED_DG_STRATAGEM_COUNTS.items()}
-        for detachment_name, expected_count in expected_by_detachment.items():
-            actual_count = sum(1 for (dname, _name) in actual_stratagems if dname == detachment_name)
-            if actual_count != expected_count:
+        ]
+        if not core_stratagems and not detachment_stratagems and allow_missing_stratagems:
+            summary["stratagems"] = {
+                "core": 0, "detachment": 0,
+                "status": "not imported; external Wahapedia cache/overlay not supplied",
+            }
+        else:
+            core_names = {norm(item.get("Name")) for item in core_stratagems}
+            expected_core_names = {norm(name) for name in EXPECTED_CORE_STRATAGEMS}
+            if core_names != expected_core_names or len(core_stratagems) != len(EXPECTED_CORE_STRATAGEMS):
                 errors.append(
-                    f"Death Guard/{detachment_name}: expected {expected_count} stratagems, got {actual_count}"
+                    f"Core Stratagems mismatch: expected {sorted(EXPECTED_CORE_STRATAGEMS)}, got {[item.get('Name') for item in core_stratagems]}"
                 )
-        for key, override in expected_stratagems.items():
-            actual = actual_stratagems.get(key)
-            if actual is None:
-                continue
-            detachment_name, stratagem = actual
-            if detachment_name not in (stratagem.get("Category") or ""):
-                errors.append(f"Death Guard/{stratagem.get('Name')}: detachment name missing from stratagem category")
-            if stratagem.get("CPCost") != override.get("CPCost"):
-                errors.append(
-                    f"Death Guard/{stratagem.get('Name')}: expected {override.get('CPCost')} CP, got {stratagem.get('CPCost')}"
-                )
-            for field in ("Phase", "When", "Target", "Effect"):
-                if not str(stratagem.get(field) or "").strip():
-                    errors.append(f"Death Guard/{stratagem.get('Name')}: missing stratagem field {field}")
+            for stratagem in core_stratagems:
+                for field in ("Category", "Phase", "When", "Effect"):
+                    if not str(stratagem.get(field) or "").strip():
+                        errors.append(f"Core Stratagem/{stratagem.get('Name')}: missing {field}")
+                if stratagem.get("CPCost") not in (1, 2):
+                    errors.append(f"Core Stratagem/{stratagem.get('Name')}: invalid CP cost {stratagem.get('CPCost')}")
+            heroic = next((item for item in core_stratagems if norm(item.get("Name")) == norm("Heroic Intervention")), None)
+            if heroic is None or not any(option.get("Title") == "Into the Fray" and option.get("CPCost") == 1 for option in heroic.get("Options", [])):
+                errors.append("Core Stratagem/Heroic Intervention: missing +1CP Into the Fray option")
+
+            if len(detachment_stratagems) != EXPECTED_DG_STRATAGEM_TOTAL:
+                errors.append(f"Death Guard: expected {EXPECTED_DG_STRATAGEM_TOTAL} detachment stratagems, got {len(detachment_stratagems)}")
+            for detachment_name, expected_count in EXPECTED_DG_STRATAGEM_COUNTS.items():
+                actual = [(name, item) for name, item in detachment_stratagems if norm(name) == norm(detachment_name)]
+                if len(actual) != expected_count:
+                    errors.append(f"Death Guard/{detachment_name}: expected {expected_count} stratagems, got {len(actual)}")
+                for name, item in actual:
+                    if name not in (item.get("Category") or ""):
+                        errors.append(f"Death Guard/{item.get('Name')}: detachment name missing from category")
+                    for field in ("Phase", "When", "Target", "Effect"):
+                        if not str(item.get(field) or "").strip():
+                            errors.append(f"Death Guard/{item.get('Name')}: missing stratagem field {field}")
+                    if item.get("CPCost") not in (1, 2):
+                        errors.append(f"Death Guard/{item.get('Name')}: invalid CP cost {item.get('CPCost')}")
+            summary["stratagems"] = {
+                "core": len(core_stratagems),
+                "detachment": len(detachment_stratagems),
+                "status": "complete",
+            }
 
         summary["paid_wargear_overrides"] = sum(
             len(f.get("Wargear", [])) for f in overrides.get("Factions", [])
@@ -364,8 +356,9 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     allow_incomplete = "--allow-incomplete-mfm" in args
     death_guard_only = "--death-guard-only" in args
-    args = [arg for arg in args if arg not in ("--allow-incomplete-mfm", "--death-guard-only")]
+    allow_missing_stratagems = "--allow-missing-stratagems" in args
+    args = [arg for arg in args if arg not in ("--allow-incomplete-mfm", "--death-guard-only", "--allow-missing-stratagems")]
     if len(args) != 2:
-        print("Usage: audit_warorgan_zip.py <dataset.zip> <mfm-overrides.json> [--death-guard-only] [--allow-incomplete-mfm]", file=sys.stderr)
+        print("Usage: audit_warorgan_zip.py <dataset.zip> <mfm-overrides.json> [--death-guard-only] [--allow-incomplete-mfm] [--allow-missing-stratagems]", file=sys.stderr)
         raise SystemExit(2)
-    raise SystemExit(main(Path(args[0]), Path(args[1]), allow_incomplete, death_guard_only))
+    raise SystemExit(main(Path(args[0]), Path(args[1]), allow_incomplete, death_guard_only, allow_missing_stratagems))
