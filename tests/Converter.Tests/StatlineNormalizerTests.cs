@@ -79,4 +79,27 @@ public class StatlineNormalizerTests
         Assert.Equal("—", Value(champion, "InSv"));
         Assert.Equal("—", Value(trooper, "InSv"));
     }
+
+    [Fact]
+    public void Character_model_wide_invulnerable_save_and_fnp_are_both_preserved()
+    {
+        var line = Stats(("M", "10\\""), ("T", "12"), ("Sv", "2+"), ("W", "16"), ("LD", "5+"), ("OC", "6"));
+        var unit = new Unit
+        {
+            DisplayName = "Mortarion",
+            StatLines = [line],
+            UnitAbilities =
+            [
+                new UnitInfoSection { Title = "Invulnerable Save", Text = "This model has a 4+ invulnerable save." },
+                new UnitInfoSection { Title = "Feel No Pain", Text = "This model has the Feel No Pain 5+ ability." }
+            ]
+        };
+
+        StatlineNormalizer.Normalize([unit]);
+
+        Assert.Equal("4+", Value(line, "InSv"));
+        Assert.Equal("5+", Value(line, "FNP"));
+        Assert.Equal(["M", "T", "Sv", "W", "LD", "OC", "InSv", "FNP"], line.Stats.Select(s => s.Id));
+    }
+
 }
