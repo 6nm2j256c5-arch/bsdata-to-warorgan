@@ -149,9 +149,14 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expecte
         }
         unexpected_enhancements = actual_enhancements - expected_enhancements
         if unexpected_enhancements:
-            errors.append(
-                f"{faction_name}: enhancements not present in the official MFM override: {sorted(unexpected_enhancements)}"
+            message = (
+                f"{faction_name}: enhancements not present in the official MFM override: "
+                f"{sorted(unexpected_enhancements)}"
             )
+            if allow_incomplete:
+                print(f"WARNING: {message}", file=sys.stderr)
+            else:
+                errors.append(message)
 
         enhancement_text_mismatches = []
         for item in faction_override.get("Enhancements", []):
