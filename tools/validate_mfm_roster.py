@@ -44,6 +44,15 @@ def main(override_path, roster_path):
             )
 
     missing_wargear_units = [w["Unit"] for w in faction.get("Wargear", []) if norm(w["Unit"]) not in units]
+    problems = []
+    if missing_units:
+        problems.append("MFM unit rows missing from BSData roster: " + ", ".join(missing_units))
+    if missing_detachments:
+        problems.append("MFM detachments missing from BSData roster: " + ", ".join(missing_detachments))
+    if missing_enhancements:
+        problems.append("MFM enhancements missing from BSData roster: " + ", ".join(missing_enhancements))
+    if missing_wargear_units:
+        problems.append("MFM paid wargear units missing from BSData roster: " + ", ".join(missing_wargear_units))
     expected_excluded_allies = {
         "beasts of nurgle", "great unclean one", "nurglings",
         "plague drones", "plaguebearers", "rotigus",
