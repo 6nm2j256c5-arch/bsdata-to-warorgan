@@ -40,7 +40,7 @@ public class MfmOverrideApplierTests
                     }, {
                       "Detachment": "Tallyband Summoners",
                       "Name": "Beckoning Blight",
-                      "TextReplacements": [{ "Find": "instead of more than 8\"", "Replace": "instead of more than 6\"" }]
+                      "Text": "corrected Beckoning Blight wording"
                     }],
                     "Wargear": [
                       { "Unit": "Defiler", "Slot": "heavy missile launcher", "Weapon": "Hades Lascannon", "Cost": 10 },
@@ -115,7 +115,7 @@ public class MfmOverrideApplierTests
                     new Detachment
                     {
                         Name = "Tallyband Summoners",
-                        Enhancements = [new Enhancement { Name = "Beckoning Blight", Cost = 50, Description = "deep strike instead of more than 8\" horizontally away" }]
+                        Enhancements = [new Enhancement { Name = "Beckoning Blight", Cost = 50, Description = "old Beckoning Blight wording" }]
                     }
                 ]
             };
@@ -154,7 +154,7 @@ public class MfmOverrideApplierTests
             Assert.Equal("updated enhancement", Assert.Single(roster.Detachments.Single(d => d.Name == "Champions of Contagion").Enhancements).Description);
             var beckoning = Assert.Single(roster.Detachments.Single(d => d.Name == "Tallyband Summoners").Enhancements);
             Assert.Equal(50, beckoning.Cost);
-            Assert.Contains("instead of more than 6\"", beckoning.Description);
+            Assert.Equal("corrected Beckoning Blight wording", beckoning.Description);
             Assert.Contains(roster.Detachments.Single(d => d.Name == "Champions of Contagion").Stratagems, s => s.Name == "Renamed Test Stratagem");
             var importedStratagem = roster.Detachments.Single(d => d.Name == "Champions of Contagion").Stratagems.Single(s => s.Name == "Official Test Stratagem");
             Assert.Equal("Champions of Contagion — Strategic Ploy Stratagem", importedStratagem.Category);
