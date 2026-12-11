@@ -73,7 +73,7 @@ public sealed class UnitExtractor(BsdDatabase db)
             foreach (var key in new[] { "selectionEntries", "selectionEntryGroups" })
                 foreach (var c in BsdDatabase.Arr(n, key)) Visit(c);
             foreach (var l in BsdDatabase.Arr(n, "entryLinks"))
-                if (BsdDatabase.Str(l, "targetId") is { } t && db.ById.TryGetValue(t, out var target)) Visit(target.Node);
+                if (BsdDatabase.Str(l, "targetId") is { } t && db.TryResolve(n, t, out var target)) Visit(target.Node);
         }
         Visit(node);
         return ids;
@@ -94,7 +94,7 @@ public sealed class UnitExtractor(BsdDatabase db)
     {
         foreach (var l in BsdDatabase.Arr(entry, "categoryLinks"))
         {
-            var name = db.Name(BsdDatabase.Str(l, "targetId"))?.Trim();
+            var name = db.Name(entry, BsdDatabase.Str(l, "targetId"))?.Trim();
             if (string.IsNullOrEmpty(name)) continue;
             if (name.StartsWith("Faction: ", StringComparison.Ordinal))
             {
@@ -114,7 +114,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         foreach (var l in BsdDatabase.Arr(entry, "infoLinks"))
         {
             var tid = BsdDatabase.Str(l, "targetId");
-            if (tid is null || !db.ById.TryGetValue(tid, out var t)) continue;
+            if (tid is null || !db.TryResolve(entry, tid, out var t)) continue;
             var type = BsdDatabase.Str(l, "type");
             if (IsHiddenByDefault(l) || IsHiddenByDefault(t.Node)) continue;
             if (type == "rule")
