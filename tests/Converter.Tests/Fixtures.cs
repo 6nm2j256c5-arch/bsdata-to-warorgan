@@ -33,7 +33,7 @@ public static class Fixtures
 
     /// <summary>A small catalogue with one of each shape the extractors handle.</summary>
     public const string Orks = """
-    { "catalogue": { "id": "cat-orks", "name": "Test - Orks", "type": "catalogue",
+    { "catalogue": { "id": "cat-orks", "name": "Test - Orks", "type": "catalogue", "gameSystemId": "gs",
       "categoryEntries": [
         { "id": "c-inf", "name": "Infantry" }, { "id": "c-char", "name": "Character" },
         { "id": "c-fac", "name": "Faction: Orks" }, { "id": "c-boyz", "name": "Boyz" }
