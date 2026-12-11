@@ -70,6 +70,13 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expecte
     for faction_override in overrides.get("Factions", []):
         faction_name = faction_override.get("Name", "")
         roster = roster_by_name.get(norm(faction_name))
+        for field, label in (("UnitPoints", "unit price"), ("DetachmentPoints", "detachment price")):
+            if not faction_override.get(field):
+                message = f"{faction_name}: official MFM {label} table is empty"
+                if allow_incomplete:
+                    print(f"WARNING: {message}", file=sys.stderr)
+                else:
+                    errors.append(message)
         if roster is None:
             if faction_override.get("UnitPoints") or faction_override.get("DetachmentPoints"):
                 errors.append(f"{faction_name}: official MFM prices exist but faction roster is absent")
