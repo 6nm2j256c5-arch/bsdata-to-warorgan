@@ -38,6 +38,21 @@ def main(override_path, roster_path):
         s["Detachment"] for s in faction.get("Stratagems", [])
         if norm(s["Detachment"]) not in detachments
     })
+    expected_stratagem_counts = {
+        "champions of contagion": 6,
+        "contagion engines": 3,
+        "death lord's chosen": 6,
+        "flyblown host": 3,
+        "mortarion's hammer": 6,
+        "paragons of putrescence": 3,
+        "shamblerot vectorium": 6,
+        "tallyband summoners": 6,
+        "virulent vectorium": 6,
+    }
+    actual_stratagem_counts = {}
+    for stratagem in faction.get("Stratagems", []):
+        key = norm(stratagem["Detachment"])
+        actual_stratagem_counts[key] = actual_stratagem_counts.get(key, 0) + 1
     problems = []
     if missing_units:
         problems.append("MFM units not found in BSData roster: " + ", ".join(missing_units))
@@ -49,6 +64,8 @@ def main(override_path, roster_path):
         problems.append("Paid-wargear units not found in BSData roster: " + ", ".join(missing_wargear_units))
     if missing_stratagem_detachments:
         problems.append("Stratagem override detachments not found: " + ", ".join(missing_stratagem_detachments))
+    if len(faction.get("Stratagems", [])) != 45 or actual_stratagem_counts != expected_stratagem_counts:
+        problems.append("Death Guard must contain all 45 stratagems with the expected per-detachment distribution")
     report = {
         "faction": roster.get("Name"),
         "rosterUnits": len(units),
@@ -57,6 +74,7 @@ def main(override_path, roster_path):
         "mfmDetachmentRows": len(faction.get("DetachmentPoints", [])),
         "mfmEnhancements": len(faction.get("Enhancements", [])),
         "mfmStratagemOverrides": len(faction.get("Stratagems", [])),
+        "stratagemsPerDetachment": actual_stratagem_counts,
         "paidWargearRows": len(faction.get("Wargear", [])),
         "missing": {
             "units": missing_units,
