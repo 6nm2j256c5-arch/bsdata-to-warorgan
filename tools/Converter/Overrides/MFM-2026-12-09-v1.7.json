@@ -6,19 +6,6 @@
       "Name": "Death Guard",
       "UnitPoints": [
         {
-          "Unit": "Beasts Of Nurgle",
-          "Points": [
-            {
-              "ModelCount": 1,
-              "Cost": 70
-            },
-            {
-              "ModelCount": 2,
-              "Cost": 140
-            }
-          ]
-        },
-        {
           "Unit": "Biologus Putrifier",
           "Points": [
             {
@@ -229,21 +216,6 @@
           ]
         },
         {
-          "Unit": "Great Unclean One",
-          "Points": [
-            {
-              "UnitCount": 2,
-              "ModelCount": 1,
-              "Cost": 255
-            },
-            {
-              "UnitCount": 3,
-              "ModelCount": 1,
-              "Cost": 270
-            }
-          ]
-        },
-        {
           "Unit": "Helbrute",
           "Points": [
             {
@@ -356,32 +328,6 @@
           ]
         },
         {
-          "Unit": "Nurglings",
-          "Points": [
-            {
-              "ModelCount": 3,
-              "Cost": 40
-            },
-            {
-              "ModelCount": 6,
-              "Cost": 90
-            }
-          ]
-        },
-        {
-          "Unit": "Plague Drones",
-          "Points": [
-            {
-              "ModelCount": 3,
-              "Cost": 100
-            },
-            {
-              "ModelCount": 6,
-              "Cost": 200
-            }
-          ]
-        },
-        {
           "Unit": "Plague Marines",
           "Points": [
             {
@@ -404,15 +350,6 @@
             {
               "ModelCount": 1,
               "Cost": 50
-            }
-          ]
-        },
-        {
-          "Unit": "Plaguebearers",
-          "Points": [
-            {
-              "ModelCount": 10,
-              "Cost": 105
             }
           ]
         },
@@ -441,15 +378,6 @@
             {
               "ModelCount": 20,
               "Cost": 140
-            }
-          ]
-        },
-        {
-          "Unit": "Rotigus",
-          "Points": [
-            {
-              "ModelCount": 1,
-              "Cost": 270
             }
           ]
         },
@@ -1533,6 +1461,14 @@
           "Detachment": "Virulent Vectorium",
           "Cost": 3
         }
+      ],
+      "ExcludedAlliedUnits": [
+        "Beasts Of Nurgle",
+        "Great Unclean One",
+        "Nurglings",
+        "Plague Drones",
+        "Plaguebearers",
+        "Rotigus"
       ]
     },
     {
@@ -1595,6 +1531,6 @@
   "RulesOfficialUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "PointsValidation": "pending-roster-reconciliation",
-  "CrossCheck": "Unit points, detachment points and enhancement costs copied from the 2026-12-09 v1.7 official MFM snapshot; arithmetic/row parity checked against the paired scraped YAML. Final BSData roster-name reconciliation remains pending.",
+  "CrossCheck": "Death Guard unit prices, detachment costs and enhancement costs copied from the 2026-12-09 v1.7 official MFM snapshot and reconciled to the paired YAML. Six Plague Legions allied datasheets are recorded separately and excluded from this Death Guard-only roster. Final roster reconciliation is pending.",
   "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/datasheets.html"
 }
