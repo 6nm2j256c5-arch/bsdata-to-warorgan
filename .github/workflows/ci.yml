@@ -101,11 +101,17 @@ jobs:
             --mfm-overrides ./output-death-guard/DEATH-GUARD-MFM.json
           python tools/audit_warorgan_zip.py output-death-guard/WH40K-11E-DG.zip ./output-death-guard/DEATH-GUARD-MFM.json --death-guard-only --allow-missing-stratagems
 
-      - name: Upload Death Guard-only preview ZIP
+      - name: Label CI-only Death Guard smoke artifact
+        run: |
+          echo "CI smoke artifact only. Do not import this ZIP into WarOrgan. Use the build-death-guard workflow for the project dataset ID 40K 11th Four Armies." > output-death-guard/DO_NOT_IMPORT.txt
+
+      - name: Upload CI-only Death Guard smoke ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: death-guard-preview-no-stratagems
-          path: output-death-guard/WH40K-11E-DG.zip
+          name: ci-smoke-only-do-not-import-death-guard
+          path: |
+            output-death-guard/WH40K-11E-DG.zip
+            output-death-guard/DO_NOT_IMPORT.txt
           if-no-files-found: error
 
       - name: Test WarOrgan dataset publisher
