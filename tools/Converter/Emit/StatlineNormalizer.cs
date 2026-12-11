@@ -19,12 +19,19 @@ public static class StatlineNormalizer
     {
         foreach (var unit in units)
         {
-            // Core abilities are emitted separately from descriptive UnitAbilities. Rules such as\n            // Mortarion/Poxwalkers Feel No Pain 5+ live here as concise labels, not prose.\n            var texts = unit.UnitAbilities.Select(a => a.Text ?? string.Empty)\n                .Concat(unit.CoreAbilities ?? [])\n                .ToList();
+            // Core abilities are emitted separately from descriptive UnitAbilities.
+            // FNP labels such as "Feel No Pain 5+" are concise labels, not prose.
+            var texts = unit.UnitAbilities.Select(a => a.Text ?? string.Empty).ToList();
+            var coreAbilities = unit.CoreAbilities ?? [];
             var invulnerable = FindInvulnerableSave(texts, unit.StatLines.Count);
             var universalFnp = texts
                 .Where(t => IsUnitWideFnpText(t, unit.StatLines.Count))
                 .SelectMany(t => FeelNoPain.Matches(t).Select(m => m.Groups["value"].Value))
-                .FirstOrDefault();
+                .FirstOrDefault()
+                ?? coreAbilities.Select(a => Regex.Match(a, @"^Feel No Pain\s+(?<value>\d+\+)$", RegexOptions.IgnoreCase))
+                    .Where(m => m.Success)
+                    .Select(m => m.Groups["value"].Value)
+                    .FirstOrDefault();
 
             var conditionalLeaderFnp = texts.Any(t => ConditionalLeaderFnp.IsMatch(t));
             if (conditionalLeaderFnp && universalFnp is null)
