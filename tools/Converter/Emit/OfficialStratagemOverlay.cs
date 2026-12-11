@@ -38,6 +38,11 @@ public static class OfficialStratagemOverlay
         var sourceIdList = sources.Select(s => Require(s!.AsObject(), "id")).ToList();
         if (sourceIdList.Distinct(StringComparer.Ordinal).Count() != sourceIdList.Count) throw new InvalidDataException("Overlay source IDs must be unique.");
         var sourceIds = sourceIdList.ToHashSet(StringComparer.Ordinal);
+        // An official overlay is an authoritative replacement, not a partial append.
+        // Clear legacy entries first so third-party stratagems cannot leak into a release.
+        definition.CoreStratagems = [];
+        foreach (var detachment in rosters.SelectMany(r => r.Detachments))
+            detachment.Stratagems = [];
         var core = root["coreStratagems"]?.AsArray() ?? throw new InvalidDataException("Overlay 'coreStratagems' array is required.");
         var loadedCore = core.Select(n => ReadRecord(n, sourceIds, "Core")).ToList();
         if (loadedCore.Count > 0) definition.CoreStratagems = loadedCore;
