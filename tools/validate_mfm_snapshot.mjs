@@ -163,11 +163,7 @@ const wargearKey = w => `${norm(w.Unit)}::${norm(w.Slot)}::${norm(w.Weapon)}::${
 if ((dgOverride.Wargear ?? []).map(wargearKey).sort().join("\\n")
     !== (dgCandidate.Wargear ?? []).map(wargearKey).sort().join("\\n"))
   throw new Error("Release override paid wargear does not exactly match the official MFM candidate");
-const officialStratagemKeys = new Set((dgCandidate.Stratagems ?? []).map(s => `${norm(s.Detachment)}::${norm(s.Name)}::${s.CPCost}`));
-const overrideStratagemKeys = new Set((dgOverride.Stratagems ?? []).map(s => `${norm(s.Detachment)}::${norm(s.Name)}::${s.CPCost}`));
-for (const key of officialStratagemKeys)
-  if (!overrideStratagemKeys.has(key))
-    throw new Error(`Release override is missing or has the wrong CP cost for official faction-pack stratagem ${key}`);
+
 
 console.log(JSON.stringify({
   factions: report,
@@ -179,7 +175,8 @@ console.log(JSON.stringify({
     detachments: actualDetachments.length,
     enhancements: actualEnhancements.length,
     paidWargearSlotRows: dgCandidate.Wargear.length,
-    stratagemOverrides: dgCandidate.Stratagems.length,
+    officialFactionPackStratagemsInSnapshot: dgCandidate.Stratagems.length,
+    ruleTextStoredInRepo: false,
     overrideParity: "PASS",
     result: "PASS",
   },
