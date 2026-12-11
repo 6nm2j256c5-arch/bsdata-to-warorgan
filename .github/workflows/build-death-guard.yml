@@ -1,6 +1,12 @@
 name: Build Death Guard WarOrgan dataset
 
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/build-death-guard.yml"
+      - "tools/Converter/**"
+      - "tools/audit_warorgan_zip.py"
+      - "tools/validate_mfm_roster.py"
   workflow_dispatch:
     inputs:
       bsdata_repository:
@@ -34,8 +40,8 @@ jobs:
       - name: Download selected catalogue source
         shell: bash
         env:
-          BSDATA_REPOSITORY: ${{ inputs.bsdata_repository }}
-          BSDATA_REF: ${{ inputs.bsdata_ref }}
+          BSDATA_REPOSITORY: ${{ inputs.bsdata_repository || 'https://github.com/Guil-Lima/wh40k-11e.git' }}
+          BSDATA_REF: ${{ inputs.bsdata_ref || '' }}
         run: |
           set -euo pipefail
           mkdir -p output
@@ -124,7 +130,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dataset_version="${{ inputs.dataset_version }}"
+          dataset_version="${{ inputs.dataset_version || '1.7.0.0' }}"
           dotnet run --project tools/Converter --configuration Release -- convert \
             --bsdata ./bsdata \
             --output ./output \
@@ -141,7 +147,7 @@ jobs:
       - name: Upload importable Death Guard dataset and audit
         uses: actions/upload-artifact@v4
         with:
-          name: DEATH-GUARD-11E-${{ inputs.dataset_version }}
+          name: DEATH-GUARD-11E-${{ inputs.dataset_version || '1.7.0.0' }}
           path: |
             output/DEATH-GUARD-11E.zip
             output/README.md
