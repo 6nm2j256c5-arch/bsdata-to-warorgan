@@ -155,9 +155,9 @@ const detachmentKey = x => `${norm(x.Detachment)}::${x.Cost}`;
 if ((dgOverride.DetachmentPoints ?? []).map(detachmentKey).sort().join("\\n")
     !== (dgCandidate.DetachmentPoints ?? []).map(detachmentKey).sort().join("\\n"))
   throw new Error("Release override detachment points do not exactly match the official MFM candidate");
-const enhancementKey = e => `${norm(e.Detachment)}::${norm(e.Name)}::${e.Cost}`;
-if ((dgOverride.Enhancements ?? []).map(enhancementKey).sort().join("\\n")
-    !== (dgCandidate.Enhancements ?? []).map(enhancementKey).sort().join("\\n"))
+const overrideEnhancementKey = e => `${norm(e.Detachment)}::${norm(e.Name)}::${e.Cost}`;
+if ((dgOverride.Enhancements ?? []).map(overrideEnhancementKey).sort().join("\\n")
+    !== (dgCandidate.Enhancements ?? []).map(overrideEnhancementKey).sort().join("\\n"))
   throw new Error("Release override enhancement costs do not exactly match the official MFM candidate");
 const wargearKey = w => `${norm(w.Unit)}::${norm(w.Slot)}::${norm(w.Weapon)}::${norm(w.Key)}::${w.Cost}`;
 if ((dgOverride.Wargear ?? []).map(wargearKey).sort().join("\\n")
