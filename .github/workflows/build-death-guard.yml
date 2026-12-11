@@ -127,6 +127,22 @@ jobs:
               raise SystemExit(f"Release blocked: stratagem distribution mismatch: {dict(actual)}")
           PY
 
+      - name: Prepare Death Guard-only MFM override file
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          source = Path("tools/Converter/Overrides/MFM-2026-12-09-v1.7.json")
+          data = json.loads(source.read_text(encoding="utf-8"))
+          data["Factions"] = [f for f in data.get("Factions", []) if f.get("Name") == "Death Guard"]
+          if len(data["Factions"]) != 1:
+              raise SystemExit("Expected exactly one Death Guard MFM override section.")
+          Path("output/DEATH-GUARD-MFM.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+
       - name: Build Death Guard dataset
         shell: bash
         run: |
@@ -142,7 +158,7 @@ jobs:
             2>&1 | tee output/build-report.txt
 
           test -s output/DEATH-GUARD-11E.zip
-          python tools/audit_warorgan_zip.py output/DEATH-GUARD-11E.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json --death-guard-only 2>&1 | tee output/structural-audit.txt
+          python tools/audit_warorgan_zip.py output/DEATH-GUARD-11E.zip ./output/DEATH-GUARD-MFM.json --death-guard-only 2>&1 | tee output/structural-audit.txt
           git rev-parse HEAD > output/Converter-source-commit.txt
 
       - name: Upload importable Death Guard dataset and audit
