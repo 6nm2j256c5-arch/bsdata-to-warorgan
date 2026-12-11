@@ -9,12 +9,18 @@ EXPECTED_FACTIONS = {"Death Guard", "Chaos Knights", "Adeptus Custodes", "Orks"}
 DEATH_GUARD_ONLY = {"Death Guard"}
 REQUIRED_STATS = {"M", "T", "Sv", "W", "LD", "OC", "InSv", "FNP"}
 REQUIRED_WEAPON_STATS = {"Range", "A", "S", "AP", "D"}
-EXPECTED_DG_STRATAGEMS = {
-    "Fresh Vectors", "Bloodrust Deluge", "Soulrot Flux",
-    "Nauseating Paroxysms", "Droning Horror", "Eye of the Swarm",
-    "Territorial Infection", "Aggravus Spasms", "Simultaneous Contamination",
-    "Shambling Wall", "Stinking Mire",
+EXPECTED_DG_STRATAGEM_COUNTS = {
+    "Champions of Contagion": 6,
+    "Contagion Engines": 3,
+    "Death Lord’s Chosen": 6,
+    "Flyblown Host": 3,
+    "Mortarion’s Hammer": 6,
+    "Paragons of Putrescence": 3,
+    "Shamblerot Vectorium": 6,
+    "Tallyband Summoners": 6,
+    "Virulent Vectorium": 6,
 }
+EXPECTED_DG_STRATAGEM_TOTAL = sum(EXPECTED_DG_STRATAGEM_COUNTS.values())
 
 
 def find_member(archive, basename):
@@ -208,20 +214,45 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 errors.append(f"{faction}: no detachments were emitted")
 
         dg = rosters.get("Death Guard")
-        dg_stratagems = {
-            stratagem.get("Name"): (detachment.get("Name"), stratagem)
+        dg_override = next((f for f in overrides.get("Factions", []) if norm(f.get("Name")) == "death guard"), {})
+        expected_stratagems = {
+            (norm(item.get("Detachment")), norm(item.get("Name"))): item
+            for item in dg_override.get("Stratagems", [])
+        }
+        actual_stratagems = {
+            (norm(detachment.get("Name")), norm(stratagem.get("Name"))): (detachment.get("Name"), stratagem)
             for detachment in (dg or {}).get("Detachments", [])
             for stratagem in detachment.get("Stratagems", [])
         }
-        missing_stratagems = EXPECTED_DG_STRATAGEMS - dg_stratagems.keys()
+        if len(expected_stratagems) != EXPECTED_DG_STRATAGEM_TOTAL:
+            errors.append(
+                f"Death Guard MFM/rules override: expected {EXPECTED_DG_STRATAGEM_TOTAL} unique stratagems, "
+                f"got {len(expected_stratagems)}"
+            )
+        missing_stratagems = expected_stratagems.keys() - actual_stratagems.keys()
         if missing_stratagems:
-            errors.append(f"Death Guard missing faction-pack stratagems: {sorted(missing_stratagems)}")
-        for name in EXPECTED_DG_STRATAGEMS & dg_stratagems.keys():
-            detachment_name, stratagem = dg_stratagems[name]
+            errors.append(f"Death Guard missing detachment stratagems: {sorted(missing_stratagems)}")
+        expected_by_detachment = {norm(name): count for name, count in EXPECTED_DG_STRATAGEM_COUNTS.items()}
+        for detachment_name, expected_count in expected_by_detachment.items():
+            actual_count = sum(1 for (dname, _name) in actual_stratagems if dname == detachment_name)
+            if actual_count != expected_count:
+                errors.append(
+                    f"Death Guard/{detachment_name}: expected {expected_count} stratagems, got {actual_count}"
+                )
+        for key, override in expected_stratagems.items():
+            actual = actual_stratagems.get(key)
+            if actual is None:
+                continue
+            detachment_name, stratagem = actual
             if detachment_name not in (stratagem.get("Category") or ""):
-                errors.append(f"Death Guard/{name}: detachment name missing from stratagem category")
-            if stratagem.get("CPCost") != 1:
-                errors.append(f"Death Guard/{name}: expected 1 CP, got {stratagem.get('CPCost')}")
+                errors.append(f"Death Guard/{stratagem.get('Name')}: detachment name missing from stratagem category")
+            if stratagem.get("CPCost") != override.get("CPCost"):
+                errors.append(
+                    f"Death Guard/{stratagem.get('Name')}: expected {override.get('CPCost')} CP, got {stratagem.get('CPCost')}"
+                )
+            for field in ("Phase", "When", "Target", "Effect"):
+                if not str(stratagem.get(field) or "").strip():
+                    errors.append(f"Death Guard/{stratagem.get('Name')}: missing stratagem field {field}")
 
         summary["paid_wargear_overrides"] = sum(
             len(f.get("Wargear", [])) for f in overrides.get("Factions", [])
