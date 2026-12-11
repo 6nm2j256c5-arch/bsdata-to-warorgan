@@ -89,7 +89,7 @@ class MfmPointsAuditTests(unittest.TestCase):
             self.complete_overrides("Great Unclean One", detachment="Unknown"),
             errors,
         )
-        self.assertEqual(8, len(errors))
+        self.assertEqual(10, len(errors))
         self.assertEqual(["Great Unclean One"], report["Death Guard"]["unmatched_units"])
 
     def test_empty_price_tiers_are_rejected(self):
