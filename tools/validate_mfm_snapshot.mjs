@@ -61,6 +61,7 @@ if (dgSource.detachments.length !== 9) throw new Error(`Death Guard: expected 9 
 const enhancementCount = dgSource.detachments.reduce((sum, d) => sum + (d.enhancements ?? []).length, 0);
 if (enhancementCount !== 30) throw new Error(`Death Guard: expected 30 official enhancements, got ${enhancementCount}`);
 
+// The official MFM lists Plague Legions allies alongside Death Guard; keep the faction-only roster scoped to its own 30 datasheets.
 const excludedAlliedUnits = [
   "Beasts Of Nurgle", "Great Unclean One", "Nurglings",
   "Plague Drones", "Plaguebearers", "Rotigus",
