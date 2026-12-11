@@ -194,7 +194,13 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                     for stat in line.get("Stats", []):
                         if stat.get("Id") in REQUIRED_STATS and not str(stat.get("Value", "")).strip():
                             errors.append(f"{faction}/{unit_name}/{line.get('StatName')}: empty {stat.get('Id')} value")
-                    ids = {stat.get("Id") for stat in line.get("Stats", [])}
+                    ordered_ids = [stat.get("Id") for stat in line.get("Stats", [])]
+                    expected_order = ["M", "T", "Sv", "W", "LD", "OC", "InSv", "FNP"]
+                    if ordered_ids != expected_order:
+                        errors.append(
+                            f"{faction}/{unit_name}/{line.get('StatName')}: stat order must be {expected_order}, got {ordered_ids}"
+                        )
+                    ids = set(ordered_ids)
                     missing = REQUIRED_STATS - ids
                     if missing:
                         errors.append(f"{faction}/{unit_name}/{line.get('StatName')}: missing stats {sorted(missing)}")
@@ -214,6 +220,21 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         for stat in stats:
                             if stat.get("Id") in REQUIRED_WEAPON_STATS | {"BS", "WS"} and not str(stat.get("Value", "")).strip():
                                 errors.append(f"{faction}/{unit_name}/{weapon.get('DisplayName')}: empty {stat.get('Id')} value")
+
+            if faction == "Death Guard":
+                for required_unit, expected_fnp in (("Mortarion", "5+"), ("Poxwalkers", "5+")):
+                    unit = next((u for u in units if norm(u.get("DisplayName")) == norm(required_unit)), None)
+                    if unit is None:
+                        errors.append(f"Death Guard: required statline check unit missing: {required_unit}")
+                        continue
+                    values = {
+                        stat.get("Id"): stat.get("Value")
+                        for line in unit.get("StatLines", []) for stat in line.get("Stats", [])
+                    }
+                    if values.get("FNP") != expected_fnp:
+                        errors.append(
+                            f"Death Guard/{required_unit}: expected FNP {expected_fnp}, got {values.get('FNP')}"
+                        )
 
             detachments = roster.get("Detachments", [])
             summary["factions"][faction] = {
