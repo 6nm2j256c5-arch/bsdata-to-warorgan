@@ -1,0 +1,58 @@
+# Example static host for WarOrgan dataset ZIPs.
+# Replace the hostname and TLS paths before enabling this server block.
+server {
+    listen 443 ssl http2;
+    server_name datasets.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/datasets.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/datasets.example.com/privkey.pem;
+
+    root /srv/warorgan;
+    autoindex off;
+
+    access_log /var/log/nginx/warorgan-datasets.access.log;
+    error_log  /var/log/nginx/warorgan-datasets.error.log warn;
+
+    add_header X-Content-Type-Options nosniff always;
+
+    location = /healthz {
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # The app can be pointed directly at /datasets/latest.zip.
+    # Revalidation headers prevent stale copies after a new dataset is published.
+    location = /datasets/latest.zip {
+        default_type application/zip;
+        add_header Content-Disposition 'attachment; filename="40K-11th-Four-Armies.zip"' always;
+        add_header Cache-Control "no-cache, must-revalidate" always;
+        add_header Access-Control-Allow-Origin "*" always;
+        add_header Access-Control-Expose-Headers "ETag, Last-Modified, Content-Length" always;
+        etag on;
+        if_modified_since exact;
+        limit_except GET HEAD { deny all; }
+        try_files /datasets/latest.zip =404;
+    }
+
+    # Release metadata for administrators and external update monitors.
+    # This manifest is informational; it is not assumed to be WarOrgan's config.json schema.
+    location = /datasets/manifest.json {
+        default_type application/json;
+        add_header Cache-Control "no-store" always;
+        add_header Access-Control-Allow-Origin "*" always;
+        limit_except GET HEAD { deny all; }
+        try_files /datasets/manifest.json =404;
+    }
+
+    # Versioned ZIPs remain available for rollback and reproducibility.
+    location ^~ /datasets/ {
+        default_type application/zip;
+        add_header Cache-Control "public, max-age=300, must-revalidate" always;
+        add_header Access-Control-Allow-Origin "*" always;
+        add_header Access-Control-Expose-Headers "ETag, Last-Modified, Content-Length" always;
+        etag on;
+        if_modified_since exact;
+        limit_except GET HEAD { deny all; }
+        try_files $uri =404;
+    }
+}
