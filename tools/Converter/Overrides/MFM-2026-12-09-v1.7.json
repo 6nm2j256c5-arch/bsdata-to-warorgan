@@ -847,6 +847,12 @@
           "Weapon": "Heavy missile launcher - krak",
           "Stat": "A",
           "Value": "D6+3"
+        },
+        {
+          "Unit": "Chaos Predator Destructor",
+          "Weapon": "Predator autocannon",
+          "Stat": "S",
+          "Value": "9"
         }
       ],
       "Keywords": [
