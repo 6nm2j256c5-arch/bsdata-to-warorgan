@@ -134,7 +134,7 @@ public sealed class WahapediaCacheService : IDisposable
                     FetchedAt = DateTimeOffset.UtcNow,
                     StatusCode = (int)response.StatusCode,
                     ETag = response.Headers.ETag?.ToString(),
-                    LastModified = response.Content.Headers.LastModified ?? response.Headers.LastModified,
+                    LastModified = response.Content.Headers.LastModified,
                     Sha256 = Convert.ToHexString(SHA256.HashData(html)).ToLowerInvariant(),
                 };
                 index.Pages[page.Key] = record;
