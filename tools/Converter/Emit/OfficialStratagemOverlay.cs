@@ -79,9 +79,11 @@ public static class OfficialStratagemOverlay
         var stratagem = data.Deserialize<Stratagem>(JsonOptions) ?? throw new InvalidDataException("Could not read Stratagem data.");
         if (string.IsNullOrWhiteSpace(stratagem.Name) || stratagem.Name == "Unknown")
             throw new InvalidDataException("Stratagem name is required.");
-        if (string.IsNullOrWhiteSpace(stratagem.When) || stratagem.When == "Unknown"
+        if (string.IsNullOrWhiteSpace(stratagem.Phase) || stratagem.Phase == "Unknown"
+            || string.IsNullOrWhiteSpace(stratagem.When) || stratagem.When == "Unknown"
+            || string.IsNullOrWhiteSpace(stratagem.Target) || stratagem.Target == "Unknown"
             || string.IsNullOrWhiteSpace(stratagem.Effect) || stratagem.Effect == "Unknown")
-            throw new InvalidDataException($"Stratagem '{stratagem.Name}' is missing When or Effect.");
+            throw new InvalidDataException($"Stratagem '{stratagem.Name}' is missing Phase, When, Target or Effect.");
         if (stratagem.CPCost < 0) throw new InvalidDataException($"Stratagem '{stratagem.Name}' has a negative CP cost.");
         stratagem.Category = category;
         if (stratagem.Options is not null && stratagem.Options.Any(o => string.IsNullOrWhiteSpace(o.Title) || string.IsNullOrWhiteSpace(o.Text) || o.CPCost < 0))
