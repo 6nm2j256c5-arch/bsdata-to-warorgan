@@ -80,14 +80,26 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p output-death-guard
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          source = Path("tools/Converter/Overrides/MFM-2026-12-09-v1.7.json")
+          data = json.loads(source.read_text(encoding="utf-8"))
+          data["Factions"] = [f for f in data.get("Factions", []) if f.get("Name") == "Death Guard"]
+          if len(data["Factions"]) != 1:
+              raise SystemExit("Expected exactly one Death Guard MFM override section.")
+          Path("output-death-guard/DEATH-GUARD-MFM.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+          )
+          PY
           dotnet run --project tools/Converter --configuration Release -- convert \
             --bsdata ./bsdata \
             --output ./output-death-guard \
             --dataset-id "WH40K-11E-DG" \
             --dataset-version "1.7.0.0" \
             --faction "Death Guard" \
-            --mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
-          python tools/audit_warorgan_zip.py output-death-guard/WH40K-11E-DG.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json --allow-incomplete-mfm
+            --mfm-overrides ./output-death-guard/DEATH-GUARD-MFM.json
+          python tools/audit_warorgan_zip.py output-death-guard/WH40K-11E-DG.zip ./output-death-guard/DEATH-GUARD-MFM.json --death-guard-only
 
       - name: Upload Death Guard-only preview ZIP
         uses: actions/upload-artifact@v4
