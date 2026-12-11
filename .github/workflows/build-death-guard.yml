@@ -1,4 +1,4 @@
-name: Build Death Guard WarOrgan dataset
+name: Build Death Guard WarOrgan preview
 
 on:
   pull_request:
@@ -108,23 +108,7 @@ jobs:
               raise SystemExit("Release blocked: expected all 30 Death Guard enhancement prices.")
           if len(faction.get("Wargear", [])) != 4:
               raise SystemExit("Release blocked: expected all 4 Defiler paid-wargear slot prices.")
-          if len(faction.get("Stratagems", [])) != 45:
-              raise SystemExit("Release blocked: expected all 45 Death Guard detachment stratagems.")
-          from collections import Counter
-          expected = {
-              "Champions of Contagion": 6,
-              "Contagion Engines": 3,
-              "Death Lord’s Chosen": 6,
-              "Flyblown Host": 3,
-              "Mortarion’s Hammer": 6,
-              "Paragons of Putrescence": 3,
-              "Shamblerot Vectorium": 6,
-              "Tallyband Summoners": 6,
-              "Virulent Vectorium": 6,
-          }
-          actual = Counter(item["Detachment"] for item in faction["Stratagems"])
-          if actual != Counter(expected):
-              raise SystemExit(f"Release blocked: stratagem distribution mismatch: {dict(actual)}")
+          # Stratagem rules text is supplied by the external Wahapedia cache (D5/D13), never this committed MFM override.
           PY
 
       - name: Prepare Death Guard-only MFM override file
@@ -161,10 +145,10 @@ jobs:
           python tools/audit_warorgan_zip.py output/DEATH-GUARD-11E.zip ./output/DEATH-GUARD-MFM.json --death-guard-only --allow-missing-stratagems 2>&1 | tee output/structural-audit.txt
           git rev-parse HEAD > output/Converter-source-commit.txt
 
-      - name: Upload importable Death Guard dataset and audit
+      - name: Upload Death Guard preview without stratagem text
         uses: actions/upload-artifact@v4
         with:
-          name: DEATH-GUARD-11E-${{ inputs.dataset_version || '1.7.0.0' }}
+          name: DEATH-GUARD-11E-preview-no-stratagems-${{ inputs.dataset_version || '1.7.0.0' }}
           path: |
             output/DEATH-GUARD-11E.zip
             output/README.md
