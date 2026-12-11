@@ -94,6 +94,22 @@ foreach (var (file, root) in db.Roots.Where(kv => BsdDatabase.Str(kv.Value, "typ
     {
         var warnings = new List<string>();
         var roster = RosterExtractor.Extract(db, file, warnings);
+        if (argsList.Contains("--json"))
+        {
+            var summary = new
+            {
+                Name = roster.Name,
+                Units = roster.Units.Select(u => new { Name = u.DisplayName ?? u.Id }).ToList(),
+                Detachments = roster.Detachments.Select(d => new
+                {
+                    Name = d.Name,
+                    Enhancements = d.Enhancements.Select(e => e.Name).ToList(),
+                    Stratagems = d.Stratagems.Select(s => s.Name).ToList(),
+                }).ToList(),
+            };
+            Console.WriteLine(JsonSerializer.Serialize(summary));
+            continue;
+        }
         var armyRules = roster.ArmyRules;
         Console.WriteLine($"  army rules: {string.Join(", ", armyRules.Select(db.Name))}");
         var extracted = roster.Units;
