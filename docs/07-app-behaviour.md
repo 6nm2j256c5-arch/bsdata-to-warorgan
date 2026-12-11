@@ -144,3 +144,13 @@ The app's points calculation charges `WargearDefinition.Cost` per model carrying
 - If the current dataset does not contain a verified mission pack or complete mission descriptions, show a clear unavailable/not-yet-imported state rather than inventing or presenting an incomplete list as complete.
 - Acceptance checks: the section appears in roster view (not editor); the title is exactly "Secondary Missions"; it expands/collapses like Stratagems; every mission in the selected pack appears once; each entry exposes its full description without truncation; the correct pack/version is identified; long lists are usable on iPhone and iPad.
 - This is primarily a WarOrgan app UI/runtime feature plus a data-import requirement. The converter must preserve mission names, descriptions, scoring text, timing, restrictions, and source/version metadata; a ZIP-only data change cannot create the expandable UI if the app does not support it.
+
+
+## 9. Detachment-specific stratagem presentation (user requirement, 2026-12-11)
+
+- In the roster viewer's Stratagems section, each detachment's stratagems must be visually distinguished with a consistent colour associated with that detachment.
+- The detachment name must be visible on each stratagem entry (the dataset already prefixes the detachment name in `Category`). Do not rely on colour alone; keep the label readable and accessible.
+- Stratagem entries must remain grouped under their matching detachment, and the colour/label must survive roster save, reopen, and export where the viewer displays stratagems.
+- Core Stratagems, when added, must be visually separate from detachment-specific stratagems and must not inherit a detachment colour.
+- Acceptance checks: all nine Death Guard detachments have stable distinct visual identifiers; each of the 45 detachment stratagems displays the correct detachment label and colour; no core stratagem is shown as belonging to a detachment.
+- This is a WarOrgan UI/runtime requirement. The converter supplies the detachment category and text, but cannot change the viewer's rendering by itself.
