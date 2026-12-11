@@ -132,4 +132,39 @@ public class VariantMergerTests
         Assert.Equal(["reaper"], option.Replaces);
         Assert.Equal(["isolator"], Assert.Single(option.Options).Items);
     }
+
+    [Fact]
+    public void Direct_loadout_variants_keep_separate_per_weapon_caps()
+    {
+        const string plagueMarines = """
+            { "catalogue": { "id": "c", "name": "C", "sharedSelectionEntries": [
+              { "id": "boltgun", "name": "Boltgun", "type": "upgrade", "profiles": [ { "id": "p-bolt", "name": "Boltgun", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "2" } ] } ] },
+              { "id": "heavy", "name": "Heavy Plague Weapon", "type": "upgrade", "profiles": [ { "id": "p-heavy", "name": "Heavy Plague Weapon", "typeName": "Melee Weapons", "characteristics": [ { "name": "A", "$text": "4" } ] } ] },
+              { "id": "launcher", "name": "Blight Launcher", "type": "upgrade", "profiles": [ { "id": "p-launcher", "name": "Blight Launcher", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "2" } ] } ] },
+              { "id": "spewer", "name": "Plague Spewer", "type": "upgrade", "profiles": [ { "id": "p-spewer", "name": "Plague Spewer", "typeName": "Ranged Weapons", "characteristics": [ { "name": "A", "$text": "D6" } ] } ] },
+              { "id": "bubotic", "name": "Bubotic Weapons", "type": "upgrade", "profiles": [ { "id": "p-bubotic", "name": "Bubotic Weapons", "typeName": "Melee Weapons", "characteristics": [ { "name": "A", "$text": "3" } ] } ] },
+              { "id": "u", "name": "Plague Marines", "type": "unit",
+                "profiles": [ { "id": "p-unit", "name": "Plague Marine", "typeName": "Unit", "characteristics": [ { "name": "M", "$text": "5\"" } ] } ],
+                "selectionEntryGroups": [ { "id": "g", "name": "Plague Marines", "defaultSelectionEntryId": "m-bolt",
+                  "constraints": [ { "type": "min", "value": 4, "field": "selections", "scope": "parent" }, { "type": "max", "value": 9, "field": "selections", "scope": "parent" } ],
+                  "selectionEntries": [
+                    { "id": "m-bolt", "name": "Plague Marine w/ boltgun", "type": "model", "constraints": [ { "type": "max", "value": 9, "field": "selections", "scope": "parent" } ], "entryLinks": [ { "id": "l-bolt", "targetId": "boltgun", "type": "selectionEntry", "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" } ] } ] },
+                    { "id": "m-heavy", "name": "Plague Marine w/ heavy plague weapon", "type": "model", "constraints": [ { "type": "max", "value": 4, "field": "selections", "scope": "parent" } ], "entryLinks": [ { "id": "l-heavy", "targetId": "heavy", "type": "selectionEntry", "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" } ] } ] },
+                    { "id": "m-launcher", "name": "Plague Marine w/ blight launcher", "type": "model", "constraints": [ { "type": "max", "value": 2, "field": "selections", "scope": "parent" } ], "entryLinks": [ { "id": "l-launcher", "targetId": "launcher", "type": "selectionEntry", "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" } ] } ] },
+                    { "id": "m-spewer", "name": "Plague Marine w/ plague spewer", "type": "model", "constraints": [ { "type": "max", "value": 2, "field": "selections", "scope": "parent" } ], "entryLinks": [ { "id": "l-spewer", "targetId": "spewer", "type": "selectionEntry", "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" } ] } ] },
+                    { "id": "m-bubotic", "name": "Plague Marine w/ bubotic weapons", "type": "model", "constraints": [ { "type": "max", "value": 4, "field": "selections", "scope": "parent" } ], "entryLinks": [ { "id": "l-bubotic", "targetId": "bubotic", "type": "selectionEntry", "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" } ] } ] }
+                  ] } ] }
+              ],
+              "entryLinks": [ { "id": "rl", "targetId": "u", "type": "selectionEntry" } ] } }
+            """;
+
+        var (unit, _) = Extract(plagueMarines);
+        var model = Assert.Single(unit.UnitComposition.ModelCompositions);
+        var options = model.Wargear.Single().Options;
+        Assert.Equal(4, options.Single(o => o.Options.Any(c => c.Items.Contains("heavy plague weapon"))).Max);
+        Assert.Equal(2, options.Single(o => o.Options.Any(c => c.Items.Contains("blight launcher"))).Max);
+        Assert.Equal(2, options.Single(o => o.Options.Any(c => c.Items.Contains("plague spewer"))).Max);
+        Assert.Equal(4, options.Single(o => o.Options.Any(c => c.Items.Contains("bubotic weapons"))).Max);
+    }
+
 }
