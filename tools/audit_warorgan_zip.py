@@ -317,6 +317,19 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
 
             if faction == "Death Guard":
                 unit_ids = {unit.get("Id") for unit in units}
+                expected_leaders = {
+                    "Typhus": {"BLIGHTLORD TERMINATORS", "DEATHSHROUD TERMINATORS", "POXWALKERS"},
+                    "Lord of Virulence": {"BLIGHTLORD TERMINATORS", "DEATHSHROUD TERMINATORS"},
+                    "Lord of Contagion": {"BLIGHTLORD TERMINATORS", "DEATHSHROUD TERMINATORS"},
+                    "Malignant Plaguecaster": {"PLAGUE MARINES", "POXWALKERS"},
+                    "Noxious Blightbringer": {"PLAGUE MARINES", "POXWALKERS"},
+                    "Foul Blightspawn": {"PLAGUE MARINES"},
+                    "Biologus Putrifier": {"PLAGUE MARINES"},
+                    "Tallyman": {"PLAGUE MARINES"},
+                    "Plague Surgeon": {"PLAGUE MARINES"},
+                    "Icon Bearer": {"PLAGUE MARINES"},
+                    "Lord of Poxes": {"PLAGUE MARINES"},
+                }
                 for unit in units:
                     leader = unit.get("LeaderInfo") or {}
                     targets = leader.get("UnitNames", [])
@@ -329,6 +342,15 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         errors.append(
                             f"Death Guard/{unit.get('DisplayName')}: LeaderInfo has no legal target restrictions"
                         )
+                    expected = expected_leaders.get(unit.get("DisplayName"))
+                    if expected is not None and set(targets) != expected:
+                        errors.append(
+                            f"Death Guard/{unit.get('DisplayName')}: expected LeaderInfo targets {sorted(expected)}, got {sorted(targets)}"
+                        )
+                actual_leaders = {u.get("DisplayName") for u in units if u.get("LeaderInfo")}
+                missing_leaders = set(expected_leaders) - actual_leaders
+                if missing_leaders:
+                    errors.append(f"Death Guard: missing LeaderInfo for attachable Characters {sorted(missing_leaders)}")
 
         dg = rosters.get("Death Guard")
         core_stratagems = definition.get("CoreStratagems", [])
