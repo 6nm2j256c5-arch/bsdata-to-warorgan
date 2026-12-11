@@ -39,7 +39,7 @@ public static class VariantMerger
             var baseGear = baseModel.Wargear.FirstOrDefault() ?? new ModelWargear();
             if (baseModel.Wargear.Count == 0) baseModel.Wargear.Add(baseGear);
 
-            var options = new Dictionary<(string Replaced, object? Sub), (WargearOption Option, int Cap, bool Unlimited)>();
+            var options = new Dictionary<(string Replaced, object? Sub, string Choice), (WargearOption Option, int Cap, bool Unlimited)>();
             foreach (var variant in variants)
             {
                 var variantGear = variant.Wargear.FirstOrDefault();
@@ -50,7 +50,11 @@ public static class VariantMerger
                     warnings.Add($"{unitName}: loadout '{variant.ModelName}' only removes {string.Join(", ", replaced)}; not representable, left out");
                 else if (added.Count > 0)
                 {
-                    var key = (string.Join("|", replaced.Order(StringComparer.Ordinal)), (object?)vinfo.SubGroup);
+                    // A nested choice group has one shared cap across all of its alternatives (e.g. Boyz special weapons).
+                    // Direct model variants have independent per-loadout caps (e.g. Plague Marines: max 4 heavy plague weapons,
+                    // max 2 blight launchers, max 2 plague spewers); keep those alternatives in separate options.
+                    var choiceKey = vinfo.SubGroup is null ? string.Join("|", added.Order(StringComparer.Ordinal)) : "";
+                    var key = (string.Join("|", replaced.Order(StringComparer.Ordinal)), (object?)vinfo.SubGroup, choiceKey);
                     if (!options.TryGetValue(key, out var entry))
                         options[key] = entry = (new WargearOption { Replaces = replaced.Count > 0 ? replaced : null }, 0, false);
                     if (!entry.Option.Options.Any(c => c.Items.SequenceEqual(added)))
