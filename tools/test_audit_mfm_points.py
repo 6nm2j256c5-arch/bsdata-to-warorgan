@@ -7,8 +7,9 @@ FACTIONS = ("Death Guard", "Chaos Knights", "Adeptus Custodes", "Orks")
 class MfmPointsAuditTests(unittest.TestCase):
     def setUp(self):
         self.rosters = {
-            name: {"Units": [{"Id": "unit", "DisplayName": "Plague Marines"}],
-                   "Detachments": [{"Name": "Mortarion's Hammer"}]}
+            name: {"Units": [{"Id": "unit", "DisplayName": "Plague Marines",
+                              "Points": [{"ModelCount": 5, "Cost": 90}]}],
+                   "Detachments": [{"Name": "Mortarion's Hammer", "Cost": 2, "Enhancements": []}]}
             for name in FACTIONS
         }
 
