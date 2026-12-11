@@ -1516,7 +1516,7 @@
   "RulesUpdated": "2026-12-11",
   "RulesOfficialUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
-  "PointsValidation": "pending-roster-reconciliation",
-  "CrossCheck": "Death Guard prices reconciled to the official 2026-12-09 v1.7 MFM snapshot and all 30 roster datasheets, 9 detachments and 30 enhancements mapped to BSData. Six Plague Legions allied datasheets are recorded separately and excluded from this Death Guard-only roster. Current BSData already contains the Nurgle’s Gift errata; no stale text replacement is applied.",
+  "PointsValidation": "verified-official-mfm",
+  "CrossCheck": "VERIFIED 2026-12-11: official Games Workshop MFM v1.7 source snapshot (36 Death Guard-associated datasheets, including six Plague Legions allies); 30 Death Guard roster datasheets and 53 pricing tiers matched to the current BSData roster; 9 detachment costs and 30 enhancement costs matched; four slot-specific Defiler paid-wargear rows audited; all 45 detachment stratagems imported and audited. Six Plague Legions allied datasheets are explicitly excluded from this Death Guard-only roster.",
   "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/adeptus-custodes/datasheets.html"
 }
