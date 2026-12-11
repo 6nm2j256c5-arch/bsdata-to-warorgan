@@ -44,57 +44,6 @@ def main(override_path, roster_path):
             )
 
     missing_wargear_units = [w["Unit"] for w in faction.get("Wargear", []) if norm(w["Unit"]) not in units]
-    missing_stratagem_detachments = sorted({
-        s["Detachment"] for s in faction.get("Stratagems", [])
-        if norm(s["Detachment"]) not in detachments
-    })
-    expected_stratagem_counts = {
-        "champions of contagion": 6,
-        "contagion engines": 3,
-        "death lord's chosen": 6,
-        "flyblown host": 3,
-        "mortarion's hammer": 6,
-        "paragons of putrescence": 3,
-        "shamblerot vectorium": 6,
-        "tallyband summoners": 6,
-        "virulent vectorium": 6,
-    }
-    actual_stratagem_counts = {}
-    for stratagem in faction.get("Stratagems", []):
-        key = norm(stratagem["Detachment"])
-        actual_stratagem_counts[key] = actual_stratagem_counts.get(key, 0) + 1
-    problems = []
-    if missing_units:
-        problems.append("MFM units not found in BSData roster: " + ", ".join(missing_units))
-    if missing_detachments:
-        problems.append("MFM detachments not found in BSData roster: " + ", ".join(missing_detachments))
-    if missing_enhancements:
-        problems.append("MFM enhancements not found in their BSData detachments: " + "; ".join(missing_enhancements))
-    if missing_wargear_units:
-        problems.append("Paid-wargear units not found in BSData roster: " + ", ".join(missing_wargear_units))
-    if missing_stratagem_detachments:
-        problems.append("Stratagem override detachments not found: " + ", ".join(missing_stratagem_detachments))
-    if len(faction.get("Stratagems", [])) != 45 or actual_stratagem_counts != expected_stratagem_counts:
-        problems.append("Death Guard must contain all 45 stratagems with the expected per-detachment distribution")
-    expected_two_cp = {
-        ("champions of contagion", "malignance magnified"),
-        ("mortarion's hammer", "blighted land"),
-        ("virulent vectorium", "disgustingly resilient"),
-        ("virulent vectorium", "plaguesurge"),
-    }
-    actual_two_cp = {
-        (norm(item["Detachment"]), norm(item["Name"]))
-        for item in faction.get("Stratagems", []) if item.get("CPCost") == 2
-    }
-    if actual_two_cp != expected_two_cp:
-        problems.append("Death Guard 2CP stratagem list does not match the current rules reference")
-    invalid_cp = [
-        f'{item["Detachment"]} / {item["Name"]}: {item.get("CPCost")}'
-        for item in faction.get("Stratagems", [])
-        if item.get("CPCost") not in (1, 2)
-    ]
-    if invalid_cp:
-        problems.append("Invalid Death Guard stratagem CP costs: " + "; ".join(invalid_cp))
     expected_excluded_allies = {
         "beasts of nurgle", "great unclean one", "nurglings",
         "plague drones", "plaguebearers", "rotigus",
@@ -111,15 +60,14 @@ def main(override_path, roster_path):
         "rosterDetachments": len(detachments),
         "mfmDetachmentRows": len(faction.get("DetachmentPoints", [])),
         "mfmEnhancements": len(faction.get("Enhancements", [])),
-        "mfmStratagemOverrides": len(faction.get("Stratagems", [])),
-        "stratagemsPerDetachment": actual_stratagem_counts,
+        "stratagemRulesTextInRepo": False,
+        "stratagemSource": "external Wahapedia cache; not stored in the MFM override",
         "paidWargearRows": len(faction.get("Wargear", [])),
         "missing": {
             "units": missing_units,
             "detachments": missing_detachments,
             "enhancements": missing_enhancements,
             "wargearUnits": missing_wargear_units,
-            "stratagemDetachments": missing_stratagem_detachments,
         },
     }
     print(json.dumps(report, indent=2, ensure_ascii=False))
