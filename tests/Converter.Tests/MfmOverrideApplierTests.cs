@@ -332,7 +332,7 @@ public class MfmOverrideApplierTests
     }
 
     [Fact]
-    public void Current_death_guard_override_imports_all_nine_public_faction_pack_stratagems()
+    public void Current_death_guard_override_imports_all_45_detachment_stratagems()
     {
         var overridePath = Path.GetFullPath(Path.Combine(
             AppContext.BaseDirectory, "../../../../..",
@@ -344,18 +344,38 @@ public class MfmOverrideApplierTests
             Name = "Death Guard",
             Detachments =
             [
+                new Detachment { Name = "Champions of Contagion" },
                 new Detachment { Name = "Contagion Engines" },
+                new Detachment { Name = "Death Lord's Chosen" },
                 new Detachment { Name = "Flyblown Host" },
-                new Detachment { Name = "Paragons of Putrescence" }
+                new Detachment { Name = "Mortarion's Hammer" },
+                new Detachment { Name = "Paragons of Putrescence" },
+                new Detachment { Name = "Shamblerot Vectorium" },
+                new Detachment { Name = "Tallyband Summoners" },
+                new Detachment { Name = "Virulent Vectorium" }
             ]
         };
         var report = new BuildReport();
 
         MfmOverrideApplier.Apply([roster], overridePath, report);
 
-        Assert.Equal(9, roster.Detachments.Sum(d => d.Stratagems.Count));
-        Assert.All(roster.Detachments, d => Assert.Equal(3, d.Stratagems.Count));
-        Assert.All(roster.Detachments.SelectMany(d => d.Stratagems), s => Assert.Equal(1, s.CPCost));
+        Assert.Equal(45, roster.Detachments.Sum(d => d.Stratagems.Count));
+        var expectedCounts = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Champions of Contagion"] = 6,
+            ["Contagion Engines"] = 3,
+            ["Death Lord's Chosen"] = 6,
+            ["Flyblown Host"] = 3,
+            ["Mortarion's Hammer"] = 6,
+            ["Paragons of Putrescence"] = 3,
+            ["Shamblerot Vectorium"] = 6,
+            ["Tallyband Summoners"] = 6,
+            ["Virulent Vectorium"] = 6,
+        };
+        foreach (var detachment in roster.Detachments)
+            Assert.Equal(expectedCounts[detachment.Name], detachment.Stratagems.Count);
+        Assert.Equal(41, roster.Detachments.SelectMany(d => d.Stratagems).Count(s => s.CPCost == 1));
+        Assert.Equal(4, roster.Detachments.SelectMany(d => d.Stratagems).Count(s => s.CPCost == 2));
         Assert.Contains(roster.Detachments.Single(d => d.Name == "Paragons of Putrescence").Stratagems,
             s => s.Name == "Aggravus Spasms");
         Assert.DoesNotContain(report.Warnings,
@@ -439,6 +459,53 @@ public class MfmOverrideApplierTests
             MfmOverrideApplier.Apply([roster], path, new BuildReport());
 
             Assert.Equal(2, Assert.Single(roster.Detachments).Cost);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
+    public void Official_upgrade_enhancement_names_match_catalogue_without_upgrade_suffix()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                {
+                  "Factions": [{
+                    "Name": "Death Guard",
+                    "Enhancements": [
+                      { "Detachment": "Contagion Engines", "Name": "Lancet of the Worldsore (Upgrade)", "Cost": 15 },
+                      { "Detachment": "Contagion Engines", "Name": "Parasitic Woe‑reaper (Upgrade)", "Cost": 15 }
+                    ]
+                  }]
+                }
+                """);
+
+            var roster = new FactionRoster
+            {
+                Name = "Death Guard",
+                Detachments =
+                [
+                    new Detachment
+                    {
+                        Name = "Contagion Engines",
+                        Enhancements =
+                        [
+                            new Enhancement { Name = "Lancet of the Worldsore", Cost = 0 },
+                            new Enhancement { Name = "Parasitic Woe-reaper", Cost = 0 }
+                        ]
+                    }
+                ]
+            };
+
+            MfmOverrideApplier.Apply([roster], path, new BuildReport());
+
+            var enhancements = roster.Detachments.Single().Enhancements;
+            Assert.Equal(15, enhancements.Single(e => e.Name == "Lancet of the Worldsore").Cost);
+            Assert.Equal(15, enhancements.Single(e => e.Name == "Parasitic Woe-reaper").Cost);
         }
         finally
         {
