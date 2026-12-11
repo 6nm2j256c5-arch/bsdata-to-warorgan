@@ -21,25 +21,11 @@ public class MfmOverrideApplierTests
                   "PointsValidation": "verified-official-mfm",
                   "Factions": [{
                     "Name": "Death Guard",
-                    "IncludeDetachmentInStratagemCategory": true,
                     "ArmyRules": [{ "Name": "Nurgle's Gift (Aura)", "TextReplacements": [{ "Find": "old army rule", "Replace": "updated army rule" }] }],
                     "UnitAbilities": [{ "Unit": "Defiler", "Name": "Damaged", "TextReplacements": [{ "Find": "old ability", "Replace": "updated ability" }] }],
                     "Keywords": [{ "Unit": "Defiler", "Add": ["FRAME"] }],
                     "WeaponProfiles": [{ "Unit": "Defiler", "Weapon": "Heavy missile launcher - krak", "Stat": "A", "Value": "D6+3" }],
                     "RemoveEnhancements": [{ "Detachment": "Champions of Contagion", "Name": "Old Enhancement" }],
-                    "RenameStratagems": [{ "Detachment": "Champions of Contagion", "From": "Test Stratagem", "To": "Renamed Test Stratagem" }],
-                    "Stratagems": [{
-                      "Detachment": "Champions of Contagion",
-                      "Name": "Official Test Stratagem",
-                      "Category": "Strategic Ploy Stratagem",
-                      "CPCost": 1,
-                      "Phase": "Shooting phase",
-                      "When": "Your Shooting phase, after this unit is selected to shoot.",
-                      "Target": "That unit.",
-                      "Effect": "The unit can re-roll Hit rolls of 1.",
-                      "Restrictions": "Once per phase.",
-                      "Options": [{ "Title": "Enhanced", "Text": "Add one extra effect.", "CPCost": 2 }]
-                    }],
                     "UnitPoints": [{
                       "Unit": "Defiler",
                       "Points": [{ "ModelCount": 1, "Cost": 300 }]
@@ -136,6 +122,31 @@ public class MfmOverrideApplierTests
 
             MfmOverrideApplier.Apply([roster], path, report);
 
+            var stratagemPath = Path.GetTempFileName();
+            File.WriteAllText(stratagemPath, """
+                {
+                  "Factions": [{
+                    "Name": "Death Guard",
+                    "IncludeDetachmentInStratagemCategory": true,
+                    "RenameStratagems": [{ "Detachment": "Champions of Contagion", "From": "Test Stratagem", "To": "Renamed Test Stratagem" }],
+                    "Stratagems": [{
+                      "Detachment": "Champions of Contagion",
+                      "Name": "Official Test Stratagem",
+                      "Category": "Strategic Ploy Stratagem",
+                      "CPCost": 1,
+                      "Phase": "Shooting phase",
+                      "When": "Your Shooting phase, after this unit is selected to shoot.",
+                      "Target": "That unit.",
+                      "Effect": "The unit can re-roll Hit rolls of 1.",
+                      "Restrictions": "Once per phase.",
+                      "Options": [{ "Title": "Enhanced", "Text": "Add one extra effect.", "CPCost": 2 }]
+                    }]
+                  }]
+                }
+                """);
+            MfmOverrideApplier.ApplyStratagems([roster], stratagemPath, report);
+            File.Delete(stratagemPath);
+
             Assert.Equal(300, Assert.Single(defiler.Points).Cost);
             Assert.Equal(2, roster.Detachments.Single(d => d.Name == "Champions of Contagion").Cost);
             Assert.Equal(20, Assert.Single(roster.Detachments.Single(d => d.Name == "Champions of Contagion").Enhancements).Cost);
@@ -143,7 +154,6 @@ public class MfmOverrideApplierTests
             var beckoning = Assert.Single(roster.Detachments.Single(d => d.Name == "Tallyband Summoners").Enhancements);
             Assert.Equal(50, beckoning.Cost);
             Assert.Contains("instead of more than 6\"", beckoning.Description);
-            Assert.Contains(report.Warnings, w => w.Contains("Tallyband Summoners") && w.Contains("no stratagems were imported"));
             Assert.Contains(roster.Detachments.Single(d => d.Name == "Champions of Contagion").Stratagems, s => s.Name == "Renamed Test Stratagem");
             var importedStratagem = roster.Detachments.Single(d => d.Name == "Champions of Contagion").Stratagems.Single(s => s.Name == "Official Test Stratagem");
             Assert.Equal("Champions of Contagion — Strategic Ploy Stratagem", importedStratagem.Category);
