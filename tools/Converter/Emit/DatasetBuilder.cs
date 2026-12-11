@@ -83,8 +83,8 @@ public static class DatasetBuilder
                 roster.Units.Add(unit);
             }
             roster.Detachments.AddRange(extracted.Detachments);
-            foreach (var id in army.Order())
-                if (db.TryResolve(root, id, out var r) && BsdDatabase.Str(r.Node, "description") is { } text && !string.IsNullOrWhiteSpace(text))
+            foreach (var (ruleFile, id) in army.OrderBy(x => x.File, StringComparer.Ordinal).ThenBy(x => x.Id, StringComparer.Ordinal))
+                if (db.TryResolve(db.Roots[ruleFile], id, out var r) && BsdDatabase.Str(r.Node, "description") is { } text && !string.IsNullOrWhiteSpace(text))
                     roster.ArmyRules.Add(new UnitInfoSection { Title = BsdDatabase.Str(r.Node, "name")!.Trim(), Text = text.Trim() });
             foreach (var w in warnings) report.Warnings.Add($"{roster.Name}: {w}");
             rosters.Add(roster);
