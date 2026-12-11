@@ -49,6 +49,14 @@ jobs:
           python tools/validate_mfm_roster.py \
             tools/Converter/Overrides/MFM-2026-12-09-v1.7.json \
             death-guard-roster.json
+      - name: Preserve Death Guard reconciliation input for diagnosis
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: death-guard-reconciliation-input
+          path: death-guard-roster.json
+          if-no-files-found: ignore
+
 
       - name: Smoke-build four factions without releasing unverified points
         shell: bash
