@@ -197,7 +197,7 @@ jobs:
       - name: Upload Death Guard dataset artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 40K-11th-Four-Armies-build-${{ inputs.dataset_version || '1.7.0.0' }}
+          name: ${{ inputs.stratagem_overlay_url != '' && format('40K-11th-Four-Armies-build-{0}', inputs.dataset_version || '1.7.0.0') || format('40K-11th-Four-Armies-preview-no-stratagems-{0}', inputs.dataset_version || '1.7.0.0') }}
           path: |
             output/40K 11th Four Armies.zip
             output/README.md
