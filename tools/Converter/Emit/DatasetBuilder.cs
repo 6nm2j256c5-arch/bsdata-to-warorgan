@@ -15,7 +15,8 @@ public sealed record BuildSettings(
     string DataSetId,
     Version Version,
     string OutputPath,
-    IReadOnlyList<string> Catalogues);
+    IReadOnlyList<string> Catalogues,
+    string? OfficialStratagemOverlayPath = null);
 
 public sealed class BuildReport
 {
@@ -108,6 +109,12 @@ public static class DatasetBuilder
                         .Where(a => a.TargetStatId == "Keywords").SelectMany(a => AbilityDefinitions.SplitKeywords(a.Value))),
                 rules, unmatched),
         };
+        if (!string.IsNullOrWhiteSpace(settings.OfficialStratagemOverlayPath))
+        {
+            OfficialStratagemOverlay.Apply(settings.OfficialStratagemOverlayPath, definition, rosters, report);
+            if (definition.CoreStratagems.Count > 0 || rosters.Any(r => r.Detachments.Any(d => d.Stratagems.Count > 0)))
+                definition.Features |= DataSetFeatures.Stratagems;
+        }
         var present = rosters.SelectMany(r => r.Units).SelectMany(u => u.Keywords).ToHashSet(StringComparer.Ordinal);
         definition.CategoryKeywords = CategoryOrder.Where(present.Contains).Select(k => new CategoryKeyword(k)).ToList();
         foreach (var t in unmatched.Distinct()) report.Warnings.Add($"no rule text found for ability or keyword '{t}'");
