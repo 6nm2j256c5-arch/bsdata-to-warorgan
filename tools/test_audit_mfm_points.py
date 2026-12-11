@@ -9,7 +9,12 @@ class MfmPointsAuditTests(unittest.TestCase):
         self.rosters = {
             name: {"Units": [{"Id": "unit", "DisplayName": "Plague Marines",
                               "Points": [{"ModelCount": 5, "Cost": 90}]}],
-                   "Detachments": [{"Name": "Mortarion's Hammer", "Cost": 2, "Enhancements": []}]}
+                   "Detachments": [{"Name": "Mortarion's Hammer", "Cost": 2, "Enhancements": []}],
+                   "ArmyRules": ([{"Title": "Nurgle's Gift (Aura)", "Text": (
+                       'Contagion Range cannot be greater than 12" after modifiers. '
+                       "Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack. "
+                       "Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll."
+                   )}] if name == "Death Guard" else [])}
             for name in FACTIONS
         }
 
