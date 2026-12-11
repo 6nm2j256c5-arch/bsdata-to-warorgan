@@ -17,7 +17,7 @@ This audit is a transcription and implementation checklist. It does not certify 
 - **Shamblerot Vectorium — Shambling Wall:** the updated effect resolves one allocated wound at a time; the opponent selects a wound, ends that wound's attack sequence, and destroys a number of Poxwalkers equal to that attack's Damage. Repeat until no wounds remain or the Poxwalkers unit is destroyed. Once destroyed, remaining attack sequences continue against the original target.
 - **Mortarion's Hammer — Stinking Mire:** target is one friendly unengaged DEATH GUARD VEHICLE unit. Select one visible enemy unit within 12 inches; when it declares a charge, it has -1 to Charge rolls.
 - **Tallyband Summoners — Beckoning Blight:** the qualifying PLAGUE LEGIONS unit may be set up more than 6 inches horizontally from enemy models instead of more than 8, if wholly within 12 inches of the DEATH GUARD bearer.
-- **Virulent Vectorium — Worldblight:** at the end of the Command phase, if a friendly DEATH GUARD unit controls an objective, that objective is secured; while the enemy controls/contests that objective as described in the rule, enemy units within range are Afflicted.
+- **Virulent Vectorium — Worldblight:** at the end of the Command phase, if a friendly DEATH GUARD unit controls an objective, that objective is secured; until you lose control of that objective, enemy units within range of it are Afflicted.
 
 ### Datasheet and weapon updates
 - Bolt Pistol: Strength 5, AP -1 for Plague Marines, Plague Surgeon and Malignant Plaguecaster.
