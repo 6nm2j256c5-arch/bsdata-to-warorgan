@@ -1,3 +1,5 @@
+> **Source-policy update (11 December 2026):** This document's earlier Wahapedia-first acquisition plan is superseded by [09-authoritative-source-policy](09-authoritative-source-policy.md). Stratagem data must be taken from official Warhammer Community publications first, including faction packs, core-rules releases and official errata. Wahapedia is a secondary cross-check only when official material is missing or unclear; any such use must be flagged in the conversion report. Do not copy stratagem text from Wahapedia into the repository.  
+>  
 # Stratagems
 
 **Status: source and acquisition method chosen (D12, D13), nothing built yet.** The first-target BSData catalogue set has no stratagem entries (only prose in abilities that mentions
