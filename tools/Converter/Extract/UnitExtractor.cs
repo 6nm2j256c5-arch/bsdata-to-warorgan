@@ -16,6 +16,16 @@ public sealed class UnitExtractor(BsdDatabase db)
     /// <summary>Game-system rules that are modelled elsewhere (leader attachment) and so are not core abilities.</summary>
     private static readonly HashSet<string> NotCoreAbilities = new(StringComparer.Ordinal) { "Leader", "Support", "Crucible" };
 
+    /// <summary>Compatibility overload for callers that supply rule ids without catalogue scope.</summary>
+    public Unit Extract(ResolvedUnit resolved, ISet<string> armyRuleIds, List<string> warnings)
+    {
+        var scoped = new HashSet<(string File, string Id)>();
+        foreach (var id in armyRuleIds)
+            if (db.TryResolve(resolved.Entry, id, out var target))
+                scoped.Add((target.File, id));
+        return Extract(resolved, scoped, warnings);
+    }
+
     public Unit Extract(ResolvedUnit resolved, ISet<(string File, string Id)> armyRuleIds, List<string> warnings)
     {
         var entry = resolved.Entry;
