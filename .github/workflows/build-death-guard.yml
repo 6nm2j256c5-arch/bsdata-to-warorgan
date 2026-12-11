@@ -146,6 +146,18 @@ jobs:
               raise SystemExit("Overlay must contain exactly 10 Core Stratagems and 45 Death Guard detachment stratagems.")
           if factions[0].get("IncludeDetachmentInStratagemCategory") is not True:
               raise SystemExit("Overlay must prefix stratagem categories with their detachment name.")
+          expected_detachments = {
+              "Virulent Vectorium", "Mortarion's Hammer", "Champions of Contagion",
+              "Tallyband Summoners", "Shamblerot Vectorium", "Death Lord's Chosen",
+              "Contagion Engines", "Flyblown Host", "Paragons of Putrescence",
+          }
+          for item in factions[0]["Stratagems"]:
+              detachment = item.get("Detachment", "")
+              if detachment not in expected_detachments or detachment not in item.get("Category", ""):
+                  raise SystemExit(f"Stratagem {item.get('Name')!r} is missing a valid detachment/category.")
+              for field in ("Name", "Category", "CPCost", "Phase", "When", "Target", "Effect"):
+                  if not str(item.get(field, "")).strip():
+                      raise SystemExit(f"Stratagem {item.get('Name')!r} is missing {field}.")
           PY
 
       - name: Build Death Guard dataset
