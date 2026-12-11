@@ -56,4 +56,34 @@ public class BsdDatabaseTests
             Directory.Delete(directory, recursive: true);
         }
     }
+ 
+    [Fact]
+    public void External_links_resolve_only_through_catalogues_explicitly_linked_by_the_owner()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "bsdata-linked-scope-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            File.WriteAllText(Path.Combine(directory, "A-Death-Guard.json"),
+                """{"catalogue":{"id":"dg-root","name":"Death Guard","catalogueLinks":[{"targetId":"linked-library-root","type":"catalogue","importRootEntries":true}]}}""");
+            File.WriteAllText(Path.Combine(directory, "B-Aeldari.json"),
+                """{"catalogue":{"id":"aeldari-root","name":"Aeldari","selectionEntries":[{"id":"colliding-entry-id","name":"Wrong Aeldari upgrade"}]}}""");
+            File.WriteAllText(Path.Combine(directory, "C-Linked-Library.json"),
+                """{"catalogue":{"id":"linked-library-root","name":"Death Guard linked library","library":true,"selectionEntries":[{"id":"colliding-entry-id","name":"Correct linked upgrade"}]}}""");
+
+            var db = BsdDatabase.Load(directory);
+            var context = db.Roots["A-Death-Guard.json"];
+
+            // The global index deliberately points to the unlinked Aeldari file because it sorts first.
+            Assert.Equal("Wrong Aeldari upgrade", BsdDatabase.Str(db.ById["colliding-entry-id"].Node, "name"));
+            Assert.True(db.TryResolve(context, "colliding-entry-id", out var resolved));
+            Assert.Equal("C-Linked-Library.json", resolved.File);
+            Assert.Equal("Correct linked upgrade", BsdDatabase.Str(resolved.Node, "name"));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
 }
