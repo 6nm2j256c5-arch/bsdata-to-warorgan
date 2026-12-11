@@ -17,7 +17,6 @@ public sealed class WahapediaCacheService : IDisposable
 
     private readonly string _cacheDirectory;
     private readonly HttpClient _client;
-    private readonly bool _ownsClient;
     private readonly Func<TimeSpan, CancellationToken, Task> _delay;
 
     public WahapediaCacheService(string cacheDirectory, HttpMessageHandler? handler = null,
@@ -30,7 +29,6 @@ public sealed class WahapediaCacheService : IDisposable
             {
                 AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate | DecompressionMethods.Brotli,
             };
-            _ownsClient = true;
         }
         _client = new HttpClient(handler, disposeHandler: true) { Timeout = TimeSpan.FromSeconds(30) };
         _client.DefaultRequestHeaders.UserAgent.ParseAdd(UserAgent);
@@ -301,7 +299,7 @@ public sealed class WahapediaCacheService : IDisposable
 
     public void Dispose()
     {
-        if (_ownsClient) _client.Dispose();
+        _client.Dispose();
     }
 
     private sealed record PageSpec(string Key, string Url, string FileName);
