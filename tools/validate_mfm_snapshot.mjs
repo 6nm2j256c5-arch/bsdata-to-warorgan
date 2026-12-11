@@ -5,6 +5,7 @@ import { copyCeiling, warOrganUnitName } from "./mfm_ranges.mjs";
 
 const dataDir = process.argv[2] ?? "mfm-data";
 const candidatePath = process.argv[3] ?? "MFM-2026-12-09-v1.7.candidate.json";
+const overridePath = process.argv[4] ?? "../tools/Converter/Overrides/MFM-2026-12-09-v1.7.json";
 
 const expected = [
   ["death-guard", "Death Guard"],
@@ -14,7 +15,7 @@ const expected = [
 ];
 
 const norm = value => String(value ?? "").normalize("NFKC").toLocaleLowerCase("en")
-  .replace(/[’‘ʼ]/g, "'").replace(/[‑–—]/g, "-").replace(/\s+/g, " ").trim();
+  .replace(/[’‘ʼ]/g, "'").replace(/[‑‐−–—]/g, "-").replace(/\s+/g, " ").trim();
 const sortRows = rows => rows.map(row => JSON.stringify(row)).sort();
 
 const report = [];
@@ -130,6 +131,43 @@ for (const [detachment, count] of expectedStratagemCounts) {
     throw new Error(`Death Guard/${detachment}: expected ${count} stratagems, got ${actualStratagemCounts.get(detachment) ?? 0}`);
 }
 
+// The release override is a curated Death Guard-only view of the full official MFM snapshot.
+// Compare every retained price row and keep the six PLAGUE LEGIONS allies explicitly excluded.
+const overrideFile = JSON.parse(readFileSync(overridePath, "utf8"));
+const dgOverride = (overrideFile.Factions ?? []).find(f => norm(f.Name) === norm("Death Guard"));
+if (!dgOverride) throw new Error("Release override has no Death Guard section");
+const flattenUnitRows = rows => (rows ?? []).flatMap(unit => (unit.Points ?? []).map(point => ({
+  Unit: unit.Unit,
+  ...(point.UnitCount == null ? {} : { UnitCount: point.UnitCount }),
+  ModelCount: point.ModelCount,
+  Cost: point.Cost,
+})));
+const overrideUnitRows = flattenUnitRows(dgOverride.UnitPoints);
+const overrideExcluded = (dgOverride.ExcludedAlliedUnits ?? []).map(norm).sort();
+if (overrideExcluded.join("\\n") !== excludedAlliedUnits.map(norm).sort().join("\\n"))
+  throw new Error("Release override does not explicitly exclude the six official PLAGUE LEGIONS ally datasheets");
+const candidateCoreRows = flattenUnitRows(dgCandidate.UnitPoints).filter(row => !excludedKeys.has(norm(row.Unit)));
+if (sortRows(candidateCoreRows).join("\\n") !== sortRows(overrideUnitRows).join("\\n"))
+  throw new Error("Release override unit points do not exactly match the official MFM candidate");
+
+const detachmentKey = x => `${norm(x.Detachment)}::${x.Cost}`;
+if ((dgOverride.DetachmentPoints ?? []).map(detachmentKey).sort().join("\\n")
+    !== (dgCandidate.DetachmentPoints ?? []).map(detachmentKey).sort().join("\\n"))
+  throw new Error("Release override detachment points do not exactly match the official MFM candidate");
+const enhancementKey = e => `${norm(e.Detachment)}::${norm(e.Name)}::${e.Cost}`;
+if ((dgOverride.Enhancements ?? []).map(enhancementKey).sort().join("\\n")
+    !== (dgCandidate.Enhancements ?? []).map(enhancementKey).sort().join("\\n"))
+  throw new Error("Release override enhancement costs do not exactly match the official MFM candidate");
+const wargearKey = w => `${norm(w.Unit)}::${norm(w.Slot)}::${norm(w.Weapon)}::${norm(w.Key)}::${w.Cost}`;
+if ((dgOverride.Wargear ?? []).map(wargearKey).sort().join("\\n")
+    !== (dgCandidate.Wargear ?? []).map(wargearKey).sort().join("\\n"))
+  throw new Error("Release override paid wargear does not exactly match the official MFM candidate");
+const officialStratagemKeys = new Set((dgCandidate.Stratagems ?? []).map(s => `${norm(s.Detachment)}::${norm(s.Name)}::${s.CPCost}`));
+const overrideStratagemKeys = new Set((dgOverride.Stratagems ?? []).map(s => `${norm(s.Detachment)}::${norm(s.Name)}::${s.CPCost}`));
+for (const key of officialStratagemKeys)
+  if (!overrideStratagemKeys.has(key))
+    throw new Error(`Release override is missing or has the wrong CP cost for official faction-pack stratagem ${key}`);
+
 console.log(JSON.stringify({
   factions: report,
   deathGuardReconciliation: {
@@ -141,6 +179,7 @@ console.log(JSON.stringify({
     enhancements: actualEnhancements.length,
     paidWargearSlotRows: dgCandidate.Wargear.length,
     stratagemOverrides: dgCandidate.Stratagems.length,
+    overrideParity: "PASS",
     result: "PASS",
   },
 }, null, 2));
