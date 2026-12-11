@@ -53,7 +53,7 @@ warorgan-converter convert --bsdata "C:\path\to\bsdata-repo" --output "C:\path\t
 | `--output <folder>` | yes | Where to write the dataset. Created if missing. Keep it **outside** this repository. |
 | `--dataset-id <id>` | yes | The name of the dataset inside WarOrgan, 3-30 characters: letters, digits, space and `- _ ( ) [ ]`. No default, you choose. Keep the same id when you regenerate the dataset, so existing army lists keep working. |
 | `--dataset-version <a.b.c.d>` | no | Version number, default `1.0.0.0`. Increase it whenever you generate an updated dataset for yourself. |
-| `--faction <name>` | no | Which catalogue to convert: its name, its short name (the part after the category prefix) or its file name. Repeat the option for several. Without it, every army catalogue is converted into one dataset (library catalogues are used as sources, not converted; the two titan catalogues, a separate game's armies, are skipped unless you name them). |
+| `--faction <name>` | no | Which catalogue to convert: its name, its short name (the part after the category prefix) or its file name. Repeat the option for several. Without it, every army catalogue is converted into one dataset (library catalogues are used as sources, not converted; the two titan catalogues, a separate game's armies, are skipped unless you name them). |\n| `--official-stratagem-overlay <json>` | no | Apply a reviewed, official-source stratagem overlay. Currently accepts Death Guard only and rejects records not marked `official-verified`. See [docs/11-official-source-overlay](docs/11-official-source-overlay.md). |
 
 Other commands, for looking at the data without writing a dataset:
 
@@ -160,7 +160,7 @@ Every phase of the converter ships with tests; see [docs/05-plan](docs/05-plan.m
 | Detachment effects on datasheets (weapon and unit stat changes, added keywords and abilities and categories, unlocked options) | done; list-building limit changes and a few effects under extra conditions are reported, not converted |
 | Dataset definition, ability lists, validation with the WarOrgan builder, zip | done |
 | Allies (units imported from another faction's catalogue become an ally entry; include both catalogues in one conversion) | done; allied points caps and ally-only prices are not converted |
-| Stratagems (optional download from a third-party website, local cache) | planned |
+| Stratagems (official-source curated overlay loader; official records still need to be authored and verified) | loader implemented; data incomplete |
 | Settings file and cache commands | planned |
 
 Every army catalogue of the first target (thirty-four) converts, together or one by one, and passes the builder's validation and the stricter integration checks. Three of
