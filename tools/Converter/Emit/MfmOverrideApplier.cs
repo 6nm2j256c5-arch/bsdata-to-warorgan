@@ -437,6 +437,26 @@ public static class MfmOverrideApplier
             report.Notes.Add($"Imported {overrides.CoreStratagems.Count} core stratagem override(s) from '{Path.GetFileName(path)}'.");
     }
 
+    public static string? StratagemReadmeNote(string? path)
+    {
+        if (string.IsNullOrWhiteSpace(path)) return null;
+        var overlay = JsonSerializer.Deserialize<OverrideFile>(
+            File.ReadAllText(path),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        if (overlay is null) return null;
+
+        var lines = new List<string> { "## Stratagem source" };
+        if (!string.IsNullOrWhiteSpace(overlay.Source))
+            lines.Add($"Stratagem cache source: {overlay.Source} ({overlay.Updated ?? "date not specified"}).");
+        if (!string.IsNullOrWhiteSpace(overlay.RulesSource))
+            lines.Add($"Rules cross-check: {overlay.RulesSource}.");
+        if (!string.IsNullOrWhiteSpace(overlay.RulesOfficialUrl))
+            lines.Add($"Official Games Workshop reference: {overlay.RulesOfficialUrl}");
+        if (!string.IsNullOrWhiteSpace(overlay.CrossCheck))
+            lines.Add($"Secondary cross-check: {overlay.CrossCheck}{(string.IsNullOrWhiteSpace(overlay.CrossCheckUrl) ? "" : " — " + overlay.CrossCheckUrl)}");
+        return string.Join(Environment.NewLine, lines);
+    }
+
     public static string? ReadmeNote(string? path)
     {
         if (string.IsNullOrWhiteSpace(path)) return null;
