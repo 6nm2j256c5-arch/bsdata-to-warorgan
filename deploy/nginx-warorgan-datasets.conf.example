@@ -1,7 +1,7 @@
 # Example static host for WarOrgan dataset ZIPs.
 # Replace the hostname and TLS paths before enabling this server block.
 server {
-    listen 443 ssl http2;
+    listen 443 ssl;
     server_name datasets.example.com;
 
     ssl_certificate     /etc/letsencrypt/live/datasets.example.com/fullchain.pem;
