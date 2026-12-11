@@ -13,10 +13,16 @@ namespace WarOrganConverter.Extract;
 /// optional groups are additions. Upgrades that cost points or grant an ability become WargearDefinitions.
 /// Conditional visibility (hidden modifiers) is not evaluated; this is the baseline view.
 /// </summary>
-public sealed class WargearExtractor(BsdDatabase db)
+public sealed class WargearExtractor
 {
-    private readonly BsdDatabase _db = db;
-    private readonly EntryWalker _walker = new(db);
+    private readonly BsdDatabase _db;
+    private readonly EntryWalker _walker;
+
+    public WargearExtractor(BsdDatabase db)
+    {
+        _db = db;
+        _walker = new EntryWalker(db);
+    }
 
     private sealed record Node(JsonObject Entry, int? Min, int? Max, string? LinkId = null);
 
