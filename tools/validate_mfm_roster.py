@@ -1,0 +1,78 @@
+#!/usr/bin/env python3
+"""Check that every official Death Guard MFM override target exists in the extracted BSData roster."""
+import json
+import sys
+import unicodedata
+from pathlib import Path
+
+
+def norm(value):
+    value = unicodedata.normalize("NFKC", value or "").casefold()
+    for old, new in (("’", "'"), ("‘", "'"), ("ʼ", "'"), ("‑", "-"), ("–", "-"), ("—", "-")):
+        value = value.replace(old, new)
+    return " ".join(value.split())
+
+
+def main(override_path, roster_path):
+    overrides = json.loads(Path(override_path).read_text(encoding="utf-8"))
+    roster = json.loads(Path(roster_path).read_text(encoding="utf-8"))
+    faction = next((f for f in overrides.get("Factions", []) if norm(f.get("Name")) == "death guard"), None)
+    if faction is None:
+        raise SystemExit("MFM override has no Death Guard section")
+
+    units = {norm(u.get("Name")): u.get("Name") for u in roster.get("Units", [])}
+    detachments = {norm(d.get("Name")): d for d in roster.get("Detachments", [])}
+    missing_units = [u["Unit"] for u in faction.get("UnitPoints", []) if norm(u["Unit"]) not in units]
+    missing_detachments = [d["Detachment"] for d in faction.get("DetachmentPoints", []) if norm(d["Detachment"]) not in detachments]
+    missing_enhancements = []
+    for enhancement in faction.get("Enhancements", []):
+        detachment = detachments.get(norm(enhancement["Detachment"]))
+        if detachment is None:
+            continue
+        present = {norm(name) for name in detachment.get("Enhancements", [])}
+        if norm(enhancement["Name"]) not in present:
+            missing_enhancements.append(f'{enhancement["Detachment"]} / {enhancement["Name"]}')
+
+    missing_wargear_units = [w["Unit"] for w in faction.get("Wargear", []) if norm(w["Unit"]) not in units]
+    missing_stratagem_detachments = sorted({
+        s["Detachment"] for s in faction.get("Stratagems", [])
+        if norm(s["Detachment"]) not in detachments
+    })
+    problems = []
+    if missing_units:
+        problems.append("MFM units not found in BSData roster: " + ", ".join(missing_units))
+    if missing_detachments:
+        problems.append("MFM detachments not found in BSData roster: " + ", ".join(missing_detachments))
+    if missing_enhancements:
+        problems.append("MFM enhancements not found in their BSData detachments: " + "; ".join(missing_enhancements))
+    if missing_wargear_units:
+        problems.append("Paid-wargear units not found in BSData roster: " + ", ".join(missing_wargear_units))
+    if missing_stratagem_detachments:
+        problems.append("Stratagem override detachments not found: " + ", ".join(missing_stratagem_detachments))
+    report = {
+        "faction": roster.get("Name"),
+        "rosterUnits": len(units),
+        "mfmUnitRows": len(faction.get("UnitPoints", [])),
+        "rosterDetachments": len(detachments),
+        "mfmDetachmentRows": len(faction.get("DetachmentPoints", [])),
+        "mfmEnhancements": len(faction.get("Enhancements", [])),
+        "mfmStratagemOverrides": len(faction.get("Stratagems", [])),
+        "paidWargearRows": len(faction.get("Wargear", [])),
+        "missing": {
+            "units": missing_units,
+            "detachments": missing_detachments,
+            "enhancements": missing_enhancements,
+            "wargearUnits": missing_wargear_units,
+            "stratagemDetachments": missing_stratagem_detachments,
+        },
+    }
+    print(json.dumps(report, indent=2, ensure_ascii=False))
+    if problems:
+        raise SystemExit("\n".join(problems))
+    print("DEATH GUARD MFM ROSTER RECONCILIATION PASSED")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        raise SystemExit("Usage: validate_mfm_roster.py <mfm-overrides.json> <death-guard-roster.json>")
+    main(Path(sys.argv[1]), Path(sys.argv[2]))
