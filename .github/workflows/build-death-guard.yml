@@ -67,6 +67,18 @@ jobs:
       - name: Run converter tests
         run: dotnet test bsdata-to-warorgan.slnx --configuration Release
 
+      - name: Reconcile official MFM targets against the selected BSData roster
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet run --project tools/Converter --configuration Release -- extract \
+            --bsdata ./bsdata \
+            --faction "Death Guard" \
+            --json > output/death-guard-roster.json
+          python tools/validate_mfm_roster.py \
+            tools/Converter/Overrides/MFM-2026-12-09-v1.7.json \
+            output/death-guard-roster.json | tee output/roster-reconciliation.txt
+
       - name: Require complete official MFM reconciliation
         shell: bash
         run: |
@@ -115,6 +127,7 @@ jobs:
             output/README.md
             output/build-report.txt
             output/structural-audit.txt
+            output/roster-reconciliation.txt
             output/BSData-source-commit.txt
             output/Converter-source-commit.txt
           if-no-files-found: error
