@@ -12,6 +12,7 @@ public class MfmOverrideApplierTests
     public void Mfm_overrides_update_points_enhancements_and_charge_identical_weapons_per_slot()
     {
         var path = Path.GetTempFileName();
+        string? stratagemPath = null;
         try
         {
             File.WriteAllText(path, """
@@ -122,7 +123,7 @@ public class MfmOverrideApplierTests
 
             MfmOverrideApplier.Apply([roster], path, report);
 
-            var stratagemPath = Path.GetTempFileName();
+            stratagemPath = Path.GetTempFileName();
             File.WriteAllText(stratagemPath, """
                 {
                   "Factions": [{
@@ -186,6 +187,7 @@ public class MfmOverrideApplierTests
         finally
         {
             File.Delete(path);
+            if (stratagemPath is not null && File.Exists(stratagemPath)) File.Delete(stratagemPath);
         }
     }
     [Fact]
