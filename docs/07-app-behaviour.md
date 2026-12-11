@@ -131,3 +131,16 @@ The app's points calculation charges `WargearDefinition.Cost` per model carrying
 - Where the rules permit multiple Characters to join the same bodyguard unit, the editor must allow the legal combination; where the rules prohibit it, prevent that combination.
 - Acceptance checks for Death Guard: test Characters with different eligible bodyguard lists, verify invalid targets cannot be selected, verify a legal attachment persists after save/reopen, and verify the roster view clearly groups or labels the attached Character and bodyguard unit.
 - This is an app roster-editor/runtime requirement as well as a dataset requirement: the converter must preserve complete LeaderInfo eligibility data, while WarOrgan must expose and persist the user's chosen attachment.
+
+
+## 8. Secondary Missions panel in roster view (user requirement, 2026-12-11)
+
+- Add a read-only, expandable section to the **roster viewing screen**, alongside the existing Stratagems section. Its exact visible title must be **"Secondary Missions"**.
+- This is not a roster-editor field and must not be placed in the unit editor or roster editing flow.
+- When expanded, show the complete list of secondary missions available for the selected game/mission pack, with each mission's full rules description, including its scoring conditions and any timing or restrictions. Do not silently truncate descriptions.
+- Keep each mission as a distinct entry with its name clearly separated from its description. The list must be scrollable for long content and remain readable on iPhone and iPad.
+- The section is collapsed by default so it does not make the roster view excessively long. Expanding/collapsing it must not change roster contents, points, or selections.
+- Mission content must be tied to an identifiable rules/mission-pack version and source. Prefer official Warhammer Community / Games Workshop publications; use Wahapedia only as a secondary cross-check. Do not mix missions from different packs or editions in one unlabelled list.
+- If the current dataset does not contain a verified mission pack or complete mission descriptions, show a clear unavailable/not-yet-imported state rather than inventing or presenting an incomplete list as complete.
+- Acceptance checks: the section appears in roster view (not editor); the title is exactly "Secondary Missions"; it expands/collapses like Stratagems; every mission in the selected pack appears once; each entry exposes its full description without truncation; the correct pack/version is identified; long lists are usable on iPhone and iPad.
+- This is primarily a WarOrgan app UI/runtime feature plus a data-import requirement. The converter must preserve mission names, descriptions, scoring text, timing, restrictions, and source/version metadata; a ZIP-only data change cannot create the expandable UI if the app does not support it.
