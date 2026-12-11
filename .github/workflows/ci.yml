@@ -89,7 +89,7 @@ jobs:
           if len(data["Factions"]) != 1:
               raise SystemExit("Expected exactly one Death Guard MFM override section.")
           Path("output-death-guard/DEATH-GUARD-MFM.json").write_text(
-              json.dumps(data, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+              json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
           )
           PY
           dotnet run --project tools/Converter --configuration Release -- convert \
