@@ -109,6 +109,8 @@ dataset of that ID makes ours the one selected for that ID, and it is undone by 
 with a higher version). Lists created while using it keep the ID but reference our unit IDs, which is the only truly
 sticky part. Use a clearly high `datasetVersion` deliberately, and a different one when you do not want to override.
 
+- Current Death Guard-only build deliberately uses the built-in ID **`40K 11th Four Armies`** at version **1.7.0.0** so WarOrgan's 11th-edition validation stays enabled. Despite the historical ID text, this ZIP contains only the Death Guard faction; the other three faction rosters are not included.
+
 
 ### Current project ID decision (2026-12-11)
 
