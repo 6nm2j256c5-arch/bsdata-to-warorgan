@@ -44,7 +44,7 @@ public static class RosterExtractor
                 if (!imported.TryGetValue(keyword, out var ids)) imported[keyword] = ids = [];
                 ids.Add((BsdDatabase.Str(r.Entry, "name") ?? "UNKNOWN").ToUpperInvariant());
             }
-        var armyRules = UnitExtractor.FindArmyRules(resolved);
+        var armyRules = UnitExtractor.FindArmyRules(db, resolved);
         var extractor = new UnitExtractor(db);
         var units = resolved.Select(r => extractor.Extract(r, armyRules, warnings)).ToList();
         var gated = new LeaderExtractor(db).Apply(resolved, units, warnings);
