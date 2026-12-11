@@ -37,7 +37,7 @@ def find_member(archive, basename):
 
 def norm(value):
     value = unicodedata.normalize("NFKC", value or "").casefold()
-    return " ".join(value.replace("’", "'").replace("‘", "'").replace("ʼ", "'")
+    return " ".join(value.replace("➤", "").replace("’", "'").replace("‘", "'").replace("ʼ", "'")
                     .replace("–", "-").replace("—", "-").replace("‑", "-").replace("‐", "-").replace("−", "-").split())
 
 
