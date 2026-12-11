@@ -89,7 +89,9 @@ public sealed class DetachmentEffectExtractor
     {
         if (!seen.Add(node)) return;
         var nodeName = BsdDatabase.Str(node, "name");
-        if (!isRoot && (Scope.IsSkippedEntry(nodeName) || string.Equals(nodeName, "Upgrades", StringComparison.OrdinalIgnoreCase))) return;
+        var deathGuardUpgradeGroup = string.Equals(nodeName, "Upgrades", StringComparison.OrdinalIgnoreCase)
+            && _db.FileOf(node)?.Contains("Death Guard", StringComparison.OrdinalIgnoreCase) == true;
+        if (!isRoot && (Scope.IsSkippedEntry(nodeName) || deathGuardUpgradeGroup)) return;
         Modifiers(node, node, unitIndex, unit, byId, effects, unsupported);
         foreach (var key in new[] { "selectionEntries", "selectionEntryGroups" })
             foreach (var child in BsdDatabase.Arr(node, key))
