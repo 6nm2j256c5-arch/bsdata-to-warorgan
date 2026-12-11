@@ -484,7 +484,8 @@
         {
           "Detachment": "Paragons Of Putrescence",
           "Name": "Host of the Hybridised Pox",
-          "Cost": 25
+          "Cost": 25,
+          "Text": "DEATH GUARD INFANTRY model only. Once per battle, per army, in your Command phase, the bearer can use this ability. If it does, select one of the Plagues listed in Nurgle's Gift (see Codex: Death Guard). Until the end of the battle, enemy units within this unit's Contagion Range also have that Plague's effect, in addition to your army's chosen Plague."
         },
         {
           "Detachment": "Paragons Of Putrescence",
