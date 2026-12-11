@@ -4,7 +4,7 @@ using WarOrganConverter.Resolve;
 
 namespace WarOrganConverter.Extract;
 
-public sealed record RosterResult(IReadOnlyList<ResolvedUnit> Resolved, List<Unit> Units, HashSet<string> ArmyRules, List<WarOrgan.Model.Faction.Detachment> Detachments,
+public sealed record RosterResult(IReadOnlyList<ResolvedUnit> Resolved, List<Unit> Units, HashSet<(string File, string Id)> ArmyRules, List<WarOrgan.Model.Faction.Detachment> Detachments,
     Dictionary<string, List<string>>? ImportedByFaction = null, string? ParentKeyword = null);
 
 /// <summary>Everything that is extracted for one catalogue's roster, in the order the stages depend on each other.</summary>
