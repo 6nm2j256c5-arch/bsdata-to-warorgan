@@ -203,6 +203,7 @@ The analysis was done against one community catalogue set; the documents describ
 | [06-stratagems](docs/06-stratagems.md) | Optional stratagem source and local cache design |
 | [07-app-behaviour](docs/07-app-behaviour.md) | What the installed WarOrgan app does (read from its code): points algorithm, limits, built-in dataset ids |
 | [08-phase1-findings](docs/08-phase1-findings.md) | Phase 1 results: roster assembly, dispositions, army rules, keywords, modifier classes, leaders |
+| [09-deployment](docs/09-deployment.md) | Nginx static hosting, versioned dataset publishing, and update delivery |
 | [tools/analysis](tools/analysis/README.md) | The throwaway Python scripts that produced the findings |
 
 ### Provenance of the analysis
