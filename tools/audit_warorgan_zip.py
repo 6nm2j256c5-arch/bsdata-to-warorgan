@@ -209,6 +209,26 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expecte
         for name in detachment_rule_text_mismatches:
             errors.append(f"{faction_name}/{name}: official detachment rule override was not applied")
 
+        official_army_rule_mismatches = []
+        if norm(faction_name) == norm("Death Guard"):
+            nurgle_gift = next(
+                (r for r in roster.get("ArmyRules", []) if norm(r.get("Title")) == norm("Nurgle's Gift (Aura)")),
+                None,
+            )
+            required_nurgle_gift_phrases = [
+                'Contagion Range cannot be greater than 12" after modifiers.',
+                "Each time a model in this unit makes a ranged attack, enemy units have the benefit of cover against that attack.",
+                "Each time a model in this unit makes a melee attack, subtract 1 from the Hit roll.",
+            ]
+            if nurgle_gift is None:
+                official_army_rule_mismatches.append("Nurgle's Gift (Aura) missing")
+            else:
+                for phrase in required_nurgle_gift_phrases:
+                    if phrase not in (nurgle_gift.get("Text") or ""):
+                        official_army_rule_mismatches.append(phrase)
+        for issue in official_army_rule_mismatches:
+            errors.append(f"{faction_name}: official Nurgle's Gift v1.4 text missing or outdated: {issue}")
+
         weapon_profile_mismatches = []
         for item in faction_override.get("WeaponProfiles", []):
             unit = next((u for u in units if norm(u.get("DisplayName") or u.get("Id")) == norm(item.get("Unit", ""))), None)
@@ -244,6 +264,7 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expecte
             "unit_ability_text_mismatches": unit_ability_text_mismatches,
             "army_rule_text_mismatches": army_rule_text_mismatches,
             "detachment_rule_text_mismatches": detachment_rule_text_mismatches,
+            "official_army_rule_mismatches": official_army_rule_mismatches,
             "weapon_profile_mismatches": sorted(set(weapon_profile_mismatches)),
         }
     return report
