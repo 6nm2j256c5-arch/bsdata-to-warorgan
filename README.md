@@ -163,8 +163,7 @@ Every phase of the converter ships with tests; see [docs/05-plan](docs/05-plan.m
 | Stratagems (official-source curated overlay; Death Guard Faction Pack v1.4) | Loader implemented; 9 detachment entries verified against the official v1.4 PDF; Core and older Codex detachment entries pending |
 | Settings file and cache commands | planned |
 
-The converter remains generic tooling, but the active user deliverable is Death Guard only. No Chaos Knights, Orks or Adeptus Custodes data should be included in the current ZIP. Three of
-them (Orks, Necrons, Leagues of Votann) have been checked by hand in the app; the others have not been checked unit by unit.
+The converter remains generic tooling, but the active user deliverable is Death Guard only. No Chaos Knights, Orks, Adeptus Custodes or other faction data should be included in the current ZIP. Historical checks of other catalogues are outside the scope of this deliverable and do not certify the current Death Guard dataset.
 
 Known limits: options that are only shown under certain conditions (a selected detachment, another option) are not
 evaluated beyond the cases above, so the result is the baseline view; "choose N of these" groups become optional
