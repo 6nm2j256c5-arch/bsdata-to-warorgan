@@ -254,6 +254,35 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                             f"Death Guard/{required_unit}: expected FNP {expected_fnp}, got {values.get('FNP')}"
                         )
 
+                plague_marines = next((u for u in units if norm(u.get("DisplayName")) == norm("Plague Marines")), None)
+                marine_model = next((m for m in (plague_marines or {}).get("UnitComposition", {}).get("ModelCompositions", [])
+                                     if norm(m.get("ModelName")) == norm("Plague Marine")), None)
+                if marine_model is None:
+                    errors.append("Death Guard/Plague Marines: merged Plague Marine model composition missing")
+                else:
+                    option_caps = {}
+                    for gear in marine_model.get("Wargear", []):
+                        for option in gear.get("Options", []):
+                            for choice in option.get("Options", []):
+                                items = choice.get("Items", [])
+                                if len(items) == 1:
+                                    option_caps[items[0]] = option.get("Max")
+                    expected_caps = {
+                        "bubotic weapons": 4,
+                        "heavy plague weapon": 4,
+                        "blight launcher": 2,
+                        "plague spewer": 2,
+                        "icon of despair": 1,
+                        "meltagun": 2,
+                        "plasma gun": 2,
+                        "plague belcher": 2,
+                    }
+                    for item, expected_cap in expected_caps.items():
+                        if option_caps.get(item) != expected_cap:
+                            errors.append(
+                                f"Death Guard/Plague Marines: expected {item} option cap {expected_cap}, got {option_caps.get(item)}"
+                            )
+
             detachments = roster.get("Detachments", [])
             summary["factions"][faction] = {
                 "units": len(units),
