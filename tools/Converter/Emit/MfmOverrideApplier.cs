@@ -182,7 +182,7 @@ public static class MfmOverrideApplier
     public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
     {
         if (!File.Exists(path))
-            throw new FileNotFoundException("Stratagem overlay file was not found.", path);
+            throw new FileNotFoundException("MFM override file was not found.", path);
 
         var overrides = JsonSerializer.Deserialize<OverrideFile>(
             File.ReadAllText(path),
