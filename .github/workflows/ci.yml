@@ -104,6 +104,6 @@ jobs:
       - name: Upload Death Guard-only preview ZIP
         uses: actions/upload-artifact@v4
         with:
-          name: death-guard-warorgan-preview
+          name: death-guard-preview-no-stratagems
           path: output-death-guard/WH40K-11E-DG.zip
           if-no-files-found: error
