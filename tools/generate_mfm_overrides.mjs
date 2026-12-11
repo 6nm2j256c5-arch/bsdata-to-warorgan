@@ -15,6 +15,14 @@ const base = existingPath
   : { Source: "Games Workshop — Munitorum Field Manual", Updated: "2026-12-09", Factions: [] };
 const byName = new Map((base.Factions ?? []).map(f => [f.Name.toLowerCase(), f]));
 const report = [];
+const DEATH_GUARD_PLAGUE_LEGIONS_ALLIES = new Set([
+  "Beasts Of Nurgle",
+  "Great Unclean One",
+  "Nurglings",
+  "Plague Drones",
+  "Plaguebearers",
+  "Rotigus",
+].map(name => name.toLowerCase()));
 
 for (const [slug, factionName] of factions) {
   const source = parse(readFileSync(join(dataDir, `${slug}.yaml`), "utf8"));
@@ -29,7 +37,12 @@ for (const [slug, factionName] of factions) {
     Cost: detachment.dp,
   }));
 
-  faction.UnitPoints = source.units.map(unit => ({
+  const excludedAlliedUnits = factionName === "Death Guard"
+    ? source.units.filter(unit => DEATH_GUARD_PLAGUE_LEGIONS_ALLIES.has(unit.name.toLowerCase())).map(unit => unit.name)
+    : [];
+  const rosterUnits = source.units.filter(unit => !excludedAlliedUnits.includes(unit.name));
+  faction.ExcludedAlliedUnits = excludedAlliedUnits;
+  faction.UnitPoints = rosterUnits.map(unit => ({
     Unit: warOrganUnitName(factionName, unit.name),
     Points: unit.pricing.flatMap(tier => {
       const ceiling = copyCeiling(tier.range, unit.name);
@@ -59,6 +72,8 @@ for (const [slug, factionName] of factions) {
   report.push({
     faction: factionName,
     sourceUnits: source.units.length,
+    rosterUnits: rosterUnits.length,
+    excludedAlliedUnits,
     generatedUnitPriceRows: faction.UnitPoints.reduce((n, u) => n + u.Points.length, 0),
     enhancements: faction.Enhancements.length,
     detachments: source.detachments.length,
