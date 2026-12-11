@@ -76,6 +76,25 @@ def main(override_path, roster_path):
         problems.append("Stratagem override detachments not found: " + ", ".join(missing_stratagem_detachments))
     if len(faction.get("Stratagems", [])) != 45 or actual_stratagem_counts != expected_stratagem_counts:
         problems.append("Death Guard must contain all 45 stratagems with the expected per-detachment distribution")
+    expected_two_cp = {
+        ("champions of contagion", "malignance magnified"),
+        ("mortarion's hammer", "blighted land"),
+        ("virulent vectorium", "disgustingly resilient"),
+        ("virulent vectorium", "plaguesurge"),
+    }
+    actual_two_cp = {
+        (norm(item["Detachment"]), norm(item["Name"]))
+        for item in faction.get("Stratagems", []) if item.get("CPCost") == 2
+    }
+    if actual_two_cp != expected_two_cp:
+        problems.append("Death Guard 2CP stratagem list does not match the current rules reference")
+    invalid_cp = [
+        f'{item["Detachment"]} / {item["Name"]}: {item.get("CPCost")}'
+        for item in faction.get("Stratagems", [])
+        if item.get("CPCost") not in (1, 2)
+    ]
+    if invalid_cp:
+        problems.append("Invalid Death Guard stratagem CP costs: " + "; ".join(invalid_cp))
     expected_excluded_allies = {
         "beasts of nurgle", "great unclean one", "nurglings",
         "plague drones", "plaguebearers", "rotigus",
