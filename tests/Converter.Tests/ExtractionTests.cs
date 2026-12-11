@@ -109,9 +109,9 @@ public class ExtractionTests
         var boyz = roster.Single(u => BsdDatabase.Str(u.Entry, "name") == "Boyz");
         var warboss = roster.Single(u => BsdDatabase.Str(u.Entry, "name") == "Warboss");
         var many = new[] { boyz, warboss, warboss, warboss, warboss };       // 1 of 5 link Waaagh!, 4 of 5 link Da Boss
-        var armyRules = UnitExtractor.FindArmyRules(many);
-        Assert.Contains("r-da-boss", armyRules);
-        Assert.DoesNotContain("r-waaagh", armyRules);
+        var armyRules = UnitExtractor.FindArmyRules(db, many);
+        Assert.Contains(("Game.json", "r-da-boss"), armyRules);
+        Assert.DoesNotContain(("Game.json", "r-waaagh"), armyRules);
     }
 
     [Fact]
