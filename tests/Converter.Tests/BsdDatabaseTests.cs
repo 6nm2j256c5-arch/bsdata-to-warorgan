@@ -1,5 +1,7 @@
 using System.Text.Json.Nodes;
 using WarOrganConverter.Load;
+using WarOrganConverter.Resolve;
+using WarOrganConverter.Extract;
 
 namespace Converter.Tests;
 
@@ -80,6 +82,43 @@ public class BsdDatabaseTests
             Assert.Equal("C-Linked-Library.json", resolved.File);
             Assert.Equal("Correct linked upgrade", BsdDatabase.Str(resolved.Node, "name"));
             Assert.False(db.TryResolve(context, "unlinked-only-id", out _));
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
+        }
+    }
+
+
+    [Fact]
+    public void Army_rule_frequency_is_counted_per_catalogue_scoped_rule_target()
+    {
+        var directory = Path.Combine(Path.GetTempPath(), "bsdata-army-rule-scope-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(directory);
+        try
+        {
+            File.WriteAllText(Path.Combine(directory, "A.json"),
+                """{"catalogue":{"id":"catalogue-a","name":"A","selectionEntries":[{"id":"shared-rule-id","name":"A common rule","type":"rule"},{"id":"a1","name":"A unit 1","type":"unit","infoLinks":[{"targetId":"shared-rule-id","type":"rule"}]},{"id":"a2","name":"A unit 2","type":"unit","infoLinks":[{"targetId":"shared-rule-id","type":"rule"}]},{"id":"a3","name":"A unit 3","type":"unit","infoLinks":[{"targetId":"shared-rule-id","type":"rule"}]}]}}""");
+            File.WriteAllText(Path.Combine(directory, "B.json"),
+                """{"catalogue":{"id":"catalogue-b","name":"B","selectionEntries":[{"id":"shared-rule-id","name":"B unit rule","type":"rule"},{"id":"b1","name":"B unit 1","type":"unit","infoLinks":[{"targetId":"shared-rule-id","type":"rule"}]},{"id":"b2","name":"B unit 2","type":"unit","infoLinks":[{"targetId":"shared-rule-id","type":"rule"}]}]}}""");
+
+            var db = BsdDatabase.Load(directory);
+            var resolved = new List<ResolvedUnit>();
+            foreach (var (file, ids) in new[]
+                     {
+                         ("A.json", new[] { "a1", "a2", "a3" }),
+                         ("B.json", new[] { "b1", "b2" })
+                     })
+                foreach (var id in ids)
+                {
+                    Assert.True(db.TryResolve(db.Roots[file], id, out var unit));
+                    resolved.Add(new ResolvedUnit(unit.Node, unit.File, Imported: file == "A.json"));
+                }
+
+            var armyRules = UnitExtractor.FindArmyRules(db, resolved);
+
+            Assert.Contains(("A.json", "shared-rule-id"), armyRules);
+            Assert.DoesNotContain(("B.json", "shared-rule-id"), armyRules);
         }
         finally
         {
