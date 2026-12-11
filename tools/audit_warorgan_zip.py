@@ -239,6 +239,39 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                             if stat.get("Id") in REQUIRED_WEAPON_STATS | {"BS", "WS"} and not str(stat.get("Value", "")).strip():
                                 errors.append(f"{faction}/{unit_name}/{weapon.get('DisplayName')}: empty {stat.get('Id')} value")
 
+                # Every editor choice must resolve to a selectable weapon profile or a declared wargear definition.
+                composition = unit.get("UnitComposition", {})
+                definitions = composition.get("WargearDefinitions", [])
+                definition_keys = {definition.get("Key") for definition in definitions}
+                weapon_ids = {
+                    weapon.get("Id")
+                    for weapon_set in unit.get("Weapons", [])
+                    for weapon in weapon_set.get("Weapons", [])
+                }
+                valid_gear_keys = definition_keys | weapon_ids
+                for model in composition.get("ModelCompositions", []):
+                    model_name = model.get("ModelName", "<unnamed model>")
+                    for gear in model.get("Wargear", []):
+                        for item in gear.get("InitialWargear", []):
+                            if item not in valid_gear_keys:
+                                errors.append(f"{faction}/{unit_name}/{model_name}: initial wargear '{item}' has no definition or weapon profile")
+                        for option in gear.get("Options", []):
+                            if not option.get("Options"):
+                                errors.append(f"{faction}/{unit_name}/{model_name}: empty wargear option")
+                            for item in option.get("Replaces") or []:
+                                if item not in valid_gear_keys:
+                                    errors.append(f"{faction}/{unit_name}/{model_name}: replacement key '{item}' has no definition or weapon profile")
+                            for choice in option.get("Options", []):
+                                if not choice.get("Items"):
+                                    errors.append(f"{faction}/{unit_name}/{model_name}: empty wargear choice")
+                                for item in choice.get("Items", []):
+                                    if item not in valid_gear_keys:
+                                        errors.append(f"{faction}/{unit_name}/{model_name}: selectable item '{item}' has no definition or weapon profile")
+                for definition in definitions:
+                    for weapon_id in definition.get("GrantsWeapons") or []:
+                        if weapon_id not in weapon_ids:
+                            errors.append(f"{faction}/{unit_name}/{definition.get('Key')}: grants missing weapon profile '{weapon_id}'")
+
             if faction == "Death Guard":
                 for required_unit, expected_fnp in (("Mortarion", "5+"), ("Poxwalkers", "5+")):
                     unit = next((u for u in units if norm(u.get("DisplayName")) == norm(required_unit)), None)
