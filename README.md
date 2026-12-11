@@ -159,11 +159,11 @@ Every phase of the converter ships with tests; see [docs/05-plan](docs/05-plan.m
 | Enhancements (cost, text, who may take them), including upgrade enhancements limited to one unit | done |
 | Detachment effects on datasheets (weapon and unit stat changes, added keywords and abilities and categories, unlocked options) | done; list-building limit changes and a few effects under extra conditions are reported, not converted |
 | Dataset definition, ability lists, validation with the WarOrgan builder, zip | done |
-| Allies (units imported from another faction's catalogue become an ally entry; include both catalogues in one conversion) | done; allied points caps and ally-only prices are not converted |
-| Stratagems (official-source curated overlay; Death Guard Faction Pack v1.4) | loader implemented; 9 official detachment entries verified; Core and older Codex detachments pending |
+| Allies / cross-faction imports | Out of scope for the current Death Guard-only deliverable; do not emit Chaos Knights ally entries |
+| Stratagems (official-source curated overlay; Death Guard Faction Pack v1.4) | Loader implemented; 9 detachment entries verified against the official v1.4 PDF; Core and older Codex detachment entries pending |
 | Settings file and cache commands | planned |
 
-Every army catalogue of the first target (thirty-four) converts, together or one by one, and passes the builder's validation and the stricter integration checks. Three of
+The converter remains generic tooling, but the active user deliverable is Death Guard only. No Chaos Knights, Orks or Adeptus Custodes data should be included in the current ZIP. Three of
 them (Orks, Necrons, Leagues of Votann) have been checked by hand in the app; the others have not been checked unit by unit.
 
 Known limits: options that are only shown under certain conditions (a selected detachment, another option) are not
@@ -179,9 +179,7 @@ additions with a maximum. Warnings printed by `convert` list what was affected.
   mappings, and game-specific rules stay in clearly separated mapping and override files so other BSData repositories
   can be supported later.
 - **Local data only.** Output goes to a folder you choose. Nothing generated and no game data is stored in this repo.
-- **Optional stratagem source.** The first target's BSData has no stratagem entries, so the plan includes an optional
-  step that downloads them from a third-party website into a local cache (see [docs/06-stratagems](docs/06-stratagems.md)).
-  That site states no licence, so the step is optional, for personal use only, and nothing it fetches is stored in this repo.
+- **Official Death Guard rules overlay.** BSData does not provide the complete authoritative Death Guard ruleset. Curated rules data is sourced from official Warhammer Community / Games Workshop publications and validated separately; Wahapedia is secondary reference only. See [the source policy](docs/09-authoritative-source-policy.md) and [official overlay](docs/11-official-source-overlay.md).
 
 ---
 
