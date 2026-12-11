@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "1.0",
+  "faction": "Death Guard",
+  "rulesetVersion": "Death Guard Faction Pack v1.4",
+  "effectiveDate": "2026-12-09",
+  "sources": [
+    {
+      "id": "gw-death-guard-faction-pack-v1.4",
+      "title": "Warhammer 40,000 Death Guard Faction Pack: Version 1.4",
+      "url": "https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf",
+      "version": "v1.4",
+      "publicationDate": "2026-12-09"
+    }
+  ],
+  "coreStratagems": [],
+  "detachments": [
+    {
+      "name": "Contagion Engines",
+      "stratagems": [
+        {
+          "sourceId": "gw-death-guard-faction-pack-v1.4",
+          "sourceVersion": "v1.4",
+          "effectiveDate": "2026-12-09",
+          "verificationStatus": "official-verified",
+          "data": {
+            "Name": "Fresh Vectors",
+            "Category": "Contagion Engines",
+            "CPCost": 1,
+            "Phase": "Shooting phase or Fight phase",
+            "When": "Your Shooting phase or the Fight phase, when a friendly CONTAGION ENGINE unit is selected to attack.",
+            "Target": "That CONTAGION ENGINE unit.",
+            "Effect": "Your unit's attacks can re-roll wound rolls of 1.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "gw-death-guard-faction-pack-v1.4",
+          "sourceVersion": "v1.4",
+          "effectiveDate": "2026-12-09",
+          "verificationStatus": "official-verified",
+          "data": {
+            "Name": "Bloodrust Deluge",
+            "Category": "Contagion Engines",
+            "CPCost": 1,
+            "Phase": "Shooting phase",
+            "When": "Your Shooting phase, when a friendly CONTAGION ENGINE unit is selected to shoot.",
+            "Target": "That CONTAGION ENGINE unit.",
+            "Effect": "Select one visible enemy unit. That enemy unit is Afflicted until your unit has attacked.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "gw-death-guard-faction-pack-v1.4",
+          "sourceVersion": "v1.4",
+          "effectiveDate": "2026-12-09",
+          "verificationStatus": "official-verified",
+          "data": {
+            "Name": "Soulrot Flux",
+            "Category": "Contagion Engines",
+            "CPCost": 1,
+            "Phase": "Opponent's Movement phase",
+            "When": "Your opponent's Movement phase, when an enemy unit is selected to make a fall-back move, if that enemy unit is engaged with a friendly CONTAGION ENGINE unit.",
+            "Target": "That CONTAGION ENGINE unit.",
+            "Effect": "When an enemy unit engaged with your unit is selected to make a fall-back move, roll one D6: on a 1, that enemy unit suffers 1 mortal wound; on a 2-5, that enemy unit suffers D3 mortal wounds; on a 6, that enemy unit suffers 3 mortal wounds.",
+            "Restrictions": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Flyblown Host",
+      "stratagems": [
+        {
+          "sourceId": "gw-death-guard-faction-pack-v1.4",
+          "sourceVersion": "v1.4",
+          "effectiveDate": "2026-12-09",
+          "verificationStatus": "official-verified",
+          "data": {
+            "Name": "Nauseating Paroxysms",
+            "Category": "Flyblown Host",
+            "CPCost": 1,
+            "Phase": "Fight phase",
+            "When": "Start of the Fight phase.",
+            "Target": "One friendly engaged PLAGUE MARINES unit.",
+            "Effect": "Select one enemy unit engaged with your unit. That enemy unit makes a battle-shock roll, with -1 to that battle-shock roll.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "gw-death-guard-faction-pack-v1.4",
+          "sourceVersion": "v1.4",
+          "effectiveDate": "2026-12-09",
+          "verificationStatus": "official-verified",
+          "data": {
+            "Name": "Droning Horror",
+            "Category": "Flyblown Host",
+            "CPCost": 1,
+            "Phase": "Shooting phase",
+            "When": "Your Shooting phase, when a friendly PLAGUE MARINES unit is selected to shoot.",
+            "Target": "That PLAGUE MARINES unit.",
+            "Effect": "Your unit's ranged attacks can re-roll hit rolls of 1. If an attack targets a unit within half range, it can re-roll wound rolls of 1.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "gw-death-guard-faction-pack-v1.4",
+          "sourceVersion": "v1.4",
+          "effectiveDate": "2026-12-09",
+          "verificationStatus": "official-verified",
+          "data": {
+            "Name": "Eye of the Swarm",
+            "Category": "Flyblown Host",
+            "CPCost": 1,
+            "Phase": "Shooting phase",
+            "When": "Your Shooting phase, when a friendly PLAGUE MARINES unit is selected to shoot.",
+            "Target": "That PLAGUE MARINES unit.",
+            "Effect": "Your unit's ranged attacks have [CLOSE-QUARTERS].",
+            "Restrictions": ""
+          }
+        }
+      ]
+    },
+    {
+      "name": "Paragons of Putrescence",
+      "stratagems": [
+        {
+          "sourceId": "gw-death-guard-faction-pack-v1.4",
+          "sourceVersion": "v1.4",
+          "effectiveDate": "2026-12-09",
+          "verificationStatus": "official-verified",
+          "data": {
+            "Name": "Territorial Infection",
+            "Category": "Paragons of Putrescence",
+            "CPCost": 1,
+            "Phase": "Command phase",
+            "When": "Start of the Command phase.",
+            "Target": "One friendly DEATH GUARD CHARACTER unit.",
+            "Effect": "Your unit has +1 OC until the end of the turn.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "gw-death-guard-faction-pack-v1.4",
+          "sourceVersion": "v1.4",
+          "effectiveDate": "2026-12-09",
+          "verificationStatus": "official-verified",
+          "data": {
+            "Name": "Aggravus Spasms",
+            "Category": "Paragons of Putrescence",
+            "CPCost": 1,
+            "Phase": "Shooting phase",
+            "When": "Start of your Shooting phase.",
+            "Target": "One friendly DEATH GUARD CHARACTER unit.",
+            "Effect": "Select one visible enemy unit within Contagion Range of your unit. That enemy unit has +6 inches detection range.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "gw-death-guard-faction-pack-v1.4",
+          "sourceVersion": "v1.4",
+          "effectiveDate": "2026-12-09",
+          "verificationStatus": "official-verified",
+          "data": {
+            "Name": "Simultaneous Contamination",
+            "Category": "Paragons of Putrescence",
+            "CPCost": 1,
+            "Phase": "Shooting phase",
+            "When": "Your Shooting phase, when a friendly DEATH GUARD CHARACTER unit starts an action.",
+            "Target": "That DEATH GUARD CHARACTER unit.",
+            "Effect": "That action does not prevent your unit from being eligible to shoot.",
+            "Restrictions": ""
+          }
+        }
+      ]
+    }
+  ]
+}
