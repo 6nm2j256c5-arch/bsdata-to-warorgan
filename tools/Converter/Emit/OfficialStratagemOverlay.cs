@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using WarOrgan.Model.DataSet;
@@ -19,7 +18,7 @@ public static class OfficialStratagemOverlay
     {
         var root = JsonNode.Parse(File.ReadAllText(path))?.AsObject()
             ?? throw new InvalidDataException("Official stratagem overlay must be a JSON object.");
-        Require(root, "schemaVersion");
+        if (Require(root, "schemaVersion") != "1.0") throw new InvalidDataException("Unsupported overlay schema version.");
         var faction = Require(root, "faction");
         if (!string.Equals(faction, "Death Guard", StringComparison.Ordinal))
             throw new InvalidDataException($"This build accepts only the Death Guard official overlay; got '{faction}'.");
@@ -36,16 +35,20 @@ public static class OfficialStratagemOverlay
                 throw new InvalidDataException($"Overlay source URL must be HTTPS: '{url}'.");
         }
 
-        var sourceIds = sources.Select(s => Require(s!.AsObject(), "id")).ToHashSet(StringComparer.Ordinal);
+        var sourceIdList = sources.Select(s => Require(s!.AsObject(), "id")).ToList();
+        if (sourceIdList.Distinct(StringComparer.Ordinal).Count() != sourceIdList.Count) throw new InvalidDataException("Overlay source IDs must be unique.");
+        var sourceIds = sourceIdList.ToHashSet(StringComparer.Ordinal);
         var core = root["coreStratagems"]?.AsArray() ?? throw new InvalidDataException("Overlay 'coreStratagems' array is required.");
         var loadedCore = core.Select(n => ReadRecord(n, sourceIds, "Core")).ToList();
         if (loadedCore.Count > 0) definition.CoreStratagems = loadedCore;
 
         var detachmentRecords = root["detachments"]?.AsArray() ?? throw new InvalidDataException("Overlay 'detachments' array is required.");
+        var seenDetachments = new HashSet<string>(StringComparer.Ordinal);
         foreach (var node in detachmentRecords)
         {
             var item = node?.AsObject() ?? throw new InvalidDataException("Each detachment overlay entry must be an object.");
             var name = Require(item, "name");
+            if (!seenDetachments.Add(name)) throw new InvalidDataException("Duplicate detachment entry in official overlay: " + name);
             var matches = rosters.SelectMany(r => r.Detachments).Where(d => d.Name == name).ToList();
             if (matches.Count != 1)
                 throw new InvalidDataException($"Overlay detachment '{name}' matched {matches.Count} dataset detachments; exactly one is required.");
