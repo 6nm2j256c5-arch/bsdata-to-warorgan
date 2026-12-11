@@ -95,14 +95,14 @@ public sealed class DetachmentEffectExtractor
                 Walk(child, root, unitIndex, unit, byId, effects, unsupported, seen, isRoot: false);
         foreach (var l in BsdDatabase.Arr(node, "entryLinks"))
         {
-            if (BsdDatabase.Str(l, "targetId") is not { } id || !_db.ById.TryGetValue(id, out var t) || Scope.IsSkippedEntry(BsdDatabase.Str(t.Node, "name"))) continue;
+            if (BsdDatabase.Str(l, "targetId") is not { } id || !_db.TryResolve(node, id, out var t) || Scope.IsSkippedEntry(BsdDatabase.Str(t.Node, "name"))) continue;
             Modifiers(l, t.Node, unitIndex, unit, byId, effects, unsupported);   // a modifier on a weapon link affects that weapon
             Walk(t.Node, root, unitIndex, unit, byId, effects, unsupported, seen, isRoot: false);
         }
         foreach (var l in BsdDatabase.Arr(node, "infoLinks"))
         {
             Modifiers(l, node, unitIndex, unit, byId, effects, unsupported);
-            if (BsdDatabase.Str(l, "targetId") is { } tid && _db.ById.TryGetValue(tid, out var info))
+            if (BsdDatabase.Str(l, "targetId") is { } tid && _db.TryResolve(node, tid, out var info))
                 AbilityOfDetachment(info.Node, BsdDatabase.Str(l, "name"), unitIndex, byId, effects);
         }
         foreach (var p in BsdDatabase.Arr(node, "profiles").Where(p => BsdDatabase.Str(p, "typeName") == "Abilities"))
@@ -248,7 +248,7 @@ public sealed class DetachmentEffectExtractor
             return false;
         }
 
-        if (field == "add-info" && type == "add" && _db.ById.TryGetValue(value, out var info))
+        if (field == "add-info" && type == "add" && _db.TryResolve(scope, value, out var info))
         {
             var title = BsdDatabase.Str(info.Node, "name")?.Trim();
             var text = BsdDatabase.Arr(info.Node, "characteristics").Select(c => BsdDatabase.Str(c, "$text")).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t))
