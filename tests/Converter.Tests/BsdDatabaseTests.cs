@@ -67,7 +67,7 @@ public class BsdDatabaseTests
             File.WriteAllText(Path.Combine(directory, "A-Death-Guard.json"),
                 """{"catalogue":{"id":"dg-root","name":"Death Guard","catalogueLinks":[{"targetId":"linked-library-root","type":"catalogue","importRootEntries":true}]}}""");
             File.WriteAllText(Path.Combine(directory, "B-Aeldari.json"),
-                """{"catalogue":{"id":"aeldari-root","name":"Aeldari","selectionEntries":[{"id":"colliding-entry-id","name":"Wrong Aeldari upgrade"}]}}""");
+                """{"catalogue":{"id":"aeldari-root","name":"Aeldari","selectionEntries":[{"id":"colliding-entry-id","name":"Wrong Aeldari upgrade"},{"id":"unlinked-only-id","name":"Unlinked Aeldari-only entry"}]}}""");
             File.WriteAllText(Path.Combine(directory, "C-Linked-Library.json"),
                 """{"catalogue":{"id":"linked-library-root","name":"Death Guard linked library","library":true,"selectionEntries":[{"id":"colliding-entry-id","name":"Correct linked upgrade"}]}}""");
 
@@ -79,6 +79,7 @@ public class BsdDatabaseTests
             Assert.True(db.TryResolve(context, "colliding-entry-id", out var resolved));
             Assert.Equal("C-Linked-Library.json", resolved.File);
             Assert.Equal("Correct linked upgrade", BsdDatabase.Str(resolved.Node, "name"));
+            Assert.False(db.TryResolve(context, "unlinked-only-id", out _));
         }
         finally
         {
