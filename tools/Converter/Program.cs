@@ -10,8 +10,10 @@ using WarOrganConverter.Resolve;
 //   warorgan-converter survey  --bsdata <folder> [--faction <catalogue name>]...
 //   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>]
 //   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--mfm-overrides <json>] [--stratagem-overrides <json>]
-// (cache commands follow in later phases, see docs/05-plan.md)
+// Cache commands use a separate external directory; see docs/06-stratagems.md.
 var argsList = args.ToList();
+if (argsList.FirstOrDefault()?.Equals("cache", StringComparison.OrdinalIgnoreCase) == true)
+    return await WahapediaCacheCommand.RunAsync(argsList.Skip(1).ToArray());
 string? Opt(string name)
 {
     var i = argsList.IndexOf(name);
@@ -33,7 +35,8 @@ if (command is "--version" or "version")
 }
 if (command is not ("survey" or "extract" or "convert"))
 {
-    Console.WriteLine("Usage: warorgan-converter survey|extract|convert --bsdata <folder> [--faction <catalogue name>]...");
+    Console.WriteLine("Usage: warorgan-converter survey|extract|convert|cache --bsdata <folder> [--faction <catalogue name>]...");
+    Console.WriteLine("  cache status|rebuild|refresh|clear manages the external Wahapedia cache.");
     Console.WriteLine("  convert also needs --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--mfm-overrides <json>] [--stratagem-overrides <json>]");
     return command == "help" ? 0 : 2;
 }
