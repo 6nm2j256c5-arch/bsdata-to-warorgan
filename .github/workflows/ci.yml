@@ -74,3 +74,24 @@ jobs:
             --faction "Orks" \
             --mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
           python tools/audit_warorgan_zip.py output-smoke/WH40K-11E.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json --allow-incomplete-mfm
+
+      - name: Build Death Guard-only preview dataset
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output-death-guard
+          dotnet run --project tools/Converter --configuration Release -- convert \
+            --bsdata ./bsdata \
+            --output ./output-death-guard \
+            --dataset-id "WH40K-11E-DG" \
+            --dataset-version "1.6.0.0" \
+            --faction "Death Guard" \
+            --mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
+          python tools/audit_warorgan_zip.py output-death-guard/WH40K-11E-DG.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json --allow-incomplete-mfm
+
+      - name: Upload Death Guard-only preview ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: death-guard-warorgan-preview
+          path: output-death-guard/WH40K-11E-DG.zip
+          if-no-files-found: error
