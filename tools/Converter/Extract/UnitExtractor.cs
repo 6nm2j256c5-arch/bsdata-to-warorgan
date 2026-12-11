@@ -60,7 +60,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         var modelIds = comp.Sources.Values.Select(m => BsdDatabase.Str(m, "id")).OfType<string>().ToHashSet();
         foreach (var group in BsdDatabase.Arr(unitEntry, "selectionEntryGroups"))
             if (modelIds.Count > 0 && BsdDatabase.Str(group, "name") is { } gn && modelIds.IsSubsetOf(ReachableIds(group))) whole.Add(gn.Trim());
-        return new PointsExtractor.Context(db.Name, whole, perModel);
+        return new PointsExtractor.Context(id => db.Name(unitEntry, id), whole, perModel);
     }
 
     /// <summary>Ids of everything below a node, following entry links to their targets.</summary>
