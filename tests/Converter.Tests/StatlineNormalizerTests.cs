@@ -39,11 +39,7 @@ public class StatlineNormalizerTests
         {
             DisplayName = "Poxwalkers",
             StatLines = [line],
-            UnitAbilities =
-            [
-                new UnitInfoSection { Title = "Invulnerable Save", Text = "This model has a 5+ invulnerable save." },
-                new UnitInfoSection { Title = "Feel No Pain", Text = "Models in this unit have the Feel No Pain 5+ ability." }
-            ]
+            CoreAbilities = ["Feel No Pain 5+"]
         };
 
         StatlineNormalizer.Normalize([unit]);
