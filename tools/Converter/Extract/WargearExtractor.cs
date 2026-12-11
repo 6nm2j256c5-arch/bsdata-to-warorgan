@@ -223,7 +223,11 @@ public sealed class WargearExtractor(BsdDatabase db)
     {
         if (IsHidden(c)) return false;
         if (skipModels && BsdDatabase.Str(c, "type") == "model") return false;
-        return !Scope.IsSkippedEntry(BsdDatabase.Str(c, "name"));
+        var name = BsdDatabase.Str(c, "name");
+        // The Death Guard catalogue links a shared "Upgrades" group from every datasheet.
+        // That group contains detachment enhancements, not selectable model wargear.
+        if (string.Equals(name, "Upgrades", StringComparison.OrdinalIgnoreCase)) return false;
+        return !Scope.IsSkippedEntry(name);
     }
 
     private static bool IsHidden(JsonObject n) => n["hidden"] is JsonValue v && v.TryGetValue<bool>(out var h) && h;
