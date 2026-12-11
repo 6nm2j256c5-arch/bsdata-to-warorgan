@@ -484,13 +484,7 @@
         {
           "Detachment": "Paragons Of Putrescence",
           "Name": "Host of the Hybridised Pox",
-          "Cost": 25,
-          "TextReplacements": [
-            {
-              "Find": "one of the **Plague** listed",
-              "Replace": "one of the **Plagues** listed"
-            }
-          ]
+          "Cost": 25
         },
         {
           "Detachment": "Paragons Of Putrescence",
