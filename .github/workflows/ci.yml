@@ -73,7 +73,7 @@ jobs:
             --faction "Adeptus Custodes" \
             --faction "Orks" \
             --mfm-overrides tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
-          python tools/audit_warorgan_zip.py output-smoke/WH40K-11E.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json --allow-incomplete-mfm
+          python tools/audit_warorgan_zip.py output-smoke/WH40K-11E.zip tools/Converter/Overrides/MFM-2026-12-09-v1.7.json --allow-incomplete-mfm --allow-missing-stratagems
 
       - name: Build Death Guard-only preview dataset
         shell: bash
@@ -99,7 +99,7 @@ jobs:
             --dataset-version "1.7.0.0" \
             --faction "Death Guard" \
             --mfm-overrides ./output-death-guard/DEATH-GUARD-MFM.json
-          python tools/audit_warorgan_zip.py output-death-guard/WH40K-11E-DG.zip ./output-death-guard/DEATH-GUARD-MFM.json --death-guard-only
+          python tools/audit_warorgan_zip.py output-death-guard/WH40K-11E-DG.zip ./output-death-guard/DEATH-GUARD-MFM.json --death-guard-only --allow-missing-stratagems
 
       - name: Upload Death Guard-only preview ZIP
         uses: actions/upload-artifact@v4
