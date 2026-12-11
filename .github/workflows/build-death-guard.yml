@@ -69,6 +69,9 @@ jobs:
       - name: Run converter tests
         run: dotnet test bsdata-to-warorgan.slnx --configuration Release
 
+      - name: Test Nginx deployment package
+        run: bash deploy/test-deployment.sh
+
       - name: Reconcile official MFM targets against the selected BSData roster
         shell: bash
         run: |
