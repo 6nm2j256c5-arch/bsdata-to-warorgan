@@ -194,6 +194,13 @@ jobs:
           fi
           git rev-parse HEAD > output/Converter-source-commit.txt
 
+      - name: Bundle Nginx deployment files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p output/deploy
+          cp deploy/README.md deploy/nginx-warorgan-datasets.conf.example deploy/manifest.json.example deploy/publish-dataset.sh deploy/test-deployment.sh output/deploy/
+
       - name: Upload Death Guard dataset artifact
         uses: actions/upload-artifact@v4
         with:
@@ -206,5 +213,10 @@ jobs:
             output/roster-reconciliation.txt
             output/BSData-source-commit.txt
             output/Converter-source-commit.txt
+            output/deploy/README.md
+            output/deploy/nginx-warorgan-datasets.conf.example
+            output/deploy/manifest.json.example
+            output/deploy/publish-dataset.sh
+            output/deploy/test-deployment.sh
           if-no-files-found: error
           retention-days: 14
