@@ -34,7 +34,7 @@ def find_member(archive, basename):
 def norm(value):
     value = unicodedata.normalize("NFKC", value or "").casefold()
     return " ".join(value.replace("’", "'").replace("‘", "'").replace("ʼ", "'")
-                    .replace("–", "-").replace("—", "-").replace("‑", "-").split())
+                    .replace("–", "-").replace("—", "-").replace("‑", "-").replace("‐", "-").replace("−", "-").split())
 
 
 def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expected_factions=EXPECTED_FACTIONS):
