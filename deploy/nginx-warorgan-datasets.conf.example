@@ -27,10 +27,13 @@ server {
         add_header Content-Disposition 'attachment; filename="40K-11th-Four-Armies.zip"' always;
         add_header Cache-Control "no-cache, must-revalidate" always;
         add_header Access-Control-Allow-Origin "*" always;
+        add_header Access-Control-Allow-Methods "GET, HEAD, OPTIONS" always;
+        add_header Access-Control-Allow-Headers "Range, If-None-Match, If-Modified-Since" always;
         add_header Access-Control-Expose-Headers "ETag, Last-Modified, Content-Length" always;
+        if ($request_method = OPTIONS) { return 204; }
         etag on;
         if_modified_since exact;
-        limit_except GET HEAD { deny all; }
+        limit_except GET HEAD OPTIONS { deny all; }
         try_files /datasets/latest.zip =404;
     }
 
