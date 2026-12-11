@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using WarOrgan.Model.DataSet;
 using WarOrgan.Model.Faction;
 using WarOrganConverter.Emit;
@@ -117,4 +118,49 @@ public class OfficialStratagemOverlayTests
         }
         finally { File.Delete(path); }
     }
+    [Fact]
+    public void Rejects_unknown_source_ids()
+    {
+        var path = WriteOverlay();
+        try
+        {
+            var root = JsonNode.Parse(File.ReadAllText(path))!;
+            root["coreStratagems"]![0]!["sourceId"] = "missing-source";
+            File.WriteAllText(path, root.ToJsonString());
+            var (definition, rosters, report) = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void Rejects_negative_cp_costs()
+    {
+        var path = WriteOverlay();
+        try
+        {
+            var root = JsonNode.Parse(File.ReadAllText(path))!;
+            root["coreStratagems"]![0]!["data"]!["CPCost"] = -1;
+            File.WriteAllText(path, root.ToJsonString());
+            var (definition, rosters, report) = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void Rejects_records_missing_target_text()
+    {
+        var path = WriteOverlay();
+        try
+        {
+            var root = JsonNode.Parse(File.ReadAllText(path))!;
+            root["coreStratagems"]![0]!["data"]!["Target"] = "";
+            File.WriteAllText(path, root.ToJsonString());
+            var (definition, rosters, report) = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+        }
+        finally { File.Delete(path); }
+    }
+
 }
