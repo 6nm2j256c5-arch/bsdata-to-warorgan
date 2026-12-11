@@ -22,6 +22,10 @@ EXPECTED_DG_STRATAGEM_COUNTS = {
     "Virulent Vectorium": 6,
 }
 EXPECTED_DG_STRATAGEM_TOTAL = sum(EXPECTED_DG_STRATAGEM_COUNTS.values())
+EXPECTED_CORE_STRATAGEMS = {
+    "Command Re-roll", "Epic Challenge", "Insane Bravery", "Explosives", "Crushing Impact",
+    "Rapid Ingress", "Fire Overwatch", "Smokescreen", "Heroic Intervention", "Counteroffensive",
+}
 
 
 def find_member(archive, basename):
@@ -152,6 +156,22 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
     with zipfile.ZipFile(zip_path) as archive:
         definition = find_member(archive, "DataSetDefinition.json")
         actual_factions = {item["Name"] for item in definition.get("Factions", [])}
+        core_stratagems = definition.get("CoreStratagems", [])
+        core_names = {norm(item.get("Name")) for item in core_stratagems}
+        expected_core_names = {norm(name) for name in EXPECTED_CORE_STRATAGEMS}
+        if core_names != expected_core_names or len(core_stratagems) != len(EXPECTED_CORE_STRATAGEMS):
+            errors.append(
+                f"Core Stratagems mismatch: expected {sorted(EXPECTED_CORE_STRATAGEMS)}, got {[item.get('Name') for item in core_stratagems]}"
+            )
+        for stratagem in core_stratagems:
+            for field in ("Category", "Phase", "When", "Effect"):
+                if not str(stratagem.get(field) or "").strip():
+                    errors.append(f"Core Stratagem/{stratagem.get('Name')}: missing {field}")
+            if stratagem.get("CPCost") not in (1, 2):
+                errors.append(f"Core Stratagem/{stratagem.get('Name')}: invalid CP cost {stratagem.get('CPCost')}")
+        heroic = next((item for item in core_stratagems if norm(item.get("Name")) == norm("Heroic Intervention")), None)
+        if heroic is None or not any(option.get("Title") == "Into the Fray" and option.get("CPCost") == 1 for option in heroic.get("Options", [])):
+            errors.append("Core Stratagem/Heroic Intervention: missing +1CP Into the Fray option")
         if actual_factions != expected_factions:
             errors.append(
                 f"Faction set mismatch: expected {sorted(expected_factions)}, got {sorted(actual_factions)}"
