@@ -162,6 +162,11 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
             roster = find_member(archive, f"{faction}.json")
             rosters[faction] = roster
             units = roster.get("Units", [])
+            enhancement_names = {
+                norm(enhancement.get("Name"))
+                for detachment in roster.get("Detachments", [])
+                for enhancement in detachment.get("Enhancements", [])
+            } if faction == "Death Guard" else set()
             statlines = 0
             weapons = 0
 
@@ -186,6 +191,15 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                             errors.append(
                                 f"Death Guard/{unit_name}: foreign catalogue content detected ({marker})"
                             )
+                    leaked_enhancements = [
+                        definition.get("DisplayName", "")
+                        for definition in unit.get("UnitComposition", {}).get("WargearDefinitions", [])
+                        if norm(definition.get("DisplayName")) in enhancement_names
+                    ]
+                    if leaked_enhancements:
+                        errors.append(
+                            f"Death Guard/{unit_name}: detachment enhancements incorrectly exposed as wargear: {leaked_enhancements}"
+                        )
                 lines = unit.get("StatLines", [])
                 if not lines:
                     errors.append(f"{faction}/{unit_name}: no statlines")
