@@ -34,7 +34,7 @@ Every record must include `sourceId`, `sourceUrl`, `sourceVersion`, `effectiveDa
 
 ## Current verified Death Guard v1.4 stratagem inventory
 
-The checked-in overlay `data/official/death-guard-faction-pack-v1.4-stratagems.json` contains the nine detachment Stratagems published in the official v1.4 Faction Pack: three each for Contagion Engines, Flyblown Host and Paragons of Putrescence. It intentionally contains no Core Stratagems. The other six Death Guard detachments in the wider dataset do not receive guessed or legacy Stratagem entries from this source. Applying the official overlay clears pre-existing Core and detachment Stratagem lists before adding the verified records, so unverified third-party entries cannot leak into a build.
+The checked-in overlay `data/official/death-guard-faction-pack-v1.4-stratagems.json` contains the nine detachment Stratagems published in the official v1.4 Faction Pack: three each for Contagion Engines, Flyblown Host and Paragons of Putrescence. Their names, 1CP costs, When, Target and Effect fields have been checked against the PDF text on pages 2–4 (PDF pages 1–3, zero-indexed). The Agravus Spasms detection-range wording was corrected to preserve the source's `+6\"` notation. It intentionally contains no Core Stratagems. The other six Death Guard detachments in the wider dataset do not receive guessed or legacy Stratagem entries from this source. Applying the official overlay clears pre-existing Core and detachment Stratagem lists before adding the verified records, so unverified third-party entries cannot leak into a build.
 
 ## Merge policy
 
