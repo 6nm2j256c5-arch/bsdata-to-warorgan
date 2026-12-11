@@ -36,8 +36,12 @@ def main(override_path, roster_path):
         if detachment is None:
             continue
         present = {norm_enhancement(name) for name in detachment.get("Enhancements", [])}
-        if norm_enhancement(enhancement["Name"]) not in present:
-            missing_enhancements.append(f'{enhancement["Detachment"]} / {enhancement["Name"]}')
+        normalized_target = norm_enhancement(enhancement["Name"])
+        if normalized_target not in present:
+            missing_enhancements.append(
+                f'{enhancement["Detachment"]} / {enhancement["Name"]} '
+                f'(normalized={normalized_target!r}; catalogue={sorted(present)!r})'
+            )
 
     missing_wargear_units = [w["Unit"] for w in faction.get("Wargear", []) if norm(w["Unit"]) not in units]
     missing_stratagem_detachments = sorted({
