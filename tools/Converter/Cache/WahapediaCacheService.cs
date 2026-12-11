@@ -304,9 +304,14 @@ public sealed class WahapediaCacheService : IDisposable
 
     private sealed record PageSpec(string Key, string Url, string FileName);
     private sealed record RobotsRule(bool Allow, string Path);
-    private sealed class CacheIndex { public Dictionary<string, CacheRecord> Pages { get; set; } = new(StringComparer.OrdinalIgnoreCase); }
+    private sealed class CacheIndex
+    {
+        public CacheIndex() { }
+        public Dictionary<string, CacheRecord> Pages { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    }
     private sealed class CacheRecord
     {
+        public CacheRecord() { }
         public string Key { get; set; } = "";
         public string Url { get; set; } = "";
         public string FileName { get; set; } = "";
