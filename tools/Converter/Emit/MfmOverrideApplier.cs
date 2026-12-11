@@ -182,7 +182,7 @@ public static class MfmOverrideApplier
     public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
     {
         if (!File.Exists(path))
-            throw new FileNotFoundException("MFM override file was not found.", path);
+            throw new FileNotFoundException("Stratagem overlay file was not found.", path);
 
         var overrides = JsonSerializer.Deserialize<OverrideFile>(
             File.ReadAllText(path),
@@ -296,53 +296,6 @@ public static class MfmOverrideApplier
                     ability.Text = ApplyText(ability.Text, abilityOverride.Text, abilityOverride.TextReplacements, report, $"{roster.Name}.{abilityOverride.Unit}.{abilityOverride.Name}") ?? ability.Text;
             }
 
-            foreach (var rename in factionOverride.RenameStratagems)
-            {
-                var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, rename.Detachment));
-                var stratagem = detachment?.Stratagems.SingleOrDefault(s => NameEquals(s.Name, rename.From));
-                if (stratagem is null)
-                {
-                    report.Warnings.Add($"MFM override '{roster.Name}': stratagem '{rename.From}' in '{rename.Detachment}' was not found for rename.");
-                    continue;
-                }
-                stratagem.Name = rename.To;
-            }
-
-            foreach (var stratagemOverride in factionOverride.Stratagems)
-            {
-                var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, stratagemOverride.Detachment));
-                if (detachment is null)
-                {
-                    report.Warnings.Add($"MFM override '{roster.Name}': detachment '{stratagemOverride.Detachment}' was not found for stratagem '{stratagemOverride.Name}'.");
-                    continue;
-                }
-
-                var stratagem = new Stratagem
-                {
-                    Name = stratagemOverride.Name,
-                    Category = stratagemOverride.Category,
-                    CPCost = stratagemOverride.CPCost,
-                    Phase = stratagemOverride.Phase,
-                    When = stratagemOverride.When,
-                    Target = stratagemOverride.Target,
-                    Effect = stratagemOverride.Effect,
-                    Restrictions = stratagemOverride.Restrictions,
-                    Options = stratagemOverride.Options.Count == 0 ? null : stratagemOverride.Options.Select(o => new StratagemOption
-                    {
-                        Title = o.Title,
-                        Text = o.Text,
-                        CPCost = o.CPCost,
-                    }).ToList(),
-                };
-                var existing = detachment.Stratagems.SingleOrDefault(s => NameEquals(s.Name, stratagem.Name));
-                if (existing is null) detachment.Stratagems.Add(stratagem);
-                else
-                {
-                    var index = detachment.Stratagems.IndexOf(existing);
-                    detachment.Stratagems[index] = stratagem;
-                }
-            }
-
             foreach (var ruleOverride in factionOverride.DetachmentRules)
             {
                 var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, ruleOverride.Detachment));
@@ -362,23 +315,86 @@ public static class MfmOverrideApplier
                     report.Warnings.Add($"MFM override '{roster.Name}': enhancement '{removal.Name}' in '{removal.Detachment}' was not found for removal.");
             }
 
-            if (factionOverride.IncludeDetachmentInStratagemCategory)
-            {
-                foreach (var detachment in roster.Detachments)
-                {
-                    if (detachment.Stratagems.Count == 0)
-                    {
-                        report.Warnings.Add($"MFM override '{roster.Name}.{detachment.Name}': no stratagems were imported, so detachment labels could not be applied.");
-                        continue;
-                    }
-                    foreach (var stratagem in detachment.Stratagems)
-                        if (!stratagem.Category.Contains(detachment.Name, StringComparison.OrdinalIgnoreCase))
-                            stratagem.Category = $"{detachment.Name} — {stratagem.Category}";
-                }
-            }
         }
 
         report.Notes.Add($"Applied MFM override file '{Path.GetFileName(path)}' ({overrides.Source ?? "source not specified"}, {overrides.Updated ?? "date not specified"}).");
+    }
+
+    public static void ApplyStratagems(IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
+    {
+        if (!File.Exists(path))
+            throw new FileNotFoundException("Stratagem overlay file was not found.", path);
+
+        var overlay = JsonSerializer.Deserialize<OverrideFile>(
+            File.ReadAllText(path),
+            new JsonSerializerOptions { PropertyNameCaseInsensitive = true })
+            ?? throw new InvalidDataException("Stratagem overlay file is empty or invalid.");
+
+        var imported = 0;
+        foreach (var factionOverride in overlay.Factions)
+        {
+            var roster = rosters.SingleOrDefault(r => NameEquals(r.Name, factionOverride.Name));
+            if (roster is null)
+            {
+                report.Warnings.Add($"Stratagem overlay '{factionOverride.Name}': faction is not part of this dataset.");
+                continue;
+            }
+
+            foreach (var rename in factionOverride.RenameStratagems)
+            {
+                var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, rename.Detachment));
+                var stratagem = detachment?.Stratagems.SingleOrDefault(s => NameEquals(s.Name, rename.From));
+                if (stratagem is null)
+                {
+                    report.Warnings.Add($"Stratagem overlay '{roster.Name}': stratagem '{rename.From}' in '{rename.Detachment}' was not found for rename.");
+                    continue;
+                }
+                stratagem.Name = rename.To;
+            }
+
+            foreach (var item in factionOverride.Stratagems)
+            {
+                var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, item.Detachment));
+                if (detachment is null)
+                {
+                    report.Warnings.Add($"Stratagem overlay '{roster.Name}': detachment '{item.Detachment}' was not found for stratagem '{item.Name}'.");
+                    continue;
+                }
+
+                var stratagem = new Stratagem
+                {
+                    Name = item.Name,
+                    Category = item.Category,
+                    CPCost = item.CPCost,
+                    Phase = item.Phase,
+                    When = item.When,
+                    Target = item.Target,
+                    Effect = item.Effect,
+                    Restrictions = item.Restrictions,
+                    Options = item.Options.Count == 0 ? null : item.Options.Select(o => new StratagemOption
+                    {
+                        Title = o.Title,
+                        Text = o.Text,
+                        CPCost = o.CPCost,
+                    }).ToList(),
+                };
+                var existing = detachment.Stratagems.SingleOrDefault(s => NameEquals(s.Name, stratagem.Name));
+                if (existing is null) detachment.Stratagems.Add(stratagem);
+                else detachment.Stratagems[detachment.Stratagems.IndexOf(existing)] = stratagem;
+                imported++;
+            }
+
+            if (factionOverride.IncludeDetachmentInStratagemCategory)
+            {
+                foreach (var detachment in roster.Detachments)
+                    foreach (var stratagem in detachment.Stratagems)
+                        if (!stratagem.Category.Contains(detachment.Name, StringComparison.OrdinalIgnoreCase))
+                            stratagem.Category = $"{detachment.Name} — {stratagem.Category}";
+            }
+        }
+
+        if (imported > 0)
+            report.Notes.Add($"Imported {imported} detachment stratagem(s) from external cache overlay '{Path.GetFileName(path)}'.");
     }
 
     public static void ApplyCoreStratagems(DataSetDefinition definition, string path, BuildReport report)
