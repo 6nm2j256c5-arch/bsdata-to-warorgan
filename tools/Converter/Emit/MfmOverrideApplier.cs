@@ -616,7 +616,7 @@ public static class MfmOverrideApplier
         roster.Units.SingleOrDefault(u => NameEquals(u.DisplayName ?? u.Id, name));
 
     private static string NormalizeName(string value) =>
-        value.Trim()
+        value.Replace("➤", string.Empty).Trim()
             .Replace('’', '\'')
             .Replace('‘', '\'')
             .Replace('ʼ', '\'')
