@@ -28,6 +28,24 @@ Parsed counts:
 - 0 CoreStratagems
 - 3 battle-size definitions
 
+## December 2026 Core Rules update — applicability review
+
+The official 7 December preview and 9 December rules-site announcement identify the following global rules changes that must be checked against the full current Core Rules/FAQ before the dataset is certified:
+
+- Strategic Commander: a number of additional potential Warlord units across factions gained this ability; verify Death Guard datasheets and encode the exact ability only where the current official faction rules assign it.
+- Ignores Cover no longer bypasses the benefit of Stealth.
+- Normal and Advance moves by friendly Monsters and Vehicles can move through friendly Monsters and Vehicles.
+- Super-heavy Walker movement can move through enemy models, including enemy Monsters and Vehicles, but not enemy Titanic models.
+- Emergency Disembarkation: models must be set up within 3 inches of the destroyed transport where possible, rather than as close as possible.
+- Force Disposition / mission updates include event companion map-layout and pairing changes, and a scoring adjustment to Determined Acquisition (Disruption into Take and Hold).
+
+These are rules-audit flags, not a substitute for importing the complete Core Rules text. The 2026 World Championships event-only rulings are explicitly not treated as generally applicable rules unless later adopted in the official rules update.
+
+Source references:
+- https://www.warhammer-community.com/en-gb/articles/1hsti6ax/warhammer-40000-december-core-rules-updates-this-week/
+- https://www.warhammer-community.com/en-gb/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site/
+- https://www.warhammer-community.com/en-gb/articles/2ykrr5eg/world-championships-of-warhammer-2026-rules-update-documents/
+
 ## Stratagem completeness — release blocker
 
 The 9 detachment records contain 11 stratagem entries in total. Distribution:
