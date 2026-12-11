@@ -20,6 +20,7 @@ public class BsdDatabaseTests
             var db = BsdDatabase.Load(directory);
             var context = db.Roots["B.json"];
 
+            Assert.Equal("B.json", db.FileOf(context));
             Assert.Equal("Wrong Aeldari entry", BsdDatabase.Str(db.ById["shared-id"].Node, "name"));
             Assert.True(db.TryResolve(context, "shared-id", out var resolved));
             Assert.Equal("B.json", resolved.File);
