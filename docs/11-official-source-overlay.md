@@ -32,6 +32,10 @@ Every record must include `sourceId`, `sourceUrl`, `sourceVersion`, `effectiveDa
 9. Core and detachment Stratagems, including CP cost, Phase, When, Target, Effect, Restrictions and Options.
 10. Secondary Missions, with full rules text and mission metadata.
 
+## Current verified Death Guard v1.4 stratagem inventory
+
+The checked-in overlay `data/official/death-guard-faction-pack-v1.4-stratagems.json` contains the nine detachment Stratagems published in the official v1.4 Faction Pack: three each for Contagion Engines, Flyblown Host and Paragons of Putrescence. It intentionally contains no Core Stratagems. The other six Death Guard detachments in the wider dataset do not receive guessed or legacy Stratagem entries from this source. Applying the official overlay clears pre-existing Core and detachment Stratagem lists before adding the verified records, so unverified third-party entries cannot leak into a build.
+
 ## Merge policy
 
 - Official overlay values take precedence over BSData-derived values for the same field.
