@@ -34,6 +34,12 @@ The manifest is an administrator/update-monitor aid. It is **not** claimed to be
 
 The decompiled-app notes confirm that WarOrgan can check data sources and download ZIP datasets from URLs, but the exact `Sources` JSON schema and whether the client uses ETag/Last-Modified or a separate version manifest have not been recorded. Before deployment to a live account, inspect a real `%APPDATA%/WarOrgan/Data/DataSets/config.json` or the installed app's `DataSetSource` model and verify the exact source entry format. Do not invent that JSON shape.
 
+## Validation performed (2026-12-11)
+
+- `deploy/publish-dataset.sh` was run against the inner review ZIP: it verified the embedded dataset ID/version, published the versioned file, created `latest.zip`, and wrote a SHA-256 manifest.
+- The Nginx server block passed `nginx -t` on Nginx 1.26.3. A local HTTPS smoke test returned HTTP 200 for `latest.zip` with `application/zip`, ETag, Last-Modified and revalidation headers; `manifest.json` was served as JSON.
+- This was a local test only; no live host or domain has been configured.
+
 ## Current limitations
 
 - The Nginx template is ready, but no server hostname, TLS certificate, or hosting account has been supplied; it has not been deployed.
