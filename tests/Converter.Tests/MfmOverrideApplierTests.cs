@@ -332,6 +332,30 @@ public class MfmOverrideApplierTests
     }
 
     [Fact]
+    public void Current_death_guard_override_imports_all_ten_core_stratagems()
+    {
+        var overridePath = Path.GetFullPath(Path.Combine(
+            AppContext.BaseDirectory, "../../../../..",
+            "tools", "Converter", "Overrides", "MFM-2026-12-09-v1.7.json"));
+        Assert.True(File.Exists(overridePath), $"Expected official-source override at {overridePath}");
+
+        var definition = new DataSetDefinition();
+        var report = new BuildReport();
+
+        MfmOverrideApplier.ApplyCoreStratagems(definition, overridePath, report);
+
+        Assert.Equal(10, definition.CoreStratagems.Count);
+        Assert.Contains(definition.CoreStratagems, s => s.Name == "Command Re-roll");
+        Assert.Contains(definition.CoreStratagems, s => s.Name == "Explosives");
+        var heroic = Assert.Single(definition.CoreStratagems, s => s.Name == "Heroic Intervention");
+        var intoTheFray = Assert.Single(heroic.Options!);
+        Assert.Equal("Into the Fray", intoTheFray.Title);
+        Assert.Equal(1, intoTheFray.CPCost);
+        Assert.True(definition.Features.HasFlag(DataSetFeatures.Stratagems));
+        Assert.Contains(report.Notes, n => n.Contains("Imported 10 core stratagem"));
+    }
+
+    [Fact]
     public void Current_death_guard_override_imports_all_45_detachment_stratagems()
     {
         var overridePath = Path.GetFullPath(Path.Combine(
