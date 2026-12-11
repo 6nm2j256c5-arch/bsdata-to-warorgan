@@ -55,12 +55,23 @@ const dgSource = snapshots.get("Death Guard");
 const dgCandidate = candidateFactions.get(norm("Death Guard"));
 if (!dgCandidate) throw new Error("Generated MFM candidate has no Death Guard faction section");
 
-if (dgSource.units.length !== 36) throw new Error(`Death Guard: expected 36 official unit rows, got ${dgSource.units.length}`);
+if (dgSource.units.length !== 36) throw new Error(`Death Guard: expected 36 official MFM datasheets including Plague Legions allies, got ${dgSource.units.length}`);
 if (dgSource.detachments.length !== 9) throw new Error(`Death Guard: expected 9 official detachments, got ${dgSource.detachments.length}`);
 const enhancementCount = dgSource.detachments.reduce((sum, d) => sum + (d.enhancements ?? []).length, 0);
 if (enhancementCount !== 30) throw new Error(`Death Guard: expected 30 official enhancements, got ${enhancementCount}`);
 
-const expectedUnitRows = dgSource.units.flatMap(unit => unit.pricing.flatMap(tier => {
+const excludedAlliedUnits = [
+  "Beasts Of Nurgle", "Great Unclean One", "Nurglings",
+  "Plague Drones", "Plaguebearers", "Rotigus",
+];
+const excludedKeys = new Set(excludedAlliedUnits.map(norm));
+const actualExcludedAllies = dgCandidate.ExcludedAlliedUnits ?? [];
+if (actualExcludedAllies.map(norm).sort().join("\n") !== excludedAlliedUnits.map(norm).sort().join("\n"))
+  throw new Error("Death Guard: Plague Legions ally exclusion list does not match the six official MFM ally datasheets.");
+if ((dgCandidate.UnitPoints ?? []).length !== 30)
+  throw new Error(`Death Guard: expected 30 Death Guard roster point rows after excluding six Plague Legions allies, got ${(dgCandidate.UnitPoints ?? []).length}`);
+
+const expectedUnitRows = dgSource.units.filter(unit => !excludedKeys.has(norm(unit.name))).flatMap(unit => unit.pricing.flatMap(tier => {
   const unitCount = copyCeiling(tier.range, unit.name);
   return tier.costs.map(cost => ({
     Unit: warOrganUnitName("Death Guard", unit.name),
@@ -123,7 +134,9 @@ console.log(JSON.stringify({
   factions: report,
   deathGuardReconciliation: {
     unitRows: actualUnitRows.length,
-    unitDatasheets: dgCandidate.UnitPoints.length,
+    officialMfmDatasheetsIncludingAllies: dgSource.units.length,
+    deathGuardRosterDatasheets: dgCandidate.UnitPoints.length,
+    excludedPlagueLegionsAllies: actualExcludedAllies.length,
     detachments: actualDetachments.length,
     enhancements: actualEnhancements.length,
     paidWargearSlotRows: dgCandidate.Wargear.length,
