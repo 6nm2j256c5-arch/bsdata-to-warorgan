@@ -94,11 +94,29 @@ if (expectedEnhancements.map(enhancementKey).sort().join("\n") !== actualEnhance
   throw new Error("Death Guard: generated enhancement costs do not exactly match the official YAML.");
 if ((dgCandidate.Wargear ?? []).length !== 4)
   throw new Error(`Death Guard: expected four slot-specific Defiler paid-wargear rows, got ${(dgCandidate.Wargear ?? []).length}`);
-if ((dgCandidate.Stratagems ?? []).length !== 11)
-  throw new Error(`Death Guard: expected 11 official faction-pack stratagem overrides, got ${(dgCandidate.Stratagems ?? []).length}`);
+const expectedStratagemCounts = new Map([
+  ["Champions of Contagion", 6],
+  ["Contagion Engines", 3],
+  ["Death Lord’s Chosen", 6],
+  ["Flyblown Host", 3],
+  ["Mortarion’s Hammer", 6],
+  ["Paragons of Putrescence", 3],
+  ["Shamblerot Vectorium", 6],
+  ["Tallyband Summoners", 6],
+  ["Virulent Vectorium", 6],
+]);
+if ((dgCandidate.Stratagems ?? []).length !== 45)
+  throw new Error(`Death Guard: expected 45 complete detachment stratagems, got ${(dgCandidate.Stratagems ?? []).length}`);
+const actualStratagemCounts = new Map();
 for (const stratagem of dgCandidate.Stratagems) {
-  if (!stratagem.Name || !stratagem.Detachment || !stratagem.Effect || stratagem.CPCost !== 1)
+  if (!stratagem.Name || !stratagem.Detachment || !stratagem.Effect || !stratagem.When || !stratagem.Target
+      || !stratagem.Phase || !Number.isInteger(stratagem.CPCost) || stratagem.CPCost < 1)
     throw new Error(`Death Guard/${stratagem.Name ?? "unnamed"}: incomplete or invalid stratagem override`);
+  actualStratagemCounts.set(stratagem.Detachment, (actualStratagemCounts.get(stratagem.Detachment) ?? 0) + 1);
+}
+for (const [detachment, count] of expectedStratagemCounts) {
+  if (actualStratagemCounts.get(detachment) !== count)
+    throw new Error(`Death Guard/${detachment}: expected ${count} stratagems, got ${actualStratagemCounts.get(detachment) ?? 0}`);
 }
 
 console.log(JSON.stringify({
