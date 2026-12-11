@@ -16,7 +16,7 @@ public sealed class UnitExtractor(BsdDatabase db)
     /// <summary>Game-system rules that are modelled elsewhere (leader attachment) and so are not core abilities.</summary>
     private static readonly HashSet<string> NotCoreAbilities = new(StringComparer.Ordinal) { "Leader", "Support", "Crucible" };
 
-    public Unit Extract(ResolvedUnit resolved, ISet<string> armyRuleIds, List<string> warnings)
+    public Unit Extract(ResolvedUnit resolved, ISet<(string File, string Id)> armyRuleIds, List<string> warnings)
     {
         var entry = resolved.Entry;
         var name = BsdDatabase.Str(entry, "name") ?? "UNKNOWN";
@@ -80,12 +80,19 @@ public sealed class UnitExtractor(BsdDatabase db)
     }
 
     /// <summary>Rule ids linked by the roster's units, with the number of units linking each.</summary>
-    public static HashSet<string> FindArmyRules(IReadOnlyList<ResolvedUnit> units)
+    public static HashSet<(string File, string Id)> FindArmyRules(BsdDatabase db, IReadOnlyList<ResolvedUnit> units)
     {
-        var counts = new Dictionary<string, int>();
+        var counts = new Dictionary<(string File, string Id), int>();
         foreach (var u in units)
-            foreach (var id in BsdDatabase.Arr(u.Entry, "infoLinks").Where(l => BsdDatabase.Str(l, "type") == "rule").Select(l => BsdDatabase.Str(l, "targetId")).OfType<string>().Distinct())
-                counts[id] = counts.GetValueOrDefault(id) + 1;
+            foreach (var id in BsdDatabase.Arr(u.Entry, "infoLinks")
+                         .Where(l => BsdDatabase.Str(l, "type") == "rule")
+                         .Select(l => BsdDatabase.Str(l, "targetId"))
+                         .OfType<string>().Distinct())
+                if (db.TryResolve(u.Entry, id, out var target))
+                {
+                    var key = (target.File, id);
+                    counts[key] = counts.GetValueOrDefault(key) + 1;
+                }
         return counts.Where(kv => kv.Value > units.Count * ArmyRuleShare).Select(kv => kv.Key).ToHashSet();
     }
 
@@ -119,7 +126,7 @@ public sealed class UnitExtractor(BsdDatabase db)
             if (IsHiddenByDefault(l) || IsHiddenByDefault(t.Node)) continue;
             if (type == "rule")
             {
-                if (armyRuleIds.Contains(tid)) continue;
+                if (armyRuleIds.Contains((t.File, tid))) continue;
                 var name = BsdDatabase.Str(t.Node, "name") ?? "";
                 if (db.Roots.TryGetValue(t.File, out var owner) && BsdDatabase.Str(owner, "type") == "gameSystem")
                 {
