@@ -412,4 +412,38 @@ public class MfmOverrideApplierTests
         }
     }
 
+    [Fact]
+    public void Official_curly_apostrophes_match_ascii_detachment_names()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                {
+                  "PointsValidation": "verified-official-mfm",
+                  "Factions": [{
+                    "Name": "Death Guard",
+                    "DetachmentPoints": [
+                      { "Detachment": "Mortarion’s Hammer", "Cost": 2 }
+                    ]
+                  }]
+                }
+                """);
+
+            var roster = new FactionRoster
+            {
+                Name = "Death Guard",
+                Detachments = [new Detachment { Name = "Mortarion's Hammer" }]
+            };
+
+            MfmOverrideApplier.Apply([roster], path, new BuildReport());
+
+            Assert.Equal(2, Assert.Single(roster.Detachments).Cost);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
 }
