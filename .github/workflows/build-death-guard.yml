@@ -1,4 +1,4 @@
-name: Build Death Guard WarOrgan preview
+name: Build Death Guard WarOrgan dataset
 
 on:
   pull_request:
