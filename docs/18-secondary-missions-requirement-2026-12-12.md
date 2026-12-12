@@ -8,6 +8,12 @@ In the WarOrgan roster viewer, add a separate expandable section titled **Second
 
 This is a viewer/content requirement; it is not a request to add a secondary-mission selector to the roster editor unless the app's actual design requires that.
 
+## Deck structure confirmed
+
+The Chapter Approved Mission Deck 2026–27 contains 18 Secondary Mission cards. A current 11th-edition reference lists 4 Fixed-eligible cards and 14 Tactical-only cards: https://www.11th.help/secondary_missions.html. Games Workshop's Chapter Approved explainer confirms that the current deck refreshed Secondary Mission cards: https://www.warhammer-community.com/en-gb/articles/p3i6aa3h/the-chapter-approved-deck-what-is-it-and-how-does-it-work/.
+
+The shared-model contract therefore stores separate `FixedEligible` and `TacticalEligible` booleans rather than a single mutually exclusive mission type. All 18 cards can be used tactically; only the four marked cards can be selected as Fixed. The exact mission-card text still needs to be sourced and verified before the production dataset is populated.
+
 ## Source and correctness requirements
 
 - The current edition source is the **Chapter Approved Mission Deck 2026-27** for Warhammer 40,000 11th edition. Warhammer Community describes this deck as containing the mission objectives and updated secondary missions; the deck is an 88-card product.
