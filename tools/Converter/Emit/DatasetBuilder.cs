@@ -36,7 +36,7 @@ public static class DatasetBuilder
     // preserving their source Character keyword for rules. Ally-roster provenance takes
     // precedence over these ordinary unit categories in the client.
     private static readonly string[] CategoryOrder =
-        ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"];
+        ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Dedicated Transport", "Vehicle", "Fortification"];
 
     private static readonly Dictionary<string, (string Main, string Dark)> FactionColors = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -125,7 +125,12 @@ public static class DatasetBuilder
         AddAllies(factions, rosters, allyUnits, report);
         report.Units = rosters.Sum(r => r.Units.Count);
         report.Rosters = rosters.Count + explicitAllyRosterEntries.Count;
-        var allRosters = rosters;
+        // Non-primary allies are emitted only in their own roster JSON. Keeping them in
+        // the primary Death Guard roster makes clients that group by unit keywords expose
+        // allied Character/Vehicle datasheets as ordinary Death Guard choices.
+        var allRosters = rosters
+            .Concat(explicitAllyRosterEntries.Select(entry => entry.Roster))
+            .ToList();
 
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
@@ -177,9 +182,9 @@ public static class DatasetBuilder
         var plans = new List<(FactionInfo Faction, FactionAlly Ally, FactionRoster Source, List<Unit> Units, string RosterName)>();
         var plannedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        // Validate every alias before creating any output entry. The main faction roster
-        // deliberately retains the allied units: the app needs them in its primary roster
-        // cache, while FactionAlly resolves a second JSON filename for the allied keyword.
+        // Validate every alias before creating any output entry. Non-primary allies
+        // must not remain in the main faction roster: clients may otherwise expose them
+        // under ordinary categories such as Character or Vehicle.
         foreach (var faction in factions.ToList())
         foreach (var ally in faction.Allies ?? [])
         {
@@ -227,7 +232,8 @@ public static class DatasetBuilder
         {
             // The imported keyword was temporarily added to the primary faction so the
             // pre-materialization dataset could validate. Keep it restricted to the allowed
-            // detachment; the same units remain in the primary roster for app-side selection.
+            // detachment, then remove the ally datasheets from the primary roster. The
+            // separate FactionAlly JSON alias is their sole selectable roster source.
             if (plan.Ally.AllowedDetachments is { Count: > 0 }
                 && !plan.Source.Units.Any(u => !plan.Units.Contains(u)
                     && u.FactionKeywords.Contains(plan.Ally.FactionKeyword, StringComparer.Ordinal))
@@ -244,7 +250,10 @@ public static class DatasetBuilder
                 Units = plan.Units.ToList()
             };
             entries.Add(new FactionRosterEntry(allyRoster, _ => $"{plan.RosterName}.json"));
-            report.Notes.Add($"Created allied roster alias '{plan.RosterName}.json' with {allyRoster.Units.Count} explicitly permitted unit(s) for '{plan.Faction.Name}'; primary roster entries were retained.");
+            var removed = plan.Source.Units.RemoveAll(unit => plan.Units.Contains(unit));
+            if (removed != plan.Units.Count)
+                throw new InvalidDataException($"Explicit ally '{plan.Ally.FactionKeyword}' changed during materialization; expected to move {plan.Units.Count} units, removed {removed}.");
+            report.Notes.Add($"Created allied roster '{plan.RosterName}.json' with {allyRoster.Units.Count} explicitly permitted unit(s) for '{plan.Faction.Name}'; removed these units from the primary roster to prevent category leakage.");
         }
 
         return entries;
