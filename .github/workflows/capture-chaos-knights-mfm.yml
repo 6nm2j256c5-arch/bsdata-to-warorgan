@@ -1,14 +1,15 @@
 name: Chaos Knights official MFM capture
 
 on:
-  pull_request:
+  push:
+    branches: [work/bsdata-source-integration-2026-12-12]
     paths:
       - "scripts/probe-official-mfm.mjs"
       - ".github/workflows/capture-chaos-knights-mfm.yml"
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   capture:
@@ -60,7 +61,22 @@ jobs:
       - name: Upload official-source capture
         uses: actions/upload-artifact@v4
         with:
-          name: chaos-knights-official-mfm-v1.7
+          name: chaos-knights-official-mfm-v1.7-${{ github.run_id }}
           path: |
             mfm-captures/chaos-knights.json
             chaos-knights-mfm-capture-log.json
+          retention-days: 30
+
+      - name: Commit validated official MFM capture
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mfm-captures/chaos-knights.json
+          if git diff --cached --quiet; then
+            echo "Official Chaos Knights MFM capture is unchanged."
+          else
+            git commit -m "data: capture official Chaos Knights MFM v1.7 [skip ci]"
+            git push origin HEAD:work/bsdata-source-integration-2026-12-12
+          fi
