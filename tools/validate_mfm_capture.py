@@ -233,7 +233,7 @@ def main(capture_path: str, manifest_path: str) -> None:
         f"{len(captured_tiers)} unit tiers / {len(faction['UnitPoints'])} datasheets; "
         f"{len(captured_detachments)} detachments; "
         f"{len(captured_enhancements)} Enhancements; "
-        f"{sum(captured_wargear.values())} paid-wargear slot mappings; "
+        f"{len(captured_wargear)} paid-wargear options / {len(manifest_rows)} slot mappings; "
         f"{len(imports)} Plague Legions allies; data SHA256 {data_sha256}; raw source SHA256 {capture['SourceSha256']}"
     )
 
