@@ -30,6 +30,8 @@ def main(override_path, roster_path):
     detachments = {norm(d.get("Name")): d for d in roster.get("Detachments", [])}
     imports = [item for item in overrides.get("UnitImports", []) if norm(item.get("Faction")) == "death guard"]
     imported_names = {norm(item.get("UnitName")) for item in imports}
+    plague_imports = [item for item in imports if norm(item.get("SourceFile")) == norm("Chaos - Chaos Daemons Library.json")]
+    knight_imports = [item for item in imports if norm(item.get("SourceFile")) == norm("Chaos - Chaos Knights Library.json")]
     # The extract command intentionally reports source-catalogue units before the build-time ally import pass.
     missing_units = [
         u["Unit"] for u in faction.get("UnitPoints", [])
@@ -52,7 +54,7 @@ def main(override_path, roster_path):
                 f'(normalized={normalized_target!r}; catalogue={sorted(present)!r})'
             )
 
-    missing_wargear_units = [w["Unit"] for w in faction.get("Wargear", []) if norm(w["Unit"]) not in units]
+    missing_wargear_units = [w["Unit"] for w in faction.get("Wargear", []) if norm(w["Unit"]) not in units and norm(w["Unit"]) not in imported_names]
     problems = []
     if missing_units:
         problems.append("MFM unit rows missing from BSData roster: " + ", ".join(missing_units))
@@ -66,17 +68,31 @@ def main(override_path, roster_path):
         "beasts of nurgle", "great unclean one", "nurglings",
         "plague drones", "plaguebearers", "rotigus",
     }
-    if imported_names != expected_plague_legions or len(imports) != 6:
+    expected_chaos_knights = {
+        "chaos acastus knight asterius", "chaos acastus knight porphyrion",
+        "chaos cerastus knight acheron", "chaos cerastus knight atrapos",
+        "chaos cerastus knight castigator", "chaos cerastus knight lancer",
+        "chaos questoris knight styrix", "knight abominant", "knight desecrator",
+        "knight despoiler", "knight rampager", "knight ruinator", "knight tyrant",
+        "war dog brigand", "war dog executioner", "war dog huntsman",
+        "war dog karnivore", "war dog moirax", "war dog stalker",
+    }
+    if {norm(item.get("UnitName")) for item in plague_imports} != expected_plague_legions or len(plague_imports) != 6:
         problems.append("All six Nurgle Daemon datasheets must be imported as Death Guard Plague Legions allies")
-    if len(faction.get("UnitPoints", [])) != 36:
-        problems.append("Death Guard MFM override must contain exactly 36 datasheet price rows (30 Death Guard plus six Plague Legions allies)")
-    if sum(len(item.get("Points", [])) for item in faction.get("UnitPoints", [])) != 63:
-        problems.append("Death Guard MFM override must contain all 63 official v1.7 pricing tiers")
-    if any(norm(item.get("SourceFile")) != norm("Chaos - Chaos Daemons Library.json")
-           or item.get("PreserveFactionKeywords") is not True
-           or "Plague Legions" not in item.get("AdditionalKeywords", [])
-           for item in imports):
+    if {norm(item.get("UnitName")) for item in knight_imports} != expected_chaos_knights or len(knight_imports) != 19:
+        problems.append("All 19 Death Guard-eligible Chaos Knights datasheets must be imported as Dreadblades allies")
+    if len(imports) != 25:
+        problems.append("Death Guard must import exactly six Plague Legions daemons and 19 Chaos Knights")
+    if len(faction.get("UnitPoints", [])) != 55:
+        problems.append("Death Guard MFM override must contain exactly 55 datasheet price rows (30 Death Guard, six Plague Legions and 19 Dreadblades)")
+    if sum(len(item.get("Points", [])) for item in faction.get("UnitPoints", [])) != 96:
+        problems.append("Death Guard MFM override must contain all 96 official v1.7 pricing tiers for its 55 datasheets")
+    if any(item.get("PreserveFactionKeywords") is not True or "Plague Legions" not in item.get("AdditionalKeywords", [])
+           for item in plague_imports):
         problems.append("Plague Legions imports must preserve their daemon faction keyword and add Plague Legions")
+    if any(item.get("PreserveFactionKeywords") is not True or item.get("AdditionalKeywords", [])
+           for item in knight_imports):
+        problems.append("Dreadblades imports must preserve Chaos Knights faction keywords without extra unit keywords")
     gates = [item for item in overrides.get("DetachmentAdditionalFactionKeywords", [])
              if norm(item.get("Faction")) == "death guard" and norm(item.get("Detachment")) == "tallyband summoners"]
     if len(gates) != 1 or "Legiones Daemonica" not in gates[0].get("Keywords", []):
@@ -86,7 +102,8 @@ def main(override_path, roster_path):
         "rosterUnits": len(units),
         "mfmUnitRows": len(faction.get("UnitPoints", [])),
         "mfmPricingTiers": sum(len(item.get("Points", [])) for item in faction.get("UnitPoints", [])),
-        "plagueLegionsImports": len(imports),
+        "plagueLegionsImports": len(plague_imports),
+        "dreadbladesImports": len(knight_imports),
         "rosterDetachments": len(detachments),
         "mfmDetachmentRows": len(faction.get("DetachmentPoints", [])),
         "mfmEnhancements": len(faction.get("Enhancements", [])),
