@@ -1,4 +1,3 @@
-using System.Text.Json;
 using WarOrgan.Model.Faction;
 using WarOrganConverter.Emit;
 
@@ -31,7 +30,7 @@ public class DeathGuardRulesDataTests
     public void All_nine_death_guard_detachments_have_stable_valid_unique_ui_accent_colours()
     {
         Assert.Equal(9, DetachmentAccentPalette.Colors.Count);
-        Assert.Equal(9, DetachmentAccentPalette.Colors.Values.Distinct(StringComparer.OrdinalIgnoreCase).Count();
+        Assert.Equal(9, DetachmentAccentPalette.Colors.Values.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         Assert.All(DetachmentAccentPalette.Colors.Values, c => Assert.Matches("^#[0-9A-Fa-f]{6}$", c));
 
         var detachments = DetachmentAccentPalette.Colors.Keys.Select(name => new Detachment { Name = name }).ToList();
