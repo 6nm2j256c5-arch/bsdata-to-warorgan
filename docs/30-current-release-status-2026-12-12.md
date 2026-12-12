@@ -1,3 +1,17 @@
+# On-device acceptance and rebuild checkpoint — 12 December 2026, 20:54 UTC
+
+- User successfully imported the direct inner dataset ZIP into WarOrgan 3.1 on iOS. This confirms ZIP/import compatibility, not full UI acceptance.
+- User screenshots confirm the dataset opens, a Death Guard roster can be created, Defiler can be added, and points update correctly for the shown paid wargear: 300 base + 30 for two Heavy Reaper Autocannons = 330.
+- Screenshot failures are recorded in `docs/25-warorgan-roster-ui-acceptance.md` and `docs/26-warorgan-ios-rendering-contract-2026-12-12.md`: Chaos Knights leak into Character; Dedicated Transport is not rendered as its own section; literal `#` weapon headings and unequipped options appear; weapons are not split into Ranged Weapons then Melee Weapons; InSv is incorrectly in the main stat row. Client-side FNP placement still needs its own screenshot validation.
+- Latest CI for source head `ec9cc185d58be6deda1753e381ba9d9bea5e1868`: CI `49024878544`, Death Guard focused integration `49024878580`, BSData integration `49024878563`, and dataset build `49024878627` all succeeded.
+- Latest build artifact `16637519159`, 139,698 bytes, outer ZIP SHA-256 `09c511daf6cd337b9b24563dc6df4f3ba5242bba8135ff47ae95da68f320e52c`. Both inner dataset ZIP copies are identical (60,703 bytes; SHA-256 `48be422b1adc6f166fee1649034e570470eb9b45e26bcd7766a6e3ab1acb8591`). ZIP integrity check passed.
+- A direct inner dataset ZIP has been extracted and verified at `WarOrgan-DeathGuard-1.7.0.0-ec9cc.zip`. Its content is a rebuild of the same 1.7.0.0 dataset; no converter feature fix for the screenshot UI defects is claimed.
+- Connected owner repositories discovered: only `bsdata-to-warorgan` and `WarOrgan.Data`. The actual WarOrgan iOS application repository/source is not currently connected or discoverable among those repositories. Therefore actual screen fixes remain blocked on app source access.
+- Shared model PR #1 remains Draft/open at `6a4eccf8d29ecd74faf5e3ea01c9ab3c05884f31`; it adds the `SecondaryMissions`, detachment colour and army-list limit contracts required by the dataset. The app must consume a compatible shared-model build before these fields can be accepted on device.
+- PR #7 remains Draft/open against `main`; no merge or production deployment has occurred.
+
+---
+
 # Latest reproducible build verification — 12 December 2026, 20:43 UTC
 
 This checkpoint supersedes the earlier 20:41 artifact record below.
