@@ -1,0 +1,86 @@
+name: Death Guard official MFM capture
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/probe-official-mfm.mjs"
+      - ".github/workflows/death-guard-official-mfm-capture.yml"
+  push:
+    branches: [work/bsdata-source-integration-2026-12-12]
+    paths:
+      - "scripts/probe-official-mfm.mjs"
+      - ".github/workflows/death-guard-official-mfm-capture.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: death-guard-official-mfm-capture
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser tooling
+        run: |
+          npm init -y
+          npm install --no-save playwright robots-parser
+          npx playwright install --with-deps chromium
+      - name: Capture official Death Guard MFM
+        env:
+          MFM_FACTIONS: "Death Guard"
+        run: node scripts/probe-official-mfm.mjs
+      - name: Upload raw official-source capture for audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: death-guard-official-mfm-v1.7-${{ github.run_id }}
+          path: mfm-captures/death-guard.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Validate full official capture
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from urllib.parse import urlparse
+          p = Path("mfm-captures/death-guard.json")
+          d = json.loads(p.read_text())
+          assert d["Faction"] == "Death Guard"
+          assert d["SourceVersion"] == "v1.7", d["SourceVersion"]
+          assert urlparse(d["SourceUrl"]).hostname == "40k-rules.warhammer-community.com", d["SourceUrl"]
+          assert len(d["SourceSha256"]) == 64
+          assert d["PointRowCount"] == d["ParsedUnitTierCount"] == len(d["UnitTiers"]) == 63
+          assert not d["UnparsedPointRows"], d["UnparsedPointRows"][:5]
+          expected = {
+            "CHAMPIONS OF CONTAGION", "CONTAGION ENGINES", "DEATH LORD’S CHOSEN",
+            "FLYBLOWN HOST", "MORTARION’S HAMMER", "PARAGONS OF PUTRESCENCE",
+            "SHAMBLEROT VECTORIUM", "TALLYBAND SUMMONERS", "VIRULENT VECTORIUM",
+          }
+          names = [x["Name"] for x in d["Detachments"]]
+          assert len(names) == len(set(names)) == 9 and set(names) == expected, names
+          assert all(x["DetachmentPoints"] and x["ForceDispositions"] for x in d["Detachments"])
+          wargear_cards = d["WargearOptionCards"]
+          assert wargear_cards, "No WARGEAR OPTIONS cards were captured"
+          assert not d["UnparsedWargearOptionRows"], d["UnparsedWargearOptionRows"]
+          wargear_rows = [row for card in wargear_cards for row in card["PriceRows"]]
+          assert len(wargear_rows) == 2, wargear_rows
+          assert {(x["UnitName"].upper(), x["OptionName"].lower(), x["Points"]) for x in wargear_rows} == {
+            ("DEFILER", "heavy reaper autocannon", 15),
+            ("DEFILER", "hades lascannon", 10),
+          }, wargear_rows
+          assert not d["UnparsedEnhancementPriceRows"], d["UnparsedEnhancementPriceRows"]
+          enhancements = d["EnhancementPriceRows"]
+          assert len(enhancements) == 30, len(enhancements)
+          assert len({(x["DetachmentName"], x["EnhancementName"]) for x in enhancements}) == 30
+          assert {x["DetachmentName"] for x in enhancements} == expected
+          print(f"PASS: {len(d['UnitTiers'])} unit tiers; {len(d['Detachments'])} detachments; {len(wargear_rows)} paid wargear rows; {len(enhancements)} enhancement prices; SHA256 {d['SourceSha256']}")
+          PY
