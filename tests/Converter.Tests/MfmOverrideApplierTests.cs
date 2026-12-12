@@ -716,12 +716,20 @@ public class MfmOverrideApplierTests
                             new WargearOption
                             {
                                 Replaces = ["reaper chainsword"],
-                                Options = [new WargearChoice { Items = ["despoiler gatling cannon"] }]
+                                Options =
+                                [
+                                    new WargearChoice { Items = ["despoiler gatling cannon"] },
+                                    new WargearChoice { Items = ["despoiler battle cannon"] }
+                                ]
                             },
                             new WargearOption
                             {
                                 Replaces = ["warpstrike claw"],
-                                Options = [new WargearChoice { Items = ["despoiler gatling cannon"] }]
+                                Options =
+                                [
+                                    new WargearChoice { Items = ["despoiler gatling cannon"] },
+                                    new WargearChoice { Items = ["despoiler battle cannon"] }
+                                ]
                             }
                         ]
                     }
@@ -742,12 +750,17 @@ public class MfmOverrideApplierTests
 
             var modelGear = Assert.Single(despoiler.UnitComposition.ModelCompositions).Wargear;
             var options = Assert.Single(modelGear).Options;
+            Assert.Equal(2, options[0].Options.Count);
+            Assert.Equal(2, options[1].Options.Count);
+
+            options[0].Options = [new WargearChoice { Items = ["despoiler gatling cannon::slot:reaper chainsword"] }];
+            options[1].Options = [new WargearChoice { Items = ["despoiler gatling cannon::slot:warpstrike claw"] }];
             var selected = options.SelectMany(o => o.Options).SelectMany(choice => choice.Items).ToList();
             Assert.Equal(2, selected.Count);
             Assert.Equal(2, selected.Distinct().Count());
             Assert.Equal(50, selected.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
 
-            options[1].Options = [new WargearChoice { Items = ["despoiler battle cannon"] }];
+            options[1].Options = [new WargearChoice { Items = ["despoiler battle cannon::slot:warpstrike claw"] }];
             selected = options.SelectMany(o => o.Options).SelectMany(choice => choice.Items).ToList();
             Assert.Equal(35, selected.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
         }
