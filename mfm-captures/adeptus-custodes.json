@@ -3,9 +3,9 @@
   "SourceUrl": "https://40k-rules.warhammer-community.com/en/adeptus-custodes",
   "SourceVersion": "v1.7",
   "SourceLanguage": "en",
-  "SourceSha256": "3b99e3c6a7d42e4bee1899f3e3f894a7bb4e2f6242b276b1e8a93311d528bd8a",
+  "SourceSha256": "b06388a5e6c04e71d366d5db23e78d485d8a80ba99cc4852b76e32b4e5a5474e",
   "Faction": "Adeptus Custodes",
-  "ExtractedUtc": "2026-12-12T15:03:31.973Z",
+  "ExtractedUtc": "2026-12-12T15:05:40.263Z",
   "UnitTiers": [
     {
       "Name": "ALLARUS CUSTODIANS",

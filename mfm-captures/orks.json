@@ -3,9 +3,9 @@
   "SourceUrl": "https://40k-rules.warhammer-community.com/en/orks",
   "SourceVersion": "v1.7",
   "SourceLanguage": "en",
-  "SourceSha256": "596f8171cf39ff70b8ab8efd2f9a9e9f68776e612d75b649972c33d50b54a37f",
+  "SourceSha256": "ee90fa22a15b1a654c231f3b437c76e784b267aad03481d19cf95546a532b39a",
   "Faction": "Orks",
-  "ExtractedUtc": "2026-12-12T15:03:25.678Z",
+  "ExtractedUtc": "2026-12-12T15:05:33.970Z",
   "UnitTiers": [
     {
       "Name": "BANNERNOB",
