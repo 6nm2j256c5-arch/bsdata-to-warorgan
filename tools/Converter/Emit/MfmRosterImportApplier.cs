@@ -20,7 +20,7 @@ public static class MfmRosterImportApplier
         PropertyNameCaseInsensitive = true
     };
 
-    public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
+    public static void Apply(BsdDatabase db, IReadOnlyList<FactionInfo> factions, IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
     {
         if (!File.Exists(path)) return;
 
@@ -129,8 +129,63 @@ public static class MfmRosterImportApplier
             extracted.Add((roster, import, unit));
         }
 
+        // Resolve ally metadata against the combined existing + planned imported units before any roster mutation.
+        var allyPlans = new List<(FactionInfo Faction, FactionAllyImport Import, List<string> UnitIds)>();
+        foreach (var import in manifest.FactionAllies)
+        {
+            var targetFactions = factions.Where(f => NameEquals(f.Name, import.Faction)).ToList();
+            var targetRosters = rosters.Where(r => NameEquals(r.Name, import.Faction)).ToList();
+            if (targetFactions.Count != 1 || targetRosters.Count != 1)
+            {
+                errors.Add($"MFM faction ally '{import.FactionKeyword}': expected one faction and roster '{import.Faction}', found {targetFactions.Count} faction(s) and {targetRosters.Count} roster(s).");
+                continue;
+            }
+
+            var targetRoster = targetRosters[0];
+            var availableUnits = targetRoster.Units.Concat(extracted.Where(x => x.Roster == targetRoster).Select(x => x.Unit)).ToList();
+            var matchedUnits = import.UnitNames.Select(name => availableUnits.FirstOrDefault(u =>
+                NameEquals(u.DisplayName ?? u.Id, name) && u.FactionKeywords.Contains(import.FactionKeyword, StringComparer.Ordinal)))
+                .Where(u => u is not null).Cast<Unit>().ToList();
+            if (matchedUnits.Count != import.UnitNames.Count)
+            {
+                var missing = import.UnitNames.Where(name => !matchedUnits.Any(u => NameEquals(u.DisplayName ?? u.Id, name))).ToList();
+                errors.Add($"MFM faction ally '{import.FactionKeyword}': units missing or have the wrong faction keyword: {string.Join(", ", missing)}.");
+                continue;
+            }
+
+            foreach (var detachmentName in import.AllowedDetachments)
+                if (!targetRoster.Detachments.Any(d => NameEquals(d.Name, detachmentName)))
+                    errors.Add($"MFM faction ally '{import.FactionKeyword}': allowed detachment '{detachmentName}' was not found in '{import.Faction}'.");
+
+            allyPlans.Add((targetFactions[0], import, matchedUnits.Select(u => u.Id).Distinct().ToList()));
+        }
+
+        if (errors.Count > 0)
+        {
+            report.Warnings.AddRange(errors);
+            throw new InvalidDataException("MFM roster import preflight failed; no imports, ally metadata or detachment keywords were applied.");
+        }
+
         foreach (var (roster, _, unit) in extracted)
             roster.Units.Add(unit);
+
+        foreach (var (faction, import, unitIds) in allyPlans)
+        {
+            faction.AdditionalFactionKeywords ??= [];
+            if (!faction.AdditionalFactionKeywords.Contains(import.FactionKeyword, StringComparer.Ordinal))
+                faction.AdditionalFactionKeywords.Add(import.FactionKeyword);
+            faction.Allies ??= [];
+            faction.Allies.RemoveAll(a => NameEquals(a.FactionKeyword, import.FactionKeyword));
+            faction.Allies.Add(new FactionAlly
+            {
+                FactionKeyword = import.FactionKeyword,
+                IsIncludedInPrimaryRoster = import.IsIncludedInPrimaryRoster,
+                AllowedDetachments = import.AllowedDetachments.Count > 0 ? import.AllowedDetachments : null,
+                UnitIncludeRules = unitIds.Count > 0
+                    ? [new UnitIncludeRule { AffectedUnitsFilter = unitIds }]
+                    : null
+            });
+        }
 
         foreach (var (detachment, keywords) in keywordPlan)
         {
@@ -148,6 +203,7 @@ public static class MfmRosterImportApplier
     {
         public List<UnitImport> UnitImports { get; set; } = [];
         public List<DetachmentKeywordImport> DetachmentAdditionalFactionKeywords { get; set; } = [];
+        public List<FactionAllyImport> FactionAllies { get; set; } = [];
     }
 
     private sealed class UnitImport
@@ -164,5 +220,14 @@ public static class MfmRosterImportApplier
         public string Faction { get; set; } = "";
         public string Detachment { get; set; } = "";
         public List<string> Keywords { get; set; } = [];
+    }
+    
+    private sealed class FactionAllyImport
+    {
+        public string Faction { get; set; } = "";
+        public string FactionKeyword { get; set; } = "";
+        public bool IsIncludedInPrimaryRoster { get; set; }
+        public List<string> AllowedDetachments { get; set; } = [];
+        public List<string> UnitNames { get; set; } = [];
     }
 }
