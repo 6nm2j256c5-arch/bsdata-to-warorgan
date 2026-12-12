@@ -441,6 +441,52 @@ public class IntegrationTests
         }
     }
 
+
+    [IntegrationFact]
+    public void Chaos_Knight_Atrapos_lascutter_preserves_each_mixed_range_profile()
+    {
+        var (units, _) = ExtractAll("Chaos - Chaos Knights.json");
+        var atrapos = Assert.Single(units, unit =>
+            string.Equals(unit.DisplayName, "Chaos Cerastus Knight Atrapos", StringComparison.OrdinalIgnoreCase));
+        var lascutter = Assert.Single(atrapos.Weapons, set =>
+            string.Equals(set.DisplayName, "Atrapos lascutter", StringComparison.OrdinalIgnoreCase));
+
+        var profiles = lascutter.Weapons.ToList();
+        Assert.Equal(2, profiles.Count);
+        var ranges = profiles.Select(profile =>
+            profile.Stats.Single(stat => stat.Id == "Range").Value).ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("Melee", ranges);
+        Assert.Contains("24\"", ranges);
+        Assert.All(profiles, profile => Assert.False(string.IsNullOrWhiteSpace(profile.DisplayName)));
+    }
+
+    [IntegrationFact]
+    public void Death_Guard_Defiler_wargear_options_resolve_to_real_weapon_profiles()
+    {
+        var (units, _) = ExtractAll("Chaos - Death Guard.json");
+        var defiler = Assert.Single(units, unit =>
+            string.Equals(unit.DisplayName, "Defiler", StringComparison.OrdinalIgnoreCase));
+
+        var profiles = defiler.Weapons.SelectMany(set => set.Weapons).ToList();
+        Assert.NotEmpty(profiles);
+        Assert.All(defiler.Weapons, set =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(set.DisplayName));
+            Assert.NotEmpty(set.Weapons);
+        });
+        Assert.All(profiles, profile =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(profile.DisplayName));
+            Assert.Contains(profile.Stats, stat => stat.Id == "Range" && !string.IsNullOrWhiteSpace(stat.Value));
+        });
+
+        var weaponIds = profiles.Select(profile => profile.Id).ToHashSet(StringComparer.Ordinal);
+        Assert.NotEmpty(defiler.UnitComposition.WargearDefinitions);
+        foreach (var grantedWeapon in defiler.UnitComposition.WargearDefinitions
+                     .SelectMany(definition => definition.GrantsWeapons ?? []))
+            Assert.Contains(grantedWeapon, weaponIds);
+    }
+
 }
 
 public class IntegrationTheoryAttribute : TheoryAttribute
