@@ -106,9 +106,9 @@ The following requirements were confirmed by the user from WarOrgan iOS screensh
 
 ### Roster builder: dedicated ally and transport groups
 
-- Chaos Knights Dreadblades must not appear in the ordinary **Character** category, even though some Knight datasheets carry the Character keyword. Render them only in the dedicated **Allies: Chaos Knights** group.
+- Chaos Knights Dreadblades must not appear in the ordinary **Character** category, even though some Knight datasheets carry the Character keyword. Render them only in the dedicated **Allied Chaos Knights** group.
 - Rhino and every other datasheet with the exact **Dedicated Transport** keyword must render in the dedicated **Dedicated Transport** group, not in Vehicle or Character. This group is part of the main category order above.
-- Keep the separate **Allies: Chaos Knights** group after the standard roster categories. Do not mix its units into Character, Vehicle, or other ordinary categories.
+- Keep the separate **Allied Chaos Knights** group after the standard roster categories. Do not mix its units into Character, Vehicle, or other ordinary categories.
 - Nurgle daemon / Plague Legions units must be absent from the selectable roster list unless the selected detachment is **Tallyband Summoners**. Switching away from that detachment must remove those units from the available list; do not merely disable their add buttons.
 
 ### Finished roster: weapon presentation
@@ -133,7 +133,7 @@ A source WeaponSet can contain profiles with different Range types. The pinned C
 
 ### Required screenshot acceptance cases
 
-- [ ] A Chaos Knight Character-keyword datasheet appears only in **Allies: Chaos Knights**, never in Character.
+- [ ] A Chaos Knight Character-keyword datasheet appears only in **Allied Chaos Knights**, never in Character.
 - [ ] Chaos Knights group is separate and visible below the standard categories.
 - [ ] Rhino appears under **Dedicated Transport**, not Vehicle.
 - [ ] Nurgle daemon allies are absent for every detachment except Tallyband Summoners and become available when it is selected.
@@ -172,25 +172,25 @@ The user imported the generated database into WarOrgan on iOS and supplied three
 - Invulnerable Save remains in the main stat row and is ordered before ordinary Save; it is not shown beneath SV.
 - The requested FNP secondary-line placement is not demonstrated as correct in the supplied screenshots.
 - Chaos Rhino is still not rendered in the Dedicated Transport section.
-- Chaos Knights datasheets with Character keyword still appear under Character instead of only in Allies: Chaos Knights.
+- Chaos Knights datasheets with Character keyword still appear under Character instead of only in Allied Chaos Knights.
 
 Do not mark these acceptance cases complete from a converter ZIP audit. The current repository does not include the WarOrgan iOS UI source, so the actual fixes for the literal heading marker, selected-wargear filtering, stat-cell layout and client category rendering require the iOS app repository/source.
 
 Converter-side follow-up can improve source ordering and prevent genuinely empty profile sets, but cannot by itself prove the saved-roster UI behaviour. The current acceptance checklist remains open.
 
 
-Implementation-level rendering contract: see docs/26-warorgan-ios-rendering-contract-2026-12-12.md. It records the verified shared-model fields and the exact client rules for selected-wargear filtering, ranged/melee grouping, stat placement, Dedicated Transport, and Allies: Chaos Knights. All screenshot acceptance cases remain open until validated in an updated iOS app.
+Implementation-level rendering contract: see docs/26-warorgan-ios-rendering-contract-2026-12-12.md. It records the verified shared-model fields and the exact client rules for selected-wargear filtering, ranged/melee grouping, stat placement, Dedicated Transport, and Allied Chaos Knights. All screenshot acceptance cases remain open until validated in an updated iOS app.
 
 
 ### Explicit Chaos Knights category override — user reconfirmation, 2026-12-12
 
-- Every datasheet whose source is the **Chaos Knights allied roster** must be routed to **Allies: Chaos Knights** before evaluating datasheet role keywords.
+- Every datasheet whose source is the **Chaos Knights allied roster** must be routed to **Allied Chaos Knights** before evaluating datasheet role keywords.
 - This override applies to **all 19 allied Chaos Knights datasheets**, including every datasheet carrying the `Character` keyword. None of those units may appear in the Death Guard **Character** category or be duplicated in any ordinary Death Guard category.
 - Do not use the `Character` keyword to decide the display section for an allied Chaos Knight. Determine ownership from the ally-roster/faction provenance first; only use role keywords to categorise units inside their owning faction/roster.
-- The dedicated **Allies: Chaos Knights** section is the sole selectable/display location for these 19 units. Their Character keyword and datasheet rules remain intact for rules purposes; only the UI category is overridden.
+- The dedicated **Allied Chaos Knights** section is the sole selectable/display location for these 19 units. Their Character keyword and datasheet rules remain intact for rules purposes; only the UI category is overridden.
 
 Additional acceptance cases:
-- [ ] Iterate all 19 Chaos Knights ally datasheets: every one appears exactly once in **Allies: Chaos Knights**.
+- [ ] Iterate all 19 Chaos Knights ally datasheets: every one appears exactly once in **Allied Chaos Knights**.
 - [ ] Zero Chaos Knights ally datasheets appear in Death Guard **Character**, including all Character-keyword Knight datasheets.
 - [ ] Category routing uses ally/faction provenance before `Character` keyword classification.
 
@@ -208,13 +208,13 @@ The main roster category accordion must use this exact order and these labels:
 7. `Vehicle`
 8. `Dedicated Transport`
 9. `Fortification`
-10. `Allies: Chaos Knights`
+10. `Allied Chaos Knights`
 
 Category routing requirements:
 - **Mortarion** and **Typhus** must be listed under `Epic Hero`.
 - They must not also be listed under `Character`; `Epic Hero` is a distinct top-level category, not a subcategory or visual alias for `Character`.
 - Preserve the source datasheet keywords/rules. The UI category takes precedence for display and must avoid duplicate entries.
-- Keep `Allies: Chaos Knights` as its own final top-level section. All 19 Chaos Knights ally datasheets, including those with the `Character` keyword, belong only there.
+- Keep `Allied Chaos Knights` as its own final top-level section. All 19 Chaos Knights ally datasheets, including those with the `Character` keyword, belong only there.
 - `Beast` remains a separate top-level category.
 
 Additional acceptance cases:
