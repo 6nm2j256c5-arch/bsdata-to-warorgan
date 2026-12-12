@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "1.0",
+  "faction": "Death Guard",
+  "rulesetVersion": "11th edition",
+  "effectiveDate": "2026-12-12",
+  "sources": [
+    {
+      "id": "wahapedia-death-guard-11e-2026-12-12",
+      "title": "Wahapedia Death Guard 11th edition",
+      "url": "https://wahapedia.ru/wh40k11ed/factions/death-guard/",
+      "version": "Faction Pack 1.4; accessed 2026-12-12"
+    },
+    {
+      "id": "gw-death-guard-faction-pack-v1.4",
+      "title": "Warhammer Community Death Guard Faction Pack v1.4",
+      "url": "https://www.warhammer-community.com/",
+      "version": "v1.4; 2026-12-09"
+    }
+  ],
+  "detachments": [
+    {
+      "name": "Champions of Contagion",
+      "stratagems": [
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current 11th-edition Death Guard page; Faction Pack v1.4 cross-check applied where relevant",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Blessings of Filth",
+            "Category": "Champions of Contagion",
+            "CPCost": 1,
+            "Phase": "Shooting phase or Fight phase",
+            "When": "Your Shooting phase or the Fight phase.",
+            "Target": "One DEATH GUARD Attached unit from your army that has not been selected to shoot or fight this phase.",
+            "Effect": "Until the end of the phase, each time a model in your unit makes an attack, an unmodified Hit roll of 5+ scores a Critical Hit.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current 11th-edition Death Guard page; Faction Pack v1.4 cross-check applied where relevant",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Malignance Magnified",
+            "Category": "Champions of Contagion",
+            "CPCost": 2,
+            "Phase": "Shooting phase or Fight phase",
+            "When": "Your Shooting phase or the Fight phase.",
+            "Target": "One DEATH GUARD Attached unit from your army that has not been selected to shoot or fight this phase.",
+            "Effect": "Until the end of the phase, each time a model in your unit makes an attack that targets a unit that is below its Starting Strength, you can re-roll the Hit roll and you can re-roll the Wound roll.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current 11th-edition Death Guard page; Faction Pack v1.4 cross-check applied where relevant",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Grotesque Fortitude",
+            "Category": "Champions of Contagion",
+            "CPCost": 1,
+            "Phase": "Opponent’s Shooting phase or Fight phase",
+            "When": "Just after an enemy unit has selected its targets.",
+            "Target": "One DEATH GUARD Attached unit from your army that was selected as the target of one or more of the attacking unit’s attacks.",
+            "Effect": "Until the end of the phase, add 2 to the Toughness characteristic of models in your unit.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current 11th-edition Death Guard page; Faction Pack v1.4 cross-check applied where relevant",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Rabid Infusion",
+            "Category": "Champions of Contagion",
+            "CPCost": 1,
+            "Phase": "Fight phase",
+            "When": "Start of the Fight phase.",
+            "Target": "One DEATH GUARD unit from your army that includes two CHARACTER models.",
+            "Effect": "Until the end of the phase, your unit has the Fights First ability.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current 11th-edition Death Guard page; Faction Pack v1.4 cross-check applied where relevant",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Mobile Vector",
+            "Category": "Champions of Contagion",
+            "CPCost": 1,
+            "Phase": "Movement phase",
+            "When": "Your Movement phase, before the Reinforcements step.",
+            "Target": "One DEATH GUARD CHARACTER unit from your army that is not leading a unit.",
+            "Effect": "Select one other friendly DEATH GUARD unit (excluding Battle-shocked units and Attached units that already have two Leader units or one of your CHARACTER units leading it) within 2 inches horizontally and 5 inches vertically of your unit that your unit can lead. Your unit attaches to that unit as a Leader. Change that unit’s Starting Strength accordingly.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current 11th-edition Death Guard page; Faction Pack v1.4 cross-check applied where relevant",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Death’s Heads",
+            "Category": "Champions of Contagion",
+            "CPCost": 1,
+            "Phase": "Shooting phase",
+            "When": "Your Shooting phase.",
+            "Target": "One BIOLOGUS PUTRIFIER unit from your army that is not within Engagement Range of one or more enemy units and has not been selected to shoot this phase.",
+            "Effect": "Select one enemy unit (excluding VEHICLES) that is within 8 inches of and visible to your unit. Until the start of your next turn, that unit has the effect of all Plagues (see Nurgle’s Gift).",
+            "Restrictions": ""
+          }
+        }
+      ]
+    }
+  ]
+}
