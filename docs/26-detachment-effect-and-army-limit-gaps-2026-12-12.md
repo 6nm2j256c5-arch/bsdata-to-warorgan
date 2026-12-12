@@ -2,11 +2,12 @@
 
 ## Current verified build findings
 
-The latest successful preview build (converter source commit `729ec8349a8cbe74e4e971b81c960552f8f528d4`, branch head `b16377fe9720743c5b0bc5beee5a8d4381c69be7`) converts the nine Death Guard Detachments and all 30 Enhancements.
+The latest successful preview build (converter source commit `729ec8349a8cbe74e4e971b81c960552f8f528d4`, branch head `9e72fcc7b4811cea0bfa3dcc14c050a092bd9932`) converts the nine Death Guard Detachments and all 30 Enhancements.
 
 The previous 19-unit warning was traced to hidden/visibility modifiers inside detachment Enhancement and Upgrades wrappers. Those options are already emitted through `Detachment.Enhancements`; they are not datasheet effects. The extractor now skips those wrappers, and the latest build no longer reports the 19 false-positive hidden-effect warnings.
 
-The remaining rule warning is:
+The latest verified artifact is run `48986787742`, artifact `16622455014`, created 12 December 2026 at 14:41 UTC. Its structural audit passes: 55/55 official Death Guard unit rows, all 9 detachments, all 30 enhancements, 251 weapon profiles, and no MFM text/points mismatches. The build report now contains exactly one remaining rule warning:
+
 
 - Poxwalkers: the normal army limit is 3 units; Shamblerot Vectorium changes the limit to 6. BSData expresses this as a conditional max-selection constraint, not as a unit characteristic or ordinary detachment effect.
 
