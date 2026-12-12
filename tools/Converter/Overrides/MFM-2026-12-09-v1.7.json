@@ -398,6 +398,78 @@
               "Cost": 105
             }
           ]
+        },
+        {
+          "Unit": "Beasts of Nurgle",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "Cost": 70
+            },
+            {
+              "ModelCount": 2,
+              "Cost": 140
+            }
+          ]
+        },
+        {
+          "Unit": "Great Unclean One",
+          "Points": [
+            {
+              "UnitCount": 2,
+              "ModelCount": 1,
+              "Cost": 255
+            },
+            {
+              "UnitCount": 3,
+              "ModelCount": 1,
+              "Cost": 270
+            }
+          ]
+        },
+        {
+          "Unit": "Nurglings",
+          "Points": [
+            {
+              "ModelCount": 3,
+              "Cost": 40
+            },
+            {
+              "ModelCount": 6,
+              "Cost": 90
+            }
+          ]
+        },
+        {
+          "Unit": "Plague Drones",
+          "Points": [
+            {
+              "ModelCount": 3,
+              "Cost": 100
+            },
+            {
+              "ModelCount": 6,
+              "Cost": 200
+            }
+          ]
+        },
+        {
+          "Unit": "Plaguebearers",
+          "Points": [
+            {
+              "ModelCount": 10,
+              "Cost": 105
+            }
+          ]
+        },
+        {
+          "Unit": "Rotigus",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "Cost": 270
+            }
+          ]
         }
       ],
       "Enhancements": [
@@ -995,14 +1067,6 @@
           "Detachment": "Virulent Vectorium",
           "Cost": 3
         }
-      ],
-      "ExcludedAlliedUnits": [
-        "Beasts Of Nurgle",
-        "Great Unclean One",
-        "Nurglings",
-        "Plague Drones",
-        "Plaguebearers",
-        "Rotigus"
       ]
     },
     {
@@ -1065,6 +1129,71 @@
   "RulesOfficialUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "PointsValidation": "verified-official-mfm",
-  "CrossCheck": "Verified 2026-12-11 against official Games Workshop MFM v1.7 and the current Death Guard BSData roster: 30 roster datasheets, 53 pricing tiers, 9 detachment costs, 30 enhancement costs, and four slot-specific Defiler paid-wargear rows. Six Chaos Daemons allied datasheets are excluded from this Death Guard-only roster. Stratagem rules text is deliberately not stored in this repository; it is loaded from the user's external Wahapedia cache and cross-checked against official Games Workshop publications.",
-  "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/death-guard/"
+  "CrossCheck": "Verified 2026-12-12 against the official Games Workshop MFM v1.7 capture: 36 Death Guard and Plague Legions datasheets, 63 pricing tiers, 9 detachment costs, 30 enhancement prices, and four slot-specific Defiler paid-wargear mappings derived from two official paid weapon options. The six Nurgle Daemon datasheets are included as Plague Legions allies and are gated by Tallyband Summoners.",
+  "CrossCheckUrl": "https://40k-rules.warhammer-community.com/en/death-guard",
+  "UnitImports": [
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Beasts of Nurgle",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Great Unclean One",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Nurglings",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Plague Drones",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Plaguebearers",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Daemons Library.json",
+      "UnitName": "Rotigus",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": [
+        "Plague Legions"
+      ]
+    }
+  ],
+  "DetachmentAdditionalFactionKeywords": [
+    {
+      "Faction": "Death Guard",
+      "Detachment": "Tallyband Summoners",
+      "Keywords": [
+        "Legiones Daemonica"
+      ]
+    }
+  ]
 }
