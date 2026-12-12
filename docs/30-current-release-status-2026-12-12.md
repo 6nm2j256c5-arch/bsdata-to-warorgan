@@ -102,3 +102,8 @@ This does NOT fix the literal # marker, selected-wargear filtering, separate vis
 A further integration test asserts that Chaos Rhino retains both the exact `Dedicated Transport` and `Vehicle` keywords in the Death Guard source model. This protects the data needed for client categorisation; it does not claim the iOS client actually places Rhino in the Dedicated Transport group.
 
 Latest code/test head: 72798742f8520f0e69aba975c103a78a9624443a. GitHub Actions has not yet reported a run for this latest head, so the new regression tests are pending CI verification.
+
+
+### iOS rendering contract added
+
+Added docs/26-warorgan-ios-rendering-contract-2026-12-12.md. The contract is grounded in the shared model types: saved selection is available through UnitRef.UnitCompositionRef; legal options and initial wargear through UnitComposition; effect-granted weapons through WargearDefinition; NeverFilter protects ability-granted weapons; Dedicated Transport is an exact unit keyword; ally grouping must use separate ally-roster provenance rather than Character keyword. It specifies the finished-roster filtering and presentation rules, including the three screenshots' Defiler loadout as a regression case. No iOS implementation is claimed; the connected repositories still do not contain the client.
