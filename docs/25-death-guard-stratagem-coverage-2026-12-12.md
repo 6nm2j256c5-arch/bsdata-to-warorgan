@@ -118,7 +118,7 @@ The current official Faction Pack v1.4 (legal for matched play from 9 December 2
 - **Shambling Wall** (Shamblerot Vectorium): replace the Effect section with the v1.4 sequence that resolves at the end of the Wound Rolls step, cancels wounds one at a time, destroys the corresponding number of Poxwalkers, and resumes remaining attack sequences when that unit is destroyed.
 - **Stinking Mire** (Mortarion's Hammer): replace Target and Effect with v1.4 wording. Target is one friendly unengaged DEATH GUARD VEHICLE unit; select one visible enemy unit within 12"; when that enemy declares a charge, it has -1 to charge rolls.
 
-These are not new Stratagem records and do not alter the 45-record inventory. They are mandatory text corrections to the two records when those records are transcribed into the remaining overlay. The source version/effective date for those corrected fields must cite Death Guard Faction Pack v1.4, effective 2026-12-09. The current preview remains blocked until both corrected records and all other 28 missing records are structured and the full 10+45 overlay passes validation.
+These are not new Stratagem records and do not alter the 45-record inventory. They are mandatory text corrections to the two records when those records are transcribed into the remaining overlay. The source version/effective date for those corrected fields must cite Death Guard Faction Pack v1.4, effective 2026-12-09. The current preview remains blocked until all 30 missing records, including these two corrected records, are structured and the full 10+45 overlay passes validation.
 
 Official source: https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf (Rules Updates, page 7).
 
@@ -133,3 +133,12 @@ The official v1.4 PDF contains two Shambling Wall FAQ clarifications in addition
 These FAQ answers are not additional Stratagem records. They must be retained as linked rules clarification metadata/help text wherever the WarOrgan client supports FAQ display, and at minimum included in the source/provenance audit for Shambling Wall. The official v1.4 source is authoritative and takes precedence over any older secondary wording.
 
 Official source: https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf (Rules Updates and FAQs, pages 7–8).
+
+
+## Secondary-source consistency warning — 12 December 2026
+
+A fresh retrieval of the current Wahapedia Death Guard page confirms all six Mortarion's Hammer entries and reproduces the v1.4 Stinking Mire correction. However, the same page extraction also exposes apparent cross-section contamination / inconsistent detachment labels in other snippets (for example, Stratagem headings naming detachments that do not match the surrounding section, and Paragons content carrying legacy detachment labels). Therefore, page-level presence alone is not sufficient evidence to transcribe a record.
+
+Before adding any of the remaining 30 records, each entry must be checked against its own detachment heading, CP, Phase/When, Target, Effect and Restrictions; anomalous records must be independently cross-checked against the correct faction-pack version or another reliable capture. Do not copy a neighboring section's stratagem into the wrong detachment merely because the search extraction concatenates them. This is a source-quality gate, not a change to the 45-record target.
+
+The v1.4 official PDF explicitly corrects Shambling Wall and Stinking Mire and provides FAQ answers for Shambling Wall. The corrected rules and FAQ must be treated as authoritative over older page text.
