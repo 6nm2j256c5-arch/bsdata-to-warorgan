@@ -84,3 +84,12 @@ The overlay accepts two explicit provenance statuses:
 The two Library captures dated 8 December 2026 (22:13.47 and 22:18.07) were re-opened during the continuation audit. They are partial one-page captures of the Death Guard Wahapedia page, not complete faction-page exports. The 22:18.07 capture contains the complete six Virulent Vectorium Stratagem entries, then proceeds into Mortarion's Hammer rules/Enhancements and ends part-way through the Tendrilous Emissions Enhancement. It does not contain the remaining Mortarion's Hammer Stratagems or the complete text for the other five 6-Stratagem detachments. The second capture exposes the same page content and does not close that gap.
 
 Accordingly, these PDFs substantiate the six already-structured Virulent Vectorium entries only. They must not be described as a full-text source for the other 30 missing detachment Stratagems. The current live Wahapedia page remains a secondary reference for those entries; no additional records have been transcribed into the project during this audit. The 15/45 structured count is unchanged.
+
+
+## User clarification — mandatory coverage in every detachment
+
+The user explicitly confirms that Stratagems are required in **every one of the nine Death Guard detachments**, not only Virulent Vectorium and Mortarion's Hammer. This is a dataset-wide and roster-viewer acceptance requirement, not an optional subset.
+
+For each of the nine detachments, the final dataset must contain its complete detachment-specific Stratagem set (the 6/6/6/6/6/6/3/3/3 distribution above), with full rules text and validated CP costs. The roster viewer must show the shared Core Stratagems plus the Stratagems belonging to the selected detachment(s), and must not omit a detachment or leak Stratagems from unselected detachments. Every detachment Stratagem must carry its owning detachment identity and the detachment's display color so the UI can label and color it consistently.
+
+The current 15/45 structured count is an implementation gap, not an accepted scope reduction. The preview dataset with zero Stratagems remains non-final and cannot pass release acceptance. No detachment is considered complete merely because its name/CP inventory or source URL exists; all its individual full-text records must be structured, verified and included in the complete overlay.
