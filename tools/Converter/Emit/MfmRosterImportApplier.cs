@@ -1,7 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using WarOrgan.Model;
+using WarOrgan.Model.Faction;
+using WarOrgan.Model.Unit;
 using WarOrganConverter.Extract;
+using WarOrganConverter.Load;
 using WarOrganConverter.Resolve;
 
 namespace WarOrganConverter.Emit;
