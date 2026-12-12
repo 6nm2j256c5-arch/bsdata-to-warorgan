@@ -41,7 +41,10 @@ def main(override_path, roster_path):
         detachment = detachments.get(norm(enhancement["Detachment"]))
         if detachment is None:
             continue
-        present = {norm_enhancement(name) for name in detachment.get("Enhancements", [])}
+        present = {
+            norm_enhancement(item if isinstance(item, str) else item.get("Name") or item.get("DisplayName"))
+            for item in detachment.get("Enhancements", [])
+        }
         normalized_target = norm_enhancement(enhancement["Name"])
         if normalized_target not in present:
             missing_enhancements.append(
