@@ -93,3 +93,19 @@ The user explicitly confirms that Stratagems are required in **every one of the 
 For each of the nine detachments, the final dataset must contain its complete detachment-specific Stratagem set (the 6/6/6/6/6/6/3/3/3 distribution above), with full rules text and validated CP costs. The roster viewer must show the shared Core Stratagems plus the Stratagems belonging to the selected detachment(s), and must not omit a detachment or leak Stratagems from unselected detachments. Every detachment Stratagem must carry its owning detachment identity and the detachment's display color so the UI can label and color it consistently.
 
 The current 15/45 structured count is an implementation gap, not an accepted scope reduction. The preview dataset with zero Stratagems remains non-final and cannot pass release acceptance. No detachment is considered complete merely because its name/CP inventory or source URL exists; all its individual full-text records must be structured, verified and included in the complete overlay.
+
+
+## Source-page section audit — 12 December 2026
+
+The current indexed 11th-edition Death Guard faction page was opened and its Stratagem sections were checked by line range. It exposes a Stratagem section for each of the nine detachments:
+- Virulent Vectorium: lines 359–422 (six entries).
+- Mortarion's Hammer: lines 449–514 (six entries).
+- Champions of Contagion: lines 538–600 (six entries).
+- Tallyband Summoners: lines 627–691 (six entries).
+- Shamblerot Vectorium: lines 719–784 (six entries).
+- Death Lord's Chosen: lines 803–868 (six entries).
+- Contagion Engines: lines 888–925 (three entries).
+- Flyblown Host: lines 944–981 (three entries).
+- Paragons of Putrescence: lines 998–1032 (three entries).
+
+This independently confirms the nine-section / 45-entry coverage inventory and that all nine detachments have Stratagem sections in the secondary source. It does **not** change the structured-project count: only 15/45 detachment records are presently represented in the source JSON files. The full-text source must still be individually reconciled against the correct current official Faction Pack revision and errata before release; the live secondary page is a verification aid, not a substitute for official sources where available.
