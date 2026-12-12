@@ -49,7 +49,9 @@ public class MfmRosterImportIntegrationTests
         Assert.Equal(19, chaosKnights.Units.Count);
         Assert.All(daemons.Units, unit => Assert.Contains(unit.Id, deathGuard.Units.Select(primary => primary.Id)));
         Assert.All(chaosKnights.Units, unit => Assert.Contains(unit.Id, deathGuard.Units.Select(primary => primary.Id)));
-        Assert.DoesNotContain("KNIGHT RUINATOR", chaosKnights.Units.Select(unit => unit.Id));
+        var knightNames = chaosKnights.Units.Select(unit => unit.DisplayName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Assert.Contains("Knight Ruinator", knightNames);
+        Assert.DoesNotContain("Chaos Questoris Knight Magaera", knightNames);
 
         Assert.False(daemonAlly.IsIncludedInPrimaryRoster);
         Assert.Equal(new[] { "Tallyband Summoners" }, daemonAlly.AllowedDetachments);
