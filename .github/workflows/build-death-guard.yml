@@ -111,8 +111,18 @@ jobs:
               raise SystemExit("Release blocked: expected all 9 Death Guard detachment costs.")
           if len(faction.get("Enhancements", [])) != 30:
               raise SystemExit("Release blocked: expected all 30 Death Guard enhancement prices.")
-          if len(faction.get("Wargear", [])) != 4:
-              raise SystemExit("Release blocked: expected all 4 Defiler paid-wargear slot prices.")
+          wargear = faction.get("Wargear", [])
+          required = ("Unit", "Slot", "Weapon", "Cost")
+          if not wargear:
+              raise SystemExit("Release blocked: no official paid-wargear mappings were reconciled.")
+          missing = [i for i, row in enumerate(wargear) if any(not str(row.get(key, "")).strip() for key in required)]
+          if missing:
+              raise SystemExit(f"Release blocked: paid-wargear mappings are missing required fields at rows {missing}.")
+          keys = [(row["Unit"].casefold(), row["Slot"].casefold(), row["Weapon"].casefold()) for row in wargear]
+          if len(keys) != len(set(keys)):
+              raise SystemExit("Release blocked: duplicate paid-wargear unit/slot/weapon mappings were found.")
+          if any(not isinstance(row["Cost"], int) or row["Cost"] <= 0 for row in wargear):
+              raise SystemExit("Release blocked: paid-wargear costs must be positive integer point values.")
           # Stratagem rules text is supplied by the external Wahapedia cache (D5/D13), never this committed MFM override.
           PY
 
