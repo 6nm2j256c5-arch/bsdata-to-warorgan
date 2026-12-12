@@ -40,11 +40,16 @@ public class ExtractionTests
     }
 
     [Fact]
-    public void Weapons_are_grouped_by_the_entry_that_owns_the_profiles()
+    public void Weapon_profiles_are_grouped_by_range_not_by_each_unselected_option()
     {
         var (u, _) = Extract("Boyz");
-        Assert.Equal(["Big Shoota", "Choppa", "Power Klaw", "Twin Killsaw"], u.Weapons.Select(w => w.DisplayName).Order());
-        Assert.Equal(["BIG SHOOTA", "CHOPPA", "POWER KLAW", "TWIN KILLSAW"], u.Weapons.Select(w => w.Id).Order());
+        Assert.Equal(["RANGED WEAPONS", "MELEE WEAPONS"], u.Weapons.Select(w => w.Id));
+        Assert.Equal(["Ranged Weapons", "Melee Weapons"], u.Weapons.Select(w => w.DisplayName));
+        Assert.Contains(u.Weapons[0].Weapons, w => w.Id == "big shoota");
+        Assert.Contains(u.Weapons[1].Weapons, w => w.Id == "choppa");
+        Assert.Equal(
+            u.Weapons.SelectMany(s => s.Weapons).Select(w => w.Id).Distinct().Order(),
+            u.Weapons.SelectMany(s => s.Weapons).Select(w => w.Id).Order());
     }
 
     [Fact]
