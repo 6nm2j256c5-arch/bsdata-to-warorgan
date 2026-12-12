@@ -181,6 +181,7 @@ public static class MfmOverrideApplier
 
     public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
     {
+        var warningsBeforeApply = report.Warnings.Count;
         if (!File.Exists(path))
             throw new FileNotFoundException("MFM override file was not found.", path);
 
@@ -197,11 +198,10 @@ public static class MfmOverrideApplier
         foreach (var factionOverride in overrides.Factions)
         {
             var roster = rosters.SingleOrDefault(r => NameEquals(r.Name, factionOverride.Name));
+            // The override file may cover several factions while this build intentionally selects only one.
+            // A missing faction is therefore out of scope, not a failed mapping.
             if (roster is null)
-            {
-                report.Warnings.Add($"MFM override '{factionOverride.Name}': faction is not part of this dataset.");
                 continue;
-            }
 
             foreach (var detachmentOverride in pointsVerified ? factionOverride.DetachmentPoints : [])
             {
@@ -316,6 +316,14 @@ public static class MfmOverrideApplier
             }
 
         }
+
+        // MFM corrections are release-critical. Never allow a partial/ambiguous mapping to be
+        // published: DatasetBuilder owns only in-memory rosters at this stage, and an exception
+        // aborts Build before validation or ZIP publication.
+        var newWarnings = report.Warnings.Skip(warningsBeforeApply).ToArray();
+        if (newWarnings.Length > 0)
+            throw new InvalidDataException(
+                $"MFM override '{Path.GetFileName(path)}' was rejected; {newWarnings.Length} mapping/validation warning(s) must be resolved before a dataset can be published. First: {newWarnings[0]}");
 
         report.Notes.Add($"Applied MFM override file '{Path.GetFileName(path)}' ({overrides.Source ?? "source not specified"}, {overrides.Updated ?? "date not specified"}).");
     }
