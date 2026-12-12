@@ -53,19 +53,33 @@ def main(override_path, roster_path):
         problems.append("MFM enhancements missing from BSData roster: " + ", ".join(missing_enhancements))
     if missing_wargear_units:
         problems.append("MFM paid wargear units missing from BSData roster: " + ", ".join(missing_wargear_units))
-    expected_excluded_allies = {
+    expected_plague_legions = {
         "beasts of nurgle", "great unclean one", "nurglings",
         "plague drones", "plaguebearers", "rotigus",
     }
-    actual_excluded_allies = {norm(name) for name in faction.get("ExcludedAlliedUnits", [])}
-    if len(faction.get("UnitPoints", [])) != 30:
-        problems.append("Death Guard-only MFM override must contain exactly 30 roster datasheet price rows")
-    if actual_excluded_allies != expected_excluded_allies:
-        problems.append("Six Plague Legions ally datasheets must be explicitly excluded from the Death Guard-only roster")
+    imports = [item for item in overrides.get("UnitImports", []) if norm(item.get("Faction")) == "death guard"]
+    imported_names = {norm(item.get("UnitName")) for item in imports}
+    if imported_names != expected_plague_legions or len(imports) != 6:
+        problems.append("All six Nurgle Daemon datasheets must be imported as Death Guard Plague Legions allies")
+    if len(faction.get("UnitPoints", [])) != 36:
+        problems.append("Death Guard MFM override must contain exactly 36 datasheet price rows (30 Death Guard plus six Plague Legions allies)")
+    if sum(len(item.get("Points", [])) for item in faction.get("UnitPoints", [])) != 63:
+        problems.append("Death Guard MFM override must contain all 63 official v1.7 pricing tiers")
+    if any(norm(item.get("SourceFile")) != norm("Chaos - Chaos Daemons Library.json")
+           or item.get("PreserveFactionKeywords") is not True
+           or "Plague Legions" not in item.get("AdditionalKeywords", [])
+           for item in imports):
+        problems.append("Plague Legions imports must preserve their daemon faction keyword and add Plague Legions")
+    gates = [item for item in overrides.get("DetachmentAdditionalFactionKeywords", [])
+             if norm(item.get("Faction")) == "death guard" and norm(item.get("Detachment")) == "tallyband summoners"]
+    if len(gates) != 1 or "Legiones Daemonica" not in gates[0].get("Keywords", []):
+        problems.append("Tallyband Summoners must grant the Legiones Daemonica keyword")
     report = {
         "faction": roster.get("Name"),
         "rosterUnits": len(units),
         "mfmUnitRows": len(faction.get("UnitPoints", [])),
+        "mfmPricingTiers": sum(len(item.get("Points", [])) for item in faction.get("UnitPoints", [])),
+        "plagueLegionsImports": len(imports),
         "rosterDetachments": len(detachments),
         "mfmDetachmentRows": len(faction.get("DetachmentPoints", [])),
         "mfmEnhancements": len(faction.get("Enhancements", [])),
