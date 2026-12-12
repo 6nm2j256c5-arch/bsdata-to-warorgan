@@ -98,7 +98,7 @@ public static class DatasetBuilder
         }
         if (rosters.Count == 0) throw new InvalidOperationException("No catalogues matched; nothing to convert.");
         if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
-            MfmOverrideApplier.Apply(rosters, settings.MfmOverridesPath, report);
+            MfmOverrideApplier.Apply(db, rosters, settings.MfmOverridesPath, report);
         if (!string.IsNullOrWhiteSpace(settings.StratagemOverridesPath))
             MfmOverrideApplier.ApplyStratagems(rosters, settings.StratagemOverridesPath, report);
         else
