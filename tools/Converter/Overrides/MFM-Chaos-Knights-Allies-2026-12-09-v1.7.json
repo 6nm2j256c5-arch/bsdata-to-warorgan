@@ -1,0 +1,298 @@
+{
+  "Source": "Games Workshop — Munitorum Field Manual v1.7 — Chaos Knights",
+  "Updated": "2026-12-09",
+  "SourceVersion": "v1.7",
+  "SourceUrl": "https://40k-rules.warhammer-community.com/en/chaos-knights",
+  "SourceSha256": "2876061e96a024dc2399bc51efc16a5f73e7ab5b67123716572daa773be7ea4d",
+  "CapturedAt": "2026-12-12T11:57:33.571Z",
+  "PointsValidation": "verified-official-mfm",
+  "PricingValidation": "verified-official-mfm",
+  "Factions": [
+    {
+      "Name": "Chaos Knights",
+      "UnitPoints": [
+        {
+          "Unit": "Chaos Acastus Knight Asterius",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 1,
+              "Cost": 785
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 860
+            }
+          ]
+        },
+        {
+          "Unit": "Chaos Acastus Knight Porphyrion",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 1,
+              "Cost": 725
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 800
+            }
+          ]
+        },
+        {
+          "Unit": "Chaos Cerastus Knight Acheron",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 1,
+              "Cost": 370
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 385
+            }
+          ]
+        },
+        {
+          "Unit": "Chaos Cerastus Knight Atrapos",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 1,
+              "Cost": 385
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 415
+            }
+          ]
+        },
+        {
+          "Unit": "Chaos Cerastus Knight Castigator",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 1,
+              "Cost": 370
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 385
+            }
+          ]
+        },
+        {
+          "Unit": "Chaos Cerastus Knight Lancer",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 1,
+              "Cost": 385
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 415
+            }
+          ]
+        },
+        {
+          "Unit": "Chaos Questoris Knight Magaera",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 1,
+              "Cost": 375
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 390
+            }
+          ]
+        },
+        {
+          "Unit": "Chaos Questoris Knight Styrix",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 1,
+              "Cost": 365
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 380
+            }
+          ]
+        },
+        {
+          "Unit": "Knight Abominant",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 350
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 3,
+              "Cost": 370
+            }
+          ]
+        },
+        {
+          "Unit": "Knight Desecrator",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 350
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 3,
+              "Cost": 370
+            }
+          ]
+        },
+        {
+          "Unit": "Knight Despoiler",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 1,
+              "Cost": 360
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 390
+            }
+          ]
+        },
+        {
+          "Unit": "Knight Rampager",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 350
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 3,
+              "Cost": 370
+            }
+          ]
+        },
+        {
+          "Unit": "Knight Tyrant",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 1,
+              "Cost": 400
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 420
+            }
+          ]
+        },
+        {
+          "Unit": "War Dog Brigand",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "Cost": 135
+            }
+          ]
+        },
+        {
+          "Unit": "War Dog Executioner",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "Cost": 130
+            }
+          ]
+        },
+        {
+          "Unit": "War Dog Huntsman",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "Cost": 135
+            }
+          ]
+        },
+        {
+          "Unit": "War Dog Karnivore",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "Cost": 145
+            }
+          ]
+        },
+        {
+          "Unit": "War Dog Moirax",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "UnitCount": 2,
+              "Cost": 150
+            },
+            {
+              "ModelCount": 1,
+              "UnitCount": 3,
+              "Cost": 160
+            }
+          ]
+        },
+        {
+          "Unit": "War Dog Stalker",
+          "Points": [
+            {
+              "ModelCount": 1,
+              "Cost": 135
+            }
+          ]
+        }
+      ],
+      "Wargear": [
+        {
+          "Unit": "Knight Despoiler",
+          "Slot": "reaper chainsword",
+          "Weapon": "Despoiler gatling cannon",
+          "Cost": 25
+        },
+        {
+          "Unit": "Knight Despoiler",
+          "Slot": "warpstrike claw",
+          "Weapon": "Despoiler gatling cannon",
+          "Cost": 25
+        },
+        {
+          "Unit": "Knight Despoiler",
+          "Slot": "reaper chainsword",
+          "Weapon": "Despoiler battle cannon",
+          "Cost": 10
+        },
+        {
+          "Unit": "Knight Despoiler",
+          "Slot": "warpstrike claw",
+          "Weapon": "Despoiler battle cannon",
+          "Cost": 10
+        }
+      ]
+    }
+  ]
+}
