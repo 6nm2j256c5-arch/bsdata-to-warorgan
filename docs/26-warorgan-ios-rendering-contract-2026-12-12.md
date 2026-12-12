@@ -71,3 +71,13 @@ Units originating from the separate Chaos Knights ally roster must appear in **A
 ## Verification boundary
 
 The connected repositories contain the converter and shared data model, but not the WarOrgan iOS application source. The converter can preserve the fields and provide ordering/tests; only the iOS client can implement the visual grouping, selected-wargear filtering, removal of `#`, stat-cell placement and roster category routing. These cases must remain open until an updated app is imported and the same screenshots are rechecked.
+
+
+### Category routing precedence: allied faction before datasheet role
+
+Resolve the owning roster/faction before applying category keywords. For a unit originating from the separate **Chaos Knights** ally roster, route it directly to **Allies: Chaos Knights** and stop ordinary Death Guard category classification. This rule applies to all 19 Chaos Knights allies, including any with the `Character` keyword. Do not show an allied Knight in Death Guard **Character**, do not duplicate it in another standard category, and do not strip or rewrite its `Character` keyword in the underlying data. The keyword remains available for rules; it simply does not determine the UI section when ally provenance identifies a different owning group.
+
+Regression assertions for the client:
+- [ ] All 19 Chaos Knights ally datasheets appear exactly once in **Allies: Chaos Knights**.
+- [ ] No Chaos Knights ally datasheet appears in Death Guard **Character**.
+- [ ] Ally/faction provenance is evaluated before `Character`, `Vehicle` or other role keywords.
