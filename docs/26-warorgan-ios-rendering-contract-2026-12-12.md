@@ -169,3 +169,18 @@ Client regression checks:
 Client regression checks:
 - [ ] Chaos Spawn is displayed exactly once in `Beast`.
 - [ ] Chaos Rhino is displayed exactly once in `Dedicated Transport`.
+
+
+## Correction: allied cache vs emitted roster files — 13 December 2026
+
+A prior paragraph above says the primary `Death Guard.json` contains 19 Chaos Knights as cached candidate data. That statement is incorrect for the verified generated artifact and is superseded by this correction. Direct inspection of the ZIP's actual roster members shows:
+
+- `Death Guard.json`: 30 units, each with `FactionKeywords: ["Death Guard"]`; no Chaos Knights or Legiones Daemonica units.
+- `Chaos Knights.json`: 19 units, each with `FactionKeywords: ["Chaos Knights"]`.
+- `Legiones Daemonica.json`: six units, each with `FactionKeywords: ["Legiones Daemonica"]`.
+
+The dataset-level `Factions[].Allies` descriptors and separate roster aliases are the relationship contract. The client must expose the separate ally choices according to those descriptors and must not merge them into Death Guard standard categories. Do not rely on the superseded claim that Knight records are duplicated in the primary roster JSON.
+
+### Duplicate option-slot selection remains a client-only blocker
+
+The Chaos Rhino option structure has two independent slots: slot 1 allows Combi-bolter or Combi-weapon; slot 2 is Combi-bolter. The valid two-Combi-bolter loadout must remain selectable and be preserved in the saved roster. Selection identity must be slot/option-instance based, not globally deduplicated by display name or weapon profile. Combi-weapon is not a slot-2 choice. The same rule applies to other datasheets with repeated choices across independent groups. See the exact regression cases in `docs/25-warorgan-roster-ui-acceptance.md`; these remain unaccepted until tested in the iOS app.
