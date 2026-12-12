@@ -135,3 +135,13 @@ The roster import pass performs a preflight for all requested library imports be
 The first automated comparison correctly exposed that raw rendered-page SHA-256 can change while the extracted MFM data remains identical. Capture run 48962639763 passed the inline checks (63 tiers, nine detachments, 30 Enhancements, two paid wargear rows) but failed the first reconciliation attempt only because its raw page hash differed from the prior capture.
 
 The validator now computes a canonical SHA-256 over the actual structured data (unit tiers, detachment DP/dispositions, Enhancement prices and WARGEAR OPTIONS prices). The latest canonical data hash is `e86cba8b97f83344f26296188e8cbe9c3678330bdc1536ab614c6e27d999a91f`; the manifest stores this separately from the raw source hash. The rerun must pass before this reconciliation is considered complete.
+
+### Price preflight closed — 12 December 2026
+
+The current branch now performs a complete price-mapping preflight before applying any MFM price changes. It validates every target unit, point tier, detachment DP row, Enhancement price, paid-wargear unit/slot/weapon mapping, duplicate key and positive cost. A missing late paid slot rejects the entire pricing pass before an earlier valid unit-price row can mutate the roster.
+
+Regression test: `Pricing_preflight_rejects_a_late_missing_paid_slot_before_any_price_mutation`. It asserts that the earlier Plague Marines point value remains unchanged and no Bloat-Drone wargear definition is written when the later slot mapping is invalid.
+
+Latest standard CI after this change: **success**, 143 passed, 20 skipped, zero failures. Death Guard focused integration and in-scope BSData integration also passed.
+
+The remaining release checks are no longer blocked by a partial price-apply design. They are blocked by the remaining data/UI/source tasks and actual WarOrgan 3.1 import verification. The live-capture-to-manifest normalized-data reconciliation has been added and is awaiting its latest workflow result.
