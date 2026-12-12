@@ -5,11 +5,11 @@
 - Branch: `work/bsdata-source-integration-2026-12-12`.
 - Current source head: `bd65d1605eff03f3e40a59d073be5e05888dcfbe`.
 - The former separate Legends roster pipeline and resolver inclusion path have been removed. The ZIP auditor now rejects Legends-named output files and any `[Legends]` unit in every roster in the archive.
-- The previous audit's requirement for `Death Guard Legends.json` was the reason the first build after this requirement change failed; that obsolete check has now been replaced. A fresh complete build/audit run is still pending.
-- The Atrapos test's expected Range literal was corrected after CI exposed an escaping error. CI, focused integration and BSData source integration passed on the immediately preceding test-fix head; the complete dataset build failed only on the then-obsolete Legends audit check. The audit fix and subsequent documentation updates have not yet been verified by a new full run.
+- The ZIP audit now rejects Legends-named output files and `[Legends]` units in every generated roster. The old requirement for `Death Guard Legends.json` has been removed.
+- The Atrapos Range assertion was corrected. All four workflows passed on the current verified head `b931782fd75a679152f417eec1d2eda35a0893c5`: CI run `49022798924`, Death Guard focused integration `49022798825`, BSData source integration `49022798823`, and full dataset build `49022798828`.
 - Target roster count remains 55: 30 Death Guard datasheets, 6 Plague Legions allies and 19 Chaos Knights allies. Legends are not part of this count or any output.
 - Secondary Missions is a read-only reference in the saved-roster view: list, full description and scoring instructions only. No assignment, checkbox, status, progress or game-state tracking.
-- No new ZIP is approved or being issued. Do not reuse the previous preview ZIP as final.
+- The internal build artifact `16637765722` was downloaded and inspected. Both embedded dataset ZIPs contain only `Chaos Knights.json`, `DataSetDefinition.json`, `DataSetInfo.json`, `Death Guard.json`, `Legiones Daemonica.json` and `README.md`; no Legends file or `[Legends]` unit appears. The structural audit reports zero errors; the build report has zero warnings and zero errors. This artifact remains an internal validation checkpoint, not a final user release. No final ZIP is being issued yet.
 - iOS acceptance remains open because the connected repositories do not contain the WarOrgan iOS app source. A dataset build cannot prove the actual on-device layout or rendering.
 
 ---
