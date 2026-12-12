@@ -47,3 +47,17 @@ The connected repositories contain the converter and a shared data-model fork, n
 5. Produce a new dated package only after the remaining data and client gates pass.
 
 This status supersedes earlier notes that described Stratagems as absent or incomplete.
+
+## Verification after latest compatibility fix — 12 December 2026
+
+The attempted converter assignment of detachment colours was reverted because the currently pinned shared-model submodule does not expose `Detachment.Color`. The branch head after the compatibility fix is `af2a2b3b93622a0edeb9e488870eac8261e06bff`. All three reruns on that branch completed successfully:
+
+- CI: [49000818103](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/actions/runs/49000818103) — success.
+- Death Guard dataset build: [49000818075](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/actions/runs/49000818075) — success.
+- BSData source integration: [49000818066](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/actions/runs/49000818066) — success.
+
+This confirms the reverted converter branch is build-compatible; it does not add detachment colours or implement client UI changes.
+
+The user supplied the Wahapedia 2026–27 Mission Deck page and screenshot captures. The source URL is now confirmed as the working reference, so the former wording that no usable source had been located is superseded. The web retrieval service currently cannot open the Wahapedia page directly. The screenshots visibly identify the 18-card set, but some card text is cropped. Only fully readable user-supplied text should be transcribed; do not infer missing wording. The complete mission content and the saved-roster UI remain open gates.
+
+The screenshot-driven UI requirements are recorded in `docs/25-warorgan-roster-ui-acceptance.md`: Chaos Knights in a dedicated Allies group, Dedicated Transport separate (including Rhino), Plague Legions filtered to Tallyband Summoners, exactly Ranged Weapons and Melee Weapons in finished rosters, selected wargear only, and the agreed M/T/SV/W/LD/OC plus Invulnerable Save/FNP layout. These are client-side requirements; no iOS app source is present in the connected repositories.
