@@ -140,3 +140,18 @@ The following requirements were confirmed by the user from WarOrgan iOS screensh
 ## Implementation boundary
 
 These screenshot-driven changes are client UI behaviour, not converter-only data transformations. The installed repositories available for this project are bsdata-to-warorgan (dataset converter) and WarOrgan.Data (shared model); neither contains the WarOrgan iOS client UI source. Therefore this document records the exact implementation contract and test cases, but a converter commit cannot honestly claim these visual changes are implemented. The client repository/source must be made available before modifying the actual screens. Dataset-side ally and keyword data can be audited independently, but must not be used to fake completion of the UI requirements.
+
+
+### Finished roster: Secondary Missions entry
+
+- The finished/saved roster view must contain a distinct, visible row or menu entry named **Secondary Missions**. It must not be hidden only inside roster editing, the main menu, or an external reference.
+- Selecting/expanding **Secondary Missions** opens an in-app section listing all Secondary Missions available for the active mission deck, with each mission's complete description and any relevant conditions/instructions.
+- The section must be usable on iPhone/iPad: long content scrolls within the page, and individual mission descriptions can be expanded/collapsed without losing the roster.
+- The entry must remain visible when viewing an already completed/saved roster, including when the roster has no currently selected secondary mission.
+- Do not populate the section with guessed, abbreviated, or outdated card text. Only display verified text for the active deck; if the full current deck text is unavailable, preserve the UI entry and show a clear unavailable-data state rather than silently omitting the section.
+
+Additional acceptance cases:
+- [ ] Opening a saved/finished roster shows a separate **Secondary Missions** entry.
+- [ ] Tapping it opens the mission list in the same app; the list and full descriptions are scrollable on iPhone/iPad.
+- [ ] The entry is present even when no secondary mission is selected for the roster.
+- [ ] Mission text is tied to the active deck/version and is not fabricated or silently taken from an older deck.
