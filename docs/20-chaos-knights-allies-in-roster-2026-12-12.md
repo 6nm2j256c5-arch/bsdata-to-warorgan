@@ -49,3 +49,21 @@ These faction packs provide current faction content/version context; they are no
 - [ ] Run CI and inspect the final dataset before any ZIP release.
 
 No points or roster data were changed by this scope update. No ZIP was built or published.
+
+
+## Important distinction: Tallyband Summoners and Nurgle daemons
+
+The Death Guard army has a separate **Tallyband Summoners** detachment whose rules explicitly use **PLAGUE LEGIONS** units. This is not the same thing as the generic **Союзные юниты / Allied Units** subsection used for Chaos Knights.
+
+For the current project scope:
+- Keep **Chaos Knights** as the only faction in the separate Death Guard **Союзные юниты** subsection.
+- Do **not** remove, suppress or break the Death Guard **Tallyband Summoners** detachment or its PLAGUE LEGIONS unit access.
+- Do not reclassify PLAGUE LEGIONS as Chaos Knights or as a generic ally entry. Their availability is controlled by the Tallyband Summoners detachment rules and must remain connected to that detachment.
+- Do not expand the PLAGUE LEGIONS catalogue or change its points during this Chaos Knights task unless the user separately asks.
+
+Rules evidence:
+- Warhammer Community's Death Guard detachment article describes Tallyband Summoners as pairing Death Guard with Nurgle daemons and names Beasts of Nurgle, Nurglings, Plaguebearers, Plague Drones, Great Unclean Ones and Rotigus: https://www.warhammer-community.com/en-gb/articles/d5edwgha/bloodshed-and-buboes-how-daemon-detachments-work-for-the-world-eaters-and-death-guard/
+- The same article prints the Tallyband Summoners rule **Reverberant Rancidity**: PLAGUE LEGIONS units within 7" of Death Guard gain Nurgle's Gift; Death Guard units within 7" of PLAGUE LEGIONS gain +3" Contagion Range.
+- The current Death Guard Faction Pack v1.4 (legal from 9 December 2026) is a supplement to the Codex, not a replacement of all Codex detachments: https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf
+
+The current active implementation scope remains Chaos Knights only in the separate allies subsection; Tallyband Summoners remains a separate Death Guard detachment feature.
