@@ -60,7 +60,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         var modelIds = comp.Sources.Values.Select(m => BsdDatabase.Str(m, "id")).OfType<string>().ToHashSet();
         foreach (var group in BsdDatabase.Arr(unitEntry, "selectionEntryGroups"))
             if (modelIds.Count > 0 && BsdDatabase.Str(group, "name") is { } gn && modelIds.IsSubsetOf(ReachableIds(group))) whole.Add(gn.Trim());
-        return new PointsExtractor.Context(db.Name, whole, perModel);
+        return new PointsExtractor.Context(id => db.Name(id, db.OwnerOf(unitEntry)), whole, perModel);
     }
 
     /// <summary>Ids of everything below a node, following entry links to their targets.</summary>
@@ -73,7 +73,7 @@ public sealed class UnitExtractor(BsdDatabase db)
             foreach (var key in new[] { "selectionEntries", "selectionEntryGroups" })
                 foreach (var c in BsdDatabase.Arr(n, key)) Visit(c);
             foreach (var l in BsdDatabase.Arr(n, "entryLinks"))
-                if (BsdDatabase.Str(l, "targetId") is { } t && db.ById.TryGetValue(t, out var target)) Visit(target.Node);
+                if (BsdDatabase.Str(l, "targetId") is { } t && db.Resolve(t, node) is { } target) Visit(target.Node);
         }
         Visit(node);
         return ids;
@@ -94,7 +94,7 @@ public sealed class UnitExtractor(BsdDatabase db)
     {
         foreach (var l in BsdDatabase.Arr(entry, "categoryLinks"))
         {
-            var name = db.Name(BsdDatabase.Str(l, "targetId"))?.Trim();
+            var name = db.Name(BsdDatabase.Str(l, "targetId"), db.OwnerOf(entry))?.Trim();
             if (string.IsNullOrEmpty(name)) continue;
             if (name.StartsWith("Faction: ", StringComparison.Ordinal))
             {
@@ -114,7 +114,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         foreach (var l in BsdDatabase.Arr(entry, "infoLinks"))
         {
             var tid = BsdDatabase.Str(l, "targetId");
-            if (tid is null || !db.ById.TryGetValue(tid, out var t)) continue;
+            if (tid is null || !db.Resolve(tid, entry) is { } t) continue;
             var type = BsdDatabase.Str(l, "type");
             if (IsHiddenByDefault(l) || IsHiddenByDefault(t.Node)) continue;
             if (type == "rule")
