@@ -1,6 +1,6 @@
 # Stratagems
 
-**Status: schema and integration target defined; faction data is not yet complete.**
+**Status: overlay loader, schema validation and roster integration are implemented; no complete verified stratagem overlay has been supplied. The current build preview therefore contains 0 Core and 0 detachment Stratagems.**
 
 ## Authoritative source
 
@@ -29,20 +29,22 @@ Enable `DataSetFeatures.Stratagems`. Preserve the complete rules text and all of
 
 ## Death Guard official baseline checked
 
-The official Death Guard Faction Pack v1.4 (matched-play legal from 9 December 2026) contains the three detachments Contagion Engines, Flyblown Host and Paragons of Putrescence, with three Stratagems per detachment. This establishes nine official Stratagem entries in that pack. Check later official updates before treating this as the complete current faction list.
+The official Death Guard Faction Pack v1.4 is matched-play legal from 9 December 2026. It adds three detachments: Contagion Engines, Flyblown Host and Paragons of Putrescence. It is an update pack, not a complete replacement for the Death Guard Codex; the six existing detachments remain relevant.
 
-The faction pack is not a substitute for Core Stratagems. Obtain those from the current official Core Rules and verify all current entries and costs there.
+The project's current structural audit expects **45 Death Guard detachment Stratagems across nine detachments** (the exact per-detachment counts are recorded in `EXPECTED_DG_STRATAGEM_COUNTS` in `tools/audit_warorgan_zip.py`) and **10 Core Stratagems**. These are build acceptance targets, not a claim that every rule has already been re-verified against the source PDFs.
+
+The Faction Pack v1.4 establishes the three new detachment rules and their updated text. The six Codex detachments still require verification against the current official Codex / Warhammer 40,000 app. Core Stratagems must be verified against the current official Core Rules and any later updates. The official Core Rules download announcement is [Warhammer Community, 1 June 2026](https://www.warhammer-community.com/en-gb/articles/nhqt9wx3/new40k-rules-download-the-free-core-rules-now/); the current Death Guard Faction Pack is [official PDF v1.4](https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf).
 
 ## Model compatibility findings
 
 The pinned model confirms `Stratagem` has `Name`, `Category`, `CPCost`, `Phase`, `When`, `Target`, `Effect`, `Restrictions` and optional `Options`. `StratagemOption` has `Title`, `Text` and `CPCost`. `DataSetDefinition.CoreStratagems` is a list of the same `Stratagem` type. `Detachment.Stratagems` is also a list of that type. There is no separate source/version field and no dedicated detachment-name property; source provenance therefore belongs in the build report/README, while `Category` must retain the owning detachment label.
 
-The current converter's `DatasetBuilder` does not populate `CoreStratagems` and its README still describes third-party stratagem download as a future optional feature. The official-source workflow must therefore be implemented as a separate curated input/overlay and integrated into the builder; it must not be presented as already supported by the generic BSData extraction pipeline.
+The converter now integrates `OfficialStratagemOverlay` as a separate curated input. The loader validates source provenance, verification status, required fields, CP costs, options and detachment ownership; the builder applies it after the MFM overrides. The build workflow accepts a complete external overlay and the structural audit rejects missing or unexpected Stratagems. The remaining blocker is the data itself: no complete overlay with all 10 Core and 45 Death Guard entries, verified against official sources, is currently supplied.
 
 ## Implementation and validation tasks
 
-- [ ] Extract the current official Core Stratagems and verify count, names, CP costs, timing, targets, effects and restrictions.
-- [ ] Extract every Stratagem from the current official Death Guard Faction Pack and later updates.
+- [ ] Verify all 10 Core Stratagems against the current official Core Rules and current updates.
+- [ ] Verify the 45 Death Guard Stratagems across all nine detachments: the three new detachments in Faction Pack v1.4 and the six Codex detachments.
 - [ ] Implement/confirm the model mapping and Phase normalisation against official WHEN text.
 - [ ] Preserve official options and alternate modes without losing their CP surcharge.
 - [ ] Add tests for complete required fields, valid CP costs, detachment ownership and option costs.
