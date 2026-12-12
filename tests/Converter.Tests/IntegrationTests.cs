@@ -456,16 +456,38 @@ public class IntegrationTests
         var (units, _) = ExtractAll("Chaos - Chaos Knights.json");
         var atrapos = Assert.Single(units, unit =>
             string.Equals(unit.DisplayName, "Chaos Cerastus Knight Atrapos", StringComparison.OrdinalIgnoreCase));
-        var lascutter = Assert.Single(atrapos.Weapons, set =>
-            string.Equals(set.DisplayName, "Atrapos lascutter", StringComparison.OrdinalIgnoreCase));
-
-        var profiles = lascutter.Weapons.ToList();
+        var profiles = atrapos.Weapons.SelectMany(set => set.Weapons)
+            .Where(profile => string.Equals(profile.Id, "atrapos lascutter", StringComparison.OrdinalIgnoreCase))
+            .ToList();
         Assert.Equal(2, profiles.Count);
-        var ranges = profiles.Select(profile =>
-            profile.Stats.Single(stat => stat.Id == "Range").Value).ToHashSet(StringComparer.Ordinal);
-        Assert.Contains("Melee", ranges);
-        Assert.Contains("24\"", ranges);
+        var ranged = Assert.Single(atrapos.Weapons, set => set.Id == "RANGED WEAPONS");
+        var melee = Assert.Single(atrapos.Weapons, set => set.Id == "MELEE WEAPONS");
+        Assert.Contains(ranged.Weapons, profile => profile.Id == "atrapos lascutter"
+            && profile.Stats.Any(stat => stat.Id == "Range" && stat.Value == "24\"" ));
+        Assert.Contains(melee.Weapons, profile => profile.Id == "atrapos lascutter"
+            && profile.Stats.Any(stat => stat.Id == "Range" && stat.Value == "Melee"));
         Assert.All(profiles, profile => Assert.False(string.IsNullOrWhiteSpace(profile.DisplayName)));
+    }
+
+    [IntegrationFact]
+    public void Chaos_Knight_Despoiler_preserves_all_weapon_options_and_profile_references()
+    {
+        var (units, _) = ExtractAll("Chaos - Chaos Knights.json");
+        var despoiler = Assert.Single(units, unit =>
+            string.Equals(unit.DisplayName, "Knight Despoiler", StringComparison.OrdinalIgnoreCase));
+        var profiles = despoiler.Weapons.SelectMany(set => set.Weapons).ToList();
+        Assert.NotEmpty(profiles);
+        Assert.All(despoiler.Weapons, set => Assert.NotEmpty(set.Weapons));
+        Assert.All(profiles, profile =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(profile.DisplayName));
+            Assert.Contains(profile.Stats, stat => stat.Id == "Range" && !string.IsNullOrWhiteSpace(stat.Value));
+        });
+        var profileIds = profiles.Select(profile => profile.Id).ToHashSet(StringComparer.Ordinal);
+        var definitions = despoiler.UnitComposition.WargearDefinitions;
+        Assert.True(definitions.Count >= 8, $"Expected the Despoiler's multiple loadout options; found {definitions.Count}.");
+        foreach (var grantedWeapon in definitions.SelectMany(definition => definition.GrantsWeapons ?? []))
+            Assert.Contains(grantedWeapon, profileIds);
     }
 
     [IntegrationFact]
