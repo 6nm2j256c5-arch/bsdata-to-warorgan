@@ -20,6 +20,13 @@ The Death Guard 11th-edition workbook `Death_Guard_11th_Edition_Detachments.xlsx
 
 Current full-text coverage: **15 of 45 Death Guard Stratagems**. The other 30 have names and shortened summaries in the workbook, but not verified full WHEN/TARGET/EFFECT text.
 
+The 15 available full-text records are:
+
+- Virulent Vectorium (secondary): Putrid Detonation, Disgustingly Resilient, Plaguesurge, Leechspore Eruption, Overwhelming Generosity, Creeping Blight.
+- Contagion Engines (official): Fresh Vectors, Bloodrust Deluge, Soulrot Flux.
+- Flyblown Host (official): Nauseating Paroxysms, Droning Horror, Eye of the Swarm.
+- Paragons of Putrescence (official): Territorial Infection, Aggravus Spasms, Simultaneous Contamination.
+
 ## Core Stratagems
 
 The user-provided 11th-edition Core Rules PDF `Снимок экрана 2026—12—08 в 22.24.35.pdf` contains all 10 Core Stratagems on pages 56–57 (PDF pages 56–57 of 88):
