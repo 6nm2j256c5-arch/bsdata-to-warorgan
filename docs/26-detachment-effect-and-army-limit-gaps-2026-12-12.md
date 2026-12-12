@@ -20,6 +20,8 @@ The build and structural audit succeeded. The preview contains:
 
 Official MFM v1.7 reconciliation: 55/55 unit rows matched; all 9 detachments and 30 Enhancements matched; no points, detachment, Enhancement, army-rule, detachment-rule, unit-ability or weapon-profile text mismatches. The structural audit reports no errors.
 
+A separate unit-card data audit of the same ZIP also passed: all 55 units have statlines, weapon data and points; all 251 weapon profiles include Range, Attacks, Strength, AP, Damage and the appropriate BS/WS value; every weapon profile is reachable through starting wargear, a selectable option or a paid-wargear definition. The dataset contains 25 units with selectable wargear options and 14 paid/ability-granting WargearDefinitions across 6 units. This verifies the data payload, not the app's visual layout or selected-only roster display.
+
 The previous 19 false-positive conditional-effect warnings have been eliminated by excluding detachment Enhancement/Upgrades wrappers from datasheet-effect extraction. The only remaining build warning is the Poxwalkers unit-count limit, which is currently informational and not enforced by WarOrgan.
 
 ## Poxwalkers army-list limit
