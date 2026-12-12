@@ -36,8 +36,9 @@ Beast is a distinct section. Character is not a hard-coded 0/1 section: it conta
 - In roster editing, show the legal wargear choices and let the user select the permitted options.
 - In the saved/finished roster view, show only the wargear actually selected for that unit. Never show unselected alternatives as if they were equipped.
 - Preserve the full selected weapon profiles: Range, Attacks, Strength, AP, Damage and all weapon abilities (including Lethal Hits, Sustained Hits and other special rules).
-- Show unit stats in this order: Move, Toughness, Wounds, Invulnerable Save, Save, Leadership, Objective Control, Feel No Pain.
-- Put Invulnerable Save and Feel No Pain on the line beneath Save; when a unit has Feel No Pain, make it visible at the top of the unit card as requested.
+- Main stat row order: Move, Toughness, Save, Wounds, Leadership, Objective Control.
+- Put Invulnerable Save and Feel No Pain together, side-by-side, on the line directly beneath Save. Do not put either at the end of the main stat row or in a separate abilities block.
+- When a unit has Feel No Pain, make it visible at the top of the unit card as requested.
 
 ## Detachments, enhancements and stratagems
 
