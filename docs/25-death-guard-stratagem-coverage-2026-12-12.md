@@ -10,7 +10,7 @@ The overlay applier validates the complete replacement before mutating the datas
 
 | Detachment | Stratagems | Full-text source and status |
 |---|---:|---|
-| Virulent Vectorium | 6 | Full text in the current Wahapedia 11e Death Guard page; the user's 8 December capture PDFs also contain this section. Eligible for `secondary-verified`. |
+| Virulent Vectorium | 6 | Full text in the user's `Снимок экрана 2026—12—08 в 22.18.07.pdf` and current Wahapedia 11e Death Guard page. Six records are now structured as `secondary-verified` in `data/secondary/wahapedia-virulent-vectorium-2026-12-08.json`. |
 | Mortarion's Hammer | 6 | Full text in the current Wahapedia 11e Death Guard page. Eligible for `secondary-verified`; apply the official Stinking Mire erratum. |
 | Champions of Contagion | 6 | Full text in the current Wahapedia 11e Death Guard page. Eligible for `secondary-verified`. |
 | Tallyband Summoners | 6 | Full text in the current Wahapedia 11e Death Guard page. Eligible for `secondary-verified`. |
@@ -22,13 +22,13 @@ The overlay applier validates the complete replacement before mutating the datas
 
 **Full-text source availability: 45/45.** The previous audit's statement that 30 full texts were unavailable is superseded: the current live Wahapedia 11e Death Guard page exposes the full text for all nine detachments. The remaining 36 non-officially sourced records can be assigned `secondary-verified` only after each record is individually checked and transcribed with its complete Phase/When/Target/Effect/CP fields and any restrictions. Do not treat source availability as proof that records have already been structured.
 
-**Structured detachment records: 9/45.** The nine official-verified records for Contagion Engines, Flyblown Host and Paragons of Putrescence are already structured in `data/official/death-guard-faction-pack-v1.4-stratagems.json`. The other 36 records are not yet structured in the complete overlay.
+**Structured detachment records: 15/45.** Nine official-verified records for Contagion Engines, Flyblown Host and Paragons of Putrescence are structured in `data/official/death-guard-faction-pack-v1.4-stratagems.json`. Six secondary-verified Virulent Vectorium records are structured separately in `data/secondary/wahapedia-virulent-vectorium-2026-12-08.json`. The other 30 records are not yet structured in the complete overlay.
 
 A separate name-and-CP catalog records all 10 Core and 45 Death Guard detachment Stratagems. Its names and CP costs are cross-checked against the user's workbook inventory. The workbook itself explicitly says its descriptions are shortened; it is not used as a full-text source.
 
 ## Core Stratagems
 
-All 10 Core Stratagems have now been structured in `data/official/core-rules-11e-stratagems-2026-06-01.json` from the user-provided 11th-edition Core Rules PDF, pages 56–57 (PDF pages 56–57 of 88), with the official Warhammer Community Core Rules announcement recorded as source provenance.
+All 10 Core Stratagems have now been structured in `data/official/core-rules-11e-stratagems-2026-06-01.json` from the user-provided 11th-edition Core Rules PDF, pages 56–57 (PDF pages 56–57 of 88), with the official Warhammer Community Core Rules announcement recorded as source provenance. The optional +1CP Into the Fray mode of Heroic Intervention is represented as a separate StratagemOption.
 
 The source fragment contains exactly:
 - Command Re-roll
@@ -42,7 +42,7 @@ The source fragment contains exactly:
 - Heroic Intervention
 - Counteroffensive
 
-Automated source checks were added in `tools/test_core_stratagem_source.py` for the ten names, CP costs, complete required fields, source provenance and special-cost/reference details. This fragment is intentionally separate from the complete Death Guard overlay until all 45 detachment records are ready. Therefore the preview ZIP still contains zero Core Stratagems.
+Automated source checks were added in `tools/test_core_stratagem_source.py` for the ten names, CP costs, complete required fields, source provenance and special-cost/reference details. A separate `tools/test_virulent_vectorium_source.py` validates the six secondary-verified Virulent Vectorium records, their names/CP costs and provenance. This fragment is intentionally separate from the complete Death Guard overlay until all 45 detachment records are ready. Therefore the preview ZIP still contains zero Core Stratagems.
 
 ## Overlay verification rules
 
@@ -65,7 +65,7 @@ The overlay accepts two explicit provenance statuses:
 
 ## Remaining work
 
-1. Transcribe and individually verify the 36 secondary-verified detachment records against the current Wahapedia page, preserving all Phase/When/Target/Effect/Restrictions and CP values.
+1. Transcribe and individually verify the remaining 30 secondary-verified detachment records against the current Wahapedia page, preserving all Phase/When/Target/Effect/Restrictions and CP values.
 2. Merge the 10 Core records, 9 official detachment records and 36 secondary-verified records into one complete overlay.
 3. Run the existing strict overlay tests and the Death Guard dataset build; confirm the report counts 10 Core + 45 detachment Stratagems with provenance.
 4. Only then produce a non-preview ZIP.
