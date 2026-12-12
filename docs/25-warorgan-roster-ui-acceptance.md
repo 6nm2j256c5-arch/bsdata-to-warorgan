@@ -41,7 +41,7 @@ Beast is a distinct section. Character is not a hard-coded 0/1 section: it conta
 - Show Core Stratagems plus Stratagems belonging to selected detachments only.
 - Label each detachment Stratagem with its detachment name and use the parent `Detachment.Color` (`#RRGGBB`) for highlighting; fall back to the faction theme colour only when the detachment has no colour.
 - Preserve complete Stratagem timing, target, effect, restrictions, CP cost and official alternative modes.
-- Add a separate expandable **Secondary Missions** item in roster view. It must list all available Secondary Missions with their complete descriptions.
+- Add a separate **Secondary Missions** item in the saved-roster view as a read-only reference. It lists the available missions and lets the player open a full description of what to do and how scoring works; no assignment or progress tracking.
 
 ## Ally legality
 
@@ -89,7 +89,7 @@ The converter currently emits the separate ally roster files and the correct fac
 - [ ] Plague Legions are available only with Tallyband Summoners.
 - [ ] Dreadblades allow one Titanic Knight OR up to three War Dogs, never both.
 - [ ] Dreadblades cannot be Warlord and cannot receive Enhancements.
-- [ ] Roster view has a separate expandable Secondary Missions section containing the full list and complete descriptions.
+- [ ] Saved-roster view has a read-only Secondary Missions reference with the mission list and complete descriptions; no completion, status, assignment or progress controls.
 - [ ] No Legends datasheets, output files, categories, selectable entries or Legends-specific controls are present.
 - [ ] App entry checks for a newer database version and exposes version history.
 - [ ] Final dated ZIP and matching Nginx file are generated only after all official data gates pass.
