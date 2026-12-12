@@ -75,6 +75,36 @@ public class IntegrationTests
         Assert.DoesNotContain("Chaos Questoris Knight Magaera", candidateNames);
     }
 
+    [IntegrationFact]
+    public void Death_Guard_Legends_datasheets_are_excluded_from_the_playable_roster()
+    {
+        var db = Database.Value;
+        const string catalogue = "Chaos - Death Guard.json";
+        var sourceLegends = BsdDatabase.Arr(db.Roots[catalogue], "sharedSelectionEntries")
+            .Select(entry => BsdDatabase.Str(entry, "name"))
+            .Where(name => name is not null && name.EndsWith("[Legends]", StringComparison.OrdinalIgnoreCase))
+            .Select(name => name!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var expectedLegends = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Death Guard Chaos Lord [Legends]",
+            "Death Guard Chaos Lord in Terminator Armour [Legends]",
+            "Death Guard Sorcerer in Terminator Armour [Legends]",
+            "Death Guard Cultists [Legends]",
+            "Chaos Lord on Palanquin of Nurgle [Legends]",
+            "Gellerpox Infected [Legends]",
+            "Hellblade [Legends]",
+            "Hell Talon [Legends]",
+            "Mutoid Vermin [Legends]",
+            "Sorcerer on Palanquin of Nurgle [Legends]",
+            "Death Guard Possessed [Legends]"
+        };
+        Assert.Equal(expectedLegends, sourceLegends);
+
+        var extracted = RosterExtractor.Extract(db, catalogue, []);
+        Assert.DoesNotContain(extracted.Units, unit => sourceLegends.Contains(unit.DisplayName ?? string.Empty));
+    }
+
     [IntegrationTheory]
     [MemberData(nameof(AllFactions))]
     public void Roster_has_a_plausible_size_and_no_out_of_scope_entries(string file)
