@@ -510,4 +510,96 @@ public class MfmOverrideApplierTests
         }
     }
 
+    [Fact]
+    public void Paid_wargear_pricing_is_generic_for_non_defiler_units_and_each_selected_slot()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                {
+                  "PointsValidation": "verified-official-mfm",
+                  "Factions": [{
+                    "Name": "Death Guard",
+                    "Wargear": [
+                      { "Unit": "Plague Marines", "Slot": "special weapon", "Weapon": "Plague Spewer", "Cost": 10 },
+                      { "Unit": "Plague Marines", "Slot": "heavy weapon", "Weapon": "Plague Spewer", "Cost": 10 }
+                    ]
+                  }]
+                }
+                """);
+
+            var plagueMarines = new Unit { DisplayName = "Plague Marines" };
+            plagueMarines.UnitComposition.ModelCompositions.Add(new ModelComposition
+            {
+                ModelName = "Plague Marine",
+                Wargear =
+                [
+                    new ModelWargear
+                    {
+                        Options =
+                        [
+                            new WargearOption
+                            {
+                                Replaces = ["special weapon"],
+                                Options = [new WargearChoice { Items = ["plague spewer"] }]
+                            },
+                            new WargearOption
+                            {
+                                Replaces = ["heavy weapon"],
+                                Options = [new WargearChoice { Items = ["plague spewer"] }]
+                            }
+                        ]
+                    }
+                ]
+            });
+            plagueMarines.UnitComposition.ModelCompositions.Add(new ModelComposition
+            {
+                ModelName = "Plague Marine (second model)",
+                Wargear =
+                [
+                    new ModelWargear
+                    {
+                        Options =
+                        [
+                            new WargearOption
+                            {
+                                Replaces = ["special weapon"],
+                                Options = [new WargearChoice { Items = ["plague spewer"] }]
+                            }
+                        ]
+                    }
+                ]
+            });
+
+            var roster = new FactionRoster { Name = "Death Guard", Units = [plagueMarines] };
+            var report = new BuildReport();
+            MfmOverrideApplier.Apply([roster], path, report);
+
+            Assert.Empty(report.Warnings);
+            var definitions = plagueMarines.UnitComposition.WargearDefinitions;
+            Assert.Equal(2, definitions.Count);
+            Assert.All(definitions, definition =>
+            {
+                Assert.Equal(10, definition.Cost);
+                Assert.Equal(["plague spewer"], definition.GrantsWeapons);
+            });
+
+            var selectedKeys = plagueMarines.UnitComposition.ModelCompositions
+                .SelectMany(model => model.Wargear)
+                .SelectMany(gear => gear.Options)
+                .SelectMany(option => option.Options)
+                .SelectMany(choice => choice.Items)
+                .ToList();
+            Assert.Equal(3, selectedKeys.Count);
+            Assert.Equal(2, selectedKeys.Distinct().Count());
+            var selectedCost = selectedKeys.Sum(key => definitions.Single(definition => definition.Key == key).Cost!.Value);
+            Assert.Equal(30, selectedCost);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
 }
