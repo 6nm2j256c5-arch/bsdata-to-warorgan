@@ -3,9 +3,9 @@
   "SourceUrl": "https://40k-rules.warhammer-community.com/en/chaos-knights",
   "SourceVersion": "v1.7",
   "SourceLanguage": "en",
-  "SourceSha256": "ea671e4d131de08e0cfe199f511b8b154b847800d35b85845de2c4d609363bfa",
+  "SourceSha256": "6fc946b9dc0a3106083c24dcd7f23d9195f0fbf3b21737c7cbd56bedd38e27f1",
   "Faction": "Chaos Knights",
-  "ExtractedUtc": "2026-12-12T15:00:50.732Z",
+  "ExtractedUtc": "2026-12-12T15:03:49.407Z",
   "UnitTiers": [
     {
       "Name": "CHAOS ACASTUS KNIGHT ASTERIUS",
