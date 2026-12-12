@@ -33,4 +33,4 @@ jobs:
       - name: Run Death Guard wargear-scope regression
         env:
           BSDATA_SRC: ${{ github.workspace }}/bsdata
-        run: dotnet test bsdata-to-warorgan.slnx --filter "FullyQualifiedName~DeathGuardWargearScopeTests|FullyQualifiedName~DeathGuardPlagueLegionsTests" --logger "console;verbosity=normal"
+        run: dotnet test bsdata-to-warorgan.slnx --filter "FullyQualifiedName~DeathGuardWargearScopeTests|FullyQualifiedName~MfmRosterImportIntegrationTests" --logger "console;verbosity=normal"
