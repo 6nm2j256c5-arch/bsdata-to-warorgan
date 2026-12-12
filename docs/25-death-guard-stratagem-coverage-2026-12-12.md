@@ -22,6 +22,8 @@ The overlay applier now validates the complete replacement before mutating the d
 
 Current full-text source coverage: **15 of 45 Death Guard detachment Stratagems**. Nine official-verified records are already structured in `data/official/death-guard-faction-pack-v1.4-stratagems.json`; the six Virulent Vectorium records remain in the user's captured source files and have not yet been structured in the overlay.
 
+A separate name-only catalog now records all 10 Core and 45 Death Guard detachment Stratagem names. Its Death Guard names are cross-checked against the user's workbook inventory; the workbook itself explicitly says its descriptions are shortened. The catalog is used only to reject missing, duplicate or unexpected names. It does not convert summaries into full rules text and does not change the full-text source coverage above.
+
 ## Core Stratagems
 
 The user's 11th-edition Core Rules PDF `Снимок экрана 2026—12—08 в 22.24.35.pdf` contains all 10 Core Stratagems on pages 56–57 (PDF pages 56–57 of 88):
