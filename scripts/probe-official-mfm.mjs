@@ -303,85 +303,78 @@ try {
           return index < 0 ? null : { phrase, context: text.slice(Math.max(0, index - 180), Math.min(text.length, index + 420)) };
         })
         .filter(Boolean);
-      const bodyLines = text.split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
       const normalizeLabel = value => (value || "")
         .replace(/[’‘]/g, "'").replace(/[–—−]/g, "-").replace(/\\u00a0/g, " ")
         .replace(/\\s+/g, " ").trim().toUpperCase();
-      const unitNameSet = new Set(unitTiers.map(x => normalizeLabel(x.Name)));
+      const unitNames = [...new Set(unitTiers.map(x => x.Name))].sort((a, b) => b.length - a.length);
       const wargearOptionCards = [];
       const unparsedWargearOptionRows = [];
-      for (let i = 0; i < bodyLines.length; i++) {
-        if (!/^WARGEAR OPTIONS$/i.test(bodyLines[i])) continue;
-        let unitName = "";
-        for (let j = i - 1; j >= 0; j--) {
-          if (unitNameSet.has(normalizeLabel(bodyLines[j]))) { unitName = bodyLines[j]; break; }
-          if (/^DETACHMENTS$/i.test(bodyLines[j])) break;
-        }
+      const wargearHeaderRegex = /WARGEAR OPTIONS/gi;
+      for (const header of text.matchAll(wargearHeaderRegex)) {
+        const headerIndex = header.index ?? 0;
+        const upperText = text.toUpperCase();
+        const unitName = unitNames
+          .map(name => ({ name, index: upperText.lastIndexOf(normalizeLabel(name), headerIndex) }))
+          .filter(x => x.index >= 0)
+          .sort((a, b) => b.index - a.index)[0]?.name ?? "";
+        const nextUnitIndex = unitNames
+          .map(name => upperText.indexOf(normalizeLabel(name), headerIndex + "WARGEAR OPTIONS".length))
+          .filter(index => index >= 0)
+          .sort((a, b) => a - b)[0] ?? text.length;
+        const detachmentIndex = upperText.indexOf("DETACHMENTS", headerIndex + "WARGEAR OPTIONS".length);
+        const endIndex = Math.min(nextUnitIndex, detachmentIndex >= 0 ? detachmentIndex : text.length);
+        const section = text.slice(headerIndex + "WARGEAR OPTIONS".length, endIndex);
+        const priceRegex = /per\\s+(.+?)(?:[▼▲]\\s*\\(([-+])\\s*(\\d+)\\)\\s*)?(\\d+)\\s*pts/gi;
         const priceRows = [];
-        for (let j = i + 1; j < bodyLines.length; j++) {
-          const line = bodyLines[j];
-          if (/^(?:DETACHMENTS|ENHANCEMENTS|STRATAGEMS|ABILITIES)$/i.test(line)) break;
-          if (unitNameSet.has(normalizeLabel(line))) break;
-          const optionMatch = line.match(/^per\\s+(.+)$/i);
-          if (!optionMatch) continue;
-          const priceLine = bodyLines[j + 1] || "";
-          const priceMatch = priceLine.match(/(?:[▼▲]\\s*\\((?<deltaSign>[+-])(?<delta>\\d+)\\)\\s*)?(?<points>\\d+)\\s*pts\\b/i);
-          if (!priceMatch) {
-            unparsedWargearOptionRows.push({ UnitName: unitName, OptionName: optionMatch[1].trim(), PriceLine: priceLine });
-            continue;
-          }
+        for (const match of section.matchAll(priceRegex)) {
           priceRows.push({
             UnitName: unitName,
-            OptionName: optionMatch[1].trim(),
-            Points: Number(priceMatch.groups.points),
-            DeltaPoints: priceMatch.groups.delta ? Number(priceMatch.groups.deltaSign + priceMatch.groups.delta) : null,
-            RawMatch: line + " | " + priceLine
+            OptionName: match[1].trim(),
+            Points: Number(match[4]),
+            DeltaPoints: match[3] ? Number(match[2] + match[3]) : null,
+            RawMatch: match[0]
           });
-          j++;
         }
-        wargearOptionCards.push({ UnitName: unitName, PriceRows: priceRows });
+        if (priceRows.length === 0)
+          unparsedWargearOptionRows.push({ UnitName: unitName, RawSection: section.slice(0, 1000) });
+        wargearOptionCards.push({ UnitName: unitName, PriceRows: priceRows, RawSection: section.slice(0, 2000) });
       }
 
-      const detachmentLines = text.slice(Math.max(0, text.toUpperCase().lastIndexOf("DETACHMENTS")) )
-        .split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
+      const detachmentStart = text.toUpperCase().lastIndexOf("DETACHMENTS");
       const enhancementPriceRows = [];
       const unparsedEnhancementPriceRows = [];
       for (let d = 0; d < detachmentCardSamples.length; d++) {
         const detachmentName = detachmentCardSamples[d].name;
-        const normalizedName = normalizeLabel(detachmentName);
-        const start = detachmentLines.findIndex(line => normalizeLabel(line) === normalizedName);
-        if (start < 0) {
+        const startIndex = text.indexOf(detachmentName, detachmentStart);
+        if (startIndex < 0) {
           unparsedEnhancementPriceRows.push({ DetachmentName: detachmentName, Reason: "Detachment heading not found in rendered text" });
           continue;
         }
-        let end = detachmentLines.length;
+        let endIndex = text.length;
         for (let next = d + 1; next < detachmentCardSamples.length; next++) {
-          const nextName = normalizeLabel(detachmentCardSamples[next].name);
-          const nextIndex = detachmentLines.findIndex((line, index) => index > start && normalizeLabel(line) === nextName);
-          if (nextIndex >= 0) { end = nextIndex; break; }
+          const nextIndex = text.indexOf(detachmentCardSamples[next].name, startIndex + detachmentName.length);
+          if (nextIndex >= 0) { endIndex = Math.min(endIndex, nextIndex); break; }
         }
-        const section = detachmentLines.slice(start, end);
-        const enhancementsIndex = section.findIndex(line => /^ENHANCEMENTS$/i.test(line));
-        if (enhancementsIndex < 0) {
-          unparsedEnhancementPriceRows.push({ DetachmentName: detachmentName, Reason: "ENHANCEMENTS section not found", RawLines: section.slice(0, 30) });
+        const section = text.slice(startIndex, endIndex);
+        const enhancementIndex = section.toUpperCase().indexOf("ENHANCEMENTS");
+        if (enhancementIndex < 0) {
+          unparsedEnhancementPriceRows.push({ DetachmentName: detachmentName, Reason: "ENHANCEMENTS section not found", RawSection: section.slice(0, 1200) });
           continue;
         }
-        for (let i = enhancementsIndex + 1; i < section.length; i++) {
-          const line = section[i];
-          if (/^(?:STRATAGEMS|RULES|ABILITIES|DETACHMENTS)$/i.test(line)) break;
-          const priceMatch = line.match(/^(?:[▼▲]\\s*\\((?<deltaSign>[+-])(?<delta>\\d+)\\)\\s*)?(?<points>\\d+)\\s*pts\\b/i);
-          if (!priceMatch) continue;
-          const enhancementName = section[i - 1] || "";
-          if (!enhancementName || /^ENHANCEMENTS$/i.test(enhancementName)) {
-            unparsedEnhancementPriceRows.push({ DetachmentName: detachmentName, PriceLine: line });
+        const enhancementText = section.slice(enhancementIndex + "ENHANCEMENTS".length);
+        const priceRegex = /(.+?)(?:[▼▲]\\s*\\(([-+])\\s*(\\d+)\\)\\s*)?(\\d+)\\s*pts/gi;
+        for (const match of enhancementText.matchAll(priceRegex)) {
+          const enhancementName = match[1].replace(/^(?:\\s|[•·|])+/, "").trim();
+          if (!enhancementName || /^(?:STRATAGEMS|RULES|ABILITIES)$/i.test(enhancementName)) {
+            unparsedEnhancementPriceRows.push({ DetachmentName: detachmentName, RawMatch: match[0] });
             continue;
           }
           enhancementPriceRows.push({
             DetachmentName: detachmentName,
             EnhancementName: enhancementName,
-            Points: Number(priceMatch.groups.points),
-            DeltaPoints: priceMatch.groups.delta ? Number(priceMatch.groups.deltaSign + priceMatch.groups.delta) : null,
-            RawMatch: enhancementName + " | " + line
+            Points: Number(match[4]),
+            DeltaPoints: match[3] ? Number(match[2] + match[3]) : null,
+            RawMatch: match[0]
           });
         }
       }
