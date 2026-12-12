@@ -1,43 +1,72 @@
-# Detachment-effect and army-limit conversion gaps — 12 December 2026
+# Death Guard release gaps — 12 December 2026
 
-## Current verified build findings
+## Scope
 
-The latest successful preview build (converter source commit `729ec8349a8cbe74e4e971b81c960552f8f528d4`, branch head `9e72fcc7b4811cea0bfa3dcc14c050a092bd9932`) converts the nine Death Guard Detachments and all 30 Enhancements.
+The requested release is **Death Guard only**. The Death Guard roster includes its permitted allied units: six Nurgle Daemons (Plague Legions) and 19 Death Guard-eligible Chaos Knights. Orks and Adeptus Custodes are outside this release and are not blockers.
 
-The previous 19-unit warning was traced to hidden/visibility modifiers inside detachment Enhancement and Upgrades wrappers. Those options are already emitted through `Detachment.Enhancements`; they are not datasheet effects. The extractor now skips those wrappers, and the latest build no longer reports the 19 false-positive hidden-effect warnings.
+## Latest verified Death Guard preview
 
-The latest verified artifact is run `48987823848`, artifact `16622104347`, created 12 December 2026 at 14:52 UTC (converter merge commit `03d664e93914f1f8b68ddf05960fed801dfaf421`; branch head `1e879f77f0b30787013db79e1f30872ffe658e1a`). Its structural audit passes: 55/55 official Death Guard unit rows, all 9 detachments, all 30 enhancements, 251 weapon profiles, and no MFM text/points mismatches. The build report now contains exactly one remaining rule warning:
+Latest build run: `48989150255`  
+Artifact: `16623120755` — `40K-11th-Death-Guard-preview-no-stratagems-1.7.0.0`  
+Build commit: `11f1f36cb66994d0dd02fc8bd8824f7dd93365cc`
 
+The build and structural audit succeeded. The preview contains:
 
-- Poxwalkers: the normal army limit is 3 units; Shamblerot Vectorium changes the limit to 6. BSData expresses this as a conditional max-selection constraint, not as a unit characteristic or ordinary detachment effect.
+- 55 units in the primary Death Guard roster: 30 Death Guard datasheets, 6 Plague Legions allies, and 19 Chaos Knights allies.
+- 9 Death Guard detachments and all 30 Enhancements.
+- 251 weapon profiles.
+- 8 paid-wargear override mappings.
+- Separate Legends output and allied roster aliases.
 
-The Beasts of Nurgle point warning was also resolved. Explicit allied-unit imports now receive the target roster's primary-catalogue ID, so Chaos Daemons catalogue prices are not evaluated as if the allied unit were in a Chaos Daemons primary army. The Death Guard MFM override is then applied and the six Plague Legions allies reconcile to the official prices.
+Official MFM v1.7 reconciliation: 55/55 unit rows matched; all 9 detachments and 30 Enhancements matched; no points, detachment, Enhancement, army-rule, detachment-rule, unit-ability or weapon-profile text mismatches. The structural audit reports no errors.
 
-## Why the Poxwalkers limit remains open
+The previous 19 false-positive conditional-effect warnings have been eliminated by excluding detachment Enhancement/Upgrades wrappers from datasheet-effect extraction. The only remaining build warning is the Poxwalkers unit-count limit, which is currently informational and not enforced by WarOrgan.
 
-`DetachmentEffect` in the current WarOrgan.Data model supports affected unit IDs, stat adjustments, weapon adjustments, added abilities/info sections, datasheet adjustments, and points overrides. It does not expose a unit-count/list-building limit override. `Unit` and `FactionRoster` also have no such field.
+## Poxwalkers army-list limit
 
-The converter now writes an `AddedInfoSections` note onto the Poxwalkers effect for Shamblerot Vectorium: the limit rises from 3 to 6, and the same increase also applies to Crusade Force armies. The latest ZIP contains this note under `Shamblerot Vectorium.Effects`. The converter repository does not contain the WarOrgan iOS army-validation implementation needed to enforce the limit; the note does not prevent an illegal seventh unit and must not be presented as enforcement.
+Verified rule to represent:
 
-## Other release blockers
+- Default Death Guard limit: maximum 3 Poxwalkers units.
+- Shamblerot Vectorium: maximum 6 Poxwalkers units.
 
-1. **Stratagems:** the preview currently imports 0 Core and 0 Death Guard Stratagems. The workflow requires 10 Core and 45 Death Guard detachment Stratagems with complete WHEN/TARGET/EFFECT fields and detachment labels. The available workbook contains shortened summaries, and the uploaded Wahapedia screenshot material only covers part of Virulent Vectorium; neither is a complete overlay.
-2. **Secondary Missions:** the current WarOrgan.Data model has no SecondaryMission type/property. The linked GitHub account exposes the converter and data-model repositories, but not the WarOrgan iOS application/army-builder source. A Secondary Missions screen cannot be implemented or validated from this converter repository alone.
-3. **Faction coverage:** this preview contains Death Guard, six Nurgle Daemon allies, and 19 Chaos Knights allies. Orks and Adeptus Custodes are not yet in the package, but their official MFM v1.7 captures are committed at `mfm-captures/orks.json` and `mfm-captures/adeptus-custodes.json`: 15 Orks detachments / 55 unique unit names and 13 Custodes detachments / 29 unique unit names, with no unparsed point, enhancement, or paid-wargear rows. A full Chaos Knights MFM v1.7 capture is also committed at `mfm-captures/chaos-knights.json` (20 unique units, 8 detachments, 28 enhancements, 2 paid wargear rows, no unparsed rows); the existing ally-specific overlay remains separate. Catalogue extraction, name reconciliation, and full-faction MFM override integration remain.
-4. **Final packaging:** the ZIP and Nginx deployment files in the latest artifact are still preview outputs. They are not the requested four-faction final release.
+The current preview adds an informational note to Shamblerot Vectorium. That note is visible content only; it does not prevent an illegal fourth or seventh selection.
 
-## Required work before release
+A separate shared-model change is now proposed in [WarOrgan.Data PR #1](https://github.com/6nm2j256c5-arch/WarOrgan.Data/pull/1). It adds optional `FactionRoster.ArmyListLimits` defaults and `Detachment.ArmyListLimits` overrides, with builder validation. The converter has not yet been switched to that model contract, and the WarOrgan application must still enforce the effective limit when building/editing a roster. Do not mark the rule enforced until the app-side validator is implemented and tested.
 
-1. Extend the WarOrgan data/application contract and army validator to enforce the Poxwalkers 3-to-6 unit limit only for Shamblerot Vectorium.
-2. Supply/prepare a complete, validated Stratagem overlay; do not replace missing rules text with summaries or invented descriptions.
-3. Add a Secondary Missions data model and app UI in the application repository, then test expand/collapse descriptions.
-4. Add and reconcile Orks and Adeptus Custodes against the same pinned BSData source and official MFM v1.7 data.
-5. Run the full four-faction structural audit, test all unit cards/weapons/selected wargear, then produce the dated ZIP and Nginx package.
-6. Keep the PR open and the preview ZIP non-final until the above release gates pass.
+## Stratagems
 
-## Related requirements
+The latest preview still imports **0 Core Stratagems and 0 Death Guard detachment Stratagems**.
 
-- Enhancements and detachment abilities must be available only from the selected detachment.
-- Character is a category, not a 0/1 limit. Multiple Characters are allowed subject to actual army rules and Warlord constraints.
-- Chaos Knights allies must obey Dreadblades selection limits in the application: one Titanic or up to three War Dogs, without mixing; no allied Warlord or Enhancements.
-- The app must display only selected Wargear in a completed roster; all legal alternatives remain available in the editor.
+Current source coverage:
+
+- 9 official-verified detachment Stratagems are structured in `data/official/death-guard-faction-pack-v1.4-stratagems.json` for Contagion Engines, Flyblown Host and Paragons of Putrescence.
+- 6 Virulent Vectorium Stratagems have full text in the user's Wahapedia capture files; they are not yet structured in the overlay.
+- The 10 Core Stratagems are present in the user's 11th-edition Core Rules capture, pages 56–57; they are not yet structured in the overlay.
+- Full detachment rules text is still missing for 30 Stratagems across Mortarion's Hammer, Champions of Contagion, Tallyband Summoners, Shamblerot Vectorium and Death Lord's Chosen.
+
+The overlay applier clears existing Core and detachment Stratagems before applying an overlay. Therefore, do not wire a partial overlay into the release build. Do not invent missing descriptions or treat workbook summaries as full rules text.
+
+## Secondary Missions
+
+Secondary Missions remain required. The current converter build does not include them.
+
+The official Chapter Approved Mission Deck 2026–27 is the applicable 11th-edition deck. The user's Library contains the Core Rules and Event Companion references, but the actual Secondary Mission card text has not yet been located. The official Event Companion explains Fixed/Tactical selection; it is not a substitute for the mission-card descriptions.
+
+A shared-model contract is now proposed in [WarOrgan.Data PR #1](https://github.com/6nm2j256c5-arch/WarOrgan.Data/pull/1): `DataSetDefinition.SecondaryMissions` with Name, Type, full Description and source metadata. This only provides a place to store mission content. The WarOrgan app must still implement the separate expandable **Secondary Missions** section in roster view, including expand/collapse, saved-roster viewing, scrolling and iPhone/iPad layout.
+
+Do not populate the production list from summaries or older mission decks. Add entries only after the actual current deck cards and applicable errata are verified.
+
+## Application and final ZIP gates
+
+The converter repository can generate the dataset ZIP, but it does not contain the WarOrgan iOS application. The connected GitHub repositories currently include the converter and the shared data-model fork; the application UI/army-validator source has not been located.
+
+Before calling the Death Guard ZIP final:
+
+1. Finish and validate all 10 Core and 45 Death Guard detachment Stratagem records; do not apply an incomplete overlay.
+2. Integrate and enforce Poxwalkers 3/6 unit-count limits through the shared model and app validator.
+3. Obtain and verify the actual 2026–27 Secondary Mission card text, populate the new model field, and implement the expandable app section.
+4. Verify selected-detachment-only Enhancements/abilities, selected-only Wargear display, allied unit rules and Legends exclusion in WarOrgan 3.1.
+5. Run the final MFM reconciliation and structural audit, then test import and roster editing on iOS.
+6. Only then create the dated final Death Guard ZIP and Nginx deployment package.
+
+The existing ZIP is a successful **preview build**, not the final rules-complete release.
