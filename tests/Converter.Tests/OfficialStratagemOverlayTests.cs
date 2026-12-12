@@ -78,7 +78,7 @@ public class OfficialStratagemOverlayTests
             Assert.Equal("Detachment Test", detachment.Name);
             Assert.Empty(rosters[0].Detachments.Single(d => d.Name == "Virulent Vectorium").Stratagems);
             Assert.DoesNotContain(definition.CoreStratagems, x => x.Name == "Legacy core");
-            Assert.Contains(report.Notes, n => n.Contains("Official stratagem overlay applied", StringComparison.Ordinal));
+            Assert.Contains(report.Notes, n => n.Contains("Source-verified stratagem overlay applied", StringComparison.Ordinal));
         }
         finally { File.Delete(path); }
     }
@@ -157,6 +157,33 @@ public class OfficialStratagemOverlayTests
             var root = JsonNode.Parse(File.ReadAllText(path))!;
             root["coreStratagems"]![0]!["data"]!["Target"] = "";
             File.WriteAllText(path, root.ToJsonString());
+            var (definition, rosters, report) = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void Accepts_secondary_verified_records_and_reports_their_provenance_status()
+    {
+        var path = WriteOverlay(status: "secondary-verified");
+        try
+        {
+            var (definition, rosters, report) = Model();
+            OfficialStratagemOverlay.Apply(path, definition, rosters, report);
+
+            Assert.Single(definition.CoreStratagems);
+            Assert.Contains(report.Notes, n => n.Contains("1 secondary-verified record(s)", StringComparison.Ordinal));
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void Rejects_summary_only_records()
+    {
+        var path = WriteOverlay(status: "summary-only");
+        try
+        {
             var (definition, rosters, report) = Model();
             Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
         }
