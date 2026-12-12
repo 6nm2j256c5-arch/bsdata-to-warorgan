@@ -331,3 +331,14 @@ Inspected the generated `DataSetDefinition.json` and all three roster JSON files
 - `Chaos Knights.json`: exactly 19 permitted Chaos Knights datasheets. The faction ally entry is separate from the primary roster and is not constrained to a single Death Guard detachment, consistent with the Dreadblades inclusion. The allied alias contains no Chaos Knights detachments or enhancements.
 - The ZIP audit already enforces these constraints (including exact IDs/counts), and the generated JSON matches them.
 - Category spot checks: Chaos Spawn includes `Beast`; Chaos Rhino includes `Dedicated Transport` as an exact keyword. Rhino routing to the dedicated-transport UI section remains an app-side behavior and is not established by keyword presence alone.
+
+
+## Rebuild on acceptance-contract correction commit — 13 December 2026
+
+- Latest converter head: `7a44d6a7098db88c8cbe7b5c99a7e4764ab93684`. CI run 49029428495, focused Death Guard integration run 49029428535, BSData source integration run 49029428520, and full dataset build run 49029428505 all completed successfully.
+- Build artifact `16640078718` (`40K-11th-Death-Guard-build-1.7.0.0`), SHA-256 `8408c0c24a00a842896abde5d0257b1e7dc26169e2f02597aba20d08d978946c`. Downloaded and inspected directly: outer ZIP integrity passed; both inner ZIPs integrity passed.
+- Both inner dataset ZIPs contain exactly 18 Secondary Missions; Plunder and Beacon FAQ notes include the Event Companion v1.4 source URL, p.4/version, effective date 2026-12-09 and `EventPlayOnly=true`.
+- `Death Guard.json` contains the default Poxwalkers army limit of 3; Shamblerot Vectorium contains the detachment override of 6; `DataSetDefinition.Features=All`.
+- Separate roster members confirmed: Chaos Knights 19, Legiones Daemonica 6; Death Guard primary roster contains 30. Both ZIPs have the same valid payload.
+- Important correction to the earlier “Stratagem provenance and app-source recheck” paragraph above: its statement that no Poxwalkers ArmyListLimits records were found is obsolete and contradicted by the subsequent implementation/build verification below it. The verified records are now present and serialized as specified (3 default / 6 Shamblerot). The in-game Numberless Horde effect remains outside this list-building cap.
+- No PR merge, release publication, or deployment performed. Client-side iOS behavior remains unverified because no iOS app source repository has been found.
