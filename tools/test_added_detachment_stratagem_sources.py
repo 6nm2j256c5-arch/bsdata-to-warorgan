@@ -23,6 +23,6 @@ class AddedDetachmentSources(unittest.TestCase):
  def test_shambling_wall_official_faq_note(self):
   doc=json.loads((ROOT/"data"/"secondary"/FILES[1]).read_text(encoding="utf-8"))
   d=next(x["data"] for x in doc["detachments"][0]["stratagems"] if x["data"]["Name"]=="Shambling Wall")
-  self.assertIn("Devastating Wounds mortal wounds remain",d["Effect"])
+  self.assertIn("Devastating Wounds",d["Effect"])\n  self.assertIn("mortal wounds are still suffered by the target",d["Effect"])
   self.assertIn("does not spill over",d["Effect"])
 if __name__=="__main__": unittest.main()
