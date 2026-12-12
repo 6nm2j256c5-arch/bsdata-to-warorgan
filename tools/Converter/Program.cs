@@ -8,7 +8,7 @@ using WarOrganConverter.Resolve;
 
 // Usage:
 //   warorgan-converter survey  --bsdata <folder> [--faction <catalogue name>]...
-//   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>]
+//   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>] [--json]
 //   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--official-stratagem-overlay <json>] [--mfm-overrides <json>]
 // (cache commands follow in later phases, see docs/05-plan.md)
 var argsList = args.ToList();
@@ -94,6 +94,11 @@ foreach (var (file, root) in db.Roots.Where(kv => BsdDatabase.Str(kv.Value, "typ
     {
         var warnings = new List<string>();
         var roster = RosterExtractor.Extract(db, file, warnings);
+        if (argsList.Contains("--json"))
+        {
+            Console.WriteLine(JsonSerializer.Serialize(roster, new JsonSerializerOptions { WriteIndented = true }));
+            continue;
+        }
         var armyRules = roster.ArmyRules;
         Console.WriteLine($"  army rules: {string.Join(", ", armyRules.Select(id => db.Name(id, file)))}");
         var extracted = roster.Units;
