@@ -191,6 +191,7 @@ public sealed class UnitExtractor(BsdDatabase db)
             var chars = Characteristics(f.Profile).ToList();
             var keywords = chars.FirstOrDefault(c => c.Id == "Keywords")?.Value;
             chars.RemoveAll(c => c.Id == "Keywords");
+            // Normalise the source placeholder "-" to null; WarOrgan validates only real weapon abilities.
             var normalisedKeywords = AbilityDefinitions.NormaliseKeywords(keywords);
             if (!sets.TryGetValue(ownerName, out var set))
                 sets[ownerName] = set = new WeaponSet { Id = ownerName.ToUpperInvariant(), DisplayName = ownerName };
