@@ -27,7 +27,7 @@ public class MfmRosterImportIntegrationTests
         var model = DatasetBuilder.Build(db, settings, report);
         DatasetBuilder.Validate(model);
 
-        var deathGuard = Assert.Single(model.Rosters, entry => entry.Roster.Name == "Death Guard").Roster;
+        var deathGuard = Assert.Single(model.Rosters, entry => entry.NameOverride is null).Roster;
         var daemonEntry = Assert.Single(model.Rosters, entry =>
             entry.NameOverride?.Invoke(entry.Roster) == "Legiones Daemonica.json");
         var daemons = daemonEntry.Roster;
@@ -36,7 +36,9 @@ public class MfmRosterImportIntegrationTests
         Assert.Equal("Death Guard", daemons.Name);
         var ally = Assert.Single(deathGuardFaction.Allies, item => item.FactionKeyword == "Legiones Daemonica");
 
-        Assert.Equal(30, deathGuard.Units.Count);
+        Assert.Equal(36, deathGuard.Units.Count);
+        Assert.Equal(6, daemons.Units.Count(unit => deathGuard.Units.Any(primary => primary.Id == unit.Id)));
+        Assert.Equal(2, report.Rosters);
         Assert.Equal(6, daemons.Units.Count);
         Assert.False(ally.IsIncludedInPrimaryRoster);
         Assert.Equal(new[] { "Tallyband Summoners" }, ally.AllowedDetachments);
