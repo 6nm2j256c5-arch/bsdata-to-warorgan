@@ -4,14 +4,9 @@ This is a hand-off checklist for the WarOrgan client. The converter repository s
 
 ## Scope
 
-The initial dataset scope is four factions:
+The current deliverable is the Death Guard database for WarOrgan 3.1. Chaos Knights are included only as allied units; do not develop separate Chaos Knights, Orks or Adeptus Custodes faction databases in this phase. Do not add Imperial Agents or Imperial Knights.
 
-- Death Guard
-- Chaos Knights
-- Orks
-- Adeptus Custodes
-
-The Death Guard build also exposes two allied groups:
+The Death Guard build exposes two allied groups:
 
 - Chaos Knights as Dreadblades allies, with no Death Guard detachment restriction.
 - Legiones Daemonica Plague Legions (including Nurglings and the other approved Nurgle daemons) only through Tallyband Summoners.
@@ -46,7 +41,7 @@ Beast is a distinct section. Character is not a hard-coded 0/1 section: it conta
 - Show Core Stratagems plus Stratagems belonging to selected detachments only.
 - Label each detachment Stratagem with its detachment name and use that detachment's colour for highlighting.
 - Preserve complete Stratagem timing, target, effect, restrictions, CP cost and official alternative modes.
-- Secondary Missions are deliberately deferred for this build; do not add a Secondary Missions section yet.
+- Add a separate expandable **Secondary Missions** item in roster view. It must list all available Secondary Missions with their complete descriptions.
 
 ## Ally legality
 
@@ -61,6 +56,18 @@ Beast is a distinct section. Character is not a hard-coded 0/1 section: it conta
 - If the army includes Dreadblades, allow either one TITANIC Chaos Knights model or up to three WAR DOG models. Do not allow a mixture of the two groups.
 - An allied Dreadblade cannot be the army's Warlord and cannot receive an Enhancement.
 - Classify the two groups using the datasheet keywords: TITANIC for the large Knights and WAR DOG for War Dogs.
+
+## Legends filtering
+
+All Death Guard units officially moved to Legends must be hidden from the normal army-building experience:
+
+- general unit list;
+- search results;
+- category filters;
+- roster editor;
+- cached available-unit lists.
+
+Do not delete the underlying source records; keep the filter tied to the official Legends status so it can be updated when official sources change.
 
 ## Dataset and client validation boundary
 
@@ -77,4 +84,4 @@ The converter currently emits the separate ally roster files and the correct fac
 - [ ] Plague Legions are available only with Tallyband Summoners.
 - [ ] Dreadblades allow one Titanic Knight OR up to three War Dogs, never both.
 - [ ] Dreadblades cannot be Warlord and cannot receive Enhancements.
-- [ ] Secondary Missions remain absent until explicitly brought back into scope.
+- [ ] Roster view has a separate expandable Secondary Missions section containing the full list and complete descriptions.
