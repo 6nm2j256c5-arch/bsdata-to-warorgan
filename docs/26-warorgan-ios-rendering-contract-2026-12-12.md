@@ -68,6 +68,14 @@ Units originating from the separate Chaos Knights ally roster must appear in **A
 - [ ] Chaos Knights units, including datasheets with Character keyword, appear only in Allied Chaos Knights.
 - [ ] Existing roster editing still offers all legal weapon choices; filtering applies to the finished roster view, not to the editing option picker.
 
+## Secondary Missions: read-only reference
+
+The saved-roster view exposes a distinct **Secondary Missions** entry as an information-only reference. Opening it shows the available cards; opening a card shows its full mission description, the actions required and the scoring conditions. Long text must remain readable and scrollable on iPhone/iPad.
+
+This section does not track a game. It must not include completion checkboxes, status or progress indicators, mission assignment to a roster, saved active-mission state, or any other game-state mutation. The player simply looks up a mission that has appeared during play and reads what it requires. The entry remains available while viewing any saved roster.
+
+The data source must identify the active deck/version and provide complete verified card text. Do not invent, abbreviate or silently substitute an older deck. If the correct deck text is unavailable, show an explicit unavailable-data state while retaining the reference entry.
+
 ## Shared-model integration dependency — verified 12 December 2026
 
 The dataset ZIP contains `DataSetDefinition.SecondaryMissions`, but the current `master` branch of `6nm2j256c5-arch/WarOrgan.Data` does not declare that property on `DataSetDefinition`. The open Draft PR #1 on that repository adds:
