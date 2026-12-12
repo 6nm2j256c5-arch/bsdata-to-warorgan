@@ -335,3 +335,13 @@ The current official Warhammer Event Companion v1.4 is an additional authoritati
 Official source: https://assets.warhammer-community.com/eng_09-12_warhammer40k_event_companion-nhuujbdwr1-bkjc4crzf4.pdf (Chapter Approved Mission Deck Errata and FAQs, page 4).
 
 The dataset currently contains all 18 mission cards and their base descriptions/scoring with 2026-27 provenance, but the mission model has no dedicated FAQ/rules-note field. These two official clarifications are therefore a tracked data-model/content gap; do not claim the mission reference is fully reconciled with current official event FAQs until they can be represented in the shared model and displayed in the read-only reference. This does not add gameplay tracking or state.
+
+
+### Secondary Mission official FAQ note presentation
+
+- [ ] Render each `RuleNotes` entry within the corresponding expanded mission detail, after the base card description/scoring. Clearly label it as an official FAQ/erratum note and display its source version/date; preserve the distinction between event-only clarifications and generally applicable card text.
+- [ ] Keep FAQ notes informational and read-only. They must not add mission completion, selection, progress, scoring input, or roster/game-state controls.
+- [ ] If a client encounters a dataset with no `RuleNotes` property, render the mission normally; absence of notes must remain backward-compatible.
+- [ ] If a note has an unavailable source URL or empty text, do not fabricate replacement text. Surface only valid note content and retain the base mission card.
+
+The shared model now includes `SecondaryMission.RuleNotes` and `SecondaryMissionRuleNote`. The Death Guard mission deck populates official Warhammer Event Companion v1.4 clarifications for Plunder and Beacon. These fields are present in the successful 1.7.0.0 dataset build, but actual on-device rendering remains unverified until the iOS client source is available.
