@@ -5,10 +5,11 @@ namespace Converter.Tests;
 
 public class DeathGuardWargearScopeTests
 {
+    private static readonly Lazy<BsdDatabase> SourceDatabase = new(() => BsdDatabase.Load(IntegrationTests.Source!));
     [IntegrationFact]
     public void Death_guard_does_not_receive_Aeldari_only_upgrade_options()
     {
-        var db = IntegrationTests.Database.Value;
+        var db = SourceDatabase.Value;
         var warnings = new List<string>();
         var units = RosterExtractor.Extract(db, "Chaos - Death Guard.json", warnings).Units;
 
