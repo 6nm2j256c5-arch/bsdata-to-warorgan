@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "1.0",
+  "faction": "Death Guard",
+  "rulesetVersion": "Death Guard 11th edition",
+  "effectiveDate": "2026-12-08",
+  "sources": [
+    {
+      "id": "wahapedia-death-guard-11e-2026-12-08",
+      "title": "Wahapedia — Death Guard (Warhammer 40,000 11th edition)",
+      "url": "https://www.wahapedia.ru/wh40k11ed/factions/death-guard/",
+      "version": "App version 2.8.1 (October 2026); captured 8 December 2026",
+      "publicationDate": "2026-12-08"
+    }
+  ],
+  "coreStratagems": [],
+  "detachments": [
+    {
+      "name": "Virulent Vectorium",
+      "stratagems": [
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-08",
+          "sourceVersion": "Death Guard 11th-edition page; app version 2.8.1 (October 2026), captured 2026-12-08",
+          "effectiveDate": "2026-12-08",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Putrid Detonation",
+            "Category": "Virulent Vectorium",
+            "CPCost": 1,
+            "Phase": "Any phase",
+            "When": "Any phase.",
+            "Target": "One DEATH GUARD VEHICLE or DEATH GUARD MONSTER model from your army with the Deadly Demise ability that was just destroyed. You can use this Stratagem on that model even though it was just destroyed.",
+            "Effect": "Do not roll one D6 to determine whether mortal wounds are inflicted by your model’s Deadly Demise ability. Instead, mortal wounds are automatically inflicted. In addition, any enemy units that suffer mortal wounds as a result of this Stratagem are Afflicted until the start of your next turn.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-08",
+          "sourceVersion": "Death Guard 11th-edition page; app version 2.8.1 (October 2026), captured 2026-12-08",
+          "effectiveDate": "2026-12-08",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Disgustingly Resilient",
+            "Category": "Virulent Vectorium",
+            "CPCost": 2,
+            "Phase": "Opponent’s Shooting phase or Fight phase",
+            "When": "Your opponent’s Shooting phase or the Fight phase, just after an enemy unit has selected its targets.",
+            "Target": "One DEATH GUARD unit from your army that was selected as the target of one or more of the attacking unit’s attacks.",
+            "Effect": "Until the end of the phase, each time an attack is allocated to a model in your unit, subtract 1 from the Damage characteristic of that attack.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-08",
+          "sourceVersion": "Death Guard 11th-edition page; app version 2.8.1 (October 2026), captured 2026-12-08",
+          "effectiveDate": "2026-12-08",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Plaguesurge",
+            "Category": "Virulent Vectorium",
+            "CPCost": 2,
+            "Phase": "Command phase",
+            "When": "Your Command phase.",
+            "Target": "Your DEATH GUARD WARLORD that is on the battlefield.",
+            "Effect": "Until the start of your next Command phase, add 3\" to the Contagion Range of models from your army.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-08",
+          "sourceVersion": "Death Guard 11th-edition page; app version 2.8.1 (October 2026), captured 2026-12-08",
+          "effectiveDate": "2026-12-08",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Leechspore Eruption",
+            "Category": "Virulent Vectorium",
+            "CPCost": 1,
+            "Phase": "Command phase",
+            "When": "Your Command phase.",
+            "Target": "One DEATH GUARD model from your army that has lost one or more wounds.",
+            "Effect": "Select one enemy unit within 3\" of your model. Roll a number of D6 equal to the number of wounds your model has lost: for each 5+, that enemy unit suffers one mortal wound (to a maximum of 6 mortal wounds) and your model regains 1 lost wound (to a maximum of 6 lost wounds).",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-08",
+          "sourceVersion": "Death Guard 11th-edition page; app version 2.8.1 (October 2026), captured 2026-12-08",
+          "effectiveDate": "2026-12-08",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Overwhelming Generosity",
+            "Category": "Virulent Vectorium",
+            "CPCost": 1,
+            "Phase": "Shooting phase",
+            "When": "Start of your Shooting phase.",
+            "Target": "One DEATH GUARD CHARACTER unit from your army.",
+            "Effect": "Select one enemy unit visible to your unit. Until the end of the phase, each time a DEATH GUARD unit from your army selects that enemy unit as the target of any ranged attacks, you can re-roll the dice to determine how many attacks a weapon equipped by a model in that unit makes.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-08",
+          "sourceVersion": "Death Guard 11th-edition page; app version 2.8.1 (October 2026), captured 2026-12-08",
+          "effectiveDate": "2026-12-08",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Creeping Blight",
+            "Category": "Virulent Vectorium",
+            "CPCost": 1,
+            "Phase": "Shooting phase",
+            "When": "Your Shooting phase.",
+            "Target": "One DEATH GUARD INFANTRY unit from your army that has not been selected to shoot this phase.",
+            "Effect": "Until the end of the phase, each time a model in your unit makes a ranged attack that targets an Afflicted unit, you can re-roll the Hit roll and you can re-roll the Wound roll.",
+            "Restrictions": ""
+          }
+        }
+      ]
+    }
+  ]
+}

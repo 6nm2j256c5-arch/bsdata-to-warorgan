@@ -1,0 +1,97 @@
+name: Chaos Knights official MFM capture
+
+on:
+  push:
+    branches: [work/bsdata-source-integration-2026-12-12]
+    paths:
+      - "scripts/probe-official-mfm.mjs"
+      - ".github/workflows/capture-chaos-knights-mfm.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: official-mfm-capture-v1
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout converter
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install browser tooling
+        run: |
+          npm install --no-save playwright robots-parser
+          npx playwright install --with-deps chromium
+
+      - name: Capture official Chaos Knights MFM
+        env:
+          MFM_FACTIONS: "Chaos Knights"
+        run: |
+          node scripts/probe-official-mfm.mjs > chaos-knights-mfm-capture-log.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("mfm-captures/chaos-knights.json")
+          if not path.exists():
+              raise SystemExit("Official Chaos Knights MFM capture was not produced.")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          if data.get("SourceVersion") != "v1.7":
+              raise SystemExit(f"Unexpected Chaos Knights MFM version: {data.get('SourceVersion')}")
+          if data.get("UnparsedPointRows"):
+              raise SystemExit(f"Unparsed official point rows: {len(data['UnparsedPointRows'])}")
+          if data.get("UnparsedWargearOptionRows"):
+              raise SystemExit(f"Unparsed official paid-wargear rows: {len(data['UnparsedWargearOptionRows'])}")
+          if data.get("UnparsedEnhancementPriceRows"):
+              raise SystemExit(f"Unparsed official enhancement rows: {len(data['UnparsedEnhancementPriceRows'])}")
+          print(json.dumps({
+              "source": data.get("SourceFile"),
+              "source_url": data.get("SourceUrl"),
+              "units": len(data.get("UnitTiers", [])),
+              "detachments": len(data.get("Detachments", [])),
+              "enhancements": len(data.get("EnhancementPriceRows", [])),
+              "paid_wargear_options": sum(len(x.get("PriceRows", [])) for x in data.get("WargearOptionCards", []))
+          }, indent=2))
+          PY
+
+      - name: Upload official-source capture
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaos-knights-official-mfm-v1.7-${{ github.run_id }}
+          path: |
+            mfm-captures/chaos-knights.json
+            chaos-knights-mfm-capture-log.json
+          retention-days: 30
+
+      - name: Commit validated official MFM capture
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mfm-captures/chaos-knights.json
+          if git diff --cached --quiet; then
+            echo "Official Chaos Knights MFM capture is unchanged."
+          else
+            git commit -m "data: capture official Chaos Knights MFM v1.7 [skip ci]"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin work/bsdata-source-integration-2026-12-12
+              git rebase origin/work/bsdata-source-integration-2026-12-12
+              if git push origin HEAD:work/bsdata-source-integration-2026-12-12; then
+                echo "Capture commit pushed."
+                exit 0
+              fi
+              echo "Push race on attempt $attempt; retrying."
+              sleep 2
+            done
+            echo "Could not push capture commit after five attempts."
+            exit 1
+          fi

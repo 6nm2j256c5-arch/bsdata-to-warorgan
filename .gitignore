@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+bin/
+obj/
+Output/
+.vs/
+
+# Generated dataset output is never committed (decision D5)
+dataset/
+datasets/
+Output/
+*.zip
+*.worg
+
+# Local caches are never committed (decisions D5, D13)
+wahapedia-cache/
+cache/

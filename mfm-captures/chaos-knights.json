@@ -1,0 +1,1480 @@
+{
+  "SourceFile": "Official MFM v1.7 — Chaos Knights",
+  "SourceUrl": "https://40k-rules.warhammer-community.com/en/chaos-knights",
+  "SourceVersion": "v1.7",
+  "SourceLanguage": "en",
+  "SourceSha256": "6fc946b9dc0a3106083c24dcd7f23d9195f0fbf3b21737c7cbd56bedd38e27f1",
+  "Faction": "Chaos Knights",
+  "ExtractedUtc": "2026-12-12T15:03:49.407Z",
+  "UnitTiers": [
+    {
+      "Name": "CHAOS ACASTUS KNIGHT ASTERIUS",
+      "Models": 1,
+      "Points": 785,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n785 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS ACASTUS KNIGHT ASTERIUS",
+      "Models": 1,
+      "Points": 860,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n860 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS ACASTUS KNIGHT PORPHYRION",
+      "Models": 1,
+      "Points": 725,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n725 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS ACASTUS KNIGHT PORPHYRION",
+      "Models": 1,
+      "Points": 800,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n800 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS CERASTUS KNIGHT ACHERON",
+      "Models": 1,
+      "Points": 370,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n370 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS CERASTUS KNIGHT ACHERON",
+      "Models": 1,
+      "Points": 385,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n385 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS CERASTUS KNIGHT ATRAPOS",
+      "Models": 1,
+      "Points": 385,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n385 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS CERASTUS KNIGHT ATRAPOS",
+      "Models": 1,
+      "Points": 415,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n415 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS CERASTUS KNIGHT CASTIGATOR",
+      "Models": 1,
+      "Points": 370,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n370 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS CERASTUS KNIGHT CASTIGATOR",
+      "Models": 1,
+      "Points": 385,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n385 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS CERASTUS KNIGHT LANCER",
+      "Models": 1,
+      "Points": 385,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n385 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS CERASTUS KNIGHT LANCER",
+      "Models": 1,
+      "Points": 415,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n415 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS QUESTORIS KNIGHT MAGAERA",
+      "Models": 1,
+      "Points": 375,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n375 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS QUESTORIS KNIGHT MAGAERA",
+      "Models": 1,
+      "Points": 390,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n390 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS QUESTORIS KNIGHT STYRIX",
+      "Models": 1,
+      "Points": 365,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n365 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS QUESTORIS KNIGHT STYRIX",
+      "Models": 1,
+      "Points": 380,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n380 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KNIGHT ABOMINANT",
+      "Models": 1,
+      "Points": 350,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n350 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KNIGHT ABOMINANT",
+      "Models": 1,
+      "Points": 370,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n370 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KNIGHT DESECRATOR",
+      "Models": 1,
+      "Points": 350,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n350 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KNIGHT DESECRATOR",
+      "Models": 1,
+      "Points": 370,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n370 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KNIGHT DESPOILER",
+      "Models": 1,
+      "Points": 360,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n360 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KNIGHT DESPOILER",
+      "Models": 1,
+      "Points": 390,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n390 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KNIGHT RAMPAGER",
+      "Models": 1,
+      "Points": 350,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n350 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KNIGHT RAMPAGER",
+      "Models": 1,
+      "Points": 370,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n370 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KNIGHT RUINATOR",
+      "Models": 1,
+      "Points": 325,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n325 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KNIGHT RUINATOR",
+      "Models": 1,
+      "Points": 345,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n345 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KNIGHT TYRANT",
+      "Models": 1,
+      "Points": 400,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 400 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "KNIGHT TYRANT",
+      "Models": 1,
+      "Points": 420,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 420 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "WAR DOG BRIGAND",
+      "Models": 1,
+      "Points": 135,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n135 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WAR DOG EXECUTIONER",
+      "Models": 1,
+      "Points": 130,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n130 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WAR DOG HUNTSMAN",
+      "Models": 1,
+      "Points": 135,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n135 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WAR DOG KARNIVORE",
+      "Models": 1,
+      "Points": 145,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n145 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WAR DOG MOIRAX",
+      "Models": 1,
+      "Points": 150,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n150 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WAR DOG MOIRAX",
+      "Models": 1,
+      "Points": 160,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n160 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WAR DOG STALKER",
+      "Models": 1,
+      "Points": 135,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n135 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    }
+  ],
+  "Detachments": [
+    {
+      "Name": "BASTIONS OF TYRANNY",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PRIORITY ASSETS"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "BASTIONS OF TYRANNY 1 DP"
+    },
+    {
+      "Name": "HELHUNT LANCE",
+      "DetachmentPoints": 2,
+      "ForceDispositions": [
+        "DISRUPTION"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "HELHUNT LANCE 2 DP"
+    },
+    {
+      "Name": "HOUNDPACK LANCE",
+      "DetachmentPoints": 2,
+      "ForceDispositions": [
+        "RECONNAISSANCE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "HOUNDPACK LANCE 2 DP"
+    },
+    {
+      "Name": "HUNTING WARPACK",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "RECONNAISSANCE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "HUNTING WARPACK 1 DP"
+    },
+    {
+      "Name": "ICONOCLAST FIEFDOM",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "TAKE AND HOLD"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "ICONOCLAST FIEFDOM 1 DP"
+    },
+    {
+      "Name": "INFERNAL LANCE",
+      "DetachmentPoints": 3,
+      "ForceDispositions": [
+        "PRIORITY ASSETS",
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "INFERNAL LANCE 3 DP"
+    },
+    {
+      "Name": "LORDS OF DREAD",
+      "DetachmentPoints": 2,
+      "ForceDispositions": [
+        "TAKE AND HOLD"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "LORDS OF DREAD 2 DP"
+    },
+    {
+      "Name": "TRAITORIS LANCE",
+      "DetachmentPoints": 2,
+      "ForceDispositions": [
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "TRAITORIS LANCE 2 DP"
+    }
+  ],
+  "DetachmentCardSamples": [
+    {
+      "name": "BASTIONS OF TYRANNY",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PRIORITY ASSETS"
+      ]
+    },
+    {
+      "name": "HELHUNT LANCE",
+      "detachmentPoints": 2,
+      "dispositionLabels": [
+        "DISRUPTION"
+      ]
+    },
+    {
+      "name": "HOUNDPACK LANCE",
+      "detachmentPoints": 2,
+      "dispositionLabels": [
+        "RECONNAISSANCE"
+      ]
+    },
+    {
+      "name": "HUNTING WARPACK",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "RECONNAISSANCE"
+      ]
+    },
+    {
+      "name": "ICONOCLAST FIEFDOM",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "TAKE AND HOLD"
+      ]
+    },
+    {
+      "name": "INFERNAL LANCE",
+      "detachmentPoints": 3,
+      "dispositionLabels": [
+        "PRIORITY ASSETS",
+        "PURGE THE FOE"
+      ]
+    },
+    {
+      "name": "LORDS OF DREAD",
+      "detachmentPoints": 2,
+      "dispositionLabels": [
+        "TAKE AND HOLD"
+      ]
+    },
+    {
+      "name": "TRAITORIS LANCE",
+      "detachmentPoints": 2,
+      "dispositionLabels": [
+        "PURGE THE FOE"
+      ]
+    }
+  ],
+  "DpTextSamples": [],
+  "PointRowCount": 35,
+  "ParsedUnitTierCount": 35,
+  "ScrollDiagnostics": [],
+  "TargetUnitSamples": [],
+  "UnparsedPointRows": [],
+  "PointRows": [
+    {
+      "rowText": "1 model\n785 pts",
+      "parentText": "1 model\n785 pts",
+      "grandparentText": "YOUR 1ST UNIT COSTS\n1 model\n785 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n785 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST UNIT COSTS\n1 model\n785 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nCHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT AC",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n860 pts",
+      "parentText": "1 model\n860 pts",
+      "grandparentText": "YOUR 2ND + UNIT COSTS\n1 model\n860 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n860 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 2ND + UNIT COSTS\n1 model\n860 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nCHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT AC",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n725 pts",
+      "parentText": "1 model\n725 pts",
+      "grandparentText": "YOUR 1ST UNIT COSTS\n1 model\n725 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n725 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST UNIT COSTS\n1 model\n725 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nCHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT AC",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n800 pts",
+      "parentText": "1 model\n800 pts",
+      "grandparentText": "YOUR 2ND + UNIT COSTS\n1 model\n800 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n800 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 2ND + UNIT COSTS\n1 model\n800 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nCHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT AC",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n370 pts",
+      "parentText": "1 model\n370 pts",
+      "grandparentText": "YOUR 1ST UNIT COSTS\n1 model\n370 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n370 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST UNIT COSTS\n1 model\n370 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS CERASTUS KNIGHT ACHERON\nYOUR 1ST UNIT COSTS\n1 model\n370 pts\nYOUR 2ND + UNIT COSTS\n1 model\n385 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nCHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT AC",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n385 pts",
+      "parentText": "1 model\n385 pts",
+      "grandparentText": "YOUR 2ND + UNIT COSTS\n1 model\n385 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n385 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 2ND + UNIT COSTS\n1 model\n385 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS CERASTUS KNIGHT ACHERON\nYOUR 1ST UNIT COSTS\n1 model\n370 pts\nYOUR 2ND + UNIT COSTS\n1 model\n385 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nCHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT AC",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n385 pts",
+      "parentText": "1 model\n385 pts",
+      "grandparentText": "YOUR 1ST UNIT COSTS\n1 model\n385 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n385 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST UNIT COSTS\n1 model\n385 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS CERASTUS KNIGHT ATRAPOS\nYOUR 1ST UNIT COSTS\n1 model\n385 pts\nYOUR 2ND + UNIT COSTS\n1 model\n415 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nCHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT AC",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n415 pts",
+      "parentText": "1 model\n415 pts",
+      "grandparentText": "YOUR 2ND + UNIT COSTS\n1 model\n415 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n415 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 2ND + UNIT COSTS\n1 model\n415 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS CERASTUS KNIGHT ATRAPOS\nYOUR 1ST UNIT COSTS\n1 model\n385 pts\nYOUR 2ND + UNIT COSTS\n1 model\n415 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nCHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT AC",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n370 pts",
+      "parentText": "1 model\n370 pts",
+      "grandparentText": "YOUR 1ST UNIT COSTS\n1 model\n370 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n370 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST UNIT COSTS\n1 model\n370 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS CERASTUS KNIGHT CASTIGATOR\nYOUR 1ST UNIT COSTS\n1 model\n370 pts\nYOUR 2ND + UNIT COSTS\n1 model\n385 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nCHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT AC",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n385 pts",
+      "parentText": "1 model\n385 pts",
+      "grandparentText": "YOUR 2ND + UNIT COSTS\n1 model\n385 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n385 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 2ND + UNIT COSTS\n1 model\n385 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS CERASTUS KNIGHT CASTIGATOR\nYOUR 1ST UNIT COSTS\n1 model\n370 pts\nYOUR 2ND + UNIT COSTS\n1 model\n385 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nCHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT AC",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n385 pts",
+      "parentText": "1 model\n385 pts",
+      "grandparentText": "YOUR 1ST UNIT COSTS\n1 model\n385 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n385 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST UNIT COSTS\n1 model\n385 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS CERASTUS KNIGHT LANCER\nYOUR 1ST UNIT COSTS\n1 model\n385 pts\nYOUR 2ND + UNIT COSTS\n1 model\n415 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nCHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT AC",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n415 pts",
+      "parentText": "1 model\n415 pts",
+      "grandparentText": "YOUR 2ND + UNIT COSTS\n1 model\n415 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n415 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 2ND + UNIT COSTS\n1 model\n415 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS CERASTUS KNIGHT LANCER\nYOUR 1ST UNIT COSTS\n1 model\n385 pts\nYOUR 2ND + UNIT COSTS\n1 model\n415 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "CHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT ACHERON\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nCHAOS ACASTUS KNIGHT ASTERIUS\nYOUR 1ST UNIT COSTS\n1 model\n785 pts\nYOUR 2ND + UNIT COSTS\n1 model\n860 pts\nCHAOS ACASTUS KNIGHT PORPHYRION\nYOUR 1ST UNIT COSTS\n1 model\n725 pts\nYOUR 2ND + UNIT COSTS\n1 model\n800 pts\nCHAOS CERASTUS KNIGHT AC",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    }
+  ],
+  "WargearPriceSamples": [
+    {
+      "text": "25 pts",
+      "parentText": "per Despoiler gatling cannon25 pts"
+    },
+    {
+      "text": "10 pts",
+      "parentText": "per Despoiler battle cannon10 pts"
+    }
+  ],
+  "WargearOptionCards": [
+    {
+      "UnitName": "KNIGHT DESPOILER",
+      "PriceRows": [
+        {
+          "UnitName": "KNIGHT DESPOILER",
+          "OptionName": "Despoiler gatling cannon",
+          "Points": 25,
+          "DeltaPoints": null,
+          "RawMatch": "per Despoiler gatling cannon\n25 pts"
+        },
+        {
+          "UnitName": "KNIGHT DESPOILER",
+          "OptionName": "Despoiler battle cannon",
+          "Points": 10,
+          "DeltaPoints": null,
+          "RawMatch": "per Despoiler battle cannon\n10 pts"
+        }
+      ],
+      "RawSection": "\nper Despoiler gatling cannon\n25 pts\nper Despoiler battle cannon\n10 pts\n"
+    }
+  ],
+  "UnparsedWargearOptionRows": [],
+  "EnhancementPriceRows": [
+    {
+      "DetachmentName": "BASTIONS OF TYRANNY",
+      "EnhancementName": "Hate-filled Dominion",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nHate-filled Dominion\n20 pts"
+    },
+    {
+      "DetachmentName": "BASTIONS OF TYRANNY",
+      "EnhancementName": "Pterrorshade Rookery",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nPterrorshade Rookery\n20 pts"
+    },
+    {
+      "DetachmentName": "HELHUNT LANCE",
+      "EnhancementName": "Aspect of the Beast",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nAspect of the Beast\n30 pts"
+    },
+    {
+      "DetachmentName": "HELHUNT LANCE",
+      "EnhancementName": "Hunter’s Helm",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nHunter’s Helm\n15 pts"
+    },
+    {
+      "DetachmentName": "HELHUNT LANCE",
+      "EnhancementName": "Octagram of Conjuration",
+      "Points": 40,
+      "DeltaPoints": null,
+      "RawMatch": "\nOctagram of Conjuration\n40 pts"
+    },
+    {
+      "DetachmentName": "HELHUNT LANCE",
+      "EnhancementName": "Throne Tyrannicus",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nThrone Tyrannicus\n25 pts"
+    },
+    {
+      "DetachmentName": "HOUNDPACK LANCE",
+      "EnhancementName": "Final Howl",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nFinal Howl\n20 pts"
+    },
+    {
+      "DetachmentName": "HOUNDPACK LANCE",
+      "EnhancementName": "Loping Predator",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nLoping Predator\n10 pts"
+    },
+    {
+      "DetachmentName": "HOUNDPACK LANCE",
+      "EnhancementName": "Panoply of the Cursed Knights",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nPanoply of the Cursed Knights\n15 pts"
+    },
+    {
+      "DetachmentName": "HOUNDPACK LANCE",
+      "EnhancementName": "Preyslayer’s Mantle",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nPreyslayer’s Mantle\n15 pts"
+    },
+    {
+      "DetachmentName": "HUNTING WARPACK",
+      "EnhancementName": "Snarling Rivalry (Upgrade)",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nSnarling Rivalry (Upgrade)\n10 pts"
+    },
+    {
+      "DetachmentName": "HUNTING WARPACK",
+      "EnhancementName": "Soul-spoor Auspicator (Upgrade)",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nSoul-spoor Auspicator (Upgrade)\n15 pts"
+    },
+    {
+      "DetachmentName": "ICONOCLAST FIEFDOM",
+      "EnhancementName": "Cruel Lashmaster (Aura)",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nCruel Lashmaster (Aura)\n25 pts"
+    },
+    {
+      "DetachmentName": "ICONOCLAST FIEFDOM",
+      "EnhancementName": "Iconoclast Idol (Aura)",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nIconoclast Idol (Aura)\n20 pts"
+    },
+    {
+      "DetachmentName": "INFERNAL LANCE",
+      "EnhancementName": "Bestial Aspect",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nBestial Aspect\n30 pts"
+    },
+    {
+      "DetachmentName": "INFERNAL LANCE",
+      "EnhancementName": "Blasphemous Engine",
+      "Points": 25,
+      "DeltaPoints": -10,
+      "RawMatch": "\nBlasphemous Engine\n▼ (-10) 25 pts"
+    },
+    {
+      "DetachmentName": "INFERNAL LANCE",
+      "EnhancementName": "Fleshmetal Fusion",
+      "Points": 35,
+      "DeltaPoints": null,
+      "RawMatch": "\nFleshmetal Fusion\n35 pts"
+    },
+    {
+      "DetachmentName": "INFERNAL LANCE",
+      "EnhancementName": "Knight Diabolus",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nKnight Diabolus\n25 pts"
+    },
+    {
+      "DetachmentName": "LORDS OF DREAD",
+      "EnhancementName": "Blade of Celerity",
+      "Points": 25,
+      "DeltaPoints": -10,
+      "RawMatch": "\nBlade of Celerity\n▼ (-10) 25 pts"
+    },
+    {
+      "DetachmentName": "LORDS OF DREAD",
+      "EnhancementName": "Blessing of the Dark Master",
+      "Points": 30,
+      "DeltaPoints": 10,
+      "RawMatch": "\nBlessing of the Dark Master\n▲ (+10) 30 pts"
+    },
+    {
+      "DetachmentName": "LORDS OF DREAD",
+      "EnhancementName": "Mirror of Fates",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nMirror of Fates\n30 pts"
+    },
+    {
+      "DetachmentName": "LORDS OF DREAD",
+      "EnhancementName": "Putrid Carapace",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nPutrid Carapace\n30 pts"
+    },
+    {
+      "DetachmentName": "LORDS OF DREAD",
+      "EnhancementName": "Throne Mechanicum of Skulls",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nThrone Mechanicum of Skulls\n25 pts"
+    },
+    {
+      "DetachmentName": "LORDS OF DREAD",
+      "EnhancementName": "Warp-borne Stalker",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nWarp-borne Stalker\n25 pts"
+    },
+    {
+      "DetachmentName": "TRAITORIS LANCE",
+      "EnhancementName": "Malevolent Heraldry",
+      "Points": 20,
+      "DeltaPoints": -10,
+      "RawMatch": "\nMalevolent Heraldry\n▼ (-10) 20 pts"
+    },
+    {
+      "DetachmentName": "TRAITORIS LANCE",
+      "EnhancementName": "Nightmare’s Master",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nNightmare’s Master\n20 pts"
+    },
+    {
+      "DetachmentName": "TRAITORIS LANCE",
+      "EnhancementName": "Tyrant’s Shadow",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nTyrant’s Shadow\n25 pts"
+    },
+    {
+      "DetachmentName": "TRAITORIS LANCE",
+      "EnhancementName": "Veil of Medrengard",
+      "Points": 35,
+      "DeltaPoints": null,
+      "RawMatch": "\nVeil of Medrengard\n35 pts"
+    }
+  ],
+  "UnparsedEnhancementPriceRows": [],
+  "WargearTextSamples": [
+    {
+      "phrase": "WARGEAR OPTIONS",
+      "context": "ECRATOR\nYOUR 1ST TO 2ND UNITS COST\n1 model\n350 pts\nYOUR 3RD + UNIT COSTS\n1 model\n370 pts\nKNIGHT DESPOILER\nYOUR 1ST UNIT COSTS\n1 model\n360 pts\nYOUR 2ND + UNIT COSTS\n1 model\n390 pts\nWARGEAR OPTIONS\nper Despoiler gatling cannon\n25 pts\nper Despoiler battle cannon\n10 pts\nKNIGHT RAMPAGER\nYOUR 1ST TO 2ND UNITS COST\n1 model\n350 pts\nYOUR 3RD + UNIT COSTS\n1 model\n370 pts\nKNIGHT RUINATOR\nYOUR 1ST TO 2ND UNITS COST\n1 model\n325 pts\nYOUR 3RD + UNIT COSTS\n1 model\n345 pts\nKNIGHT TYRANT\n▲\nYOUR 1ST UNIT COSTS\n1 model\n▲ (+10) 400 pts\nYOUR 2ND + UNIT COSTS\n1 model\n▲ (+10) 420 pts\nWAR DOG BRIGAND\nYOUR UNIT COSTS\n1"
+    },
+    {
+      "phrase": "ENHANCEMENTS",
+      "context": "OUR 1ST TO 2ND UNITS COST\n1 model\n150 pts\nYOUR 3RD + UNIT COSTS\n1 model\n160 pts\nWAR DOG STALKER\nYOUR UNIT COSTS\n1 model\n135 pts\nDETACHMENTS\nBASTIONS OF TYRANNY\n1DP\nPRIORITY ASSETS\nENHANCEMENTS\nHate-filled Dominion\n20 pts\nPterrorshade Rookery\n20 pts\nHELHUNT LANCE\n2DP\nDISRUPTION\nENHANCEMENTS\nAspect of the Beast\n30 pts\nHunter’s Helm\n15 pts\nOctagram of Conjuration\n40 pts\nThrone Tyrannicus\n25 pts\nHOUNDPACK LANCE\n2DP\nRECONNAISSANCE\nENHANCEMENTS\nFinal Howl\n20 pts\nLoping Predator\n10 pts\nPanoply of the Cursed Knights\n15 pts\nPreyslayer’s Mantle\n15 pts\nHUNTING WARPACK\n1DP\nRECONNAISSANCE\nENHANCEMENTS\nSnar"
+    }
+  ],
+  "DefilerCardSamples": [],
+  "Headings": [
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "sticky top-4 flex print:relative"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        },
+        {
+          "tag": "body",
+          "role": null,
+          "className": "flex min-h-full flex-col"
+        }
+      ],
+      "tag": "h1",
+      "text": "CHAOS KNIGHTS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "sticky top-4 flex print:relative"
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": ""
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-2 flex flex-col items-center p-4"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": ""
+        }
+      ],
+      "tag": "h2",
+      "text": "v1.7",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": ""
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": ""
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        }
+      ],
+      "tag": "h1",
+      "text": "FACTION POINTS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": ""
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-5 flex flex-col"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        }
+      ],
+      "tag": "h3",
+      "text": "UNITS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "mb-5 flex flex-col"
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-5 flex flex-col"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        }
+      ],
+      "tag": "h3",
+      "text": "DETACHMENTS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "mb-5 flex flex-col"
+    }
+  ]
+}
