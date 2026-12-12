@@ -53,6 +53,22 @@ public class DeathGuardWargearScopeTests
     }
 
     [IntegrationFact]
+    public void Chaos_Knights_Atrapos_lascutter_preserves_both_melee_and_ranged_profiles_in_one_weapon_set()
+    {
+        var warnings = new List<string>();
+        var units = RosterExtractor.Extract(
+            BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Chaos Knights.json", warnings).Units;
+        var atrapos = Assert.Single(units, unit => unit.DisplayName == "Chaos Cerastus Knight Atrapos");
+        var lascutter = Assert.Single(atrapos.Weapons, set => set.DisplayName == "Atrapos lascutter");
+
+        Assert.Equal(2, lascutter.Weapons.Count);
+        Assert.Contains(lascutter.Weapons, weapon =>
+            weapon.Stats.Any(stat => stat.Id == "Range" && stat.Value == "Melee"));
+        Assert.Contains(lascutter.Weapons, weapon =>
+            weapon.Stats.Any(stat => stat.Id == "Range" && stat.Value == "24\""));
+    }
+
+    [IntegrationFact]
     public void Death_guard_main_statline_order_is_move_toughness_save_wounds_leadership_objective_control()
     {
         var warnings = new List<string>();
