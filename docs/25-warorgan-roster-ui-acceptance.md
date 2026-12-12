@@ -155,3 +155,20 @@ Additional acceptance cases:
 - [ ] Tapping it opens the mission list in the same app; the list and full descriptions are scrollable on iPhone/iPad.
 - [ ] The entry is present even when no secondary mission is selected for the roster.
 - [ ] Mission text is tied to the active deck/version and is not fabricated or silently taken from an older deck.
+
+
+## On-device screenshot review — 2026-12-12 (still failing acceptance)
+
+The user imported the generated database into WarOrgan on iOS and supplied three screenshots (Defiler, Plague Marines, Lord of Contagion). The following failures are confirmed in the actual app output and must remain unchecked until fixed and re-tested:
+
+- Finished-roster weapon headings still render with a literal `#` prefix.
+- Unequipped weapon options remain visible as empty or misleading headings (for example Heavy missile launcher on the shown Defiler card); selected wargear is not being used to filter finished-roster weapon presentation.
+- Ranged and melee weapons are interleaved rather than presented in two distinct groups, with Ranged Weapons first.
+- Invulnerable Save remains in the main stat row and is ordered before ordinary Save; it is not shown beneath SV.
+- The requested FNP secondary-line placement is not demonstrated as correct in the supplied screenshots.
+- Chaos Rhino is still not rendered in the Dedicated Transport section.
+- Chaos Knights datasheets with Character keyword still appear under Character instead of only in Allies: Chaos Knights.
+
+Do not mark these acceptance cases complete from a converter ZIP audit. The current repository does not include the WarOrgan iOS UI source, so the actual fixes for the literal heading marker, selected-wargear filtering, stat-cell layout and client category rendering require the iOS app repository/source.
+
+Converter-side follow-up can improve source ordering and prevent genuinely empty profile sets, but cannot by itself prove the saved-roster UI behaviour. The current acceptance checklist remains open.
