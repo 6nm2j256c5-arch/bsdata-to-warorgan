@@ -64,7 +64,7 @@ public class DeathGuardWargearScopeTests
 
         var rangedProfile = Assert.Single(ranged.Weapons, weapon => weapon.Id == "atrapos lascutter");
         var meleeProfile = Assert.Single(melee.Weapons, weapon => weapon.Id == "atrapos lascutter");
-        Assert.Contains(rangedProfile.Stats, stat => stat.Id == "Range" && stat.Value == "24\\\"");
+        Assert.Contains(rangedProfile.Stats, stat => stat.Id == "Range" && stat.Value == "24\"");
         Assert.Contains(meleeProfile.Stats, stat => stat.Id == "Range" && stat.Value == "Melee");
         Assert.DoesNotContain(ranged.Weapons, weapon => weapon.Stats.Any(stat => stat.Id == "Range" && stat.Value == "Melee"));
         Assert.DoesNotContain(melee.Weapons, weapon => weapon.Stats.Any(stat => stat.Id == "Range" && stat.Value != "Melee"));
