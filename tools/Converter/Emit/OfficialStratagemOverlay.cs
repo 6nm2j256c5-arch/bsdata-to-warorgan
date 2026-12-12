@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text;
 using WarOrgan.Model.DataSet;
 using WarOrgan.Model.Faction;
 
@@ -8,21 +9,10 @@ namespace WarOrganConverter.Emit;
 /// <summary>Applies manually curated, official-source stratagem records to the WarOrgan model.</summary>
 public static class OfficialStratagemOverlay
 {
-    private const int ExpectedCoreStratagemCount = 10;
+    private static readonly int ExpectedCoreStratagemCount = DeathGuardStratagemCatalog.CoreNames.Count;
 
     private static readonly IReadOnlyDictionary<string, int> ExpectedDetachmentCounts =
-        new Dictionary<string, int>(StringComparer.Ordinal)
-        {
-            ["Virulent Vectorium"] = 6,
-            ["Mortarion's Hammer"] = 6,
-            ["Champions of Contagion"] = 6,
-            ["Tallyband Summoners"] = 6,
-            ["Shamblerot Vectorium"] = 6,
-            ["Death Lord's Chosen"] = 6,
-            ["Contagion Engines"] = 3,
-            ["Flyblown Host"] = 3,
-            ["Paragons of Putrescence"] = 3,
-        };
+        DeathGuardStratagemCatalog.DetachmentNames.ToDictionary(x => x.Key, x => x.Value.Count, StringComparer.Ordinal);
 
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -64,7 +54,7 @@ public static class OfficialStratagemOverlay
         var loadedCore = core.Select(n => ReadRecord(n, sourceIds, "Core", verificationCounts)).ToList();
         if (loadedCore.Count != ExpectedCoreStratagemCount)
             throw new InvalidDataException($"Death Guard overlay must contain exactly {ExpectedCoreStratagemCount} Core Stratagems; found {loadedCore.Count}.");
-        ValidateUniqueNames(loadedCore, "Core");
+        ValidateExpectedNames(loadedCore, DeathGuardStratagemCatalog.CoreNames, "Core");
 
         var datasetDetachments = rosters.SelectMany(r => r.Detachments).ToList();
         var duplicateDatasetNames = datasetDetachments.GroupBy(d => d.Name, StringComparer.Ordinal)
@@ -99,7 +89,7 @@ public static class OfficialStratagemOverlay
                 throw new InvalidDataException($"Detachment '{name}' must contain exactly {expectedCount} Stratagems; found {records.Count}.");
 
             var loaded = records.Select(n => ReadRecord(n, sourceIds, name, verificationCounts)).ToList();
-            ValidateUniqueNames(loaded, name);
+            ValidateExpectedNames(loaded, DeathGuardStratagemCatalog.DetachmentNames[name], name);
             parsedDetachments.Add(name, loaded);
         }
 
@@ -117,13 +107,29 @@ public static class OfficialStratagemOverlay
         report.Notes.Add($"Source-verified stratagem overlay applied: {loadedCore.Count} Core Stratagem(s), {parsedDetachments.Count} detachment(s), {parsedDetachments.Values.Sum(x => x.Count)} detachment Stratagem(s); {officialCount} official-verified and {secondaryCount} secondary-verified record(s); source provenance recorded in overlay.");
     }
 
-    private static void ValidateUniqueNames(IReadOnlyCollection<Stratagem> stratagems, string category)
+    private static void ValidateExpectedNames(IReadOnlyCollection<Stratagem> stratagems, IReadOnlyCollection<string> expectedNames, string category)
     {
-        var duplicates = stratagems.GroupBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+        var actualNames = stratagems.Select(s => NormalizeName(s.Name)).ToList();
+        var duplicates = actualNames.GroupBy(x => x, StringComparer.Ordinal)
             .Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         if (duplicates.Count > 0)
             throw new InvalidDataException($"{category} overlay contains duplicate Stratagem names: {string.Join(", ", duplicates)}.");
+
+        var expected = expectedNames.Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
+        var actual = actualNames.ToHashSet(StringComparer.Ordinal);
+        if (!actual.SetEquals(expected))
+        {
+            var missing = expected.Except(actual).OrderBy(x => x, StringComparer.Ordinal);
+            var unexpected = actual.Except(expected).OrderBy(x => x, StringComparer.Ordinal);
+            throw new InvalidDataException($"{category} overlay Stratagem names do not match the verified index. Missing: [{string.Join(", ", missing)}]. Unexpected: [{string.Join(", ", unexpected)}].");
+        }
     }
+
+    private static string NormalizeName(string value) =>
+        value.Normalize(NormalizationForm.FormKC).Trim()
+            .Replace('’', '\'').Replace('‘', '\'')
+            .Replace('–', '-').Replace('—', '-')
+            .ToUpperInvariant();
 
     private static Stratagem ReadRecord(JsonNode? node, HashSet<string> sourceIds, string category, Dictionary<string, int> verificationCounts)
     {
