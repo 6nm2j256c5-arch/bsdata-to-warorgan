@@ -163,6 +163,12 @@ public static class DatasetBuilder
             if (foreign.Count > 0) faction.AdditionalFactionKeywords = faction.AdditionalFactionKeywords?.Where(k => !otherKeywords.Contains(k)).ToList() is { Count: > 0 } kept ? kept : null;
             foreach (var (keyword, ids) in byFaction.OrderBy(kv => kv.Key, StringComparer.Ordinal))
             {
+                // Explicit ally imports (for example Plague Legions) already carry their own
+                // allowed-detachment and unit-include rules. Do not try to resolve them as a
+                // separate catalogue faction or emit a misleading "unknown allied faction" error.
+                if (faction.AlliedFactions?.Any(a => string.Equals(a.FactionKeyword, keyword, StringComparison.Ordinal)) == true)
+                    continue;
+
                 var allyFaction = factions.FirstOrDefault(f => f.FactionKeyword == keyword && f != faction);
                 if (allyFaction is null)
                 {
