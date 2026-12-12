@@ -1,27 +1,38 @@
 # Detachment-effect and army-limit conversion gaps — 12 December 2026
 
-## Current build findings
+## Current verified build findings
 
-The successful preview build converts the nine Death Guard Detachments and their 30 Enhancements, but the build report still contains these unsupported-rule warnings:
+The latest successful preview build (converter source commit `729ec8349a8cbe74e4e971b81c960552f8f528d4`, branch head `b16377fe9720743c5b0bc5beee5a8d4381c69be7`) converts the nine Death Guard Detachments and all 30 Enhancements.
 
-- 19 units have a detachment effect whose visibility/modifier conditions are more complex than the converter's currently supported 'this detachment is selected' condition.
-- Poxwalkers has a list-building limit expressed through extra conditions that is not represented in the generated dataset.
+The previous 19-unit warning was traced to hidden/visibility modifiers inside detachment Enhancement and Upgrades wrappers. Those options are already emitted through `Detachment.Enhancements`; they are not datasheet effects. The extractor now skips those wrappers, and the latest build no longer reports the 19 false-positive hidden-effect warnings.
 
-The converter currently handles direct detachment-selected changes to weapon characteristics/keywords, unit characteristics, added ability profiles, and categories. It deliberately refuses to guess when a modifier depends on extra conditions, an unlocked option, or a more complex selection expression.
+The remaining rule warning is:
 
-## Why this remains open
+- Poxwalkers: the normal army limit is 3 units; Shamblerot Vectorium changes the limit to 6. BSData expresses this as a conditional max-selection constraint, not as a unit characteristic or ordinary detachment effect.
 
-`DetachmentEffect` in the current WarOrgan.Data model supports affected unit IDs, stat adjustments, weapon adjustments, added abilities, datasheet adjustments, and points overrides. It does not expose a general condition expression that can preserve arbitrary BSData conditions. Flattening a conditional effect into an unconditional detachment effect could grant a rule to the wrong unit or model.
+The Beasts of Nurgle point warning was also resolved. Explicit allied-unit imports now receive the target roster's primary-catalogue ID, so Chaos Daemons catalogue prices are not evaluated as if the allied unit were in a Chaos Daemons primary army. The Death Guard MFM override is then applied and the six Plague Legions allies reconcile to the official prices.
 
-The Poxwalkers limit is an army-composition rule, not merely a display category. The converter repository does not contain the WarOrgan iOS army-validation implementation needed to enforce it safely.
+## Why the Poxwalkers limit remains open
+
+`DetachmentEffect` in the current WarOrgan.Data model supports affected unit IDs, stat adjustments, weapon adjustments, added abilities/info sections, datasheet adjustments, and points overrides. It does not expose a unit-count/list-building limit override. `Unit` and `FactionRoster` also have no such field.
+
+The converter repository does not contain the WarOrgan iOS army-validation implementation needed to enforce the limit. Adding a text note could inform the user but would not prevent an illegal fourth Poxwalkers unit; it must not be presented as enforcement.
+
+## Other release blockers
+
+1. **Stratagems:** the preview currently imports 0 Core and 0 Death Guard Stratagems. The workflow requires 10 Core and 45 Death Guard detachment Stratagems with complete WHEN/TARGET/EFFECT fields and detachment labels. The available workbook contains shortened summaries, and the uploaded Wahapedia screenshot material only covers part of Virulent Vectorium; neither is a complete overlay.
+2. **Secondary Missions:** the current WarOrgan.Data model has no SecondaryMission type/property. The linked GitHub account exposes the converter and data-model repositories, but not the WarOrgan iOS application/army-builder source. A Secondary Missions screen cannot be implemented or validated from this converter repository alone.
+3. **Faction coverage:** this preview contains Death Guard, six Nurgle Daemon allies, and 19 Chaos Knights allies. Orks and Adeptus Custodes have not yet been added to the package.
+4. **Final packaging:** the ZIP and Nginx deployment files in the latest artifact are still preview outputs. They are not the requested four-faction final release.
 
 ## Required work before release
 
-1. Keep the full list of affected units and the source condition details in build diagnostics; do not silently drop them.
-2. For each conditional detachment effect, determine whether its condition can be represented by an existing WarOrgan model field. If not, extend the application/model contract rather than flattening the condition.
-3. Implement and test the Poxwalkers list-building limit in the army validator, including its exact conditions and interactions.
-4. Test that detachment-gated abilities appear only when the corresponding detachment is selected.
-5. Keep the preview ZIP non-final until these gaps are resolved or explicitly accepted as unsupported.
+1. Extend the WarOrgan data/application contract and army validator to enforce the Poxwalkers 3-to-6 unit limit only for Shamblerot Vectorium.
+2. Supply/prepare a complete, validated Stratagem overlay; do not replace missing rules text with summaries or invented descriptions.
+3. Add a Secondary Missions data model and app UI in the application repository, then test expand/collapse descriptions.
+4. Add and reconcile Orks and Adeptus Custodes against the same pinned BSData source and official MFM v1.7 data.
+5. Run the full four-faction structural audit, test all unit cards/weapons/selected wargear, then produce the dated ZIP and Nginx package.
+6. Keep the PR open and the preview ZIP non-final until the above release gates pass.
 
 ## Related requirements
 
