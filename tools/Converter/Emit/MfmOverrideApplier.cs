@@ -208,6 +208,12 @@ public static class MfmOverrideApplier
         if (hasPaidPricing && !pricingVerified)
             throw new InvalidDataException($"MFM paid pricing is pending ('{overrides.PricingValidation ?? "missing"}'); no enhancement or wargear costs were applied.");
 
+        var pricingPreflightErrors = PreflightPricing(rosters, overrides);
+        if (pricingPreflightErrors.Count > 0)
+            throw new InvalidDataException(
+                $"MFM pricing preflight failed; no point, detachment, Enhancement or paid-wargear prices were applied:"
+                + Environment.NewLine + string.Join(Environment.NewLine, pricingPreflightErrors));
+
         foreach (var factionOverride in overrides.Factions)
         {
             var roster = rosters.SingleOrDefault(r => NameEquals(r.Name, factionOverride.Name));
@@ -567,6 +573,109 @@ public static class MfmOverrideApplier
             statline.Stats.Add(new Characteristic { Id = value.Stat, Value = value.Value });
         else
             stat.Value = value.Value;
+    }
+
+    private static List<string> PreflightPricing(IReadOnlyList<FactionRoster> rosters, OverrideFile overrides)
+    {
+        var errors = new List<string>();
+        foreach (var faction in overrides.Factions)
+        {
+            var roster = rosters.SingleOrDefault(r => NameEquals(r.Name, faction.Name));
+            if (roster is null) continue;
+
+            var unitNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var item in faction.UnitPoints)
+            {
+                if (!unitNames.Add(NormalizeName(item.Unit)))
+                    errors.Add($"'{roster.Name}': duplicate unit-point mapping for '{item.Unit}'.");
+                var unit = FindUnit(roster, item.Unit);
+                if (unit is null)
+                {
+                    errors.Add($"'{roster.Name}': unit '{item.Unit}' was not found for point pricing.");
+                    continue;
+                }
+                if (item.Points.Count == 0)
+                    errors.Add($"'{roster.Name}.{item.Unit}': no point tiers were supplied.");
+                var tiers = new HashSet<(int? UnitCount, int ModelCount)>();
+                foreach (var tier in item.Points)
+                {
+                    if (tier.ModelCount <= 0 || (tier.UnitCount.HasValue && tier.UnitCount.Value <= 0) || tier.Cost < 0)
+                        errors.Add($"'{roster.Name}.{item.Unit}': invalid point tier (units={tier.UnitCount}, models={tier.ModelCount}, cost={tier.Cost}).");
+                    if (!tiers.Add((tier.UnitCount, tier.ModelCount)))
+                        errors.Add($"'{roster.Name}.{item.Unit}': duplicate point tier (units={tier.UnitCount}, models={tier.ModelCount}).");
+                }
+            }
+
+            var detachmentNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var item in faction.DetachmentPoints)
+            {
+                if (!detachmentNames.Add(NormalizeName(item.Detachment)))
+                    errors.Add($"'{roster.Name}': duplicate detachment-point mapping for '{item.Detachment}'.");
+                if (!roster.Detachments.Any(d => NameEquals(d.Name, item.Detachment)))
+                    errors.Add($"'{roster.Name}': detachment '{item.Detachment}' was not found for DP pricing.");
+                if (item.Cost <= 0)
+                    errors.Add($"'{roster.Name}.{item.Detachment}': detachment points must be positive.");
+            }
+
+            var enhancementKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var item in faction.Enhancements.Where(e => e.Cost.HasValue))
+            {
+                var mapKey = $"{NormalizeName(item.Detachment)}::{NormalizeEnhancementName(item.Name)}";
+                if (!enhancementKeys.Add(mapKey))
+                    errors.Add($"'{roster.Name}': duplicate Enhancement price mapping '{item.Detachment} / {item.Name}'.");
+                var detachment = roster.Detachments.SingleOrDefault(d => NameEquals(d.Name, item.Detachment));
+                var enhancement = detachment?.Enhancements.SingleOrDefault(e => EnhancementNameEquals(e.Name, item.Name));
+                if (enhancement is null)
+                    errors.Add($"'{roster.Name}': Enhancement '{item.Name}' in '{item.Detachment}' was not found for price mapping.");
+                if (item.Cost.Value <= 0)
+                    errors.Add($"'{roster.Name}.{item.Detachment}.{item.Name}': Enhancement cost must be positive.");
+            }
+
+            var wargearKeys = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var definitionKeys = new Dictionary<string, (string Slot, string Weapon, int Cost)>(StringComparer.OrdinalIgnoreCase);
+            foreach (var item in faction.Wargear)
+            {
+                var unit = FindUnit(roster, item.Unit);
+                if (unit is null)
+                {
+                    errors.Add($"'{roster.Name}': unit '{item.Unit}' was not found for paid wargear.");
+                    continue;
+                }
+                var weapon = item.Weapon.Trim().ToLowerInvariant();
+                var slot = item.Slot.Trim().ToLowerInvariant();
+                if (string.IsNullOrWhiteSpace(weapon) || string.IsNullOrWhiteSpace(slot) || item.Cost <= 0)
+                {
+                    errors.Add($"'{roster.Name}.{item.Unit}': paid wargear requires a weapon, slot and positive cost.");
+                    continue;
+                }
+                var mappingKey = $"{NormalizeName(item.Unit)}::{slot}::{weapon}";
+                if (!wargearKeys.Add(mappingKey))
+                    errors.Add($"'{roster.Name}': duplicate paid-wargear mapping '{item.Unit} / {item.Slot} / {item.Weapon}'.");
+                var definitionKey = string.IsNullOrWhiteSpace(item.Key) ? $"{weapon}::slot:{slot}" : item.Key.Trim();
+                var scopedDefinitionKey = $"{NormalizeName(item.Unit)}::{definitionKey}";
+                if (definitionKeys.TryGetValue(scopedDefinitionKey, out var existing)
+                    && (!NameEquals(existing.Slot, slot) || !NameEquals(existing.Weapon, weapon) || existing.Cost != item.Cost))
+                    errors.Add($"'{roster.Name}.{item.Unit}': conflicting paid-wargear definition key '{definitionKey}'.");
+                else
+                    definitionKeys[scopedDefinitionKey] = (slot, weapon, item.Cost);
+
+                var optionExists = unit.UnitComposition.ModelCompositions
+                    .SelectMany(model => model.Wargear)
+                    .Where(gear => gear.Options.Any(option => option.Replaces?.Any(replaced => NameEquals(replaced, slot)) == true))
+                    .SelectMany(gear => gear.Options.Where(option => option.Replaces?.Any(replaced => NameEquals(replaced, slot)) == true))
+                    .SelectMany(option => option.Options)
+                    .SelectMany(choice => choice.Items)
+                    .Any(current =>
+                    {
+                        var currentDefinition = unit.UnitComposition.WargearDefinitions.FirstOrDefault(d => d.Key == current);
+                        return NameEquals(current, weapon)
+                            || currentDefinition?.GrantsWeapons?.Any(granted => NameEquals(granted, weapon)) == true;
+                    });
+                if (!optionExists)
+                    errors.Add($"'{roster.Name}.{item.Unit}': paid option '{item.Weapon}' was not found in slot '{item.Slot}'.");
+            }
+        }
+        return errors;
     }
 
     private static void ApplyWargear(FactionRoster roster, WargearOverride upgrade, BuildReport report)
