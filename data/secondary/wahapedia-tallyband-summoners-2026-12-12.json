@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "1.0",
+  "faction": "Death Guard",
+  "rulesetVersion": "11th edition",
+  "effectiveDate": "2026-12-12",
+  "sources": [
+    {
+      "id": "wahapedia-death-guard-11e-2026-12-12",
+      "title": "Wahapedia Death Guard 11th edition",
+      "url": "https://wahapedia.ru/wh40k11ed/factions/death-guard/",
+      "version": "Faction Pack 1.4; accessed 2026-12-12"
+    },
+    {
+      "id": "praetorium-tallyband-mfm-1-6",
+      "title": "Praetorium Tallyband Summoners rules cross-check",
+      "url": "https://praetorium.gg/factions/death-guard/rules/mfm-1-6/detachments/tallyband-summoners",
+      "version": "MFM 1.6 cross-check; accessed 2026-12-12"
+    }
+  ],
+  "detachments": [
+    {
+      "name": "Tallyband Summoners",
+      "stratagems": [
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Wahapedia current 11th-edition page; Mireslick target/effect cross-checked against Praetorium MFM 1.6",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Persistent Pests",
+            "Category": "Tallyband Summoners",
+            "CPCost": 1,
+            "Phase": "Any phase",
+            "When": "Any phase.",
+            "Target": "One NURGLINGS unit from your army that was just destroyed. You can target that unit even though it was just destroyed.",
+            "Effect": "Add a new unit to your army identical to your destroyed unit, in Strategic Reserves, at its Starting Strength and with its full wounds remaining.",
+            "Restrictions": "You can only use this Stratagem once per battle."
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Wahapedia current 11th-edition page; Mireslick target/effect cross-checked against Praetorium MFM 1.6",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Clutching Corruption",
+            "Category": "Tallyband Summoners",
+            "CPCost": 1,
+            "Phase": "Fight phase",
+            "When": "Fight phase.",
+            "Target": "One DEATH GUARD unit from your army that has not been selected to fight this phase.",
+            "Effect": "Until the end of the phase, each time a model in your unit makes an attack that targets an enemy unit that is within Engagement Range of one or more PLAGUE LEGIONS units from your army, you can re-roll the Hit roll.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Wahapedia current 11th-edition page; Mireslick target/effect cross-checked against Praetorium MFM 1.6",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "All Is Rot",
+            "Category": "Tallyband Summoners",
+            "CPCost": 1,
+            "Phase": "Shooting phase",
+            "When": "Your Shooting phase.",
+            "Target": "One PLAGUE LEGIONS unit from your army that is within Engagement Range of one or more enemy units.",
+            "Effect": "Until the end of the phase, enemy units are not considered to be within Engagement Range of your unit for the purposes of selecting targets of ranged weapons. Until the end of the phase, each time an enemy model loses a wound, while that model’s unit is within Engagement Range of your unit, roll one D6: on a 5+, your unit suffers 1 mortal wound after the attacking unit has finished making its attacks.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Wahapedia current 11th-edition page; Mireslick target/effect cross-checked against Praetorium MFM 1.6",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Fleshy Avalanche",
+            "Category": "Tallyband Summoners",
+            "CPCost": 1,
+            "Phase": "Movement phase or Charge phase",
+            "When": "Your Movement phase or your Charge phase.",
+            "Target": "One PLAGUE LEGIONS MONSTER unit from your army that has not been selected to move or charge this phase.",
+            "Effect": "Until the end of the phase, each time your unit makes a Normal, Advance or Charge move, it can move horizontally through terrain features.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Wahapedia current 11th-edition page; Mireslick target/effect cross-checked against Praetorium MFM 1.6",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Avatars of Decay",
+            "Category": "Tallyband Summoners",
+            "CPCost": 1,
+            "Phase": "Shooting phase",
+            "When": "Your Shooting phase.",
+            "Target": "One PLAGUE LEGIONS unit from your army.",
+            "Effect": "Until the end of the phase, while an enemy unit is within 6 inches of your unit, that enemy unit is Afflicted.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Wahapedia current 11th-edition page; Mireslick target/effect cross-checked against Praetorium MFM 1.6",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Mireslick",
+            "Category": "Tallyband Summoners",
+            "CPCost": 1,
+            "Phase": "Opponent’s Movement phase",
+            "When": "Your opponent’s Movement phase, when an enemy unit (excluding MONSTERS and VEHICLES) is selected to Fall Back.",
+            "Target": "One PLAGUE LEGIONS unit from your army that is within Engagement Range of that enemy unit.",
+            "Effect": "Until the end of the phase, while an enemy unit is within Engagement Range of your unit, each time that unit is selected to Fall Back, it must take a Leadership test. If that test is failed, that unit must Remain Stationary this phase instead.",
+            "Restrictions": ""
+          }
+        }
+      ]
+    }
+  ]
+}
