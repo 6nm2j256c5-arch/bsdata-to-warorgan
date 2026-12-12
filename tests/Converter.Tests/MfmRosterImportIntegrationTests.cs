@@ -12,7 +12,7 @@ public class MfmRosterImportIntegrationTests
     private static readonly Lazy<BsdDatabase> SourceDatabase = new(() => BsdDatabase.Load(IntegrationTests.Source!));
 
     [IntegrationFact]
-    public void Full_Death_Guard_dataset_registers_allies_and_the_opt_in_Legends_roster()
+    public void Full_Death_Guard_dataset_registers_allies_and_excludes_Legends()
     {
         var db = SourceDatabase.Value;
         var report = new BuildReport();
@@ -53,16 +53,14 @@ public class MfmRosterImportIntegrationTests
             entry.NameOverride?.Invoke(entry.Roster) == "Legiones Daemonica.json");
         var knightEntry = Assert.Single(model.Rosters, entry =>
             entry.NameOverride?.Invoke(entry.Roster) == "Chaos Knights.json");
-        var legendsEntry = Assert.Single(model.Rosters, entry =>
-            entry.NameOverride?.Invoke(entry.Roster) == "Death Guard Legends.json");
+        Assert.DoesNotContain(model.Rosters, entry =>
+            (entry.NameOverride?.Invoke(entry.Roster) ?? string.Empty).Contains("Legends", StringComparison.OrdinalIgnoreCase));
         var daemons = daemonEntry.Roster;
         var chaosKnights = knightEntry.Roster;
-        var legends = legendsEntry.Roster;
         var deathGuardFaction = Assert.Single(model.Definition.Factions, faction => faction.Name == "Death Guard");
         Assert.Single(model.Definition.Factions);
         Assert.Equal("Death Guard", daemons.Name);
         Assert.Equal("Death Guard", chaosKnights.Name);
-        Assert.Equal("Death Guard", legends.Name);
 
         var daemonAlly = Assert.Single(deathGuardFaction.Allies, item => item.FactionKeyword == "Legiones Daemonica");
         var knightAlly = Assert.Single(deathGuardFaction.Allies, item => item.FactionKeyword == "Chaos Knights");
@@ -70,12 +68,6 @@ public class MfmRosterImportIntegrationTests
         Assert.Equal(55, deathGuard.Units.Count);
         Assert.Equal(6, daemons.Units.Count);
         Assert.Equal(19, chaosKnights.Units.Count);
-        Assert.Equal(11, legends.Units.Count);
-        Assert.DoesNotContain(legends.Units.SelectMany(unit => unit.Weapons).SelectMany(set => set.Weapons),
-            weapon => weapon.Keywords == "-");
-        Assert.Empty(legends.Detachments);
-        Assert.Empty(legends.ArmyRules);
-        Assert.All(legends.Units, unit => Assert.True((unit.DisplayName ?? string.Empty).EndsWith("[Legends]", StringComparison.OrdinalIgnoreCase)));
         Assert.DoesNotContain(deathGuard.Units, unit => (unit.DisplayName ?? string.Empty).EndsWith("[Legends]", StringComparison.OrdinalIgnoreCase));
         Assert.All(daemons.Units, unit => Assert.Contains(unit.Id, deathGuard.Units.Select(primary => primary.Id)));
         Assert.All(chaosKnights.Units, unit => Assert.Contains(unit.Id, deathGuard.Units.Select(primary => primary.Id)));
@@ -104,7 +96,7 @@ public class MfmRosterImportIntegrationTests
         Assert.Equal(10, despoilerPaid.Single(definition => definition.Key == "despoiler battle cannon::slot:reaper chainsword").Cost);
         Assert.Equal(10, despoilerPaid.Single(definition => definition.Key == "despoiler battle cannon::slot:warpstrike claw").Cost);
         Assert.Empty(chaosKnights.Detachments);
-        Assert.Equal(4, report.Rosters);
+        Assert.Equal(3, report.Rosters);
     }
 
     [IntegrationFact]
