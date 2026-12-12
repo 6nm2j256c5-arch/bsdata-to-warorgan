@@ -156,7 +156,7 @@ Every phase of the converter ships with tests; see [docs/05-plan](docs/05-plan.m
 | Enhancements (cost, text, who may take them), including upgrade enhancements limited to one unit | done |
 | Detachment effects on datasheets (weapon and unit stat changes, added keywords and abilities and categories, unlocked options) | done; list-building limit changes and a few effects under extra conditions are reported, not converted |
 | Dataset definition, ability lists, validation with the WarOrgan builder, zip | done |
-| Allies / cross-faction imports | Out of scope for the current Death Guard-only deliverable; do not emit Chaos Knights ally entries |
+| Death Guard allies | In scope inside the Death Guard army only: six Nurgle Daemon datasheets, gated to Tallyband Summoners / PLAGUE LEGIONS, plus 19 approved Chaos Knights ally datasheets. Auxiliary ally roster JSON files are WarOrgan's loading mechanism, not separate faction datasets. |
 | Stratagems (official-source curated overlay; Death Guard Faction Pack v1.4) | Loader implemented; 9 detachment entries verified against the official v1.4 PDF; Core and older Codex detachment entries pending |
 | Settings file and cache commands | planned |
 
