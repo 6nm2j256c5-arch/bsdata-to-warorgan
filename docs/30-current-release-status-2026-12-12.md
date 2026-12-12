@@ -168,3 +168,14 @@ The downloaded artifact was also inspected at the profile level:
 - The artifact was downloaded and independently inspected at `/mnt/data/WarOrgan-DeathGuard-2026-12-12.zip`. SHA-256: `9db58489cfd165aa41ac79367b68d00c5f899435cfc41c0231d2ddba52c22e89`.
 - Both inner dataset ZIP copies contain 18 Secondary Missions; the three roster files contain 55 Death Guard roster entries, 19 Chaos Knights ally entries and 6 Legiones Daemonica ally entries; the Legends file contains 11 entries. The Nginx deployment bundle is present.
 - The downloaded ZIP is a verified dataset artifact. It is not an iOS application update. All screenshot-driven iOS renderer acceptance cases remain open until the client source is available and the archive is imported and tested on-device.
+
+
+## Latest verified archive — 12 December 2026, 18:55 UTC
+
+- Branch head `ba8016471a2a80178c301c751fd1d8247a8c821d` passed all four workflows: CI, BSData source integration, Death Guard focused integration, and Death Guard dataset build.
+- Dataset build run `49012704307` succeeded and uploaded artifact `16633521799` (160,943 bytes).
+- Downloaded artifact independently inspected at `/mnt/data/WarOrgan-DeathGuard-2026-12-12.zip`; SHA-256 `7d5ada70bde75edd7eb55e2cc1067d2e912629e14964c895defb9c699a4f7dbe`.
+- Outer archive contains both expected inner dataset ZIP copies, build/audit/reconciliation reports, MFM exports, and Nginx deployment examples/scripts.
+- Each inner ZIP contains Death Guard (55 units, 9 detachments, 1 army-list limit), Chaos Knights allies (19 units), Legiones Daemonica allies (6 units), Death Guard Legends (11 units), and DataSetDefinition with 18 Secondary Missions, 10 Core Stratagems, 9 Core Abilities, and 21 Weapon Abilities.
+- Build log reports zero warnings and zero errors; structural audit passed; Nginx deployment bundle was produced.
+- The artifact remains a dataset package, not an iOS client build. Screenshot-driven renderer acceptance issues are still open because the iOS app source is not among the two repositories accessible to this GitHub connection (`WarOrgan.Data` and `bsdata-to-warorgan`).
