@@ -564,10 +564,11 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                             errors.append(f"{faction}/{unit_name}/{line.get('StatName')}: empty {stat.get('Id')} value")
                     ordered_ids = [stat.get("Id") for stat in line.get("Stats", [])]
                     ids = set(ordered_ids)
-                    expected_order = ["M", "T", "W"]
+                    # Main row follows the iOS card contract. Invulnerable Save and
+                    # Feel No Pain are secondary values shown beneath ordinary Save.
+                    expected_order = ["M", "T", "Sv", "W", "LD", "OC"]
                     if "InSv" in ids:
                         expected_order.append("InSv")
-                    expected_order.extend(["Sv", "LD", "OC"])
                     if "FNP" in ids:
                         expected_order.append("FNP")
                     if ordered_ids != expected_order:
