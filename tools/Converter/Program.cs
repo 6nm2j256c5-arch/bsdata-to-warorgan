@@ -88,7 +88,13 @@ var factions = Opts("--faction").ToList();
 foreach (var (file, root) in db.Roots.Where(kv => BsdDatabase.Str(kv.Value, "type") != "gameSystem" && !Scope.IsExcludedFile(kv.Key)))
 {
     var name = BsdDatabase.Str(root, "name")!;
-    if (factions.Count > 0 && !factions.Contains(name, StringComparer.OrdinalIgnoreCase)) continue;
+    var factionName = name.StartsWith("Chaos - ", StringComparison.OrdinalIgnoreCase)
+        ? name["Chaos - ".Length..]
+        : name;
+    if (factions.Count > 0
+        && !factions.Contains(name, StringComparer.OrdinalIgnoreCase)
+        && !factions.Contains(factionName, StringComparer.OrdinalIgnoreCase))
+        continue;
     var units = resolver.Resolve(file);
     if (command == "extract")
     {
