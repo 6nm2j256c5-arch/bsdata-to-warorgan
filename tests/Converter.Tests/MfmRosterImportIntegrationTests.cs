@@ -11,6 +11,38 @@ public class MfmRosterImportIntegrationTests
     private static readonly Lazy<BsdDatabase> SourceDatabase = new(() => BsdDatabase.Load(IntegrationTests.Source!));
 
     [IntegrationFact]
+    public void Full_Death_Guard_dataset_registers_and_validates_the_separate_Plague_Legions_ally_roster()
+    {
+        var db = SourceDatabase.Value;
+        var report = new BuildReport();
+        var manifest = Path.Combine(AppContext.BaseDirectory, "MFM-2026-12-09-v1.7.json");
+        var settings = new BuildSettings(
+            "Death Guard Ally Integration",
+            new Version(1, 7, 0, 0),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Death Guard"],
+            null,
+            manifest);
+
+        var model = DatasetBuilder.Build(db, settings, report);
+        DatasetBuilder.Validate(model);
+
+        var deathGuard = Assert.Single(model.Rosters, entry => entry.Roster.Name == "Death Guard").Roster;
+        var daemons = Assert.Single(model.Rosters, entry => entry.Roster.Name == "Legiones Daemonica").Roster;
+        var deathGuardFaction = Assert.Single(model.Definition.Factions, faction => faction.Name == "Death Guard");
+        var ally = Assert.Single(deathGuardFaction.AlliedFactions, item => item.FactionKeyword == "Legiones Daemonica");
+
+        Assert.Equal(30, deathGuard.Units.Count);
+        Assert.Equal(6, daemons.Units.Count);
+        Assert.False(ally.IsIncludedInPrimaryRoster);
+        Assert.Equal(new[] { "Tallyband Summoners" }, ally.AllowedDetachments);
+        Assert.Equal(6, Assert.Single(ally.UnitIncludeRules!).AffectedUnitsFilter.Count);
+        Assert.DoesNotContain("Legiones Daemonica", deathGuardFaction.AdditionalFactionKeywords ?? []);
+        Assert.Contains("Legiones Daemonica",
+            Assert.Single(deathGuard.Detachments, detachment => detachment.Name == "Tallyband Summoners").AdditionalFactionKeywords ?? []);
+    }
+
+    [IntegrationFact]
     public void Official_MFM_manifest_imports_Nurgle_allies_and_applies_all_verified_Death_Guard_prices()
     {
         var db = SourceDatabase.Value;
