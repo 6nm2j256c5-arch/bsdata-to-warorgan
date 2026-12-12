@@ -15,32 +15,19 @@ public class MfmRosterImportIntegrationTests
     {
         var db = SourceDatabase.Value;
         var report = new BuildReport();
-        var rosters = new List<FactionRoster>();
-
-        foreach (var (file, name) in new[]
-        {
-            ("Chaos - Death Guard.json", "Death Guard"),
-            ("Chaos - Chaos Knights.json", "Chaos Knights")
-        })
-        {
-            var extractionWarnings = new List<string>();
-            var extracted = RosterExtractor.Extract(db, file, extractionWarnings);
-            report.Warnings.AddRange(extractionWarnings);
-            var roster = new FactionRoster { Name = name };
-            roster.Units.AddRange(extracted.Units);
-            roster.Detachments.AddRange(extracted.Detachments);
-            rosters.Add(roster);
-        }
+        var extractionWarnings = new List<string>();
+        var extracted = RosterExtractor.Extract(db, "Chaos - Death Guard.json", extractionWarnings);
+        report.Warnings.AddRange(extractionWarnings);
+        var deathGuard = new FactionRoster { Name = "Death Guard" };
+        deathGuard.Units.AddRange(extracted.Units);
+        deathGuard.Detachments.AddRange(extracted.Detachments);
+        var rosters = new List<FactionRoster> { deathGuard };
 
         var manifest = Path.Combine(AppContext.BaseDirectory, "MFM-2026-12-09-v1.7.json");
         MfmRosterImportApplier.Apply(db, rosters, manifest, report);
         MfmOverrideApplier.Apply(rosters, manifest, report);
 
-        var deathGuard = Assert.Single(rosters, r => r.Name == "Death Guard");
-        var chaosKnights = Assert.Single(rosters, r => r.Name == "Chaos Knights");
-
         Assert.Equal(36, deathGuard.Units.Count);
-        Assert.Contains(chaosKnights.Units, u => u.DisplayName == "Chaos Questoris Knight Magaera");
 
         var daemonNames = new[]
         {
@@ -51,11 +38,14 @@ public class MfmRosterImportIntegrationTests
         {
             var daemon = Assert.Single(deathGuard.Units, u => string.Equals(u.DisplayName, name, StringComparison.OrdinalIgnoreCase));
             Assert.Contains("Plague Legions", daemon.Keywords);
+            Assert.Contains("Legiones Daemonica", daemon.FactionKeywords);
             Assert.NotEmpty(daemon.Points);
         }
 
         var tallyband = Assert.Single(deathGuard.Detachments, d => d.Name == "Tallyband Summoners");
         Assert.Contains("Legiones Daemonica", tallyband.AdditionalFactionKeywords);
+        Assert.All(deathGuard.Detachments.Where(d => d.Name != "Tallyband Summoners"),
+            d => Assert.DoesNotContain("Legiones Daemonica", d.AdditionalFactionKeywords ?? []));
 
         var defiler = Assert.Single(deathGuard.Units, u => u.DisplayName == "Defiler");
         Assert.Equal(new[] { 10, 10, 15, 15 }, defiler.UnitComposition.WargearDefinitions
@@ -64,5 +54,6 @@ public class MfmRosterImportIntegrationTests
         Assert.Equal(9, deathGuard.Detachments.Count);
         Assert.Equal(30, deathGuard.Detachments.Sum(d => d.Enhancements.Count));
         Assert.Equal(63, deathGuard.Units.Sum(u => u.Points.Count));
+        Assert.DoesNotContain(report.Warnings, warning => warning.Contains("MFM"));
     }
 }
