@@ -1,3 +1,23 @@
+# Latest build verification — 12 December 2026, 20:41 UTC
+
+This checkpoint supersedes the 20:36 artifact note above.
+
+- Source branch head: `d6477f83542f72eeda7a0a10f83e4d0cc2c9c826`.
+- All four workflows for this exact head completed successfully:
+  - CI: `49023562925`.
+  - Death Guard focused integration: `49023562988`.
+  - BSData source integration: `49023562974`.
+  - Full Death Guard dataset build: `49023562959`.
+- Latest internal artifact: `16638265090`, dataset version `1.7.0.0`, 139,699 bytes. Outer ZIP SHA-256: `c4bc3fb70e13e11beda04ce09d10779aae8e91a13e4d466bc2b560273a17c55b`. Both embedded dataset ZIPs have SHA-256 `d07b3e5f850466c72e154db285ddfe4eaf22485e270ae8d8cd83bd9d3612072d`.
+- Build report: 55 converted units in 3 rosters; 3 rosters and 80 unit entries validated (the extra entries are the separate ally roster aliases); 0 warnings and 0 errors.
+- Inner ZIPs contain `Death Guard.json` (55 unit entries, including the 30 primary Death Guard datasheets plus permitted ally entries), `Chaos Knights.json` (19 ally entries), `Legiones Daemonica.json` (6 ally entries), `DataSetDefinition.json`, `DataSetInfo.json` and `README.md`. Both embedded copies are byte-identical. `DataSetDefinition.json` contains 18 Secondary Missions.
+- Structural audit: 251 weapon profiles, 8 paid-wargear override mappings, 9 detachments, 30 Enhancements, 10 Core and 45 Detachment Stratagems; audit passed with zero errors. MFM reconciliation: 55/55 unit rows, 9/9 detachments and 30/30 Enhancements matched. Four official paid-wargear rows reconcile with the slot mappings.
+- Category payload spot checks passed: Mortarion and Typhus include `Epic Hero`; Chaos Spawn includes `Beast`; Chaos Rhino includes `Dedicated Transport`. Weapon payloads are separated into `Ranged Weapons` and `Melee Weapons`. These checks validate dataset metadata only, not the installed iOS renderer.
+- Nginx deployment examples and publish/test scripts are included. They are templates only; no server deployment has been performed.
+- This remains an internal validation artifact, not a final user release. The screenshot-driven iOS client acceptance is still open, and the connected repositories still do not include the WarOrgan iOS application source. No on-device import has been verified.
+
+---
+
 # Follow-up verification — 12 December 2026, 20:36 UTC
 
 This is the newest verified checkpoint and supersedes the older "active checkpoint" below.
