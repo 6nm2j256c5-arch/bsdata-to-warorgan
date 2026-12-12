@@ -32,10 +32,20 @@ public class MfmRosterImportIntegrationTests
         {
             DatasetBuilder.Validate(model);
         }
-        catch
+        catch (Exception exception)
         {
-            LoggingBuffer.Print(waitForInput: false);
-            throw;
+            var originalOut = Console.Out;
+            using var diagnostics = new StringWriter();
+            try
+            {
+                Console.SetOut(diagnostics);
+                LoggingBuffer.Print(waitForInput: false);
+            }
+            finally
+            {
+                Console.SetOut(originalOut);
+            }
+            throw new Exception($"{exception.Message}{Environment.NewLine}{diagnostics}", exception);
         }
 
         var deathGuard = Assert.Single(model.Rosters, entry => entry.NameOverride is null).Roster;
