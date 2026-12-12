@@ -1,3 +1,22 @@
+# Latest reproducible build verification — 12 December 2026, 20:43 UTC
+
+This checkpoint supersedes the earlier 20:41 artifact record below.
+
+- Exact source branch head: `cf4eab675ce8edc7266dc54efd68d6de6bb09e50`.
+- All four GitHub Actions workflows completed successfully for this exact head:
+  - CI: `49023739385`.
+  - Death Guard focused integration: `49023739359`.
+  - BSData source integration: `49023739358`.
+  - Full Death Guard dataset build: `49023739371`.
+- Latest internal build artifact: `16637987764`, dataset version `1.7.0.0`, 139,699 bytes. Outer ZIP SHA-256: `2d4e7fa342014cc7868789e29c6b86fdda6e2b4a662857046eaf4426f657fc2e`. Both embedded dataset ZIP copies are byte-identical; inner ZIP SHA-256: `b0f8728481b359df66c562d4fad5bab7c084b2a7c55fedd5f25bb08d818507cf`.
+- The archive passes `unzip -t`. It contains two identical dataset ZIP copies, build/audit/reconciliation reports, MFM snapshots, pinned source commit refs, and Nginx deployment examples/scripts. The regenerated inner dataset content is semantically identical to the previous successful build; only `DataSetInfo.PublishDate` and the recorded converter source commit differ.
+- The build report remains 55 converted units in 3 rosters; 3 rosters / 80 roster entries validated; 0 warnings and 0 errors. The structural audit remains 251 weapon profiles, 8 paid-wargear override mappings, 9 detachments, 30 Enhancements, 10 Core and 45 Detachment Stratagems, zero audit errors. MFM reconciliation remains 55/55 unit rows, 9/9 detachments and 30/30 Enhancements matched, with four official paid-wargear rows represented by the slot mappings.
+- Inner dataset contains 18 Secondary Missions in `DataSetDefinition.json`, with mission description, scoring/action fields and 2026-27 source/version metadata. This is informational content only; no completion/progress state is defined.
+- PR #7 remains open and Draft against `main`. No merge or deployment has been performed. This artifact is an internal validation build, not a final iOS-accepted release.
+- Remaining acceptance blocker: the connected repositories still do not include the WarOrgan 3.1 iOS app source, and no on-device import/rendering/roster-total verification has been performed.
+
+---
+
 # Latest build verification — 12 December 2026, 20:41 UTC
 
 This checkpoint supersedes the 20:36 artifact note above.
