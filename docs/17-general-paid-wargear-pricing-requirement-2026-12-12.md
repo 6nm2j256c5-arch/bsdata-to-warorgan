@@ -80,3 +80,11 @@ The converter tests verify the slot-specific cost data and a test-side sum of se
 The rendered Warhammer Community page's raw SHA-256 changed between two captures even though all structured MFM price rows remained the same. Raw page hash is retained for provenance; the release gate now pins the normalized structured data instead. This prevents a cookie/UI markup change from being mistaken for a points change while still failing on any changed unit tier, detachment DP/disposition, Enhancement price or paid WARGEAR OPTIONS price.
 
 Latest normalized data SHA-256: `e86cba8b97f83344f26296188e8cbe9c3678330bdc1536ab614c6e27d999a91f`. The automated rerun is pending.
+
+### All-record price preflight added
+
+The MFM price applier now validates all unit point tiers, detachment costs, Enhancement prices and paid-wargear slot mappings before mutating any price data. This includes verifying that each paid weapon is actually present as an option in the declared slot, and rejecting duplicate/conflicting unit-slot-weapon keys.
+
+The new regression test deliberately places a valid Plague Marines point update before an invalid later Foetid Bloat-Drone slot. The applier rejects the manifest before applying the earlier point update. This closes the previous partial-price-mutation gap at converter level.
+
+Latest standard CI: **143 passed, 20 skipped, zero failures**. The Death Guard focused integration and in-scope BSData integration passed as well. The actual WarOrgan 3.1 client-side final roster total and iOS import are still unverified.
