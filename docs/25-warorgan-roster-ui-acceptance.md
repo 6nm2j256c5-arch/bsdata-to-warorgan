@@ -98,3 +98,45 @@ The converter currently emits the separate ally roster files and the correct fac
 - [ ] App entry checks for a newer database version and exposes version history.
 - [ ] Final dated ZIP and matching Nginx file are generated only after all official data gates pass.
 - [ ] ZIP imports successfully into WarOrgan 3.1 on iPhone/iPad.
+
+
+## Screenshot-driven UI change request — 2026-12-12
+
+The following requirements were confirmed by the user from WarOrgan iOS screenshots. They are additive to the acceptance criteria above and take precedence where a layout detail is more specific.
+
+### Roster builder: dedicated ally and transport groups
+
+- Chaos Knights Dreadblades must not appear in the ordinary **Character** category, even though some Knight datasheets carry the Character keyword. Render them only in the dedicated **Allies: Chaos Knights** group.
+- Rhino and every other datasheet with the exact **Dedicated Transport** keyword must render in the dedicated **Dedicated Transport** group, not in Vehicle or Character. This group is part of the main category order above.
+- Keep the separate **Allies: Chaos Knights** group after the standard roster categories. Do not mix its units into Character, Vehicle, or other ordinary categories.
+- Nurgle daemon / Plague Legions units must be absent from the selectable roster list unless the selected detachment is **Tallyband Summoners**. Switching away from that detachment must remove those units from the available list; do not merely disable their add buttons.
+
+### Finished roster: weapon presentation
+
+- Remove the standalone weapon heading rows currently prefixed with **#**. Those are grouping artifacts and must not be visible in the finished roster.
+- Replace them with exactly two presentation groups: **Ranged Weapons** and **Melee Weapons**.
+- Classify each selected weapon by its actual profile type/range: ranged profiles (including pistols, rapid-fire, torrent, etc.) go under Ranged Weapons; melee profiles go under Melee Weapons. Do not classify by the name of the wargear option alone.
+- In finished roster view, render only the weapon profiles actually equipped after applying the selected wargear/options and model composition. Omit unselected options entirely: no headings, empty rows, or profile rows for unequipped Bolt Pistols, Plasma Pistols, Blight Launchers, Meltaguns, Plague Belchers, etc.
+- Preserve full profile columns and weapon abilities for every selected weapon. A weapon option that has no profile for the current unit must not create an empty profile heading.
+
+### Unit stat layout
+
+- Main stat line order is **M, T, SV, W, LD, OC** (W immediately follows SV).
+- Place **Invulnerable Save** and **Feel No Pain** on the secondary line directly beneath the SV column, not in the main stat line and not after OC.
+- If either value is absent, do not invent a value; retain the compact alignment for the value that exists.
+- Preserve the existing requirement that FNP is prominent at the top of the unit card where that card layout uses a header callout.
+
+### Required screenshot acceptance cases
+
+- [ ] A Chaos Knight Character-keyword datasheet appears only in **Allies: Chaos Knights**, never in Character.
+- [ ] Chaos Knights group is separate and visible below the standard categories.
+- [ ] Rhino appears under **Dedicated Transport**, not Vehicle.
+- [ ] Nurgle daemon allies are absent for every detachment except Tallyband Summoners and become available when it is selected.
+- [ ] Finished roster has only **Ranged Weapons** and **Melee Weapons** group headings; no # headings remain.
+- [ ] A selected pistol/ranged profile appears under Ranged Weapons; a selected melee profile appears under Melee Weapons.
+- [ ] Unequipped weapon options and their profile headings are completely absent from finished roster view.
+- [ ] Main stat row reads M, T, SV, W, LD, OC; Invulnerable Save and FNP sit on the line beneath SV.
+
+## Implementation boundary
+
+These screenshot-driven changes are client UI behaviour, not converter-only data transformations. The installed repositories available for this project are bsdata-to-warorgan (dataset converter) and WarOrgan.Data (shared model); neither contains the WarOrgan iOS client UI source. Therefore this document records the exact implementation contract and test cases, but a converter commit cannot honestly claim these visual changes are implemented. The client repository/source must be made available before modifying the actual screens. Dataset-side ally and keyword data can be audited independently, but must not be used to fake completion of the UI requirements.
