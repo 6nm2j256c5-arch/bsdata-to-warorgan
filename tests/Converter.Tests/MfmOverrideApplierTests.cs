@@ -433,6 +433,7 @@ public class MfmOverrideApplierTests
         {
             File.WriteAllText(path, """
                 {
+                  "PointsValidation": "verified-official-mfm",
                   "Factions": [{
                     "Name": "Death Guard",
                     "Enhancements": [
