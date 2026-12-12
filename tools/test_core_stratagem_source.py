@@ -56,7 +56,8 @@ class CoreStratagemSourceTests(unittest.TestCase):
                 self.assertEqual("2026-06-01", record["effectiveDate"])
                 data = record["data"]
                 self.assertEqual("Core", data["Category"])
-                self.assertEqual(REQUIRED_DATA_FIELDS, set(data))
+                self.assertTrue(REQUIRED_DATA_FIELDS.issubset(data))
+                self.assertLessEqual(set(data), REQUIRED_DATA_FIELDS | {"Options"})
                 for field in ("Name", "Phase", "When", "Target", "Effect", "Restrictions"):
                     self.assertTrue(str(data[field]).strip(), f"{field} is empty for {data['Name']}")
                 self.assertGreaterEqual(data["CPCost"], 0)
@@ -65,6 +66,7 @@ class CoreStratagemSourceTests(unittest.TestCase):
         records = {record["data"]["Name"]: record["data"] for record in self.document["coreStratagems"]}
         self.assertEqual([("Leap to Defend", 0), ("Into the Fray", 1)], [(option["Title"], option["CPCost"]) for option in records["Heroic Intervention"]["Options"]])
         self.assertIn("Snap Shooting", records["Fire Overwatch"]["Effect"])
+        self.assertEqual([("Leap to Defend", 0), ("Into the Fray", 1)], [(option["Title"], option["CPCost"]) for option in records["Heroic Intervention"]["Options"]])
         self.assertIn("once per battle", records["Insane Bravery"]["Restrictions"])
         self.assertIn("first battle round", records["Rapid Ingress"]["Restrictions"])
 
