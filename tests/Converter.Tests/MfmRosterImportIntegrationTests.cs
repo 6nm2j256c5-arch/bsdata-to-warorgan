@@ -36,7 +36,7 @@ public class MfmRosterImportIntegrationTests
         Assert.Equal(6, daemons.Units.Count);
         Assert.False(ally.IsIncludedInPrimaryRoster);
         Assert.Equal(new[] { "Tallyband Summoners" }, ally.AllowedDetachments);
-        Assert.Equal(6, Assert.Single(ally.UnitIncludeRules!).AffectedUnitsFilter.Count);
+        Assert.Equal(6, Assert.Single(ally.UnitIncludeRules!).AffectedUnitsFilter!.Count);
         Assert.DoesNotContain("Legiones Daemonica", deathGuardFaction.AdditionalFactionKeywords ?? []);
         Assert.Contains("Legiones Daemonica",
             Assert.Single(deathGuard.Detachments, detachment => detachment.Name == "Tallyband Summoners").AdditionalFactionKeywords ?? []);
