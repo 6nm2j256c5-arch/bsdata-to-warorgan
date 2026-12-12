@@ -59,3 +59,22 @@ Existing slot-specific handling and tests from PR #2 are to be reused after revi
 The recovered Death Guard candidate and official MFM v1.7 reconciliation already establish the base points for 30 Death Guard datasheets and all nine detachment DP values. The official capture exposes paid-price samples for Defiler's Heavy Reaper Autocannon (15 points) and Hades Lascannon (10 points), and the candidate has slot-specific Defiler options. This is not yet a complete paid-wargear audit for every Death Guard unit.
 
 No points are changed by this document. No ZIP is built or published. Roster-view filtering and actual installed-app rendering remain explicit verification gates.
+
+
+## Legends exclusion — mandatory roster filter
+
+The user has explicitly required that **any Death Guard unit moved to Warhammer 40,000 Legends must not appear when building a roster**.
+
+Apply this rule consistently:
+- Exclude Legends datasheets from the selectable Death Guard unit catalogue in the roster editor.
+- Do not show Legends units in search, add-unit lists, suggested units, or ordinary roster-building flows.
+- Apply the exclusion at the data/import validation layer as well as the UI filtering layer, so an old cached/imported record cannot accidentally become selectable.
+- Keep current, non-Legends Death Guard datasheets available according to the current official matched-play sources.
+- Do not confuse a unit being absent from one current MFM capture with being a Legends unit. The exclusion status must be grounded in an official Warhammer Community / Games Workshop Legends publication or current official datasheet status.
+- If a datasheet's Legends status is uncertain or conflicting, do not silently classify it; flag it for review and keep it out of the selectable roster until verified.
+
+Required tests:
+- [ ] Every Death Guard datasheet marked Legends is absent from the roster editor's selectable catalogue.
+- [ ] Legends units cannot be added by search or stale cached records.
+- [ ] Current non-Legends units remain selectable.
+- [ ] A Legends status change is reflected after the next official-data refresh.
