@@ -165,11 +165,17 @@ public sealed class UnitExtractor(BsdDatabase db)
             var profileName = BsdDatabase.Str(f.Profile, "name") ?? "";
             if (!seen.Add(profileName)) continue;
             var line = new StatLine { StatName = profileName };
-            foreach (var c in Characteristics(f.Profile))
+            var statOrder = new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                if (c.Id == "Base") continue; // base size: BaseInfo is handled separately
-                line.Stats.Add(c);
-            }
+                ["M"] = 0, ["T"] = 1, ["W"] = 2, ["InSv"] = 3,
+                ["Sv"] = 4, ["LD"] = 5, ["OC"] = 6, ["FNP"] = 7,
+            };
+            line.Stats.AddRange(Characteristics(f.Profile)
+                .Where(c => c.Id != "Base") // base size: BaseInfo is handled separately
+                .Select((stat, index) => (stat, index))
+                .OrderBy(item => statOrder.TryGetValue(item.stat.Id, out var order) ? order : int.MaxValue)
+                .ThenBy(item => item.index)
+                .Select(item => item.stat));
             yield return line;
         }
     }
