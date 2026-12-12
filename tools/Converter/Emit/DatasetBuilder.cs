@@ -157,7 +157,8 @@ public static class DatasetBuilder
                         .Where(a => a.TargetStatId == "Keywords").SelectMany(a => AbilityDefinitions.SplitKeywords(a.Value))),
                 rules, unmatched),
         };
-        foreach (var roster in rosters) DetachmentAccentPalette.Apply(roster.Detachments);
+        foreach (var roster in rosters.Where(r => string.Equals(r.Name, "Death Guard", StringComparison.OrdinalIgnoreCase)))
+            DetachmentAccentPalette.Apply(roster.Detachments);
         if (!string.IsNullOrWhiteSpace(settings.OfficialStratagemOverlayPath))
         {
             OfficialStratagemOverlay.Apply(settings.OfficialStratagemOverlayPath, definition, rosters, report);
