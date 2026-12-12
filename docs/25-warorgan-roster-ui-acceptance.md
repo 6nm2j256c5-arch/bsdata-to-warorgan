@@ -15,14 +15,16 @@ The Death Guard build exposes two allied groups:
 
 Use exactly this section order, with no duplicate or invented sections:
 
-1. Character
-2. Battleline
-3. Infantry
-4. Swarm
-5. Beast
-6. Vehicle
-7. Dedicated Transport
-8. Fortification
+1. Epic Hero
+2. Character
+3. Battleline
+4. Infantry
+5. Swarm
+6. Beast
+7. Vehicle
+8. Dedicated Transport
+9. Fortification
+10. Allied Chaos Knights (separate allied group after the standard categories)
 
 Beast is a distinct section. Character is not a hard-coded 0/1 section: it contains the Warlord and all other Character datasheets. Apply the actual army-building rules, datasheet copy limits and Warlord requirements to the army; do not cap the Character category itself.
 
@@ -314,3 +316,22 @@ Acceptance tests:
 - [ ] Other repeated choices in independent slots are not incorrectly collapsed by weapon-name deduplication.
 
 This is a client-side selection/rendering acceptance case. The converter JSON already represents the two Rhino slots separately; no converter-side data rewrite should be used to conceal a client-side deduplication defect.
+
+
+## Explicit roster category precedence — reconciled with converter output
+
+The category order above is authoritative and matches the current converter's `CategoryOrder`:
+`Epic Hero → Character → Battleline → Infantry → Swarm → Beast → Vehicle → Dedicated Transport → Fortification → Allied Chaos Knights`.
+
+Routing precedence is not the same as keyword order: allied-roster provenance is evaluated first for Chaos Knights; otherwise Epic Hero takes precedence over Character; otherwise exact Dedicated Transport takes precedence over Vehicle. Preserve all original datasheet keywords while rendering each unit once only. Chaos Rhino remains in Dedicated Transport even though it also has Vehicle. Mortarion and Typhus remain in Epic Hero, not Character.
+
+## Official mission-deck errata/FAQ cross-check — 2026-12-13
+
+The current official Warhammer Event Companion v1.4 is an additional authoritative source for the Chapter Approved Mission Deck 2026-27. It includes mission-specific clarifications that are not present in the base Wahapedia mission-card text:
+
+- **Plunder:** the phrase “not within your territory” refers to the terrain area, not the unit.
+- **Beacon:** if the selected Beacon unit is destroyed before the mission is achieved, a replacement unit cannot be selected.
+
+Official source: https://assets.warhammer-community.com/eng_09-12_warhammer40k_event_companion-nhuujbdwr1-bkjc4crzf4.pdf (Chapter Approved Mission Deck Errata and FAQs, page 4).
+
+The dataset currently contains all 18 mission cards and their base descriptions/scoring with 2026-27 provenance, but the mission model has no dedicated FAQ/rules-note field. These two official clarifications are therefore a tracked data-model/content gap; do not claim the mission reference is fully reconciled with current official event FAQs until they can be represented in the shared model and displayed in the read-only reference. This does not add gameplay tracking or state.
