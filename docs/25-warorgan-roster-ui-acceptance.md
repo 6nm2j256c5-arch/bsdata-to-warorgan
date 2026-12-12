@@ -39,7 +39,7 @@ Beast is a distinct section. Character is not a hard-coded 0/1 section: it conta
 
 - Only show detachment abilities and Enhancements belonging to detachments selected for the roster.
 - Show Core Stratagems plus Stratagems belonging to selected detachments only.
-- Label each detachment Stratagem with its detachment name and use that detachment's colour for highlighting.
+- Label each detachment Stratagem with its detachment name and use the parent `Detachment.Color` (`#RRGGBB`) for highlighting; fall back to the faction theme colour only when the detachment has no colour.
 - Preserve complete Stratagem timing, target, effect, restrictions, CP cost and official alternative modes.
 - Add a separate expandable **Secondary Missions** item in roster view. It must list all available Secondary Missions with their complete descriptions.
 
