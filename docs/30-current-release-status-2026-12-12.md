@@ -320,3 +320,14 @@ The downloaded artifact was also inspected at the profile level:
 - Structural audit passed with zero errors: 30 Death Guard units, 30 statlines, 131 weapon profiles, 9 detachments, 30 enhancements, 8 paid wargear overrides, 10 Core and 45 detachment Stratagems. Official MFM reconciliation matched 55/55 rows and reported no unit, points, detachment, enhancement, army/detachment ability or weapon-profile mismatches.
 - Outer build report: 55 units across 3 rosters (Death Guard 30, Chaos Knights 19, Legiones Daemonica 6), 0 warnings and 0 errors. Ally files remain separated from the primary Death Guard roster. Stratagem provenance remains 19 official-verified and 36 secondary-verified; do not overstate the source coverage.
 - This confirms data serialization and converter-level output. It does not confirm the iOS app enforces limits or renders FAQ notes; client source is still not available in the connected repositories. No merge or deployment.
+
+
+## Final allied-roster serialization check — 13 December 2026
+
+Inspected the generated `DataSetDefinition.json` and all three roster JSON files from artifact `16639773501` directly:
+
+- `Death Guard.json`: exactly 30 primary units; no allied datasheets leaked into the primary roster.
+- `Legiones Daemonica.json`: exactly six permitted Plague Legions datasheets (Beasts of Nurgle, Great Unclean One, Nurglings, Plague Drones, Plaguebearers, Rotigus). The faction ally entry is explicitly `IsIncludedInPrimaryRoster=false`, with `AllowedDetachments=[Tallyband Summoners]`; only Tallyband Summoners carries the `Legiones Daemonica` additional faction keyword.
+- `Chaos Knights.json`: exactly 19 permitted Chaos Knights datasheets. The faction ally entry is separate from the primary roster and is not constrained to a single Death Guard detachment, consistent with the Dreadblades inclusion. The allied alias contains no Chaos Knights detachments or enhancements.
+- The ZIP audit already enforces these constraints (including exact IDs/counts), and the generated JSON matches them.
+- Category spot checks: Chaos Spawn includes `Beast`; Chaos Rhino includes `Dedicated Transport` as an exact keyword. Rhino routing to the dedicated-transport UI section remains an app-side behavior and is not established by keyword presence alone.
