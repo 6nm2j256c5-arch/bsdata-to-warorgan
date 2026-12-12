@@ -54,7 +54,7 @@ A single mission record should preserve:
 - Scoring timing, scoring conditions, VP values, caps and cumulative modifiers.
 - Source URL, deck/version and effective date.
 
-The current draft shared-model PR #1 only includes Name, FixedEligible, TacticalEligible, Description and source metadata. It does **not** yet include a card-image field or structured Objective Action/scoring fields. Do not claim those are implemented. The contract is draft/open and not yet integrated into the converter's pinned submodule.
+The shared-model PR #1 now includes Name, FixedEligible, TacticalEligible, AttackerEligible, DefenderEligible, CardImageUrl, Description, WhenDrawn, ObjectiveActions, Scoring and source metadata. The converter development branch now points its WarOrgan.Data submodule at the user's fork and pins the extended model commit. The Death Guard build and integration CI successfully compiled against this model. The PR remains draft/open; no mission card records have yet been populated.
 
 ## Application boundary
 
@@ -72,4 +72,4 @@ The connected repositories contain the converter and shared dataset model, not t
 
 ## Status
 
-**Source inventory and Fixed/Tactical classification verified. Model integration, image asset mapping, full dataset population, saved-roster UI and iOS acceptance tests remain outstanding.**
+**Source inventory and Fixed/Tactical classification verified. Extended model is now pinned in the converter development branch and the converter build/CI has passed against it. Image asset mapping, population of the 18 complete mission records, saved-roster UI and iOS acceptance tests remain outstanding.**
