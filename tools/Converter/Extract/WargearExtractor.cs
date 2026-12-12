@@ -192,7 +192,7 @@ public sealed class WargearExtractor(BsdDatabase db)
                 if (Include(c, skipModels)) yield return new Node(c, Limits(c).Min, Limits(c).Max);
         foreach (var l in BsdDatabase.Arr(container, "entryLinks"))
         {
-            if (BsdDatabase.Str(l, "targetId") is not { } id || !db.Resolve(id, container) is { } t) continue;
+            if (BsdDatabase.Str(l, "targetId") is not { } id || db.Resolve(id, container) is not { } t) continue;
             if (!Include(t.Node, skipModels) || IsHidden(l)) continue;
             var (tmin, tmax) = Limits(t.Node);
             var (lmin, lmax) = Limits(l);
