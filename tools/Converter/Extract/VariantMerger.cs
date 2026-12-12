@@ -39,7 +39,7 @@ public static class VariantMerger
             var baseGear = baseModel.Wargear.FirstOrDefault() ?? new ModelWargear();
             if (baseModel.Wargear.Count == 0) baseModel.Wargear.Add(baseGear);
 
-            var options = new Dictionary<(string Replaced, object? Sub), (WargearOption Option, int Cap, bool Unlimited)>();
+            var options = new Dictionary<(string Replaced, object? Sub, int Cap), (WargearOption Option, int Cap, bool Unlimited)>();
             foreach (var variant in variants)
             {
                 var variantGear = variant.Wargear.FirstOrDefault();
@@ -50,14 +50,16 @@ public static class VariantMerger
                     warnings.Add($"{unitName}: loadout '{variant.ModelName}' only removes {string.Join(", ", replaced)}; not representable, left out");
                 else if (added.Count > 0)
                 {
-                    var key = (string.Join("|", replaced.Order(StringComparer.Ordinal)), (object?)vinfo.SubGroup);
+                    var cap = vinfo.SubGroupMax ?? variant.Limit!.Max;
+                    // Different loadout caps must stay in separate options. Combining e.g. a 4-model
+                    // bubotic-weapon cap and a 2-model special-weapon cap would incorrectly remove both.
+                    var key = (string.Join("|", replaced.Order(StringComparer.Ordinal)), (object?)vinfo.SubGroup, cap);
                     if (!options.TryGetValue(key, out var entry))
                         options[key] = entry = (new WargearOption { Replaces = replaced.Count > 0 ? replaced : null }, 0, false);
                     if (!entry.Option.Options.Any(c => c.Items.SequenceEqual(added)))
                         entry.Option.Options.Add(new WargearChoice { Items = added });
-                    var cap = vinfo.SubGroupMax ?? variant.Limit!.Max;
-                    // Variants that share a sub-group share its cap; separate variants add up.
-                    var total = vinfo.SubGroup is not null ? vinfo.SubGroupMax ?? cap : entry.Cap + cap;
+                    // Variants sharing the same slot/cap share one limit; do not sum the same per-slot cap.
+                    var total = Math.Max(entry.Cap, cap);
                     options[key] = (entry.Option, total, entry.Unlimited || cap >= max);
                 }
                 // Options the variant brings itself (for example a nested choice) carry over. When they replace gear that only
