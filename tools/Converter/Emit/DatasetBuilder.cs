@@ -66,6 +66,16 @@ public static class DatasetBuilder
             var catalogueName = BsdDatabase.Str(root, "name") ?? file;
             var warnings = new List<string>();
             var extracted = RosterExtractor.Extract(db, file, warnings);
+            if (extracted.ImportedByFaction is { Count: > 0 } importedAllies)
+                foreach (var (keyword, ids) in importedAllies.OrderBy(x => x.Key, StringComparer.Ordinal))
+                {
+                    var names = ids.Select(id => db.Resolve(id, file)?.Node)
+                        .Where(node => node is not null)
+                        .Select(node => BsdDatabase.Str(node!, "name") ?? "<unnamed>")
+                        .Distinct(StringComparer.OrdinalIgnoreCase)
+                        .Order(StringComparer.OrdinalIgnoreCase);
+                    report.Notes.Add($"{roster.Name}: {keyword} ally candidates ({ids.Count}): {string.Join(", ", names)}");
+                }
             var army = extracted.ArmyRules;
             var roster = new FactionRoster { Name = DisplayName(catalogueName) };
             foreach (var unit in extracted.Units)
