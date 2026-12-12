@@ -11,6 +11,13 @@ on:
       - "tools/test_audit_mfm_points.py"
       - "tools/test_core_stratagem_source.py"
       - "tools/test_virulent_vectorium_source.py"
+      - "tools/test_mortarions_hammer_source.py"
+      - "tools/test_added_detachment_stratagem_sources.py"
+      - "tools/test_tallyband_summoners_source.py"
+      - "data/official/death-guard-stratagem-overlay-2026-12-12.json"
+      - "data/official/death-guard-faction-pack-v1.4-stratagems.json"
+      - "data/secondary/wahapedia-*-2026-12-12.json"
+      - "data/secondary/wahapedia-virulent-vectorium-2026-12-08.json"
       - "data/official/core-rules-11e-stratagems-2026-06-01.json"
       - "data/secondary/wahapedia-virulent-vectorium-2026-12-08.json"
       - "docs/25-death-guard-stratagem-coverage-2026-12-12.md"
@@ -278,6 +285,14 @@ jobs:
                       raise SystemExit(f"Stratagem {item.get('Name')!r} is missing {field}.")
           PY
 
+      - name: Use committed complete Death Guard stratagem overlay when no external overlay is supplied
+        if: ${{ inputs.stratagem_overlay_url == '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp data/official/death-guard-stratagem-overlay-2026-12-12.json output/DEATH-GUARD-stratagem-overlay.json
+          python -m json.tool output/DEATH-GUARD-stratagem-overlay.json >/dev/null
+
       - name: Build Death Guard dataset
         shell: bash
         run: |
@@ -293,7 +308,7 @@ jobs:
             --mfm-ally-overrides ./output/CHAOS-KNIGHTS-ALLY-MFM.json
           )
           if [[ -s output/DEATH-GUARD-stratagem-overlay.json ]]; then
-            args+=(--stratagem-overrides ./output/DEATH-GUARD-stratagem-overlay.json)
+            args+=(--official-stratagem-overlay ./output/DEATH-GUARD-stratagem-overlay.json)
           fi
           dotnet run --project tools/Converter --configuration Release -- convert "${args[@]}" 2>&1 | tee output/build-report.txt
 
