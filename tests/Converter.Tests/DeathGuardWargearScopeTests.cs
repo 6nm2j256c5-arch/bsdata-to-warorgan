@@ -31,6 +31,27 @@ public class DeathGuardWargearScopeTests
 
 
     [IntegrationFact]
+    public void Chaos_rhino_preserves_two_independent_combi_bolter_option_slots()
+    {
+        var warnings = new List<string>();
+        var units = RosterExtractor.Extract(BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Death Guard.json", warnings).Units;
+        var rhino = Assert.Single(units, unit => unit.DisplayName == "Chaos Rhino");
+        var model = Assert.Single(rhino.UnitComposition.ModelCompositions);
+        var wargear = Assert.Single(model.Wargear);
+
+        Assert.Equal(3, wargear.Options.Count);
+        Assert.Equal(
+            new[] { "combi-bolter", "combi-weapon" },
+            wargear.Options[0].Options.SelectMany(option => option.Items));
+        Assert.Equal(
+            new[] { "combi-bolter" },
+            wargear.Options[1].Options.SelectMany(option => option.Items));
+        Assert.Equal(
+            new[] { "havoc launcher" },
+            wargear.Options[2].Options.SelectMany(option => option.Items));
+    }
+
+    [IntegrationFact]
     public void Death_guard_weapon_sets_are_nonempty_and_ranged_sets_precede_melee_sets()
     {
         var warnings = new List<string>();
