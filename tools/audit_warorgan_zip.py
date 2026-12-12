@@ -27,6 +27,27 @@ DEATH_GUARD_PLAGUE_LEGIONS = {
     "plaguebearers",
     "rotigus",
 }
+DEATH_GUARD_CHAOS_KNIGHTS = {
+    "chaos acastus knight asterius",
+    "chaos acastus knight porphyrion",
+    "chaos cerastus knight acheron",
+    "chaos cerastus knight atrapos",
+    "chaos cerastus knight castigator",
+    "chaos cerastus knight lancer",
+    "chaos questoris knight magaera",
+    "chaos questoris knight styrix",
+    "knight abominant",
+    "knight desecrator",
+    "knight despoiler",
+    "knight rampager",
+    "knight tyrant",
+    "war dog brigand",
+    "war dog executioner",
+    "war dog huntsman",
+    "war dog karnivore",
+    "war dog moirax",
+    "war dog stalker",
+}
 REQUIRED_WEAPON_STATS = {"Range", "A", "S", "AP", "D"}
 EXPECTED_DG_STRATAGEM_COUNTS = {
     "Champions of Contagion": 6,
@@ -392,6 +413,38 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                             errors.append("Death Guard/Legiones Daemonica: alias roster must contain exactly the six permitted Plague Legions datasheets")
                     except ValueError:
                         errors.append("Death Guard: missing separate Legiones Daemonica ally roster JSON alias")
+                knight_ally = next((item for item in faction_info.get("Allies", []) if norm(item.get("FactionKeyword")) == "chaos knights"), None)
+                if knight_ally is None:
+                    errors.append("Death Guard: missing Chaos Knights ally definition")
+                else:
+                    if knight_ally.get("AllowedDetachments") not in (None, []):
+                        errors.append("Death Guard/Chaos Knights: ally must be available across Death Guard detachments")
+                    if knight_ally.get("IsIncludedInPrimaryRoster") is not False:
+                        errors.append("Death Guard/Chaos Knights: ally must not be included as primary roster units")
+                    allowed_knight_ids = {
+                        unit_id for rule in knight_ally.get("UnitIncludeRules", [])
+                        for unit_id in rule.get("AffectedUnitsFilter", [])
+                    }
+                    knight_units = {
+                        unit.get("Id") for unit in units
+                        if norm(unit.get("DisplayName")) in DEATH_GUARD_CHAOS_KNIGHTS
+                        and "Chaos Knights" in unit.get("FactionKeywords", [])
+                    }
+                    if len(knight_units) != len(DEATH_GUARD_CHAOS_KNIGHTS) or allowed_knight_ids != knight_units:
+                        errors.append("Death Guard/Chaos Knights: expected exactly the 19 permitted ally datasheets and matching include IDs")
+                    try:
+                        ally_roster = find_member(archive, "Chaos Knights.json")
+                        alias_units = {
+                            unit.get("Id") for unit in ally_roster.get("Units", [])
+                            if norm(unit.get("DisplayName")) in DEATH_GUARD_CHAOS_KNIGHTS
+                            and "Chaos Knights" in unit.get("FactionKeywords", [])
+                        }
+                        if alias_units != allowed_knight_ids or len(ally_roster.get("Units", [])) != len(DEATH_GUARD_CHAOS_KNIGHTS):
+                            errors.append("Death Guard/Chaos Knights: alias roster must contain exactly the 19 permitted datasheets")
+                    except ValueError:
+                        errors.append("Death Guard: missing separate Chaos Knights ally roster JSON alias")
+                if "Chaos Knights" not in faction_info.get("AdditionalFactionKeywords", []):
+                    errors.append("Death Guard: Chaos Knights faction keyword must remain globally available for the Dreadblades ally")
                 tallyband = next((item for item in roster.get("Detachments", []) if item.get("Name") == "Tallyband Summoners"), None)
                 if tallyband is None or "Legiones Daemonica" not in tallyband.get("AdditionalFactionKeywords", []):
                     errors.append("Death Guard/Tallyband Summoners: missing Legiones Daemonica faction keyword")
