@@ -8,6 +8,38 @@ namespace Converter.Tests;
 
 public class OfficialStratagemOverlayTests
 {
+    private static readonly IReadOnlyDictionary<string, int> ExpectedDetachmentCounts =
+        new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            ["Virulent Vectorium"] = 6,
+            ["Mortarion's Hammer"] = 6,
+            ["Champions of Contagion"] = 6,
+            ["Tallyband Summoners"] = 6,
+            ["Shamblerot Vectorium"] = 6,
+            ["Death Lord's Chosen"] = 6,
+            ["Contagion Engines"] = 3,
+            ["Flyblown Host"] = 3,
+            ["Paragons of Putrescence"] = 3,
+        };
+
+    private static object Record(string name, string status = "official-verified") => new
+    {
+        sourceId = "dg-pack",
+        sourceVersion = "v1.4",
+        effectiveDate = "2026-12-09",
+        verificationStatus = status,
+        data = new
+        {
+            Name = name,
+            CPCost = 1,
+            Phase = "Shooting",
+            When = "When a unit is selected.",
+            Target = "One unit.",
+            Effect = "Resolve the effect.",
+            Restrictions = ""
+        }
+    };
+
     private static string WriteOverlay(string faction = "Death Guard", string status = "official-verified", string detachment = "Contagion Engines")
     {
         var path = Path.Combine(Path.GetTempPath(), $"dg-overlay-{Guid.NewGuid():N}.json");
@@ -19,31 +51,19 @@ public class OfficialStratagemOverlayTests
             effectiveDate = "2026-12-09",
             sources = new[]
             {
-                new { id = "dg-pack", title = "Death Guard Faction Pack", url = "https://www.warhammer-community.com/example.pdf", version = "v1.4", publicationDate = "2026-12-09" }
+                new { id = "dg-pack", title = "Death Guard Faction Pack", url = "https://example.com/death-guard-faction-pack.pdf", version = "v1.4", publicationDate = "2026-12-09" }
             },
-            coreStratagems = new[]
+            coreStratagems = Enumerable.Range(1, 10)
+                .Select(i => Record(i == 1 ? "Core Test" : $"Core Test {i}", i == 1 ? status : "official-verified"))
+                .ToArray(),
+            detachments = ExpectedDetachmentCounts.Select(pair =>
             {
-                new
-                {
-                    sourceId = "dg-pack", sourceVersion = "v1.4", effectiveDate = "2026-12-09", verificationStatus = status,
-                    data = new { Name = "Core Test", CPCost = 1, Phase = "Shooting", When = "When a unit is selected.", Target = "One unit.", Effect = "Resolve the effect.", Restrictions = "" }
-                }
-            },
-            detachments = new[]
-            {
-                new
-                {
-                    name = detachment,
-                    stratagems = new[]
-                    {
-                        new
-                        {
-                            sourceId = "dg-pack", sourceVersion = "v1.4", effectiveDate = "2026-12-09", verificationStatus = "official-verified",
-                            data = new { Name = "Detachment Test", CPCost = 2, Phase = "Fight", When = "When a unit fights.", Target = "One unit.", Effect = "Resolve the effect.", Restrictions = "" }
-                        }
-                    }
-                }
-            }
+                var name = pair.Key == "Contagion Engines" ? detachment : pair.Key;
+                var stratagems = Enumerable.Range(1, pair.Value)
+                    .Select(i => Record(name == "Contagion Engines" && i == 1 ? "Detachment Test" : $"{name} Stratagem {i}"))
+                    .ToArray();
+                return new { name, stratagems };
+            }).ToArray()
         };
         File.WriteAllText(path, JsonSerializer.Serialize(overlay));
         return path;
@@ -53,32 +73,47 @@ public class OfficialStratagemOverlayTests
     {
         var definition = new DataSetDefinition();
         var roster = new FactionRoster { Name = "Death Guard" };
-        roster.Detachments.Add(new Detachment { Name = "Contagion Engines" });
-        var legacy = new Detachment { Name = "Virulent Vectorium" };
-        legacy.Stratagems.Add(new WarOrgan.Model.Faction.Stratagem { Name = "Unverified legacy entry", Category = "Virulent Vectorium", CPCost = 1, When = "Old trigger", Effect = "Old effect" });
-        roster.Detachments.Add(legacy);
-        definition.CoreStratagems.Add(new WarOrgan.Model.Faction.Stratagem { Name = "Legacy core", Category = "Core", CPCost = 1, When = "Old trigger", Effect = "Old effect" });
+        foreach (var name in ExpectedDetachmentCounts.Keys)
+            roster.Detachments.Add(new Detachment { Name = name });
+
+        roster.Detachments.Single(d => d.Name == "Virulent Vectorium").Stratagems.Add(
+            new WarOrgan.Model.Faction.Stratagem { Name = "Unverified legacy entry", Category = "Virulent Vectorium", CPCost = 1, When = "Old trigger", Effect = "Old effect" });
+        definition.CoreStratagems.Add(
+            new WarOrgan.Model.Faction.Stratagem { Name = "Legacy core", Category = "Core", CPCost = 1, When = "Old trigger", Effect = "Old effect" });
         return (definition, [roster], new BuildReport());
     }
 
+    private static void AssertLegacyEntriesRemain((DataSetDefinition Definition, List<FactionRoster> Rosters, BuildReport Report) model)
+    {
+        Assert.Contains(model.Definition.CoreStratagems, x => x.Name == "Legacy core");
+        Assert.Contains(model.Rosters[0].Detachments.Single(d => d.Name == "Virulent Vectorium").Stratagems, x => x.Name == "Unverified legacy entry");
+    }
+
     [Fact]
-    public void Applies_core_and_detachment_stratagems_with_model_supported_category_identity()
+    public void Applies_complete_core_and_detachment_stratagems_with_detachment_identity()
     {
         var path = WriteOverlay();
         try
         {
-            var (definition, rosters, report) = Model();
-            OfficialStratagemOverlay.Apply(path, definition, rosters, report);
+            var model = Model();
+            OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report);
 
-            var core = Assert.Single(definition.CoreStratagems);
+            Assert.Equal(10, model.Definition.CoreStratagems.Count);
+            var core = model.Definition.CoreStratagems[0];
             Assert.Equal("Core", core.Category);
             Assert.Equal("Core Test", core.Name);
-            var detachment = Assert.Single(rosters[0].Detachments[0].Stratagems);
-            Assert.Equal("Contagion Engines", detachment.Category);
-            Assert.Equal("Detachment Test", detachment.Name);
-            Assert.Empty(rosters[0].Detachments.Single(d => d.Name == "Virulent Vectorium").Stratagems);
-            Assert.DoesNotContain(definition.CoreStratagems, x => x.Name == "Legacy core");
-            Assert.Contains(report.Notes, n => n.Contains("Source-verified stratagem overlay applied", StringComparison.Ordinal));
+
+            var contagion = model.Rosters[0].Detachments.Single(d => d.Name == "Contagion Engines");
+            Assert.Equal(3, contagion.Stratagems.Count);
+            Assert.Equal("Contagion Engines", contagion.Stratagems[0].Category);
+            Assert.Equal("Detachment Test", contagion.Stratagems[0].Name);
+
+            var virulent = model.Rosters[0].Detachments.Single(d => d.Name == "Virulent Vectorium");
+            Assert.Equal(6, virulent.Stratagems.Count);
+            Assert.DoesNotContain(virulent.Stratagems, x => x.Name == "Unverified legacy entry");
+            Assert.DoesNotContain(model.Definition.CoreStratagems, x => x.Name == "Legacy core");
+            Assert.Contains(model.Report.Notes, n => n.Contains("10 Core Stratagem(s)", StringComparison.Ordinal)
+                && n.Contains("45 detachment Stratagem(s)", StringComparison.Ordinal));
         }
         finally { File.Delete(path); }
     }
@@ -89,8 +124,9 @@ public class OfficialStratagemOverlayTests
         var path = WriteOverlay(faction: "Chaos Knights");
         try
         {
-            var (definition, rosters, report) = Model();
-            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+            var model = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report));
+            AssertLegacyEntriesRemain(model);
         }
         finally { File.Delete(path); }
     }
@@ -101,8 +137,9 @@ public class OfficialStratagemOverlayTests
         var path = WriteOverlay(status: "official-partial");
         try
         {
-            var (definition, rosters, report) = Model();
-            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+            var model = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report));
+            AssertLegacyEntriesRemain(model);
         }
         finally { File.Delete(path); }
     }
@@ -113,11 +150,13 @@ public class OfficialStratagemOverlayTests
         var path = WriteOverlay(detachment: "Not a real detachment");
         try
         {
-            var (definition, rosters, report) = Model();
-            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+            var model = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report));
+            AssertLegacyEntriesRemain(model);
         }
         finally { File.Delete(path); }
     }
+
     [Fact]
     public void Rejects_unknown_source_ids()
     {
@@ -127,8 +166,9 @@ public class OfficialStratagemOverlayTests
             var root = JsonNode.Parse(File.ReadAllText(path))!;
             root["coreStratagems"]![0]!["sourceId"] = "missing-source";
             File.WriteAllText(path, root.ToJsonString());
-            var (definition, rosters, report) = Model();
-            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+            var model = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report));
+            AssertLegacyEntriesRemain(model);
         }
         finally { File.Delete(path); }
     }
@@ -142,8 +182,9 @@ public class OfficialStratagemOverlayTests
             var root = JsonNode.Parse(File.ReadAllText(path))!;
             root["coreStratagems"]![0]!["data"]!["CPCost"] = -1;
             File.WriteAllText(path, root.ToJsonString());
-            var (definition, rosters, report) = Model();
-            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+            var model = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report));
+            AssertLegacyEntriesRemain(model);
         }
         finally { File.Delete(path); }
     }
@@ -157,8 +198,9 @@ public class OfficialStratagemOverlayTests
             var root = JsonNode.Parse(File.ReadAllText(path))!;
             root["coreStratagems"]![0]!["data"]!["Target"] = "";
             File.WriteAllText(path, root.ToJsonString());
-            var (definition, rosters, report) = Model();
-            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+            var model = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report));
+            AssertLegacyEntriesRemain(model);
         }
         finally { File.Delete(path); }
     }
@@ -169,11 +211,11 @@ public class OfficialStratagemOverlayTests
         var path = WriteOverlay(status: "secondary-verified");
         try
         {
-            var (definition, rosters, report) = Model();
-            OfficialStratagemOverlay.Apply(path, definition, rosters, report);
+            var model = Model();
+            OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report);
 
-            Assert.Single(definition.CoreStratagems);
-            Assert.Contains(report.Notes, n => n.Contains("1 secondary-verified record(s)", StringComparison.Ordinal));
+            Assert.Equal(10, model.Definition.CoreStratagems.Count);
+            Assert.Contains(model.Report.Notes, n => n.Contains("1 secondary-verified record(s)", StringComparison.Ordinal));
         }
         finally { File.Delete(path); }
     }
@@ -184,10 +226,58 @@ public class OfficialStratagemOverlayTests
         var path = WriteOverlay(status: "summary-only");
         try
         {
-            var (definition, rosters, report) = Model();
-            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+            var model = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report));
+            AssertLegacyEntriesRemain(model);
         }
         finally { File.Delete(path); }
     }
 
+    [Fact]
+    public void Rejects_incomplete_core_stratagem_list_without_clearing_existing_data()
+    {
+        var path = WriteOverlay();
+        try
+        {
+            var root = JsonNode.Parse(File.ReadAllText(path))!;
+            root["coreStratagems"]!.AsArray().RemoveAt(9);
+            File.WriteAllText(path, root.ToJsonString());
+            var model = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report));
+            AssertLegacyEntriesRemain(model);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void Rejects_incomplete_detachment_stratagem_list_without_clearing_existing_data()
+    {
+        var path = WriteOverlay();
+        try
+        {
+            var root = JsonNode.Parse(File.ReadAllText(path))!;
+            root["detachments"]!.AsArray()[0]!["stratagems"]!.AsArray().RemoveAt(5);
+            File.WriteAllText(path, root.ToJsonString());
+            var model = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report));
+            AssertLegacyEntriesRemain(model);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
+    public void Rejects_missing_detachment_entry_without_clearing_existing_data()
+    {
+        var path = WriteOverlay();
+        try
+        {
+            var root = JsonNode.Parse(File.ReadAllText(path))!;
+            root["detachments"]!.AsArray().RemoveAt(8);
+            File.WriteAllText(path, root.ToJsonString());
+            var model = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report));
+            AssertLegacyEntriesRemain(model);
+        }
+        finally { File.Delete(path); }
+    }
 }
