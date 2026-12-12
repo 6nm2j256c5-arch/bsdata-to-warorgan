@@ -200,6 +200,7 @@ public class MfmOverrideApplierTests
             File.WriteAllText(path, """
                 {
                   "PointsValidation": "verified-official-mfm",
+                  "PricingValidation": "verified-official-mfm",
                   "Factions": [{
                     "Name": "Death Guard",
                     "ArmyRules": [{
@@ -353,6 +354,7 @@ public class MfmOverrideApplierTests
             File.WriteAllText(path, """
                 {
                   "PointsValidation": "verified-official-mfm",
+                  "PricingValidation": "verified-official-mfm",
                   "Factions": [{
                     "Name": "Adeptus Custodes",
                     "StatlineValues": [{
@@ -401,6 +403,7 @@ public class MfmOverrideApplierTests
             File.WriteAllText(path, """
                 {
                   "PointsValidation": "verified-official-mfm",
+                  "PricingValidation": "verified-official-mfm",
                   "Factions": [{
                     "Name": "Death Guard",
                     "DetachmentPoints": [
@@ -435,6 +438,7 @@ public class MfmOverrideApplierTests
             File.WriteAllText(path, """
                 {
                   "PointsValidation": "verified-official-mfm",
+                  "PricingValidation": "verified-official-mfm",
                   "Factions": [{
                     "Name": "Death Guard",
                     "Enhancements": [
@@ -483,6 +487,7 @@ public class MfmOverrideApplierTests
             File.WriteAllText(path, """
                 {
                   "PointsValidation": "verified-official-mfm",
+                  "PricingValidation": "verified-official-mfm",
                   "Factions": [{
                     "Name": "Death Guard",
                     "Keywords": [{ "Unit": "Defiler", "Add": ["FRAME"] }],
@@ -521,6 +526,7 @@ public class MfmOverrideApplierTests
             File.WriteAllText(path, """
                 {
                   "PointsValidation": "verified-official-mfm",
+                  "PricingValidation": "verified-official-mfm",
                   "Factions": [{
                     "Name": "Death Guard",
                     "Wargear": [
