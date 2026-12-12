@@ -8,20 +8,6 @@ namespace Converter.Tests;
 
 public class OfficialStratagemOverlayTests
 {
-    private static readonly IReadOnlyDictionary<string, int> ExpectedDetachmentCounts =
-        new Dictionary<string, int>(StringComparer.Ordinal)
-        {
-            ["Virulent Vectorium"] = 6,
-            ["Mortarion's Hammer"] = 6,
-            ["Champions of Contagion"] = 6,
-            ["Tallyband Summoners"] = 6,
-            ["Shamblerot Vectorium"] = 6,
-            ["Death Lord's Chosen"] = 6,
-            ["Contagion Engines"] = 3,
-            ["Flyblown Host"] = 3,
-            ["Paragons of Putrescence"] = 3,
-        };
-
     private static object Record(string name, string status = "official-verified") => new
     {
         sourceId = "dg-pack",
@@ -53,15 +39,13 @@ public class OfficialStratagemOverlayTests
             {
                 new { id = "dg-pack", title = "Death Guard Faction Pack", url = "https://example.com/death-guard-faction-pack.pdf", version = "v1.4", publicationDate = "2026-12-09" }
             },
-            coreStratagems = Enumerable.Range(1, 10)
-                .Select(i => Record(i == 1 ? "Core Test" : $"Core Test {i}", i == 1 ? status : "official-verified"))
+            coreStratagems = DeathGuardStratagemCatalog.CoreNames
+                .Select((name, i) => Record(name, i == 0 ? status : "official-verified"))
                 .ToArray(),
-            detachments = ExpectedDetachmentCounts.Select(pair =>
+            detachments = DeathGuardStratagemCatalog.DetachmentNames.Select(pair =>
             {
                 var name = pair.Key == "Contagion Engines" ? detachment : pair.Key;
-                var stratagems = Enumerable.Range(1, pair.Value)
-                    .Select(i => Record(name == "Contagion Engines" && i == 1 ? "Detachment Test" : $"{name} Stratagem {i}"))
-                    .ToArray();
+                var stratagems = pair.Value.Select(stratagemName => Record(stratagemName)).ToArray();
                 return new { name, stratagems };
             }).ToArray()
         };
@@ -73,7 +57,7 @@ public class OfficialStratagemOverlayTests
     {
         var definition = new DataSetDefinition();
         var roster = new FactionRoster { Name = "Death Guard" };
-        foreach (var name in ExpectedDetachmentCounts.Keys)
+        foreach (var name in DeathGuardStratagemCatalog.DetachmentNames.Keys)
             roster.Detachments.Add(new Detachment { Name = name });
 
         roster.Detachments.Single(d => d.Name == "Virulent Vectorium").Stratagems.Add(
@@ -101,12 +85,12 @@ public class OfficialStratagemOverlayTests
             Assert.Equal(10, model.Definition.CoreStratagems.Count);
             var core = model.Definition.CoreStratagems[0];
             Assert.Equal("Core", core.Category);
-            Assert.Equal("Core Test", core.Name);
+            Assert.Equal("Command Re-roll", core.Name);
 
             var contagion = model.Rosters[0].Detachments.Single(d => d.Name == "Contagion Engines");
             Assert.Equal(3, contagion.Stratagems.Count);
             Assert.Equal("Contagion Engines", contagion.Stratagems[0].Category);
-            Assert.Equal("Detachment Test", contagion.Stratagems[0].Name);
+            Assert.Equal("Fresh Vectors", contagion.Stratagems[0].Name);
 
             var virulent = model.Rosters[0].Detachments.Single(d => d.Name == "Virulent Vectorium");
             Assert.Equal(6, virulent.Stratagems.Count);
