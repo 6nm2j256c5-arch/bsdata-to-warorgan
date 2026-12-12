@@ -23,7 +23,7 @@ def norm(value: str | None) -> str:
 
 def norm_enhancement(value: str | None) -> str:
     value = norm(value)
-    return re.sub(r"\\s*\\(upgrade\\)$", "", value).strip()
+    return re.sub(r"\s*\(upgrade\)$", "", value).strip()
 
 
 def require(condition: bool, message: str) -> None:
