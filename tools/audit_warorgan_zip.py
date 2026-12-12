@@ -792,13 +792,29 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 "status": "complete",
             }
 
+        # MFM manifests are faction-scoped, while WarOrgan stores non-primary allies
+        # in separate JSON aliases. Combine those units only for pricing/profile audits;
+        # retain the real primary roster unchanged for structural/category checks.
+        audit_rosters = dict(rosters)
+        if "Death Guard" in rosters:
+            death_guard_audit = dict(rosters["Death Guard"])
+            combined_units = list(rosters["Death Guard"].get("Units", []))
+            for alias_name in ("Legiones Daemonica.json", "Chaos Knights.json"):
+                try:
+                    alias = find_member(archive, alias_name)
+                    combined_units.extend(alias.get("Units", []))
+                except ValueError:
+                    pass
+            death_guard_audit["Units"] = combined_units
+            audit_rosters["Death Guard"] = death_guard_audit
+
         summary["paid_wargear_overrides"] = sum(
             len(f.get("Wargear", [])) for f in overrides.get("Factions", [])
         )
         summary["mfm_points_reconciliation"] = audit_mfm_points(
-            rosters, overrides, errors, allow_incomplete, expected_factions
+            audit_rosters, overrides, errors, allow_incomplete, expected_factions
         )
-        audit_paid_wargear(rosters, overrides, errors)
+        audit_paid_wargear(audit_rosters, overrides, errors)
 
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     if errors:
