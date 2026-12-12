@@ -20,6 +20,7 @@ public class MfmOverrideApplierTests
                   "Source": "test MFM",
                   "Updated": "2026-12-09",
                   "PointsValidation": "verified-official-mfm",
+                  "PricingValidation": "verified-official-mfm",
                   "Factions": [{
                     "Name": "Death Guard",
                     "ArmyRules": [{ "Name": "Nurgle's Gift (Aura)", "TextReplacements": [{ "Find": "old army rule", "Replace": "updated army rule" }] }],
