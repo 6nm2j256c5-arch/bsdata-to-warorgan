@@ -180,3 +180,16 @@ Converter-side follow-up can improve source ordering and prevent genuinely empty
 
 
 Implementation-level rendering contract: see docs/26-warorgan-ios-rendering-contract-2026-12-12.md. It records the verified shared-model fields and the exact client rules for selected-wargear filtering, ranged/melee grouping, stat placement, Dedicated Transport, and Allies: Chaos Knights. All screenshot acceptance cases remain open until validated in an updated iOS app.
+
+
+### Explicit Chaos Knights category override — user reconfirmation, 2026-12-12
+
+- Every datasheet whose source is the **Chaos Knights allied roster** must be routed to **Allies: Chaos Knights** before evaluating datasheet role keywords.
+- This override applies to **all 19 allied Chaos Knights datasheets**, including every datasheet carrying the `Character` keyword. None of those units may appear in the Death Guard **Character** category or be duplicated in any ordinary Death Guard category.
+- Do not use the `Character` keyword to decide the display section for an allied Chaos Knight. Determine ownership from the ally-roster/faction provenance first; only use role keywords to categorise units inside their owning faction/roster.
+- The dedicated **Allies: Chaos Knights** section is the sole selectable/display location for these 19 units. Their Character keyword and datasheet rules remain intact for rules purposes; only the UI category is overridden.
+
+Additional acceptance cases:
+- [ ] Iterate all 19 Chaos Knights ally datasheets: every one appears exactly once in **Allies: Chaos Knights**.
+- [ ] Zero Chaos Knights ally datasheets appear in Death Guard **Character**, including all Character-keyword Knight datasheets.
+- [ ] Category routing uses ally/faction provenance before `Character` keyword classification.
