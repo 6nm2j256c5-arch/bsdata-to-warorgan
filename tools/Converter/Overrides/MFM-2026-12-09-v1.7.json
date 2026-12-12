@@ -1076,7 +1076,7 @@
   "RulesOfficialUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "PointsValidation": "verified-official-mfm",
-  "CrossCheck": "Verified 2026-12-12 against the official Warhammer Community MFM v1.7 capture. Normalized data SHA256 e86cba8b97f83344f26296188e8cbe9c3678330bdc1536ab614c6e27d999a91f (raw rendered-page SHA256 8a3c2ff887d6f741e9c6292bcb83c0150e85eb1caa21823f88dcabfca8539994; raw page hash can vary with page markup). 36 datasheets including six Nurgle Daemon allies, 63 pricing tiers, 9 detachment costs, 30 Enhancement prices, and two paid Defiler wargear options expanded to four independent slot mappings. Capture run 48962817046, artifact 16612330088.",
+  "CrossCheck": "Verified 2026-12-12 against the official Warhammer Community MFM v1.7 capture. Normalized data SHA256 f5fcb532031e01b4709ea05240b62550e5c3fa220214e136756a42550025616c (raw rendered-page SHA256 03a7564ae347951b9731d04672cb3c2ffeb72bf52b3d9c23418186453254ff45; raw page hash can vary with page markup). The official MFM plural label MYphitic Blight-Haulers is intentionally mapped to the singular BSData/WarOrgan datasheet Myphitic Blight-Hauler. 36 datasheets including six Nurgle Daemon allies, 63 pricing tiers, 9 detachment costs, 30 Enhancement prices, and two paid Defiler wargear options expanded to four independent slot mappings. Capture run 48963888263, artifact 16612009858.",
   "CrossCheckUrl": "https://40k-rules.warhammer-community.com/en/death-guard",
   "UnitImports": [
     {
@@ -1145,8 +1145,8 @@
   ],
   "SourceVersion": "v1.7",
   "SourceUrl": "https://40k-rules.warhammer-community.com/en/death-guard",
-  "SourceSha256": "8a3c2ff887d6f741e9c6292bcb83c0150e85eb1caa21823f88dcabfca8539994",
-  "CapturedAt": "2026-12-12T10:23:53.245Z",
+  "SourceSha256": "03a7564ae347951b9731d04672cb3c2ffeb72bf52b3d9c23418186453254ff45",
+  "CapturedAt": "2026-12-12T10:35:38.633Z",
   "PricingValidation": "verified-official-mfm",
-  "DataSha256": "e86cba8b97f83344f26296188e8cbe9c3678330bdc1536ab614c6e27d999a91f"
+  "DataSha256": "f5fcb532031e01b4709ea05240b62550e5c3fa220214e136756a42550025616c"
 }
