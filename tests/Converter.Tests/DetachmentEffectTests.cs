@@ -189,4 +189,23 @@ public class DetachmentEffectTests
         var (r, _) = Run(Catalogue(Mod("ch-ms", "increment", "1", AtLeast("d-a"))));
         Assert.Empty(r.Detachments.Single(d => d.Name == "Beta").Effects);
     }
+    [Fact]
+    public void Enhancement_visibility_filters_are_not_reported_as_datasheet_effects()
+    {
+        var enhancementContainer = """
+            { "id": "g-enh", "name": "Enhancements", "type": "upgrade", "selectionEntries": [
+              { "id": "enh", "name": "Locked Enhancement", "type": "upgrade",
+                "modifiers": [ { "field": "hidden", "type": "set", "value": true,
+                  "conditions": [
+                    { "type": "atLeast", "childId": "d-a", "field": "selections", "scope": "force", "value": 1 },
+                    { "type": "atLeast", "childId": "other-selection", "field": "selections", "scope": "force", "value": 1 }
+                  ] } ] }
+            ] }
+            """;
+        var (roster, warnings) = Run(Catalogue("", "", enhancementContainer));
+
+        Assert.Empty(roster.Detachments.Single(d => d.Name == "Alpha").Effects);
+        Assert.DoesNotContain(warnings, warning => warning.Contains("not converted", StringComparison.OrdinalIgnoreCase));
+    }
+
 }
