@@ -200,6 +200,17 @@ public static class DatasetBuilder
                 plan.Source.Units.Remove(unit);
             }
 
+            // The imported keyword was temporarily added to the primary faction so the
+            // pre-materialization dataset could validate. Once those units live in their
+            // own ally roster, keep the keyword restricted to the permitted detachment.
+            if (!plan.Source.Units.Any(u => u.FactionKeywords.Contains(plan.Ally.FactionKeyword, StringComparer.Ordinal))
+                && plan.Faction.AdditionalFactionKeywords is { } extraKeywords)
+            {
+                extraKeywords.RemoveAll(k => string.Equals(k, plan.Ally.FactionKeyword, StringComparison.Ordinal));
+                if (extraKeywords.Count == 0)
+                    plan.Faction.AdditionalFactionKeywords = null;
+            }
+
             var allyRoster = new FactionRoster { Name = plan.RosterName };
             allyRoster.Units.AddRange(plan.Units);
             rosters.Add(allyRoster);
