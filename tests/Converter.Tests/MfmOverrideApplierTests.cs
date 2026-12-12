@@ -690,7 +690,7 @@ public class MfmOverrideApplierTests
                   "Factions": [{
                     "Name": "Chaos Knights",
                     "UnitPoints": [
-                      { "Unit": "Knight Despoiler", "Points": [{ "ModelCount": 1, "Cost": 360, "UnitCount": 1 }] }
+                      { "Unit": "Knight Despoiler", "Points": [{ "ModelCount": 1, "Cost": 360, "UnitCount": 1 }, { "ModelCount": 1, "Cost": 390, "UnitCount": 2 }] }
                     ],
                     "Wargear": [
                       { "Unit": "Knight Despoiler", "Slot": "reaper chainsword", "Weapon": "Despoiler gatling cannon", "Cost": 25 },
@@ -742,7 +742,8 @@ public class MfmOverrideApplierTests
             MfmOverrideApplier.Apply([roster], path, report);
 
             Assert.Empty(report.Warnings);
-            Assert.Equal(360, Assert.Single(despoiler.Points).Cost);
+            Assert.Equal(360, despoiler.Points.Single(p => p.UnitCount == 1).Cost);
+            Assert.Equal(390, despoiler.Points.Single(p => p.UnitCount == 2).Cost);
             var definitions = despoiler.UnitComposition.WargearDefinitions;
             Assert.Equal(4, definitions.Count);
             Assert.Equal(2, definitions.Count(d => d.Cost == 25));
