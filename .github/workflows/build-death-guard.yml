@@ -77,7 +77,7 @@ jobs:
 
       - name: Run in-scope pinned BSData integration tests
         env:
-          BSDATA_SRC: ./bsdata
+          BSDATA_SRC: ${{ github.workspace }}/bsdata
         run: >
           dotnet test bsdata-to-warorgan.slnx --configuration Release
           --filter "FullyQualifiedName~DeathGuardWargearScopeTests|FullyQualifiedName~MfmRosterImportIntegrationTests|FullyQualifiedName~IntegrationTests.Every_catalogue_loads_and_resolves_a_roster"
