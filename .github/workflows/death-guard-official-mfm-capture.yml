@@ -1,13 +1,6 @@
 name: Death Guard official MFM capture
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "scripts/probe-official-mfm.mjs"
-      - "tools/validate_mfm_capture.py"
-      - "tools/Converter/Overrides/MFM-2026-12-09-v1.7.json"
-      - ".github/workflows/death-guard-official-mfm-capture.yml"
   push:
     branches: [work/bsdata-source-integration-2026-12-12]
     paths:
@@ -18,7 +11,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: death-guard-official-mfm-capture-v2
@@ -49,7 +42,7 @@ jobs:
           name: death-guard-official-mfm-v1.7-${{ github.run_id }}
           path: mfm-captures/death-guard.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
       - name: Validate full official capture
         run: |
           python - <<'PY'
@@ -93,3 +86,17 @@ jobs:
           PY
       - name: Reconcile live capture against checked-in manifest
         run: python tools/validate_mfm_capture.py mfm-captures/death-guard.json tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
+
+      - name: Commit validated official MFM capture
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mfm-captures/death-guard.json
+          if git diff --cached --quiet; then
+            echo "Official Death Guard MFM capture is unchanged."
+          else
+            git commit -m "data: capture official Death Guard MFM v1.7 [skip ci]"
+            git push origin HEAD:work/bsdata-source-integration-2026-12-12
+          fi
