@@ -76,7 +76,7 @@ The dataset ZIP contains `DataSetDefinition.SecondaryMissions`, but the current 
 - detachment `Color`;
 - faction-roster and detachment-level `ArmyListLimits`.
 
-The same `DataSetDefinition.cs` was inspected on PR #1 head `6a4eccf8d29ecd74faf5e3ea01c9ab3c05884f31`, where `SecondaryMissions` is present. PR #1 is still open, Draft and unmerged. Therefore:
+The same `DataSetDefinition.cs` was inspected on PR #1 head `6a4eccf8d29ecd74faf5e3ea01c9ab3c05884f31`, where `SecondaryMissions` is present. PR #1 is still open, Draft and unmerged. The converter branch's `external/WarOrgan.Data` Git submodule is pinned to that exact commit (`6a4eccf8d29ecd74faf5e3ea01c9ab3c05884f31`), and the shared-model PR workflow completed successfully on the same head. The converter therefore builds against the extended model in CI without requiring the shared-model PR to be merged into `master`. The model project is a source project referenced by the converter, not a published NuGet package in this repository; no released package/version for the iOS app has been identified. Therefore:
 - The WarOrgan iOS application must consume a shared-model package/build containing these fields before it can reliably deserialize and render Secondary Missions, detachment colours or army-list limits.
 - A successful converter build and a populated JSON property do not prove app deserialization.
 - App integration must verify the model package version/commit actually used by the app, then load the generated dataset and assert 18 mission cards are available.
