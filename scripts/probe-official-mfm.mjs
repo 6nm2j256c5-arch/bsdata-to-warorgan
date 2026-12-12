@@ -344,7 +344,6 @@ try {
 
       const detachmentLines = text.slice(Math.max(0, text.toUpperCase().lastIndexOf("DETACHMENTS")) )
         .split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
-      const normalizeLabel = value => (value || "").replace(/[’‘]/g, "'").replace(/[–—−]/g, "-").replace(/\\u00a0/g, " ").replace(/\\s+/g, " ").trim().toUpperCase();
       const enhancementPriceRows = [];
       const unparsedEnhancementPriceRows = [];
       for (let d = 0; d < detachmentCardSamples.length; d++) {
