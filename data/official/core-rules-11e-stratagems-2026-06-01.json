@@ -153,8 +153,20 @@
         "Phase": "Opponent’s Charge phase",
         "When": "End of your opponent’s Charge phase.",
         "Target": "One friendly unengaged unit within 12\" of one or more enemy units. You can only select a VEHICLE unit if it is a CHARACTER/WALKER unit.",
-        "Effect": "Resolve a charge with your unit (11.02). Before making the charge roll, select one mode: Leap to Defend — when selecting charge targets, you can only select enemy units that made a Charge move this phase and are within the maximum distance; or Into the Fray — when making the charge roll, if the result is greater than 6 (after modifiers), change it to 6, and when selecting charge targets, you can select any enemy units that are within 6\" of your unit and within the maximum distance.",
-        "Restrictions": "Into the Fray costs +1CP."
+        "Effect": "Resolve a charge with your unit (11.02). Before making the charge roll, select one of the following modes.",
+        "Restrictions": "Into the Fray costs +1CP.",
+        "Options": [
+          {
+            "Title": "Leap to Defend",
+            "Text": "When selecting charge targets, you can only select enemy units that made a Charge move this phase and are within the maximum distance.",
+            "CPCost": 0
+          },
+          {
+            "Title": "Into the Fray",
+            "Text": "When making the charge roll, if the result is greater than 6 (after modifiers), change it to 6. When selecting charge targets, you can select any enemy units that are within 6\" of your unit and within the maximum distance.",
+            "CPCost": 1
+          }
+        ]
       }
     },
     {
