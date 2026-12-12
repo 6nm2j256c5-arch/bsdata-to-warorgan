@@ -373,6 +373,49 @@ public class IntegrationTests
     }
 
     [IntegrationFact]
+    public void Death_Guard_ally_provenance_detachment_colors_and_army_limits_survive_json_round_trip()
+    {
+        var settings = new WarOrganConverter.Emit.BuildSettings(
+            "Death Guard Model Contract Test",
+            new Version(1, 0, 0, 0),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Chaos - Death Guard.json"]);
+        var model = WarOrganConverter.Emit.DatasetBuilder.Build(Database.Value, settings, new WarOrganConverter.Emit.BuildReport());
+        var faction = Assert.Single(model.Definition.Factions, f => f.Name == "Death Guard");
+
+        var daemonAlly = Assert.Single(faction.Allies!, a => a.FactionKeyword == "Legiones Daemonica");
+        Assert.False(daemonAlly.IsIncludedInPrimaryRoster);
+        Assert.Equal(["Tallyband Summoners"], daemonAlly.AllowedDetachments);
+
+        var knightAlly = Assert.Single(faction.Allies!, a => a.FactionKeyword == "Chaos Knights");
+        Assert.False(knightAlly.IsIncludedInPrimaryRoster);
+        Assert.Equal(19, Assert.Single(knightAlly.UnitIncludeRules!).AffectedUnitsFilter!.Count);
+
+        var roster = model.Rosters.Single(r => r.Roster.Name == "Death Guard").Roster;
+        Assert.Contains(roster.ArmyListLimits, limit => limit.UnitId == "POXWALKERS" && limit.MaxUnits == 3);
+        var shamblerot = Assert.Single(roster.Detachments, d => d.Name == "Shamblerot Vectorium");
+        Assert.Matches("^#[0-9a-fA-F]{6}$", shamblerot.Color!);
+        Assert.Contains(shamblerot.ArmyListLimits, limit => limit.UnitId == "POXWALKERS" && limit.MaxUnits == 6);
+
+        var options = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        var definitionJson = System.Text.Json.JsonSerializer.Serialize(model.Definition);
+        var rosterJson = System.Text.Json.JsonSerializer.Serialize(roster);
+        var reloadedDefinition = System.Text.Json.JsonSerializer.Deserialize<WarOrgan.Model.DataSet.DataSetDefinition>(definitionJson, options)!;
+        var reloadedRoster = System.Text.Json.JsonSerializer.Deserialize<WarOrgan.Model.Faction.FactionRoster>(rosterJson, options)!;
+
+        var reloadedDaemon = Assert.Single(reloadedDefinition.Factions.Single().Allies!, a => a.FactionKeyword == "Legiones Daemonica");
+        Assert.False(reloadedDaemon.IsIncludedInPrimaryRoster);
+        Assert.Equal(["Tallyband Summoners"], reloadedDaemon.AllowedDetachments);
+        var reloadedKnights = Assert.Single(reloadedDefinition.Factions.Single().Allies!, a => a.FactionKeyword == "Chaos Knights");
+        Assert.Equal(19, Assert.Single(reloadedKnights.UnitIncludeRules!).AffectedUnitsFilter!.Count);
+
+        Assert.Contains(reloadedRoster.ArmyListLimits, limit => limit.UnitId == "POXWALKERS" && limit.MaxUnits == 3);
+        var reloadedShamblerot = Assert.Single(reloadedRoster.Detachments, d => d.Name == "Shamblerot Vectorium");
+        Assert.Equal("#9A7138", reloadedShamblerot.Color);
+        Assert.Contains(reloadedShamblerot.ArmyListLimits, limit => limit.UnitId == "POXWALKERS" && limit.MaxUnits == 6);
+    }
+
+    [IntegrationFact]
     public void Death_Guard_dataset_exposes_Epic_Hero_before_Character_without_mutating_source_keywords()
     {
         var settings = new WarOrganConverter.Emit.BuildSettings(
