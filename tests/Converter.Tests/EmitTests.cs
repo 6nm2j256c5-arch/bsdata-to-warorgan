@@ -141,6 +141,21 @@ public class EmitTests
         Assert.Equal(
             new[] { "A Grievous Blow", "Assassination", "Bring It Down", "Engage on All Fronts" }.Order(),
             model.Definition.SecondaryMissions.Where(m => m.FixedEligible).Select(m => m.Name).Order());
+
+        // The converter and the app share this model. Exercise the same JSON round-trip
+        // boundary so a populated dataset property cannot silently disappear on load.
+        var json = JsonSerializer.Serialize(model.Definition);
+        var reloaded = JsonSerializer.Deserialize<DataSetDefinition>(json)!;
+        Assert.True(reloaded.Features.HasFlag(DataSetFeatures.SecondaryMissions));
+        Assert.Equal(18, reloaded.SecondaryMissions.Count);
+        Assert.Equal(model.Definition.SecondaryMissions.Select(m => m.Name),
+            reloaded.SecondaryMissions.Select(m => m.Name));
+        Assert.All(reloaded.SecondaryMissions, mission =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(mission.Description));
+            Assert.False(string.IsNullOrWhiteSpace(mission.Scoring));
+            Assert.False(string.IsNullOrWhiteSpace(mission.SourceUrl));
+        });
     }
 
     [Fact]
