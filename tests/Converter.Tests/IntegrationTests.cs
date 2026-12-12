@@ -104,10 +104,18 @@ public class IntegrationTests
         var extracted = RosterExtractor.Extract(db, catalogue, []);
         Assert.DoesNotContain(extracted.Units, unit => sourceLegends.Contains(unit.DisplayName ?? string.Empty));
 
-        var legends = RosterExtractor.ExtractLegends(db, catalogue, [], extracted);
-        var extractedLegendNames = legends.Units.Select(unit => unit.DisplayName)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        Assert.True(expectedLegends.SetEquals(extractedLegendNames));
+        var report = new WarOrganConverter.Emit.BuildReport();
+        var settings = new WarOrganConverter.Emit.BuildSettings(
+            "Death Guard Legends Exclusion",
+            new Version(1, 0, 0, 0),
+            Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")),
+            ["Death Guard"]);
+        var model = WarOrganConverter.Emit.DatasetBuilder.Build(db, settings, report);
+        Assert.DoesNotContain(model.Rosters, entry =>
+            (entry.NameOverride?.Invoke(entry.Roster) ?? string.Empty).Contains("Legends", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(model.Rosters.SelectMany(entry => entry.Roster.Units),
+            unit => sourceLegends.Contains(unit.DisplayName ?? string.Empty));
+        Assert.Equal(model.Rosters.Sum(entry => entry.Roster.Units.Count), report.Units);
     }
 
     [IntegrationTheory]
