@@ -1,3 +1,4 @@
+using WarOrgan.Data.BuildDataset.Utils;
 using WarOrgan.Model.Faction;
 using WarOrgan.Model.Unit;
 using WarOrganConverter.Emit;
@@ -27,7 +28,15 @@ public class MfmRosterImportIntegrationTests
             allyManifest);
 
         var model = DatasetBuilder.Build(db, settings, report);
-        DatasetBuilder.Validate(model);
+        try
+        {
+            DatasetBuilder.Validate(model);
+        }
+        catch
+        {
+            LoggingBuffer.Print(waitForInput: false);
+            throw;
+        }
 
         var deathGuard = Assert.Single(model.Rosters, entry => entry.NameOverride is null).Roster;
         var daemonEntry = Assert.Single(model.Rosters, entry =>
