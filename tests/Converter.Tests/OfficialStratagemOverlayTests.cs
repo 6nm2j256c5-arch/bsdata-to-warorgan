@@ -50,7 +50,7 @@ public class OfficialStratagemOverlayTests
             detachments = DeathGuardStratagemCatalog.DetachmentNames.Select(pair =>
             {
                 var name = pair.Key == "Contagion Engines" ? detachment : pair.Key;
-                var stratagems = pair.Value.Select(stratagemName => Record(stratagemName, name)).ToArray();
+                var stratagems = pair.Value.Select(stratagemName => Record(stratagemName, pair.Key)).ToArray();
                 return new { name, stratagems };
             }).ToArray()
         };
