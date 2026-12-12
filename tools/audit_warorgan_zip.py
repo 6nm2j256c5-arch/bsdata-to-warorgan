@@ -11,10 +11,7 @@ EXPECTED_FACTIONS = {"Death Guard"}
 DEATH_GUARD_ONLY = EXPECTED_FACTIONS
 REQUIRED_STATS = {"M", "T", "W", "Sv", "LD", "OC"}
 OPTIONAL_STATS = {"InSv", "FNP"}
-# All 11 Death Guard Legends entries in the pinned 11th-edition BSData catalogue.
-# The current GW Faction Pack v1.4 updates five; the older official Legends publication
-# supplies the remaining Death Guard-compatible Legends entries. They live only in the
-# dedicated "{Faction} Legends.json" file and never in the normal roster.
+# Any datasheet marked [Legends] in the upstream catalogue must be excluded from all generated output.
 DEATH_GUARD_LEGENDS = {
     "death guard possessed [legends]",
     "death guard chaos lord [legends]",
@@ -479,22 +476,14 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         errors.append("Death Guard: missing separate Chaos Knights ally roster JSON alias")
                 if "Chaos Knights" not in faction_info.get("AdditionalFactionKeywords", []):
                     errors.append("Death Guard: Chaos Knights faction keyword must remain globally available for the Dreadblades ally")
-                try:
-                    legends_roster = find_member(archive, "Death Guard Legends.json")
-                    legends_alias_units = {
-                        norm(unit.get("DisplayName")) for unit in legends_roster.get("Units", [])
-                        if "Death Guard" in unit.get("FactionKeywords", [])
-                    }
-                    primary_ids = {unit.get("Id") for unit in units}
-                    legends_ids = {unit.get("Id") for unit in legends_roster.get("Units", [])}
-                    if legends_alias_units != DEATH_GUARD_LEGENDS or len(legends_roster.get("Units", [])) != len(DEATH_GUARD_LEGENDS):
-                        errors.append("Death Guard Legends: alias roster must contain exactly the 11 pinned Legends datasheets")
-                    if primary_ids & legends_ids:
-                        errors.append("Death Guard Legends: Legends datasheets must not also appear in the normal Death Guard roster")
-                    if legends_roster.get("Detachments", []):
-                        errors.append("Death Guard Legends: Legends alias must not duplicate normal Death Guard detachments")
-                except ValueError:
-                    errors.append("Death Guard: missing separate Death Guard Legends.json roster for the app's IsLegend flag")
+                legends_files = [
+                    name for name in archive.namelist()
+                    if name.rsplit("/", 1)[-1].lower().endswith("legends.json")
+                ]
+                if legends_files:
+                    errors.append(f"Death Guard: Legends output files are forbidden, found {legends_files}")
+                if any("[legends]" in norm(unit.get("DisplayName", "")) for unit in units):
+                    errors.append("Death Guard: [Legends] datasheets must be excluded from all generated rosters")
                 category_order = ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"]
                 actual_categories = [item.get("Keyword") for item in definition.get("CategoryKeywords", [])]
                 expected_present_order = [category for category in category_order if category in actual_categories]
