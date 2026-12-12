@@ -293,3 +293,24 @@ These are converter/data-shape fixes, not a claim that the iOS rendering defects
 - [ ] Existing roster editing and point totals still work.
 
 Weapon heading cleanup, selected-wargear filtering, Ranged/Melee grouping and stat-cell placement still require iOS client code.
+
+
+### Duplicate identical wargear selections — Chaos Rhino regression, 2026-12-13
+
+The generated Death Guard datasheet for **Chaos Rhino** contains two independent wargear choice groups:
+
+- Slot 1: choose either **Combi-bolter** or **Combi-weapon**.
+- Slot 2: choose **Combi-bolter**.
+
+Therefore the legal combined loadout **two Combi-bolters** must be selectable and preserved. The editor must not deduplicate identical weapon names across independent option slots, enforce a global “one copy per weapon name” rule, or treat the two slots as mutually exclusive with each other. Selection identity must preserve the option/slot being filled, even when both selected item IDs resolve to the same weapon profile.
+
+The same general rule applies to any datasheet with repeated identical choices in distinct slots. An audit of the current generated files also found repeated option names across independent choice groups on Helbrute, Blightlord Terminators, Defiler and Knight Despoiler; those cases should be handled by slot identity rather than name-based deduplication.
+
+Acceptance tests:
+- [ ] Chaos Rhino allows Combi-bolter in slot 1 and Combi-bolter in slot 2 simultaneously.
+- [ ] Chaos Rhino allows Combi-weapon in slot 1 while retaining the fixed Combi-bolter choice in slot 2.
+- [ ] Chaos Rhino does not offer Combi-weapon in slot 2.
+- [ ] The saved roster preserves both Combi-bolter selections and renders the selected profile correctly without dropping one as a duplicate.
+- [ ] Other repeated choices in independent slots are not incorrectly collapsed by weapon-name deduplication.
+
+This is a client-side selection/rendering acceptance case. The converter JSON already represents the two Rhino slots separately; no converter-side data rewrite should be used to conceal a client-side deduplication defect.
