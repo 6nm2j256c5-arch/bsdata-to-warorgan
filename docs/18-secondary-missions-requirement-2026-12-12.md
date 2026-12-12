@@ -74,3 +74,10 @@ The connected repositories contain the converter and shared dataset model, not t
 ## Status
 
 **18 source records and a structural source audit are now committed. Not yet integrated into the emitted WarOrgan dataset. Image asset mapping, final source QA, converter integration, saved-roster UI and iOS acceptance tests remain outstanding.**
+
+
+## Status correction — converter integration verified on 12 December 2026
+
+The earlier status paragraph above is superseded. The converter now accepts `--secondary-missions <json>`, loads the approved deck through `SecondaryMissionDeckLoader.Load`, sets `DataSetFeatures.SecondaryMissions`, and assigns all 18 validated records to `DataSetDefinition.SecondaryMissions`. The loader enforces deck ID/version/effective date, exactly 18 unique names, Fixed/Tactical eligibility, Attacker/Defender availability, non-empty Description and Scoring, and HTTPS source provenance. `EmitTests.The_2026_27_secondary_mission_deck_is_embedded_in_the_dataset_definition` verifies that the final model includes all 18 records and the expected four Fixed cards.
+
+This means **the source data and converter-to-dataset integration are implemented**. Remaining work is final card-by-card source/FAQ QA and client rendering in WarOrgan 3.1: separate saved-roster section, full text, per-card expand/collapse, and iPhone/iPad scrolling. The app source is not in the connected repositories, so no client implementation or on-device acceptance is claimed.
