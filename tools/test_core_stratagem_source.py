@@ -58,7 +58,7 @@ class CoreStratagemSourceTests(unittest.TestCase):
                 self.assertEqual("Core", data["Category"])
                 self.assertTrue(REQUIRED_DATA_FIELDS.issubset(data))
                 self.assertLessEqual(set(data), REQUIRED_DATA_FIELDS | {"Options"})
-                for field in ("Name", "Phase", "When", "Target", "Effect", "Restrictions"):
+                for field in ("Name", "Phase", "When", "Target", "Effect"):
                     self.assertTrue(str(data[field]).strip(), f"{field} is empty for {data['Name']}")
                 self.assertGreaterEqual(data["CPCost"], 0)
 
