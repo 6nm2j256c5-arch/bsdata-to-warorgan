@@ -61,3 +61,22 @@ This confirms the reverted converter branch is build-compatible; it does not add
 The user supplied the Wahapedia 2026–27 Mission Deck page and screenshot captures. The source URL is now confirmed as the working reference, so the former wording that no usable source had been located is superseded. The web retrieval service currently cannot open the Wahapedia page directly. The screenshots visibly identify the 18-card set, but some card text is cropped. Only fully readable user-supplied text should be transcribed; do not infer missing wording. The complete mission content and the saved-roster UI remain open gates.
 
 The screenshot-driven UI requirements are recorded in `docs/25-warorgan-roster-ui-acceptance.md`: Chaos Knights in a dedicated Allies group, Dedicated Transport separate (including Rhino), Plague Legions filtered to Tallyband Summoners, exactly Ranged Weapons and Melee Weapons in finished rosters, selected wargear only, and the agreed M/T/SV/W/LD/OC plus Invulnerable Save/FNP layout. These are client-side requirements; no iOS app source is present in the connected repositories.
+
+
+## Converter integration progress — 12 December 2026 (latest)
+
+The shared-model contract PR #1 is already pinned by the converter's external/WarOrgan.Data gitlink at commit 6a4eccf8d29ecd74faf5e3ea01c9ab3c05884f31; no second model import is needed.
+
+Implemented on the existing Draft converter PR branch:
+- --secondary-missions CLI input and build setting.
+- A strict loader for data/secondary/mission-deck-2026-27.json: exactly 18 unique cards, four Fixed-eligible cards, all Tactical-eligible, shared Attacker/Defender availability, non-empty description/scoring and complete source provenance.
+- DataSetDefinition.SecondaryMissions population and SecondaryMissions feature flag.
+- Death Guard Poxwalkers default army-list limit of 3, with a Shamblerot Vectorium override of 6, using the shared model fields.
+- A stable, unique nine-colour UI accent palette assigned to Death Guard detachments only. These are project UI accents, not official Games Workshop colours.
+- Unit tests for mission loading, dataset-definition serialization, Poxwalker limits and detachment palette values.
+- The Death Guard build workflow now passes the current 2026–27 mission deck into the converter.
+
+Current verification:
+- Four PR workflows started for head 5ec19d0c6881ef2a5cb84816b1d132ee31b8ae85: CI, Death Guard focused integration, BSData source integration and Death Guard dataset build. They were still running at the time of this status update; no success is claimed yet.
+- The new ZIP has not yet been downloaded or audited.
+- WarOrgan 3.1 iOS UI remains unverified: the connected repositories do not include the iOS app source. The screenshot-driven saved-roster Secondary Missions view, selected-only wargear presentation, category/ally rendering and actual client enforcement remain acceptance gates.
