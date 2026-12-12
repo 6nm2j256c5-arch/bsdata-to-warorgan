@@ -201,6 +201,16 @@ public class DetachmentEffectTests
                     { "type": "atLeast", "childId": "other-selection", "field": "selections", "scope": "force", "value": 1 }
                   ] } ] }
             ] },
+            { "id": "g-up", "name": "Upgrades", "type": "upgrade", "selectionEntryGroups": [
+              { "id": "det-up", "name": "Alpha Upgrades", "type": "upgrade", "selectionEntries": [
+                { "id": "det-enh", "name": "Detachment Enhancement", "type": "upgrade",
+                  "modifiers": [ { "field": "hidden", "type": "set", "value": true,
+                    "conditions": [
+                      { "type": "atLeast", "childId": "d-a", "field": "selections", "scope": "force", "value": 1 },
+                      { "type": "atLeast", "childId": "other-selection", "field": "selections", "scope": "force", "value": 1 }
+                    ] } ] }
+              ] }
+            ] },
             """;
         var (roster, warnings) = Run(Catalogue("", "", enhancementContainer));
 
