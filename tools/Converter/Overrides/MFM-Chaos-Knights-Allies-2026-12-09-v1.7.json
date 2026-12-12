@@ -102,17 +102,17 @@
           ]
         },
         {
-          "Unit": "Chaos Questoris Knight Magaera",
+          "Unit": "Knight Ruinator",
           "Points": [
             {
               "ModelCount": 1,
-              "UnitCount": 1,
-              "Cost": 375
+              "UnitCount": 2,
+              "Cost": 325
             },
             {
               "ModelCount": 1,
-              "UnitCount": 2,
-              "Cost": 390
+              "UnitCount": 3,
+              "Cost": 345
             }
           ]
         },
@@ -341,7 +341,7 @@
     {
       "Faction": "Death Guard",
       "SourceFile": "Chaos - Chaos Knights Library.json",
-      "UnitName": "Chaos Questoris Knight Magaera",
+      "UnitName": "Knight Ruinator",
       "PreserveFactionKeywords": true,
       "AdditionalKeywords": []
     },
@@ -443,7 +443,7 @@
         "Chaos Cerastus Knight Atrapos",
         "Chaos Cerastus Knight Castigator",
         "Chaos Cerastus Knight Lancer",
-        "Chaos Questoris Knight Magaera",
+        "Knight Ruinator",
         "Chaos Questoris Knight Styrix",
         "Knight Abominant",
         "Knight Desecrator",
