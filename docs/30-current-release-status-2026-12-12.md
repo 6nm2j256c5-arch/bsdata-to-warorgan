@@ -38,6 +38,10 @@ The three user screenshots remain failing acceptance evidence for the installed 
 ## Scope
 Death Guard is the only primary faction deliverable. The roster includes six permitted Plague Legions daemon allies and 19 eligible Chaos Knights Dreadblades. Orks and Adeptus Custodes are out of scope.
 
+## Historical package checkpoints (superseded; not a current release)
+
+The following older package notes are retained only for traceability. Their contents and release claims are superseded by the active checkpoint at the top of this document. Do not use those archives as the current dataset or final user ZIP.
+
 ## Latest verified package
 - Dataset version: 1.7.0.0
 - Artifact: `40K-11th-Death-Guard-build-1.7.0.0`
