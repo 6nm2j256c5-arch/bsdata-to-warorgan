@@ -1,0 +1,38 @@
+name: BSData source integration
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out converter and WarOrgan.Data
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      # Read-only, pinned mirror of the BSData 11th-edition catalogue source.
+      # The commit is pinned so the integration suite is reproducible.
+      - name: Check out BSData 11th-edition catalogue snapshot
+        uses: actions/checkout@v4
+        with:
+          repository: Guil-Lima/wh40k-11e
+          ref: d43373f3f9440c809a992a25d48f80d0f4a1946b
+          path: bsdata
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run unit and real-catalogue integration tests
+        env:
+          BSDATA_SRC: ${{ github.workspace }}/bsdata
+        run: dotnet test bsdata-to-warorgan.slnx --logger "console;verbosity=normal"
