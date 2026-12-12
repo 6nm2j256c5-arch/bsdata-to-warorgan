@@ -72,11 +72,8 @@ public static class DatasetBuilder
             if (extracted.ImportedByFaction is { Count: > 0 } importedAllies)
                 foreach (var (keyword, ids) in importedAllies.OrderBy(x => x.Key, StringComparer.Ordinal))
                 {
-                    var names = ids.Select(id => db.Resolve(id, file)?.Node)
-                        .Where(node => node is not null)
-                        .Select(node => BsdDatabase.Str(node!, "name") ?? "<unnamed>")
-                        .Distinct(StringComparer.OrdinalIgnoreCase)
-                        .Order(StringComparer.OrdinalIgnoreCase);
+                    var names = ids.Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(id => id, StringComparer.OrdinalIgnoreCase);
                     report.Notes.Add($"{DisplayName(catalogueName)}: {keyword} ally candidates ({ids.Count}): {string.Join(", ", names)}");
                 }
             var army = extracted.ArmyRules;
