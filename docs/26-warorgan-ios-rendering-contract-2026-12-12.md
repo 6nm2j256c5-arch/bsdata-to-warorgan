@@ -110,3 +110,14 @@ Client regression checks:
 - [ ] Mortarion and Typhus each appear once under Epic Hero and never under Character.
 - [ ] All 19 Chaos Knights allies appear once under Allies: Chaos Knights, including Character-keyword units.
 - [ ] No changes to source keywords are made to achieve the display grouping.
+
+
+### Explicit Beast and Dedicated Transport assignments (user-confirmed)
+
+- Route **Chaos Spawn** to the top-level `Beast` section.
+- Route **Chaos Rhino** to the top-level `Dedicated Transport` section.
+- Treat these as explicit display-routing assignments. Preserve the underlying datasheet keywords/rules, and prevent duplicate display in any other category.
+
+Client regression checks:
+- [ ] Chaos Spawn is displayed exactly once in `Beast`.
+- [ ] Chaos Rhino is displayed exactly once in `Dedicated Transport`.
