@@ -230,3 +230,47 @@ Additional acceptance cases:
 Additional acceptance cases:
 - [ ] Chaos Spawn appears under `Beast` and nowhere else.
 - [ ] Chaos Rhino appears under `Dedicated Transport` and nowhere else.
+
+
+
+## On-device import verification — second screenshot set, 12 December 2026
+
+The user successfully imported dataset `1.7.0.0` into WarOrgan 3.1 on iOS and supplied a new screenshot set. These are direct observations from the installed app, not converter-side simulations.
+
+### Confirmed working
+
+- The dataset imports successfully; the app opens the roster builder.
+- A 2000-point roster can be created.
+- The roster builder renders the Epic Hero, Character, Battleline, Infantry, Beast, Vehicle and Fortification accordions, plus an **Allies: Legiones Daemonica** accordion.
+- Defiler can be added to the roster.
+- The shown Defiler base cost is 300 points. The selected loadout has two Heavy Reaper Autocannons; the saved roster shows the selected option as 30 points and the total as 330. The displayed arithmetic is internally consistent: 300 + 30 = 330.
+
+### Confirmed failures / regressions
+
+1. **Chaos Knights are not isolated into their own ally section.** Chaos Acastus Knight Asterius, Porphyrion and Chaos Cerastus Knight entries appear in the ordinary **Character** list. Chaos Knight vehicles also appear under the ordinary **Vehicle** list (the screenshots show Chaos Land Raider, Chaos Predator Annihilator/Destructor). The dedicated **Allied Chaos Knights** accordion is absent. This is consistent with the client exposing cached ally candidates from the primary JSON as ordinary Death Guard entries instead of resolving ally provenance and the `IsIncludedInPrimaryRoster: false` contract.
+2. **Dedicated Transport is absent as a top-level category.** The Chaos Rhino appears in **Vehicle** at 85 points. Its dataset record has the exact `Dedicated Transport` keyword, and `DataSetDefinition.CategoryKeywords` includes that category. This is a client category-routing/rendering failure, not a missing keyword in the JSON.
+3. **Defiler finished-roster weapon presentation remains incorrect.** The unit detail screen shows literal `#` rows for weapon-set headings, including unselected/empty alternatives such as Heavy missile launcher, Hades lascannon, Ectoplasma destructor, Heavy baleflamer, Magma cutter and Electroscourge. The selected profiles visible for this loadout are two Heavy Reaper Autocannons, Hades Battle Cannon, Excruciator Cannon and Shearing Claws (strike and sweep). The saved roster summary correctly shows the two Heavy Reaper Autocannons and +30 points, but the detail card still leaks empty/unselected headings.
+4. **Ranged/melee separation is not implemented.** The Defiler card displays the weapon sets in source grouping order, not as the required two sections with Ranged Weapons first and Melee Weapons second.
+5. **Stat layout remains incorrect.** Defiler's main stat row is displayed as M, T, SV, W, LD, OC, INSV. Invulnerable Save is still on the main row instead of a secondary line beneath SV. This screenshot has no FNP value for Defiler, so it does not validate the FNP placement requirement.
+6. **Category routing must preserve explicit overrides.** Epic Hero is present as a category but this screenshot set does not expand it, so it does not prove Mortarion/Typhus placement. Beast is present, but Chaos Spawn was not expanded; its exact placement is not yet verified by this screenshot set.
+7. **Secondary Missions is not shown in these screenshots.** Its presence and read-only behaviour remain unverified on-device.
+
+### Source payload cross-check against the screenshots
+
+The exact imported 1.7.0.0 JSON was inspected:
+- Chaos Rhino has `Vehicle`, `Transport` and `Dedicated Transport` keywords; `Dedicated Transport` is also in `DataSetDefinition.CategoryKeywords`.
+- Chaos Knights units retain `FactionKeywords: ["Chaos Knights"]`. The Death Guard faction ally descriptor identifies Chaos Knights with `IsIncludedInPrimaryRoster: false` and an explicit 19-unit allowlist.
+- The Death Guard primary JSON intentionally contains cached Chaos Knights candidates, while `Chaos Knights.json` is the separate ally roster alias. The app must use faction/ally provenance to keep these units out of ordinary Death Guard categories.
+- Defiler weapon groups and profiles exist in the JSON; the visible empty `#` rows are not evidence of missing source profiles. They are a client rendering/filtering issue.
+- Defiler's source statline includes an Invulnerable Save value; the client is placing it in the wrong row.
+
+### Required next client test
+
+Repeat the exact same screens after the client is updated:
+- Chaos Knights appears only under a distinct **Allied Chaos Knights** group, with no Knight duplicates under Character or Vehicle.
+- Chaos Rhino appears only under **Dedicated Transport**.
+- Defiler shows only equipped profiles, no `#` markers or empty weapon headings, and two groups: **Ranged Weapons** then **Melee Weapons**.
+- Defiler main stats are M, T, SV, W, LD, OC; InSv is directly below SV. For a unit with FNP (e.g. Lord of Contagion), FNP is shown on that same secondary line.
+- Open a saved roster and confirm a separate read-only **Secondary Missions** entry with all 18 missions and complete descriptions; no tracking controls.
+
+These issues remain client-side acceptance blockers. The converter repository and shared-model repository do not contain the WarOrgan iOS UI source, so no client fix is claimed here.
