@@ -16,7 +16,7 @@ public sealed record BuildSettings(
     Version Version,
     string OutputPath,
     IReadOnlyList<string> Catalogues,
-    string? OfficialStratagemOverlayPath = null);
+    string? OfficialStratagemOverlayPath = null, string? MfmOverridesPath = null);
 
 public sealed class BuildReport
 {
@@ -91,6 +91,11 @@ public static class DatasetBuilder
         }
         if (rosters.Count == 0) throw new InvalidOperationException("No catalogues matched; nothing to convert.");
         report.Rosters = rosters.Count;
+        if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
+        {
+            MfmRosterImportApplier.Apply(db, rosters, settings.MfmOverridesPath, report);
+            MfmOverrideApplier.Apply(rosters, settings.MfmOverridesPath, report);
+        }
         AddAllies(factions, rosters, allyUnits, report);
         report.Units = rosters.Sum(r => r.Units.Count);
 
