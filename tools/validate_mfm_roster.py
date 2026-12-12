@@ -28,7 +28,13 @@ def main(override_path, roster_path):
 
     units = {norm(u.get("Name")): u.get("Name") for u in roster.get("Units", [])}
     detachments = {norm(d.get("Name")): d for d in roster.get("Detachments", [])}
-    missing_units = [u["Unit"] for u in faction.get("UnitPoints", []) if norm(u["Unit"]) not in units]
+    imports = [item for item in overrides.get("UnitImports", []) if norm(item.get("Faction")) == "death guard"]
+    imported_names = {norm(item.get("UnitName")) for item in imports}
+    # The extract command intentionally reports source-catalogue units before the build-time ally import pass.
+    missing_units = [
+        u["Unit"] for u in faction.get("UnitPoints", [])
+        if norm(u["Unit"]) not in units and norm(u["Unit"]) not in imported_names
+    ]
     missing_detachments = [d["Detachment"] for d in faction.get("DetachmentPoints", []) if norm(d["Detachment"]) not in detachments]
     missing_enhancements = []
     for enhancement in faction.get("Enhancements", []):
@@ -57,8 +63,6 @@ def main(override_path, roster_path):
         "beasts of nurgle", "great unclean one", "nurglings",
         "plague drones", "plaguebearers", "rotigus",
     }
-    imports = [item for item in overrides.get("UnitImports", []) if norm(item.get("Faction")) == "death guard"]
-    imported_names = {norm(item.get("UnitName")) for item in imports}
     if imported_names != expected_plague_legions or len(imports) != 6:
         problems.append("All six Nurgle Daemon datasheets must be imported as Death Guard Plague Legions allies")
     if len(faction.get("UnitPoints", [])) != 36:
