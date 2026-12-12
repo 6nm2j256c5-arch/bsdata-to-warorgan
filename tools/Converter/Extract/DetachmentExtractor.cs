@@ -189,7 +189,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
                         owners.Add(id);
                 Analyse(m, carriers, elig, selfId, detachmentIds);
             }
-        ApplyEligibility(e, elig, carriers, units, warnings, name);
+        ApplyEligibility(e, elig, carriers, units, warnings, name, db.OwnerOf(node));
         if (forcedUnit is not null) AddUnique(e.RequiredUnitNames, forcedUnit);
 
         if (text is not null && (!isUpgrade || (e.RequiredUnitNames.Count == 0 && e.RequiredKeywords.Count == 0 && e.RequiredOneOfKeywords.Count == 0))
@@ -295,9 +295,9 @@ public sealed class DetachmentExtractor(BsdDatabase db)
         AnalyseGroup(BsdDatabase.Str(group, "type") ?? "and", BsdDatabase.Arr(group, "conditions").ToList(),
             BsdDatabase.Arr(group, "conditionGroups").Concat(BsdDatabase.Arr(group, "localConditionGroups")).ToList(), carriers, elig, selfId, detachmentIds);
 
-    private void ApplyEligibility(Enhancement e, Eligibility elig, Dictionary<string, List<int>> carriers, IReadOnlyList<Unit> units, List<string> warnings, string name)
+    private void ApplyEligibility(Enhancement e, Eligibility elig, Dictionary<string, List<int>> carriers, IReadOnlyList<Unit> units, List<string> warnings, string name, string? ownerFile)
     {
-        string Name(string cid) => db.Name(cid)!.Trim();
+        string Name(string cid) => db.Name(cid, ownerFile)!.Trim();
         foreach (var cid in elig.Required.Distinct())
         {
             if (carriers[cid].Count == 1) AddUnique(e.RequiredUnitNames, units[carriers[cid][0]].Id);
