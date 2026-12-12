@@ -38,7 +38,7 @@ public sealed class RosterResolver(BsdDatabase db)
         foreach (var l in BsdDatabase.Arr(root, "entryLinks"))
         {
             var tid = BsdDatabase.Str(l, "targetId");
-            if (tid is null || !db.Resolve(tid, sourceFile) is { } t) continue;
+            if (tid is null || db.Resolve(tid, sourceFile) is not { } t) continue;
             // Units the catalogue's own primary-catalogue rules hide (a chapter with its own version of a datasheet) are not in the roster.
             if (Visibility.IsHidden(l, t.Node, primaryId)) continue;
             Add(t.Node, t.File, imported, result, seen);
