@@ -61,6 +61,7 @@ public static class DatasetBuilder
     {
         var rules = SourceRules(db);
         var rosters = new List<FactionRoster>();
+        var legendsRosters = new List<FactionRoster>();
         var allyUnits = new List<(string Roster, Dictionary<string, List<string>> ByFaction, string? Parent)>();
         var factions = new List<FactionInfo>();
 
@@ -92,6 +93,18 @@ public static class DatasetBuilder
             foreach (var w in warnings) report.Warnings.Add($"{roster.Name}: {w}");
             rosters.Add(roster);
             allyUnits.Add((roster.Name, extracted.ImportedByFaction ?? [], extracted.ParentKeyword));
+
+            var legendsWarnings = new List<string>();
+            var extractedLegends = RosterExtractor.ExtractLegends(db, file, legendsWarnings, army);
+            if (extractedLegends.Units.Count > 0)
+            {
+                var legendsRoster = new FactionRoster { Name = DisplayName(catalogueName) };
+                legendsRoster.Units.AddRange(extractedLegends.Units);
+                legendsRosters.Add(legendsRoster);
+                report.Notes.Add($"{roster.Name}: {legendsRoster.Units.Count} Legends datasheet(s) emitted to '{legendsRoster.Name} Legends.json'; not available in the normal roster.");
+            }
+            foreach (var w in legendsWarnings) report.Warnings.Add($"{roster.Name} Legends: {w}");
+
             var factionInfo = FactionFor(catalogueName, roster);
             // A datasheet with no faction category (some characters) belongs to the roster it is listed in; the builder needs a keyword.
             foreach (var unit in roster.Units.Where(u => u.FactionKeywords.Count == 0))
@@ -117,8 +130,9 @@ public static class DatasetBuilder
         else if (!string.IsNullOrWhiteSpace(settings.MfmAllyOverridesPath))
             throw new InvalidOperationException("Ally MFM overrides require the primary faction MFM manifest.");
         AddAllies(factions, rosters, allyUnits, report);
-        report.Units = rosters.Sum(r => r.Units.Count);
-        report.Rosters = rosters.Count + explicitAllyRosterEntries.Count;
+        report.Units = rosters.Sum(r => r.Units.Count) + legendsRosters.Sum(r => r.Units.Count);
+        report.Rosters = rosters.Count + explicitAllyRosterEntries.Count + legendsRosters.Count;
+        var allRosters = rosters.Concat(legendsRosters).ToList();
 
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
@@ -128,10 +142,10 @@ public static class DatasetBuilder
                        | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0),
             Factions = factions,
             BattleSizeDefinitions = BattleSizes(),
-            CoreAbilities = AbilityDefinitions.Build(rosters.SelectMany(r => r.Units).SelectMany(u => u.CoreAbilities), rules, unmatched),
+            CoreAbilities = AbilityDefinitions.Build(allRosters.SelectMany(r => r.Units).SelectMany(u => u.CoreAbilities), rules, unmatched),
             WeaponAbilities = AbilityDefinitions.Build(
-                rosters.SelectMany(r => r.Units).SelectMany(u => u.Weapons).SelectMany(s => s.Weapons).SelectMany(w => AbilityDefinitions.SplitKeywords(w.Keywords))
-                    .Concat(rosters.SelectMany(r => r.Detachments).SelectMany(d => d.Effects).SelectMany(e => e.WeaponStatAdjustments ?? [])
+                allRosters.SelectMany(r => r.Units).SelectMany(u => u.Weapons).SelectMany(s => s.Weapons).SelectMany(w => AbilityDefinitions.SplitKeywords(w.Keywords))
+                    .Concat(allRosters.SelectMany(r => r.Detachments).SelectMany(d => d.Effects).SelectMany(e => e.WeaponStatAdjustments ?? [])
                         .Where(a => a.TargetStatId == "Keywords").SelectMany(a => AbilityDefinitions.SplitKeywords(a.Value))),
                 rules, unmatched),
         };
@@ -141,12 +155,15 @@ public static class DatasetBuilder
             if (definition.CoreStratagems.Count > 0 || rosters.Any(r => r.Detachments.Any(d => d.Stratagems.Count > 0)))
                 definition.Features |= DataSetFeatures.Stratagems;
         }
-        var present = rosters.SelectMany(r => r.Units).SelectMany(u => u.Keywords).ToHashSet(StringComparer.Ordinal);
+        var present = allRosters.SelectMany(r => r.Units).SelectMany(u => u.Keywords).ToHashSet(StringComparer.Ordinal);
         definition.CategoryKeywords = CategoryOrder.Where(present.Contains).Select(k => new CategoryKeyword(k)).ToList();
         foreach (var t in unmatched.Distinct()) report.Warnings.Add($"no rule text found for ability or keyword '{t}'");
 
         var info = new DataSetInfo(settings.DataSetId, settings.Version, DataSetInfo.CurrentDataSetFormatVersion, DateTime.UtcNow);
-        var rosterEntries = rosters.Select(r => new FactionRosterEntry(r)).Concat(explicitAllyRosterEntries).ToList();
+        var rosterEntries = rosters.Select(r => new FactionRosterEntry(r))
+            .Concat(explicitAllyRosterEntries)
+            .Concat(legendsRosters.Select(r => new FactionRosterEntry(r, _ => $"{r.Name} Legends.json")))
+            .ToList();
         var model = new DatasetBuildModel(info, definition, rosterEntries, []);
         TextCleaner.CleanAll(model);
         return model;
