@@ -193,3 +193,33 @@ Additional acceptance cases:
 - [ ] Iterate all 19 Chaos Knights ally datasheets: every one appears exactly once in **Allies: Chaos Knights**.
 - [ ] Zero Chaos Knights ally datasheets appear in Death Guard **Character**, including all Character-keyword Knight datasheets.
 - [ ] Category routing uses ally/faction provenance before `Character` keyword classification.
+
+
+### Final roster category order and Epic Hero placement — user screenshot, 2026-12-12
+
+The main roster category accordion must use this exact order and these labels:
+
+1. `Epic Hero`
+2. `Character`
+3. `Battleline`
+4. `Infantry`
+5. `Swarm`
+6. `Beast`
+7. `Vehicle`
+8. `Dedicated Transport`
+9. `Fortification`
+10. `Allies: Chaos Knights`
+
+Category routing requirements:
+- **Mortarion** and **Typhus** must be listed under `Epic Hero`.
+- They must not also be listed under `Character`; `Epic Hero` is a distinct top-level category, not a subcategory or visual alias for `Character`.
+- Preserve the source datasheet keywords/rules. The UI category takes precedence for display and must avoid duplicate entries.
+- Keep `Allies: Chaos Knights` as its own final top-level section. All 19 Chaos Knights ally datasheets, including those with the `Character` keyword, belong only there.
+- `Beast` remains a separate top-level category.
+
+Additional acceptance cases:
+- [ ] The roster screen displays all ten sections in the exact order above.
+- [ ] Mortarion appears exactly once in `Epic Hero` and zero times in `Character`.
+- [ ] Typhus appears exactly once in `Epic Hero` and zero times in `Character`.
+- [ ] Epic Hero classification is evaluated before ordinary Character grouping.
+- [ ] The existing Beast and Dedicated Transport sections remain distinct and in the specified positions.
