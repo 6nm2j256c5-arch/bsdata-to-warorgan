@@ -307,3 +307,16 @@ The downloaded artifact was also inspected at the profile level:
 - Rechecked connected repositories and installed-repository search for `WarOrgan iOS`, `WarOrgan app` and `WarOrgan 40k`: only `bsdata-to-warorgan` and `WarOrgan.Data` are accessible; no iOS client repository is discoverable. This confirms the app-side rendering acceptance remains blocked on the client source rather than on the dataset branch.
 - The shared-model branch defines roster-level `ArmyListLimits` and detachment-level overrides, but no Death Guard Poxwalkers `ArmyListLimits` records were found in the converter branch by code search. Do not invent a numeric cap: the Poxwalkers limit and any Shamblerot Battleline override require a verified rules interpretation and a clear separation between list-construction caps and the in-game Numberless Horde effect.
 - No changes were made to main, no PR was merged and no deployment was performed.
+
+
+## Poxwalkers limit audit fix and rebuilt ZIP — 13 December 2026
+
+- The first build after adding Poxwalkers limit checks produced the dataset ZIP successfully but the audit failed only on the feature flag assertion: serialized `DataSetFeatures.All` was treated as if it did not include `ArmyListLimits`. The dataset itself contained the expected limit records. Corrected the auditor to accept either the explicit enum member or the serialized `All` flags value.
+- Latest converter commit: `e1377c19e2cc83c3051d222770b49efce8dde15d`.
+- All four latest workflows passed: CI run 49029128840; Death Guard focused integration run 49029128827; BSData source integration run 49029128814; full Death Guard dataset build run 49029128803.
+- Latest build artifact ID `16639773501`, artifact digest `sha256:2fa385c6457c8aa890773e7353b5ae9c613e080a3f2b1a2519da7b9e78f5e4e7`. Outer and inner ZIPs opened; inner ZIP integrity test passed.
+- Direct inspection of generated `Death Guard.json`: roster-level `ArmyListLimits` has `POXWALKERS / MaxUnits=3`; Shamblerot Vectorium has matching override `POXWALKERS / MaxUnits=6`. `DataSetDefinition.Features` serializes as `All`.
+- Direct inspection of generated `DataSetDefinition.json`: exactly 18 Secondary Missions; Plunder and Beacon each retain the official Event Companion v1.4 FAQ note with source URL, p.4/version, effective date 2026-12-09 and `EventPlayOnly=true`.
+- Structural audit passed with zero errors: 30 Death Guard units, 30 statlines, 131 weapon profiles, 9 detachments, 30 enhancements, 8 paid wargear overrides, 10 Core and 45 detachment Stratagems. Official MFM reconciliation matched 55/55 rows and reported no unit, points, detachment, enhancement, army/detachment ability or weapon-profile mismatches.
+- Outer build report: 55 units across 3 rosters (Death Guard 30, Chaos Knights 19, Legiones Daemonica 6), 0 warnings and 0 errors. Ally files remain separated from the primary Death Guard roster. Stratagem provenance remains 19 official-verified and 36 secondary-verified; do not overstate the source coverage.
+- This confirms data serialization and converter-level output. It does not confirm the iOS app enforces limits or renders FAQ notes; client source is still not available in the connected repositories. No merge or deployment.
