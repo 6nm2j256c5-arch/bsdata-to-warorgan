@@ -191,7 +191,6 @@ public sealed class UnitExtractor(BsdDatabase db)
         // group using the selected wargear IDs.
         var ranged = new WeaponSet { Id = "RANGED WEAPONS", DisplayName = "Ranged Weapons" };
         var melee = new WeaponSet { Id = "MELEE WEAPONS", DisplayName = "Melee Weapons" };
-        var other = new WeaponSet { Id = "OTHER WEAPONS", DisplayName = "Other Weapons" };
         var seenProfiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var f in _walker.Profiles(entry, "Ranged Weapons", "Melee Weapons"))
@@ -205,9 +204,12 @@ public sealed class UnitExtractor(BsdDatabase db)
 
             var normalisedKeywords = AbilityDefinitions.NormaliseKeywords(keywords);
             var range = chars.FirstOrDefault(c => c.Id == "Range")?.Value;
-            var set = string.Equals(range, "Melee", StringComparison.OrdinalIgnoreCase)
-                ? melee
-                : string.IsNullOrWhiteSpace(range) ? other : ranged;
+            // Exactly two presentation groups. Range is authoritative when present;
+            // BSData's profile type is the explicit fallback for malformed/incomplete profiles.
+            var isMelee = string.Equals(range, "Melee", StringComparison.OrdinalIgnoreCase)
+                || (string.IsNullOrWhiteSpace(range)
+                    && string.Equals(BsdDatabase.Str(f.Profile, "typeName"), "Melee Weapons", StringComparison.OrdinalIgnoreCase));
+            var set = isMelee ? melee : ranged;
             var profileKey = ownerName.ToLowerInvariant() + "|" + profileName;
             if (!seenProfiles.Add(profileKey)) continue; // same profile can be linked under both ranged and melee entry groups
 
@@ -224,7 +226,6 @@ public sealed class UnitExtractor(BsdDatabase db)
 
         if (ranged.Weapons.Count > 0) yield return ranged;
         if (melee.Weapons.Count > 0) yield return melee;
-        if (other.Weapons.Count > 0) yield return other;
     }
 
     private static IEnumerable<Characteristic> Characteristics(JsonObject profile)
