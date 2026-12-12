@@ -19,6 +19,14 @@ DEATH_GUARD_LEGENDS = {
     "death guard cultists",
     "death guard sorcerer in terminator armour",
 }
+DEATH_GUARD_PLAGUE_LEGIONS = {
+    "beasts of nurgle",
+    "great unclean one",
+    "nurglings",
+    "plague drones",
+    "plaguebearers",
+    "rotigus",
+}
 REQUIRED_WEAPON_STATS = {"Range", "A", "S", "AP", "D"}
 EXPECTED_DG_STRATAGEM_COUNTS = {
     "Champions of Contagion": 6,
@@ -350,6 +358,34 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
             roster = find_member(archive, f"{faction}.json")
             rosters[faction] = roster
             units = roster.get("Units", [])
+            if faction == "Death Guard":
+                faction_info = next((item for item in definition.get("Factions", []) if item.get("Name") == "Death Guard"), {})
+                daemon_ally = next((item for item in faction_info.get("Allies", []) if norm(item.get("FactionKeyword")) == "legiones daemonica"), None)
+                if daemon_ally is None:
+                    errors.append("Death Guard: missing Legiones Daemonica ally definition")
+                else:
+                    if daemon_ally.get("AllowedDetachments") != ["Tallyband Summoners"]:
+                        errors.append("Death Guard/Legiones Daemonica: ally must be restricted to Tallyband Summoners")
+                    if daemon_ally.get("IsIncludedInPrimaryRoster") is not False:
+                        errors.append("Death Guard/Legiones Daemonica: ally must not be included as primary roster units")
+                    allowed_ids = {
+                        unit_id for rule in daemon_ally.get("UnitIncludeRules", [])
+                        for unit_id in rule.get("AffectedUnitsFilter", [])
+                    }
+                    daemon_units = {
+                        unit.get("Id") for unit in units
+                        if norm(unit.get("DisplayName")) in DEATH_GUARD_PLAGUE_LEGIONS
+                        and "Plague Legions" in unit.get("Keywords", [])
+                        and "Legiones Daemonica" in unit.get("FactionKeywords", [])
+                    }
+                    if len(daemon_units) != len(DEATH_GUARD_PLAGUE_LEGIONS) or allowed_ids != daemon_units:
+                        errors.append("Death Guard/Legiones Daemonica: expected exactly the six Plague Legions datasheets and matching ally include IDs")
+                tallyband = next((item for item in roster.get("Detachments", []) if item.get("Name") == "Tallyband Summoners"), None)
+                if tallyband is None or "Legiones Daemonica" not in tallyband.get("AdditionalFactionKeywords", []):
+                    errors.append("Death Guard/Tallyband Summoners: missing Legiones Daemonica faction keyword")
+                for detachment in roster.get("Detachments", []):
+                    if detachment.get("Name") != "Tallyband Summoners" and "Legiones Daemonica" in detachment.get("AdditionalFactionKeywords", []):
+                        errors.append(f"Death Guard/{detachment.get('Name')}: Plague Legions keyword must not be enabled outside Tallyband Summoners")
             enhancement_names = {
                 norm(enhancement.get("Name"))
                 for detachment in roster.get("Detachments", [])
