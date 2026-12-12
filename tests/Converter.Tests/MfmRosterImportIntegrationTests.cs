@@ -54,7 +54,7 @@ public class MfmRosterImportIntegrationTests
         Assert.Equal(11, legends.Units.Count);
         Assert.Empty(legends.Detachments);
         Assert.Empty(legends.ArmyRules);
-        Assert.All(legends.Units, unit => Assert.EndsWith("[Legends]", unit.DisplayName ?? string.Empty, StringComparison.OrdinalIgnoreCase));
+        Assert.All(legends.Units, unit => Assert.True((unit.DisplayName ?? string.Empty).EndsWith("[Legends]", StringComparison.OrdinalIgnoreCase)));
         Assert.DoesNotContain(deathGuard.Units, unit => (unit.DisplayName ?? string.Empty).EndsWith("[Legends]", StringComparison.OrdinalIgnoreCase));
         Assert.All(daemons.Units, unit => Assert.Contains(unit.Id, deathGuard.Units.Select(primary => primary.Id)));
         Assert.All(chaosKnights.Units, unit => Assert.Contains(unit.Id, deathGuard.Units.Select(primary => primary.Id)));
