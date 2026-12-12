@@ -7,6 +7,7 @@ on:
       - "tools/Converter/**"
       - "tools/audit_warorgan_zip.py"
       - "tools/validate_mfm_roster.py"
+      - "tools/validate_mfm_capture.py"
       - "tools/test_audit_mfm_points.py"
       - "deploy/**"
       - "docs/06-stratagems.md"
