@@ -23,6 +23,8 @@ on:
       - "data/official/core-rules-11e-stratagems-2026-06-01.json"
       - "data/secondary/wahapedia-virulent-vectorium-2026-12-08.json"
       - "docs/25-death-guard-stratagem-coverage-2026-12-12.md"
+      - "docs/25-warorgan-roster-ui-acceptance.md"
+      - "docs/26-warorgan-ios-rendering-contract-2026-12-12.md"
       - "deploy/**"
       - "docs/06-stratagems.md"
       - "docs/07-app-behaviour.md"
