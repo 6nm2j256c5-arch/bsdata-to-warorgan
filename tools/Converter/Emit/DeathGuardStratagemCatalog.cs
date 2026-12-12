@@ -48,6 +48,7 @@ public static class DeathGuardStratagemCatalog
 
     public static bool TryGetExpectedCPCost(string category, string name, out int cpCost)
     {
+        cpCost = 0;
         var normalized = NormalizeName(name);
         if (string.Equals(category, "Core", StringComparison.Ordinal))
             return CoreCosts.TryGetValue(normalized, out cpCost);
