@@ -134,8 +134,8 @@ jobs:
               raise SystemExit("Release blocked: expected all 30 Death Guard enhancement prices.")
           wargear = faction.get("Wargear", [])
           required = ("Unit", "Slot", "Weapon", "Cost")
-          if len(wargear) != 4:
-              raise SystemExit("Release blocked: expected four slot-specific mappings for the two official Defiler paid options.")
+          # The official capture validator reconciles the complete paid-option set generically.
+          # Do not hard-code a Defiler row count: later MFM versions may price other units or slots.
           missing = [i for i, row in enumerate(wargear) if any(not str(row.get(key, "")).strip() for key in required)]
           if missing:
               raise SystemExit(f"Release blocked: paid-wargear mappings are missing required fields at rows {missing}.")
