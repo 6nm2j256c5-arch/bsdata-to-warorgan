@@ -99,7 +99,7 @@ public sealed class LeaderExtractor(BsdDatabase db)
                 // Retainers join a unit that already has a leader with the keyword they name; the units are filled in below.
                 info.UnitNames = [];
                 info.AttachableByKeyword = null;
-                info.RequiredLeaderKeywords = categories.Distinct().Select(c => db.Name(c)!.Trim()).ToList();
+                info.RequiredLeaderKeywords = categories.Distinct().Select(c => db.Name(c, resolved[i].OwnerFile)!.Trim()).ToList();
             }
             else if (info.UnitNames.Count == 0 && info.AttachableByKeyword is not { Count: > 0 })
             {
@@ -130,7 +130,7 @@ public sealed class LeaderExtractor(BsdDatabase db)
     /// Walks the condition tree. Categories named under a condition that needs a selected option are "gated" by that option;
     /// the others are free.
     /// </summary>
-    private void Collect(JsonObject node, Dictionary<string, List<int>> carriers, List<string> free, List<(string, string)> gated, List<string> gates, string ownerFile)
+    private void Collect(JsonObject node, Dictionary<string, List<int>> carriers, Dictionary<string, int> unitIndexes, List<string> free, List<(string, string)> gated, List<int> directUnits, List<(int Unit, string Option)> directGated, List<string> gates, string ownerFile)
     {
         var here = new List<string>(gates);
         foreach (var c in BsdDatabase.Arr(node, "conditions"))
