@@ -99,3 +99,24 @@ See `docs/14-official-mfm-v1.7-live-capture-audit-2026-12-10.md`.
 2. Port/rebase the official browser capture and transactional MFM applier from `wahapedia-integration` after reviewing dependencies and source policy; do not merge the four-faction branch wholesale.
 3. Keep the final Death Guard deliverable official-only for Stratagems; remove any Wahapedia-sourced stratagem leakage.
 4. Reconcile all in-scope units and nine detachment DP/dispositions, then rebuild and validate ZIP. Actual WarOrgan 3.1 iOS import remains a separate release gate.
+
+
+## New implementation work — isolated official MFM capture (12 December 2026)
+
+- Added draft PR #5: https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/pull/5
+- Branch: `work/death-guard-official-mfm-capture`, based on current main before PR.
+- Added `scripts/probe-official-mfm.mjs`: browser-based capture of the rendered Games Workshop MFM site; checks `robots.txt`, follows the faction link discovered from official navigation, captures unit price tiers and detachment DP/dispositions, records source URL/version/retrieval timestamp/rendered-page SHA-256.
+- Added isolated workflow `.github/workflows/death-guard-official-mfm-capture.yml`: Death Guard only; fail-closed sentinels expect v1.7, 63/63 parsed price rows, zero unparsed rows, and all nine known detachment cards; stores a seven-day evidence artifact.
+- Added `docs/15-isolated-official-mfm-capture.md` describing purpose and limitations.
+- Capture workflow run: `48941085279` (started, still running at handoff). The package-install/browser setup step was in progress; no capture validation result yet.
+- PR #5 generic `build-and-test` CI: run `48941144223` (in progress at handoff).
+- This PR does not touch points, dataset builder, stratagems or release ZIP. Do not merge until both workflows are checked and the script/workflow is reviewed. It is only the automated official-source evidence capture stage.
+
+## Immediate next actions
+
+1. Poll Actions run `48941085279`; inspect job logs. If capture passes, download and inspect `death-guard.json`, confirm exact values/version/counts and keep artifact as dated evidence.
+2. Poll PR #5 CI run `48941144223`; fix any failures.
+3. Review PR #5 for accidental source or scope issues; only then consider merging the isolated capture stage.
+4. Continue implementing the typed MFM reconciliation and transactional applier against current main, not by merging the 494-commit experimental branch wholesale.
+5. Keep official-only stratagem policy intact; the current main overlay has nine official v1.4 stratagem entries for the three new detachments, but core and older-detachment stratagem coverage remains incomplete.
+6. Build a candidate ZIP only after all official points, paid wargear, datasheets, detachment metadata and stratagem coverage are reconciled; perform a real WarOrgan 3.1 iOS import before release.
