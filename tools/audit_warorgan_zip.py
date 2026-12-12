@@ -6,8 +6,9 @@ import unicodedata
 import zipfile
 from pathlib import Path
 
-EXPECTED_FACTIONS = {"Death Guard", "Chaos Knights", "Adeptus Custodes", "Orks"}
-DEATH_GUARD_ONLY = {"Death Guard"}
+# The active release is one Death Guard dataset; Chaos Knights and Plague Legions are allied units within it.
+EXPECTED_FACTIONS = {"Death Guard"}
+DEATH_GUARD_ONLY = EXPECTED_FACTIONS
 REQUIRED_STATS = {"M", "T", "W", "Sv", "LD", "OC"}
 OPTIONAL_STATS = {"InSv", "FNP"}
 # All 11 Death Guard Legends entries in the pinned 11th-edition BSData catalogue.
