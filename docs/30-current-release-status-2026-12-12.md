@@ -5,8 +5,8 @@
 This section supersedes earlier historical statements in this file that detachment colours and Poxwalker army-list limits were not emitted.
 
 - Converter branch: `work/bsdata-source-integration-2026-12-12`.
-- Current branch head after documentation refresh: `912bdebc3ea833ba7848ccbd3622690dbc8ad0d3`.
-- Build input head: `ef5fb30a86aa4eb83fd1f624d028e6431aa6220a`; the later `912bdebc` commit changes documentation only.
+- Current branch head after documentation and regression-note refresh: `6ba2e7b7be5ccafcd82e8d86d5a64d664f4fd99e`.
+- Latest fully verified build input head: `912bdebc3ea833ba7848ccbd3622690dbc8ad0d3`; the later `5d11c61` and `6ba2e7b` commits update documentation/PR notes only. A follow-up build was started for the intervening documentation commit `0bc638c` and is pending at this checkpoint.
 - All four workflows for the build input head passed: CI (163 passed, 26 skipped, 0 failed), BSData source integration, Death Guard focused integration and Death Guard dataset build.
 - Latest build artifact: [16632368139](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/actions/runs/49011904028), 160,942 bytes. Downloaded and independently inspected at `/mnt/data/WarOrgan-DeathGuard-2026-12-12.zip`; SHA-256 `173bcd7ec99857d3b0dda8600fd57ed78857c8a9bb535cf9ebaf96d454e6a9a2`.
 - Both inner dataset ZIPs contain 18 Secondary Missions.
