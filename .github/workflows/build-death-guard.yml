@@ -146,6 +146,50 @@ jobs:
               raise SystemExit("Release blocked: paid-wargear costs must be positive integer point values.")
           # Stratagem rules text is supplied by the external Wahapedia cache (D5/D13), never this committed MFM override.
           PY
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("tools/Converter/Overrides/MFM-Chaos-Knights-Allies-2026-12-09-v1.7.json")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          if data.get("PointsValidation") != "verified-official-mfm" or data.get("PricingValidation") != "verified-official-mfm":
+              raise SystemExit("Release blocked: Chaos Knights ally points and paid wargear must be reconciled to official MFM.")
+          if len(data.get("SourceSha256", "")) != 64 or not data.get("SourceUrl") or not data.get("CapturedAt"):
+              raise SystemExit("Release blocked: Chaos Knights official capture provenance is incomplete.")
+          faction = next((f for f in data.get("Factions", []) if f.get("Name") == "Death Guard"), {})
+          expected = {
+              "Chaos Acastus Knight Asterius", "Chaos Acastus Knight Porphyrion",
+              "Chaos Cerastus Knight Acheron", "Chaos Cerastus Knight Atrapos",
+              "Chaos Cerastus Knight Castigator", "Chaos Cerastus Knight Lancer",
+              "Chaos Questoris Knight Magaera", "Chaos Questoris Knight Styrix",
+              "Knight Abominant", "Knight Desecrator", "Knight Despoiler",
+              "Knight Rampager", "Knight Tyrant", "War Dog Brigand",
+              "War Dog Executioner", "War Dog Huntsman", "War Dog Karnivore",
+              "War Dog Moirax", "War Dog Stalker",
+          }
+          points = faction.get("UnitPoints", [])
+          if len(data.get("Factions", [])) != 1 or len(points) != 19 or {row.get("Unit") for row in points} != expected:
+              raise SystemExit("Release blocked: expected all 19 Death Guard-eligible Chaos Knights datasheets.")
+          if sum(len(row.get("Points", [])) for row in points) != 33:
+              raise SystemExit("Release blocked: expected all 33 official point tiers for the 19 eligible Chaos Knights.")
+          imports = data.get("UnitImports", [])
+          if len(imports) != 19 or {row.get("UnitName") for row in imports} != expected:
+              raise SystemExit("Release blocked: all 19 approved Chaos Knights allies must be imported.")
+          if any(row.get("Faction") != "Death Guard" or row.get("SourceFile") != "Chaos - Chaos Knights Library.json" or row.get("PreserveFactionKeywords") is not True for row in imports):
+              raise SystemExit("Release blocked: Chaos Knights imports must preserve their faction keyword from the official library.")
+          allies = data.get("FactionAllies", [])
+          if len(allies) != 1 or allies[0].get("FactionKeyword") != "Chaos Knights" or set(allies[0].get("UnitNames", [])) != expected or allies[0].get("AllowedDetachments", []) != []:
+              raise SystemExit("Release blocked: the Chaos Knights ally must expose exactly the 19 permitted datasheets without a detachment restriction.")
+          wargear = faction.get("Wargear", [])
+          expected_wargear = {
+              ("reaper chainsword", "despoiler gatling cannon", 25),
+              ("warpstrike claw", "despoiler gatling cannon", 25),
+              ("reaper chainsword", "despoiler battle cannon", 10),
+              ("warpstrike claw", "despoiler battle cannon", 10),
+          }
+          actual_wargear = {(row.get("Slot", "").casefold(), row.get("Weapon", "").casefold(), row.get("Cost")) for row in wargear if row.get("Unit") == "Knight Despoiler"}
+          if len(wargear) != 4 or actual_wargear != expected_wargear:
+              raise SystemExit("Release blocked: Knight Despoiler requires all four slot-specific paid-wargear mappings.")
+          PY
 
       - name: Prepare Death Guard-only MFM override file
         shell: bash
@@ -162,6 +206,13 @@ jobs:
               json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
           )
           PY
+
+      - name: Prepare Chaos Knights ally MFM override file
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp tools/Converter/Overrides/MFM-Chaos-Knights-Allies-2026-12-09-v1.7.json output/CHAOS-KNIGHTS-ALLY-MFM.json
+          python -m json.tool output/CHAOS-KNIGHTS-ALLY-MFM.json >/dev/null
 
       - name: Download external stratagem overlay (optional)
         if: ${{ inputs.stratagem_overlay_url != '' }}
@@ -219,6 +270,7 @@ jobs:
             --dataset-version "$dataset_version"
             --faction "Death Guard"
             --mfm-overrides ./output/DEATH-GUARD-MFM.json
+            --mfm-ally-overrides ./output/CHAOS-KNIGHTS-ALLY-MFM.json
           )
           if [[ -s output/DEATH-GUARD-stratagem-overlay.json ]]; then
             args+=(--stratagem-overrides ./output/DEATH-GUARD-stratagem-overlay.json)
