@@ -77,3 +77,10 @@ The overlay accepts two explicit provenance statuses:
 - Official Games Workshop Death Guard Faction Pack v1.4: https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf.
 - Official Core Rules announcement: https://www.warhammer-community.com/en-gb/articles/nhqt9wx3/new40k-rules-download-the-free-core-rules-now/.
 - User-provided 11th-edition Core Rules PDF: `Снимок экрана 2026—12—08 в 22.24.35.pdf`, pages 56–57.
+
+
+## User-provided capture audit — 12 December 2026
+
+The two Library captures dated 8 December 2026 (22:13.47 and 22:18.07) were re-opened during the continuation audit. They are partial one-page captures of the Death Guard Wahapedia page, not complete faction-page exports. The 22:18.07 capture contains the complete six Virulent Vectorium Stratagem entries, then proceeds into Mortarion's Hammer rules/Enhancements and ends part-way through the Tendrilous Emissions Enhancement. It does not contain the remaining Mortarion's Hammer Stratagems or the complete text for the other five 6-Stratagem detachments. The second capture exposes the same page content and does not close that gap.
+
+Accordingly, these PDFs substantiate the six already-structured Virulent Vectorium entries only. They must not be described as a full-text source for the other 30 missing detachment Stratagems. The current live Wahapedia page remains a secondary reference for those entries; no additional records have been transcribed into the project during this audit. The 15/45 structured count is unchanged.
