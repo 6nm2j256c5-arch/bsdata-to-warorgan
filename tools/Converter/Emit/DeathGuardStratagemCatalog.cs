@@ -1,7 +1,7 @@
 namespace WarOrganConverter.Emit;
 
 /// <summary>
-/// Name-only coverage index for the current 11th-edition Death Guard Stratagem set.
+/// Name-and-CP coverage index for the current 11th-edition Death Guard Stratagem set.
 /// Full rules text and provenance are supplied separately by the verified overlay.
 /// </summary>
 public static class DeathGuardStratagemCatalog
