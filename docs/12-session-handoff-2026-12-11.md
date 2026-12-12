@@ -149,3 +149,15 @@ Review the old MFM reconciliation/applier implementation file-by-file and port o
 - Older `wahapedia-integration` applier is also unsafe to port unchanged because it can skip unmatched detachments and remove catalogue-only detachments.
 - Next technical task: design/add a Death Guard-only preflight/reconciliation layer that validates every required unit tier, all nine detachments and paid wargear independently, ties approval to the capture provenance, and proves no roster mutation occurs on any failed preflight. Reuse tested PR #2 code only behind that safety layer.
 - No dataset points were changed and no release ZIP was created by this audit.
+
+
+## PR #6 preflight CI result and next boundary (12 December 2026)
+
+- PR #6: https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/pull/6
+- Branch: `work/death-guard-mfm-preflight`, head `879737d3b9c3f56d3eff449cdf50b2b2f6042ca2`.
+- CI run `48942648778`: **success**; `dotnet test bsdata-to-warorgan.slnx` passed. PR remains draft/open and unmerged.
+- Added a pure, read-only `MfmImportPreflight` validator and tests. It checks HTTPS official rendered host, UTC timestamp, SHA-256 shape, exact unique key sets for unit tiers/detachments/paid wargear, and positive/non-negative costs. It does not mutate dataset records or apply prices.
+- The current validator's test plan is synthetic. It is not yet populated from the captured official MFM JSON or the real Death Guard catalogue; therefore passing tests do not establish that actual MFM mappings are complete.
+- Main converter repository contains no faction game data: it consumes external BSData catalogue files at runtime via `--bsdata`. The current checked-in test fixtures are synthetic and intentionally contain no real game content. Consequently a real one-to-one Death Guard mapping cannot be truthfully generated from this repository alone without the exact BSData catalogue snapshot used for the previous 30-unit/9-detachment candidate (or the corresponding prior reconciliation artifact).
+- Do not invent mapping keys from display names or prior roster notes. Next step is to recover and inspect the exact prior Death Guard candidate/reconciliation artifact or input catalogue, then generate the actual required-key manifest and read-only reconciliation report. If the artifact is not recoverable, request/provide the BSData snapshot once rather than rerunning the whole conversion pipeline.
+- The current preflight validator is a foundation, not a finished production gate: it validates the shape and equality of caller-supplied key sets but does not itself verify the capture artifact bytes, calculate the page hash, or prove catalogue-to-MFM identity. These bindings must be implemented before wiring it to the applier.
