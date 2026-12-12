@@ -4,7 +4,7 @@
 
 This document covers the Death Guard dataset only: 10 Core Stratagems plus 45 Death Guard detachment Stratagems across the nine current detachments.
 
-The overlay applier clears existing Core and detachment Stratagems before applying a supplied overlay. An incomplete overlay must never be treated as a release dataset.
+The overlay applier now validates the complete replacement before mutating the dataset: exactly 10 Core Stratagems, all 9 named Death Guard detachments, and the expected 6/6/6/6/6/6/3/3/3 detachment Stratagem counts (45 total), with unique names. An incomplete or malformed overlay is rejected without clearing existing data. An incomplete overlay must never be treated as a release dataset.
 
 ## Full-text source inventory
 
@@ -54,7 +54,7 @@ The overlay accepts two explicit provenance statuses:
 - All 45 Death Guard detachment Stratagems must be represented exactly once under the correct detachment.
 - Full-text records must use `official-verified` or `secondary-verified`; shortened workbook summaries are not release records.
 - Every record must pass source, version, effective-date, Phase, When, Target, Effect and CP validation.
-- Do not apply a partial overlay to a release build: the applier intentionally clears legacy Core and detachment Stratagems before loading the overlay.
+- Do not apply a partial overlay to a release build: the applier rejects incomplete coverage before replacing legacy Core and detachment Stratagems.
 - The current preview ZIP still contains zero Core and zero detachment Stratagems because no complete overlay is wired into the build; it is not the final release ZIP.
 
 ## Remaining source requirement
