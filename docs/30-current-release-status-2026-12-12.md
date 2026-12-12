@@ -77,6 +77,8 @@ Implemented on the existing Draft converter PR branch:
 - The Death Guard build workflow now passes the current 2026–27 mission deck into the converter.
 
 Current verification:
-- Four PR workflows started for head 5ec19d0c6881ef2a5cb84816b1d132ee31b8ae85: CI, Death Guard focused integration, BSData source integration and Death Guard dataset build. They were still running at the time of this status update; no success is claimed yet.
-- The new ZIP has not yet been downloaded or audited.
+- Four PR workflows for head 7c70b52a4d618244f7079ec6a03505809a5c4367 all completed successfully: CI #1652 (run 49009650078), Death Guard focused integration #281 (run 49009650058), BSData source integration #282 (run 49009650054) and Death Guard dataset build #428 (run 49009650132).
+- Build artifact 16632415163 was downloaded and inspected. Inner dataset ZIP contains 18 unique Secondary Missions (4 Fixed-eligible, all 18 Tactical-eligible, shared Attacker/Defender), complete per-card provenance, 3 default Poxwalkers units / 6 in Shamblerot Vectorium, all nine unique detachment UI accent colours, 10 Core and 45 detachment Stratagems, 55 primary roster units, 11 separate Legends and both ally roster files.
+- Structural audit passed with zero errors; official MFM reconciliation remains 55/55 units, 9/9 detachments and 30/30 Enhancements. The previous Poxwalkers informational-only warning is no longer emitted. Build report has zero warnings and zero errors.
+- Matching Nginx deployment bundle is included in the downloaded workflow artifact.
 - WarOrgan 3.1 iOS UI remains unverified: the connected repositories do not include the iOS app source. The screenshot-driven saved-roster Secondary Missions view, selected-only wargear presentation, category/ally rendering and actual client enforcement remain acceptance gates.
