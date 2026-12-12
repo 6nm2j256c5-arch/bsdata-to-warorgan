@@ -1,7 +1,4 @@
 using System.Text.Json;
-using WarOrganConverter.Extract;
-using WarOrganConverter.Load;
-using WarOrganConverter.Resolve;
 using WarOrgan.Model.DataSet;
 using WarOrgan.Model.Faction;
 using WarOrgan.Model.Unit;
@@ -17,11 +14,6 @@ public static class MfmOverrideApplier
         public string? Source { get; set; }
         public string? Updated { get; set; }
         public string? PointsValidation { get; set; }
-        public string? PricingValidation { get; set; }
-        public string? SourceVersion { get; set; }
-        public string? SourceUrl { get; set; }
-        public string? SourceSha256 { get; set; }
-        public string? CapturedAt { get; set; }
         public string? OfficialUrl { get; set; }
         public string? DownloadsPageUrl { get; set; }
         public string? CrossCheck { get; set; }
@@ -30,35 +22,7 @@ public static class MfmOverrideApplier
         public string? RulesUpdated { get; set; }
         public string? RulesOfficialUrl { get; set; }
         public List<CoreStratagemOverride> CoreStratagems { get; set; } = [];
-        public List<UnitImportOverride> UnitImports { get; set; } = [];
-        public List<ModelImportOverride> ModelImports { get; set; } = [];
-        public List<DetachmentKeywordOverride> DetachmentAdditionalFactionKeywords { get; set; } = [];
         public List<FactionOverride> Factions { get; set; } = [];
-    }
-
-    private sealed class UnitImportOverride
-    {
-        public string Faction { get; set; } = "";
-        public string SourceFile { get; set; } = "";
-        public string UnitName { get; set; } = "";
-        public bool PreserveFactionKeywords { get; set; }
-        public List<string> AdditionalKeywords { get; set; } = [];
-    }
-
-    private sealed class DetachmentKeywordOverride
-    {
-        public string Faction { get; set; } = "";
-        public string Detachment { get; set; } = "";
-        public List<string> Keywords { get; set; } = [];
-    }
-
-    private sealed class ModelImportOverride
-    {
-        public string Faction { get; set; } = "";
-        public string TargetUnit { get; set; } = "";
-        public string SourceFile { get; set; } = "";
-        public string ModelName { get; set; } = "";
-        public int UpgradeCost { get; set; }
     }
 
     private sealed class CoreStratagemOverride
@@ -215,10 +179,7 @@ public static class MfmOverrideApplier
         public string Replace { get; set; } = "";
     }
 
-    public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, BuildReport report) =>
-        Apply(new BsdDatabase(), rosters, path, report);
-
-    public static void Apply(BsdDatabase db, IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
+    public static void Apply(IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
     {
         var warningsBeforeApply = report.Warnings.Count;
         if (!File.Exists(path))
@@ -231,19 +192,8 @@ public static class MfmOverrideApplier
 
         var pointsVerified = string.Equals(
             overrides.PointsValidation, "verified-official-mfm", StringComparison.OrdinalIgnoreCase);
-        ImportLibraryUnits(db, rosters, overrides.UnitImports, report);
-        ApplyDetachmentFactionKeywords(rosters, overrides.DetachmentAdditionalFactionKeywords, report);
-        ImportModelUpgrades(db, rosters, overrides.ModelImports, report, pointsVerified);
-        var hasPointOverrides = overrides.Factions.Any(f => f.UnitPoints.Count > 0 || f.DetachmentPoints.Count > 0);
-        if (hasPointOverrides && !pointsVerified)
-            throw new InvalidDataException($"MFM point pricing is pending ('{overrides.PointsValidation ?? "missing"}'); no point overrides were applied.");
-
-        var pricingVerified = string.Equals(
-            overrides.PricingValidation, "verified-official-mfm", StringComparison.OrdinalIgnoreCase);
-        var hasPaidPricing = overrides.Factions.Any(f =>
-            f.Wargear.Count > 0 || f.Enhancements.Any(e => e.Cost.HasValue));
-        if (hasPaidPricing && !pricingVerified)
-            throw new InvalidDataException($"MFM paid pricing is pending ('{overrides.PricingValidation ?? "missing"}'); no enhancement or wargear costs were applied.");
+        if (!pointsVerified)
+            report.Warnings.Add($"MFM unit and detachment point overrides were skipped because PointsValidation is '{overrides.PointsValidation ?? "missing"}'; only the release-gate status 'verified-official-mfm' enables point imports.");
 
         foreach (var factionOverride in overrides.Factions)
         {
@@ -667,138 +617,6 @@ public static class MfmOverrideApplier
                         || o.Options.Any(c => c.Items.Contains(staleKey))));
             if (!stillUsed)
                 unit.UnitComposition.WargearDefinitions.RemoveAll(d => d.Key == staleKey);
-        }
-    }
-
-    private static void ImportLibraryUnits(BsdDatabase db, IReadOnlyList<FactionRoster> rosters,
-        IReadOnlyList<UnitImportOverride> imports, BuildReport report)
-    {
-        foreach (var import in imports)
-        {
-            var roster = rosters.SingleOrDefault(r => NameEquals(r.Name, import.Faction));
-            if (roster is null)
-            {
-                report.Warnings.Add($"MFM unit import '{import.UnitName}': target faction '{import.Faction}' was not found.");
-                continue;
-            }
-            if (roster.Units.Any(u => NameEquals(u.DisplayName ?? u.Id, import.UnitName)))
-                continue;
-            if (!db.Roots.TryGetValue(import.SourceFile, out var root))
-            {
-                report.Warnings.Add($"MFM unit import '{import.UnitName}': source catalogue '{import.SourceFile}' was not found.");
-                continue;
-            }
-            var entry = BsdDatabase.Arr(root, "sharedSelectionEntries")
-                .SingleOrDefault(e => NameEquals(BsdDatabase.Str(e, "name") ?? "", import.UnitName)
-                    && BsdDatabase.Str(e, "type") is "unit" or "model");
-            if (entry is null)
-            {
-                report.Warnings.Add($"MFM unit import '{import.UnitName}': source entry was not found in '{import.SourceFile}'.");
-                continue;
-            }
-            var unit = new UnitExtractor(db).Extract(
-                new ResolvedUnit(entry, import.SourceFile, Imported: true),
-                new HashSet<string>(StringComparer.Ordinal), report.Warnings);
-
-            // Library entries can retain their original parent faction keyword. Once the official MFM
-            // explicitly assigns the datasheet to this faction, align its roster eligibility keyword.
-            if (!import.PreserveFactionKeywords)
-            {
-                var targetFactionKeyword = roster.Units
-                    .SelectMany(u => u.FactionKeywords)
-                    .GroupBy(k => k, StringComparer.Ordinal)
-                    .OrderByDescending(g => g.Count())
-                    .Select(g => g.Key)
-                    .FirstOrDefault();
-                if (!string.IsNullOrWhiteSpace(targetFactionKeyword))
-                    unit.FactionKeywords = [targetFactionKeyword];
-            }
-            foreach (var keyword in import.AdditionalKeywords)
-                if (!unit.Keywords.Contains(keyword, StringComparer.Ordinal))
-                    unit.Keywords.Add(keyword);
-
-            foreach (var weapon in unit.Weapons.SelectMany(set => set.Weapons))
-                if (string.Equals(weapon.Keywords?.Trim(), "-", StringComparison.Ordinal))
-                    weapon.Keywords = null;
-
-            roster.Units.Add(unit);
-            report.Notes.Add($"MFM unit import: added '{import.UnitName}' to '{roster.Name}' from '{import.SourceFile}'.");
-        }
-    }
-
-    private static void ApplyDetachmentFactionKeywords(IReadOnlyList<FactionRoster> rosters,
-        IReadOnlyList<DetachmentKeywordOverride> overrides, BuildReport report)
-    {
-        foreach (var item in overrides)
-        {
-            var roster = rosters.SingleOrDefault(r => NameEquals(r.Name, item.Faction));
-            var detachment = roster?.Detachments.SingleOrDefault(d => NameEquals(d.Name, item.Detachment));
-            if (detachment is null)
-            {
-                report.Warnings.Add($"MFM rule override: detachment '{item.Detachment}' in '{item.Faction}' was not found for additional faction keywords.");
-                continue;
-            }
-            detachment.AdditionalFactionKeywords ??= [];
-            foreach (var keyword in item.Keywords)
-                if (!detachment.AdditionalFactionKeywords.Contains(keyword, StringComparer.Ordinal))
-                    detachment.AdditionalFactionKeywords.Add(keyword);
-        }
-    }
-
-    private static void ImportModelUpgrades(BsdDatabase db, IReadOnlyList<FactionRoster> rosters,
-        IReadOnlyList<ModelImportOverride> imports, BuildReport report, bool applyOfficialPoints)
-    {
-        foreach (var import in imports)
-        {
-            var roster = rosters.SingleOrDefault(r => NameEquals(r.Name, import.Faction));
-            var target = roster is null ? null : FindUnit(roster, import.TargetUnit);
-            if (target is null)
-            {
-                report.Warnings.Add($"MFM model import '{import.ModelName}': target unit '{import.TargetUnit}' in '{import.Faction}' was not found.");
-                continue;
-            }
-            if (!db.Roots.TryGetValue(import.SourceFile, out var root))
-            {
-                report.Warnings.Add($"MFM model import '{import.ModelName}': source catalogue '{import.SourceFile}' was not found.");
-                continue;
-            }
-            var entry = BsdDatabase.Arr(root, "sharedSelectionEntries")
-                .SingleOrDefault(e => NameEquals(BsdDatabase.Str(e, "name"), import.ModelName)
-                    && BsdDatabase.Str(e, "type") == "model");
-            if (entry is null)
-            {
-                report.Warnings.Add($"MFM model import '{import.ModelName}': source model was not found in '{import.SourceFile}'.");
-                continue;
-            }
-            if (target.UnitComposition.ModelCompositions.Any(m => NameEquals(m.ModelName, import.ModelName)))
-            {
-                report.Warnings.Add($"MFM model import '{import.ModelName}': model already exists in '{import.TargetUnit}'.");
-                continue;
-            }
-
-            var extracted = new UnitExtractor(db).Extract(
-                new ResolvedUnit(entry, import.SourceFile, Imported: true),
-                new HashSet<string>(StringComparer.Ordinal), report.Warnings);
-            var model = extracted.UnitComposition.ModelCompositions.FirstOrDefault();
-            if (model is null)
-            {
-                report.Warnings.Add($"MFM model import '{import.ModelName}': no model composition could be extracted.");
-                continue;
-            }
-
-            model.ModelName = import.ModelName;
-            model.Limit = new ModelCountLimits { Min = 0, Max = 1 };
-            model.UpgradeCost = applyOfficialPoints ? import.UpgradeCost : null;
-            foreach (var weapon in extracted.Weapons.SelectMany(set => set.Weapons))
-                if (string.Equals(weapon.Keywords?.Trim(), "-", StringComparison.Ordinal))
-                    weapon.Keywords = null;
-            target.UnitComposition.ModelCompositions.Add(model);
-            target.StatLines.AddRange(extracted.StatLines);
-            target.Weapons.AddRange(extracted.Weapons);
-            target.UnitComposition.WargearDefinitions.AddRange(extracted.UnitComposition.WargearDefinitions);
-            target.UnitAbilities.AddRange(extracted.UnitAbilities);
-            target.CoreAbilities.AddRange(extracted.CoreAbilities);
-            report.Notes.Add($"MFM model import: added optional '{import.ModelName}' to '{import.TargetUnit}' for {import.UpgradeCost} points.");
         }
     }
 
