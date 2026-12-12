@@ -66,7 +66,12 @@ public sealed class DetachmentEffectExtractor
         }
 
         foreach (var (reason, where) in unsupported.OrderBy(k => k.Key, StringComparer.Ordinal))
-            warnings.Add($"detachment effect not converted ({reason}): {string.Join(", ", where.Order())}");
+        {
+            var prefix = reason.StartsWith("list-building limit", StringComparison.OrdinalIgnoreCase)
+                ? "detachment list-building limit is informational only"
+                : "detachment effect not converted";
+            warnings.Add($"{prefix} ({reason}): {string.Join(", ", where.Order())}");
+        }
     }
 
     /// <summary>One effect for all the units that get exactly the same change (an ability a detachment gives several units).</summary>
