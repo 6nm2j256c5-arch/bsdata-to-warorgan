@@ -1,4 +1,6 @@
+using WarOrgan.Model.DataSet;
 using WarOrgan.Model.Faction;
+using WarOrgan.Data.BuildDataset.Utils;
 using WarOrganConverter.Emit;
 
 namespace Converter.Tests;
@@ -24,6 +26,25 @@ public class DeathGuardRulesDataTests
         });
         Assert.Contains(missions, x => x.Name == "Plunder" && x.ObjectiveActions.Count == 1 && x.WhenDrawn is not null);
         Assert.Contains(missions, x => x.Name == "Cleanse" && x.ObjectiveActions.Count == 1);
+    }
+
+
+    [Fact]
+    public void Dataset_builder_embeds_the_mission_deck_and_sets_the_feature_flag()
+    {
+        var path = Path.Combine(AppContext.BaseDirectory, "mission-deck-2026-27.json");
+        var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Orks.json", Fixtures.Orks));
+        var settings = new BuildSettings(
+            "Test Dataset", new Version(1, 0, 0, 0),
+            Path.Combine(Path.GetTempPath(), "warorgan-mission-test", Guid.NewGuid().ToString("N")),
+            ["Orks"], SecondaryMissionsPath: path);
+
+        var model = DatasetBuilder.Build(db, settings, new BuildReport());
+
+        Assert.True(model.Definition.Features.HasFlag(DataSetFeatures.SecondaryMissions));
+        Assert.Equal(18, model.Definition.SecondaryMissions.Count);
+        Assert.Equal(18, model.Definition.SecondaryMissions.Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        DatasetBuilder.Validate(model);
     }
 
     [Fact]
