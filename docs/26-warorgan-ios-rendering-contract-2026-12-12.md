@@ -68,6 +68,26 @@ Units originating from the separate Chaos Knights ally roster must appear in **A
 - [ ] Chaos Knights units, including datasheets with Character keyword, appear only in Allied Chaos Knights.
 - [ ] Existing roster editing still offers all legal weapon choices; filtering applies to the finished roster view, not to the editing option picker.
 
+## Shared-model integration dependency — verified 12 December 2026
+
+The dataset ZIP contains `DataSetDefinition.SecondaryMissions`, but the current `master` branch of `6nm2j256c5-arch/WarOrgan.Data` does not declare that property on `DataSetDefinition`. The open Draft PR #1 on that repository adds:
+- `DataSetDefinition.SecondaryMissions` as `List<SecondaryMission>`;
+- `SecondaryMission` and its source/version/effective-date metadata;
+- detachment `Color`;
+- faction-roster and detachment-level `ArmyListLimits`.
+
+The same `DataSetDefinition.cs` was inspected on PR #1 head `6a4eccf8d29ecd74faf5e3ea01c9ab3c05884f31`, where `SecondaryMissions` is present. PR #1 is still open, Draft and unmerged. Therefore:
+- The WarOrgan iOS application must consume a shared-model package/build containing these fields before it can reliably deserialize and render Secondary Missions, detachment colours or army-list limits.
+- A successful converter build and a populated JSON property do not prove app deserialization.
+- App integration must verify the model package version/commit actually used by the app, then load the generated dataset and assert 18 mission cards are available.
+- Until that dependency is integrated and tested, Secondary Missions, detachment colour rendering and roster-limit enforcement remain unaccepted on-device.
+
+Client integration regression checks:
+- [ ] The app's resolved WarOrgan.Data dependency includes `DataSetDefinition.SecondaryMissions`.
+- [ ] Deserializing the 1.7.0.0 dataset yields 18 SecondaryMission model instances, not an empty or ignored field.
+- [ ] Detachment `Color` and `ArmyListLimits` deserialize from the same package version.
+- [ ] The app records the exact shared-model package version/commit used for the test.
+
 ## Verification boundary
 
 The connected repositories contain the converter and shared data model, but not the WarOrgan iOS application source. The converter can preserve the fields and provide ordering/tests; only the iOS client can implement the visual grouping, selected-wargear filtering, removal of `#`, stat-cell placement and roster category routing. These cases must remain open until an updated app is imported and the same screenshots are rechecked.
