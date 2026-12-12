@@ -1,0 +1,1840 @@
+{
+  "SourceFile": "Official MFM v1.7 — Death Guard",
+  "SourceUrl": "https://40k-rules.warhammer-community.com/en/death-guard",
+  "SourceVersion": "v1.7",
+  "SourceLanguage": "en",
+  "SourceSha256": "6b45fb58f424b225d2dcd0d12f9d9e674df02e21a8d70ea1f8b67099ca6f24ce",
+  "Faction": "Death Guard",
+  "ExtractedUtc": "2026-12-12T15:04:47.707Z",
+  "UnitTiers": [
+    {
+      "Name": "BIOLOGUS PUTRIFIER",
+      "Models": 1,
+      "Points": 60,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n60 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BLIGHTLORD TERMINATORS",
+      "Models": 3,
+      "Points": 115,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n115 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BLIGHTLORD TERMINATORS",
+      "Models": 5,
+      "Points": 185,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n185 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BLIGHTLORD TERMINATORS",
+      "Models": 10,
+      "Points": 390,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n▲ (+20) 390 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": 20
+    },
+    {
+      "Name": "BLIGHTLORD TERMINATORS",
+      "Models": 3,
+      "Points": 145,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n145 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BLIGHTLORD TERMINATORS",
+      "Models": 5,
+      "Points": 215,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n215 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BLIGHTLORD TERMINATORS",
+      "Models": 10,
+      "Points": 420,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n▲ (+20) 420 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": 20
+    },
+    {
+      "Name": "CHAOS LAND RAIDER",
+      "Models": 1,
+      "Points": 220,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n220 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS LAND RAIDER",
+      "Models": 1,
+      "Points": 240,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n240 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS PREDATOR ANNIHILATOR",
+      "Models": 1,
+      "Points": 130,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n130 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS PREDATOR ANNIHILATOR",
+      "Models": 1,
+      "Points": 140,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n140 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS PREDATOR DESTRUCTOR",
+      "Models": 1,
+      "Points": 140,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n140 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS PREDATOR DESTRUCTOR",
+      "Models": 1,
+      "Points": 150,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n150 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CHAOS RHINO",
+      "Models": 1,
+      "Points": 85,
+      "CostCondition": "first-third",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 85 pts | YOUR 1ST TO 3RD UNITS COST",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "CHAOS RHINO",
+      "Models": 1,
+      "Points": 95,
+      "CostCondition": "fourth-plus",
+      "UnitCount": 4,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 95 pts | YOUR 4TH + UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "CHAOS SPAWN",
+      "Models": 2,
+      "Points": 80,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n80 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DAEMON PRINCE OF NURGLE",
+      "Models": 1,
+      "Points": 170,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-15) 170 pts | YOUR UNIT COSTS",
+      "DeltaPoints": -15
+    },
+    {
+      "Name": "DAEMON PRINCE OF NURGLE WITH WINGS",
+      "Models": 1,
+      "Points": 160,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n160 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEATHSHROUD TERMINATORS",
+      "Models": 3,
+      "Points": 150,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n150 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEATHSHROUD TERMINATORS",
+      "Models": 6,
+      "Points": 305,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n305 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEATHSHROUD TERMINATORS",
+      "Models": 3,
+      "Points": 160,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n160 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEATHSHROUD TERMINATORS",
+      "Models": 6,
+      "Points": 315,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n315 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEFILER",
+      "Models": 1,
+      "Points": 300,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n300 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEFILER",
+      "Models": 1,
+      "Points": 350,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n350 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "FOETID BLOAT-DRONE",
+      "Models": 1,
+      "Points": 100,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n100 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "FOETID BLOAT-DRONE",
+      "Models": 1,
+      "Points": 110,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n110 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER",
+      "Models": 1,
+      "Points": 125,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n125 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "FOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER",
+      "Models": 1,
+      "Points": 135,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n135 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "FOUL BLIGHTSPAWN",
+      "Models": 1,
+      "Points": 60,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n60 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "HELBRUTE",
+      "Models": 1,
+      "Points": 105,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n105 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "ICON BEARER",
+      "Models": 1,
+      "Points": 45,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n45 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "LORD OF CONTAGION",
+      "Models": 1,
+      "Points": 110,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n110 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "LORD OF POXES",
+      "Models": 1,
+      "Points": 65,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n65 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "LORD OF VIRULENCE",
+      "Models": 1,
+      "Points": 90,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n90 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MALIGNANT PLAGUECASTER",
+      "Models": 1,
+      "Points": 75,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+15) 75 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": 15
+    },
+    {
+      "Name": "MALIGNANT PLAGUECASTER",
+      "Models": 1,
+      "Points": 85,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n85 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MIASMIC MALIGNIFIER",
+      "Models": 1,
+      "Points": 105,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n105 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MORTARION",
+      "Models": 1,
+      "Points": 390,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+15) 390 pts | YOUR UNIT COSTS",
+      "DeltaPoints": 15
+    },
+    {
+      "Name": "MYPHITIC BLIGHT-HAULERS",
+      "Models": 1,
+      "Points": 105,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 105 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "MYPHITIC BLIGHT-HAULERS",
+      "Models": 2,
+      "Points": 190,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n190 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MYPHITIC BLIGHT-HAULERS",
+      "Models": 1,
+      "Points": 115,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n115 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MYPHITIC BLIGHT-HAULERS",
+      "Models": 2,
+      "Points": 200,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n200 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "NOXIOUS BLIGHTBRINGER",
+      "Models": 1,
+      "Points": 50,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n50 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "PLAGUEBURST CRAWLER",
+      "Models": 1,
+      "Points": 170,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n170 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "PLAGUEBURST CRAWLER",
+      "Models": 1,
+      "Points": 200,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n200 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "PLAGUE MARINES",
+      "Models": 5,
+      "Points": 100,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n▲ (+10) 100 pts | YOUR UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "PLAGUE MARINES",
+      "Models": 7,
+      "Points": 125,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "7 models\n125 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "PLAGUE MARINES",
+      "Models": 10,
+      "Points": 190,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n▲ (+15) 190 pts | YOUR UNIT COSTS",
+      "DeltaPoints": 15
+    },
+    {
+      "Name": "PLAGUE SURGEON",
+      "Models": 1,
+      "Points": 50,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n50 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "POXWALKERS",
+      "Models": 10,
+      "Points": 65,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n65 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "POXWALKERS",
+      "Models": 20,
+      "Points": 140,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "20 models\n▲ (+10) 140 pts | YOUR UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "TALLYMAN",
+      "Models": 1,
+      "Points": 60,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n60 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "TYPHUS",
+      "Models": 1,
+      "Points": 105,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+15) 105 pts | YOUR UNIT COSTS",
+      "DeltaPoints": 15
+    },
+    {
+      "Name": "BEASTS OF NURGLE",
+      "Models": 1,
+      "Points": 70,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n70 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BEASTS OF NURGLE",
+      "Models": 2,
+      "Points": 140,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n140 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "GREAT UNCLEAN ONE",
+      "Models": 1,
+      "Points": 255,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-10) 255 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "GREAT UNCLEAN ONE",
+      "Models": 1,
+      "Points": 270,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-10) 270 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "NURGLINGS",
+      "Models": 3,
+      "Points": 40,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-5) 40 pts | YOUR UNIT COSTS",
+      "DeltaPoints": -5
+    },
+    {
+      "Name": "NURGLINGS",
+      "Models": 6,
+      "Points": 90,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n90 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "PLAGUEBEARERS",
+      "Models": 10,
+      "Points": 105,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n▼ (-10) 105 pts | YOUR UNIT COSTS",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "PLAGUE DRONES",
+      "Models": 3,
+      "Points": 100,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-10) 100 pts | YOUR UNIT COSTS",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "PLAGUE DRONES",
+      "Models": 6,
+      "Points": 200,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n▼ (-20) 200 pts | YOUR UNIT COSTS",
+      "DeltaPoints": -20
+    },
+    {
+      "Name": "ROTIGUS",
+      "Models": 1,
+      "Points": 270,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-10) 270 pts | YOUR UNIT COSTS",
+      "DeltaPoints": -10
+    }
+  ],
+  "Detachments": [
+    {
+      "Name": "CHAMPIONS OF CONTAGION",
+      "DetachmentPoints": 2,
+      "ForceDispositions": [
+        "TAKE AND HOLD"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "CHAMPIONS OF CONTAGION 2 DP"
+    },
+    {
+      "Name": "CONTAGION ENGINES",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "RECONNAISSANCE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "CONTAGION ENGINES 1 DP"
+    },
+    {
+      "Name": "DEATH LORD’S CHOSEN",
+      "DetachmentPoints": 2,
+      "ForceDispositions": [
+        "PRIORITY ASSETS"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "DEATH LORD’S CHOSEN 2 DP"
+    },
+    {
+      "Name": "FLYBLOWN HOST",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "RECONNAISSANCE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "FLYBLOWN HOST 1 DP"
+    },
+    {
+      "Name": "MORTARION’S HAMMER",
+      "DetachmentPoints": 2,
+      "ForceDispositions": [
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "MORTARION’S HAMMER 2 DP"
+    },
+    {
+      "Name": "PARAGONS OF PUTRESCENCE",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PRIORITY ASSETS"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "PARAGONS OF PUTRESCENCE 1 DP"
+    },
+    {
+      "Name": "SHAMBLEROT VECTORIUM",
+      "DetachmentPoints": 2,
+      "ForceDispositions": [
+        "DISRUPTION"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "SHAMBLEROT VECTORIUM 2 DP"
+    },
+    {
+      "Name": "TALLYBAND SUMMONERS",
+      "DetachmentPoints": 2,
+      "ForceDispositions": [
+        "DISRUPTION"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "TALLYBAND SUMMONERS 2 DP"
+    },
+    {
+      "Name": "VIRULENT VECTORIUM",
+      "DetachmentPoints": 3,
+      "ForceDispositions": [
+        "TAKE AND HOLD",
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "VIRULENT VECTORIUM 3 DP"
+    }
+  ],
+  "DetachmentCardSamples": [
+    {
+      "name": "CHAMPIONS OF CONTAGION",
+      "detachmentPoints": 2,
+      "dispositionLabels": [
+        "TAKE AND HOLD"
+      ]
+    },
+    {
+      "name": "CONTAGION ENGINES",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "RECONNAISSANCE"
+      ]
+    },
+    {
+      "name": "DEATH LORD’S CHOSEN",
+      "detachmentPoints": 2,
+      "dispositionLabels": [
+        "PRIORITY ASSETS"
+      ]
+    },
+    {
+      "name": "FLYBLOWN HOST",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "RECONNAISSANCE"
+      ]
+    },
+    {
+      "name": "MORTARION’S HAMMER",
+      "detachmentPoints": 2,
+      "dispositionLabels": [
+        "PURGE THE FOE"
+      ]
+    },
+    {
+      "name": "PARAGONS OF PUTRESCENCE",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PRIORITY ASSETS"
+      ]
+    },
+    {
+      "name": "SHAMBLEROT VECTORIUM",
+      "detachmentPoints": 2,
+      "dispositionLabels": [
+        "DISRUPTION"
+      ]
+    },
+    {
+      "name": "TALLYBAND SUMMONERS",
+      "detachmentPoints": 2,
+      "dispositionLabels": [
+        "DISRUPTION"
+      ]
+    },
+    {
+      "name": "VIRULENT VECTORIUM",
+      "detachmentPoints": 3,
+      "dispositionLabels": [
+        "TAKE AND HOLD",
+        "PURGE THE FOE"
+      ]
+    }
+  ],
+  "DpTextSamples": [],
+  "PointRowCount": 63,
+  "ParsedUnitTierCount": 63,
+  "ScrollDiagnostics": [],
+  "TargetUnitSamples": [],
+  "UnparsedPointRows": [],
+  "PointRows": [
+    {
+      "rowText": "1 model\n60 pts",
+      "parentText": "1 model\n60 pts",
+      "grandparentText": "YOUR UNIT COSTS\n1 model\n60 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n60 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR UNIT COSTS\n1 model\n60 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n21",
+          "headings": [
+            "UNITS",
+            "PLAGUE LEGIONS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "3 models\n115 pts",
+      "parentText": "3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n21",
+          "headings": [
+            "UNITS",
+            "PLAGUE LEGIONS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "5 models\n185 pts",
+      "parentText": "3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n21",
+          "headings": [
+            "UNITS",
+            "PLAGUE LEGIONS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "10 models\n▲ (+20) 390 pts",
+      "parentText": "3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n21",
+          "headings": [
+            "UNITS",
+            "PLAGUE LEGIONS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "3 models\n145 pts",
+      "parentText": "3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+      "grandparentText": "YOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n21",
+          "headings": [
+            "UNITS",
+            "PLAGUE LEGIONS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "5 models\n215 pts",
+      "parentText": "3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+      "grandparentText": "YOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n21",
+          "headings": [
+            "UNITS",
+            "PLAGUE LEGIONS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "10 models\n▲ (+20) 420 pts",
+      "parentText": "3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+      "grandparentText": "YOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n10 models\n▲ (+20) 420 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n21",
+          "headings": [
+            "UNITS",
+            "PLAGUE LEGIONS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n220 pts",
+      "parentText": "1 model\n220 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n1 model\n220 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n220 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n1 model\n220 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS LAND RAIDER\nYOUR 1ST TO 2ND UNITS COST\n1 model\n220 pts\nYOUR 3RD + UNIT COSTS\n1 model\n240 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n21",
+          "headings": [
+            "UNITS",
+            "PLAGUE LEGIONS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n240 pts",
+      "parentText": "1 model\n240 pts",
+      "grandparentText": "YOUR 3RD + UNIT COSTS\n1 model\n240 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n240 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 3RD + UNIT COSTS\n1 model\n240 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS LAND RAIDER\nYOUR 1ST TO 2ND UNITS COST\n1 model\n220 pts\nYOUR 3RD + UNIT COSTS\n1 model\n240 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n21",
+          "headings": [
+            "UNITS",
+            "PLAGUE LEGIONS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n130 pts",
+      "parentText": "1 model\n130 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n1 model\n130 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n130 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n1 model\n130 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS PREDATOR ANNIHILATOR\nYOUR 1ST TO 2ND UNITS COST\n1 model\n130 pts\nYOUR 3RD + UNIT COSTS\n1 model\n140 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n21",
+          "headings": [
+            "UNITS",
+            "PLAGUE LEGIONS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n140 pts",
+      "parentText": "1 model\n140 pts",
+      "grandparentText": "YOUR 3RD + UNIT COSTS\n1 model\n140 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n140 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 3RD + UNIT COSTS\n1 model\n140 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS PREDATOR ANNIHILATOR\nYOUR 1ST TO 2ND UNITS COST\n1 model\n130 pts\nYOUR 3RD + UNIT COSTS\n1 model\n140 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n21",
+          "headings": [
+            "UNITS",
+            "PLAGUE LEGIONS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n140 pts",
+      "parentText": "1 model\n140 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n1 model\n140 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n140 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n1 model\n140 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "CHAOS PREDATOR DESTRUCTOR\nYOUR 1ST TO 2ND UNITS COST\n1 model\n140 pts\nYOUR 3RD + UNIT COSTS\n1 model\n150 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n215 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBIOLOGUS PUTRIFIER\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nBLIGHTLORD TERMINATORS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n115 pts\n5 models\n185 pts\n10 models\n▲ (+20) 390 pts\nYOUR 3RD + UNIT COSTS\n3 models\n145 pts\n5 models\n21",
+          "headings": [
+            "UNITS",
+            "PLAGUE LEGIONS"
+          ],
+          "buttons": []
+        }
+      ]
+    }
+  ],
+  "WargearPriceSamples": [
+    {
+      "text": "15 pts",
+      "parentText": "per Heavy Reaper Autocannon15 pts"
+    },
+    {
+      "text": "▼ (-5) 10 pts",
+      "parentText": "per Hades Lascannon▼ (-5) 10 pts"
+    },
+    {
+      "text": "15 pts",
+      "parentText": "Parasitic Woe‑reaper (Upgrade)15 pts"
+    }
+  ],
+  "WargearOptionCards": [
+    {
+      "UnitName": "DEFILER",
+      "PriceRows": [
+        {
+          "UnitName": "DEFILER",
+          "OptionName": "Heavy Reaper Autocannon",
+          "Points": 15,
+          "DeltaPoints": null,
+          "RawMatch": "per Heavy Reaper Autocannon\n15 pts"
+        },
+        {
+          "UnitName": "DEFILER",
+          "OptionName": "Hades Lascannon",
+          "Points": 10,
+          "DeltaPoints": -5,
+          "RawMatch": "per Hades Lascannon\n▼ (-5) 10 pts"
+        }
+      ],
+      "RawSection": "\nper Heavy Reaper Autocannon\n15 pts\nper Hades Lascannon\n▼ (-5) 10 pts\n"
+    }
+  ],
+  "UnparsedWargearOptionRows": [],
+  "EnhancementPriceRows": [
+    {
+      "DetachmentName": "CHAMPIONS OF CONTAGION",
+      "EnhancementName": "Cornucophagus",
+      "Points": 20,
+      "DeltaPoints": -15,
+      "RawMatch": "\nCornucophagus\n▼ (-15) 20 pts"
+    },
+    {
+      "DetachmentName": "CHAMPIONS OF CONTAGION",
+      "EnhancementName": "Final Ingredient",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nFinal Ingredient\n20 pts"
+    },
+    {
+      "DetachmentName": "CHAMPIONS OF CONTAGION",
+      "EnhancementName": "Needle of Nurgle",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nNeedle of Nurgle\n25 pts"
+    },
+    {
+      "DetachmentName": "CHAMPIONS OF CONTAGION",
+      "EnhancementName": "Visions of Virulence",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nVisions of Virulence\n15 pts"
+    },
+    {
+      "DetachmentName": "CONTAGION ENGINES",
+      "EnhancementName": "Lancet of the Worldsore (Upgrade)",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nLancet of the Worldsore (Upgrade)\n15 pts"
+    },
+    {
+      "DetachmentName": "CONTAGION ENGINES",
+      "EnhancementName": "Parasitic Woe‑reaper (Upgrade)",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nParasitic Woe‑reaper (Upgrade)\n15 pts"
+    },
+    {
+      "DetachmentName": "DEATH LORD’S CHOSEN",
+      "EnhancementName": "Face of Death",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nFace of Death\n10 pts"
+    },
+    {
+      "DetachmentName": "DEATH LORD’S CHOSEN",
+      "EnhancementName": "Helm of The Fly King",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nHelm of The Fly King\n20 pts"
+    },
+    {
+      "DetachmentName": "DEATH LORD’S CHOSEN",
+      "EnhancementName": "Vile Vigour",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nVile Vigour\n15 pts"
+    },
+    {
+      "DetachmentName": "DEATH LORD’S CHOSEN",
+      "EnhancementName": "Warprot Talisman",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nWarprot Talisman\n30 pts"
+    },
+    {
+      "DetachmentName": "FLYBLOWN HOST",
+      "EnhancementName": "Insectile Murmuration (Upgrade)",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nInsectile Murmuration (Upgrade)\n15 pts"
+    },
+    {
+      "DetachmentName": "FLYBLOWN HOST",
+      "EnhancementName": "Plagueveil (Upgrade)",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nPlagueveil (Upgrade)\n15 pts"
+    },
+    {
+      "DetachmentName": "MORTARION’S HAMMER",
+      "EnhancementName": "Bilemaw Blight",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nBilemaw Blight\n10 pts"
+    },
+    {
+      "DetachmentName": "MORTARION’S HAMMER",
+      "EnhancementName": "Eye of Affliction",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nEye of Affliction\n20 pts"
+    },
+    {
+      "DetachmentName": "MORTARION’S HAMMER",
+      "EnhancementName": "Shriekworm Familiar",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nShriekworm Familiar\n15 pts"
+    },
+    {
+      "DetachmentName": "MORTARION’S HAMMER",
+      "EnhancementName": "Tendrilous Emissions",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nTendrilous Emissions\n30 pts"
+    },
+    {
+      "DetachmentName": "PARAGONS OF PUTRESCENCE",
+      "EnhancementName": "Host of the Hybridised Pox",
+      "Points": 25,
+      "DeltaPoints": -15,
+      "RawMatch": "\nHost of the Hybridised Pox\n▼ (-15) 25 pts"
+    },
+    {
+      "DetachmentName": "PARAGONS OF PUTRESCENCE",
+      "EnhancementName": "Rejuvenating Swarm",
+      "Points": 30,
+      "DeltaPoints": 10,
+      "RawMatch": "\nRejuvenating Swarm\n▲ (+10) 30 pts"
+    },
+    {
+      "DetachmentName": "SHAMBLEROT VECTORIUM",
+      "EnhancementName": "Lord of the Walking Pox",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nLord of the Walking Pox\n15 pts"
+    },
+    {
+      "DetachmentName": "SHAMBLEROT VECTORIUM",
+      "EnhancementName": "Sorrowsyphon",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nSorrowsyphon\n10 pts"
+    },
+    {
+      "DetachmentName": "SHAMBLEROT VECTORIUM",
+      "EnhancementName": "Talisman of Burgeoning",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nTalisman of Burgeoning\n25 pts"
+    },
+    {
+      "DetachmentName": "SHAMBLEROT VECTORIUM",
+      "EnhancementName": "Witherbone Pipes",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nWitherbone Pipes\n25 pts"
+    },
+    {
+      "DetachmentName": "TALLYBAND SUMMONERS",
+      "EnhancementName": "Beckoning Blight",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nBeckoning Blight\n20 pts"
+    },
+    {
+      "DetachmentName": "TALLYBAND SUMMONERS",
+      "EnhancementName": "Entropic Knell",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nEntropic Knell\n15 pts"
+    },
+    {
+      "DetachmentName": "TALLYBAND SUMMONERS",
+      "EnhancementName": "Fell Harvester",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nFell Harvester\n10 pts"
+    },
+    {
+      "DetachmentName": "TALLYBAND SUMMONERS",
+      "EnhancementName": "Tome of Bounteous Blessings",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nTome of Bounteous Blessings\n20 pts"
+    },
+    {
+      "DetachmentName": "VIRULENT VECTORIUM",
+      "EnhancementName": "Arch Contaminator",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nArch Contaminator\n25 pts"
+    },
+    {
+      "DetachmentName": "VIRULENT VECTORIUM",
+      "EnhancementName": "Daemon Weapon of Nurgle",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nDaemon Weapon of Nurgle\n10 pts"
+    },
+    {
+      "DetachmentName": "VIRULENT VECTORIUM",
+      "EnhancementName": "Furnace of Plagues",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nFurnace of Plagues\n25 pts"
+    },
+    {
+      "DetachmentName": "VIRULENT VECTORIUM",
+      "EnhancementName": "Revolting Regeneration",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nRevolting Regeneration\n30 pts"
+    }
+  ],
+  "UnparsedEnhancementPriceRows": [],
+  "WargearTextSamples": [
+    {
+      "phrase": "WARGEAR OPTIONS",
+      "context": " COST\n3 models\n150 pts\n6 models\n305 pts\nYOUR 3RD + UNIT COSTS\n3 models\n160 pts\n6 models\n315 pts\nDEFILER\n▼\nYOUR 1ST UNIT COSTS\n1 model\n300 pts\nYOUR 2ND + UNIT COSTS\n1 model\n350 pts\nWARGEAR OPTIONS\nper Heavy Reaper Autocannon\n15 pts\nper Hades Lascannon\n▼ (-5) 10 pts\nFOETID BLOAT-DRONE\nYOUR 1ST TO 2ND UNITS COST\n1 model\n100 pts\nYOUR 3RD + UNIT COSTS\n1 model\n110 pts\nFOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER\nYOUR 1ST TO 2ND UNITS COST\n1 model\n125 pts\nYOUR 3RD + UNIT COSTS\n1 model\n135 pts\nFOUL BLIGHTSPAWN\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nHELBRUTE\nYOUR UNIT COSTS\n1 model\n105 p"
+    },
+    {
+      "phrase": "HADES LASCANNON",
+      "context": " COSTS\n3 models\n160 pts\n6 models\n315 pts\nDEFILER\n▼\nYOUR 1ST UNIT COSTS\n1 model\n300 pts\nYOUR 2ND + UNIT COSTS\n1 model\n350 pts\nWARGEAR OPTIONS\nper Heavy Reaper Autocannon\n15 pts\nper Hades Lascannon\n▼ (-5) 10 pts\nFOETID BLOAT-DRONE\nYOUR 1ST TO 2ND UNITS COST\n1 model\n100 pts\nYOUR 3RD + UNIT COSTS\n1 model\n110 pts\nFOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER\nYOUR 1ST TO 2ND UNITS COST\n1 model\n125 pts\nYOUR 3RD + UNIT COSTS\n1 model\n135 pts\nFOUL BLIGHTSPAWN\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nHELBRUTE\nYOUR UNIT COSTS\n1 model\n105 pts\nICON BEARER\nYOUR UNIT COSTS\n1 model\n45 pts\nLEADER\nPL"
+    },
+    {
+      "phrase": "HEAVY REAPER AUTOCANNON",
+      "context": "ts\n6 models\n305 pts\nYOUR 3RD + UNIT COSTS\n3 models\n160 pts\n6 models\n315 pts\nDEFILER\n▼\nYOUR 1ST UNIT COSTS\n1 model\n300 pts\nYOUR 2ND + UNIT COSTS\n1 model\n350 pts\nWARGEAR OPTIONS\nper Heavy Reaper Autocannon\n15 pts\nper Hades Lascannon\n▼ (-5) 10 pts\nFOETID BLOAT-DRONE\nYOUR 1ST TO 2ND UNITS COST\n1 model\n100 pts\nYOUR 3RD + UNIT COSTS\n1 model\n110 pts\nFOETID BLOAT-DRONE WITH HEAVY BLIGHT LAUNCHER\nYOUR 1ST TO 2ND UNITS COST\n1 model\n125 pts\nYOUR 3RD + UNIT COSTS\n1 model\n135 pts\nFOUL BLIGHTSPAWN\nYOUR UNIT COSTS\n1 model\n60 pts\nLEADER\nPLAGUE MARINES\nHELBRUTE\nYOUR UNIT COSTS\n1 model\n105 pts\nICON BEARER\nYOUR "
+    },
+    {
+      "phrase": "ENHANCEMENTS",
+      "context": "E DRONES\n▼\nYOUR UNIT COSTS\n3 models\n▼ (-10) 100 pts\n6 models\n▼ (-20) 200 pts\nROTIGUS\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-10) 270 pts\nDETACHMENTS\nCHAMPIONS OF CONTAGION\n2DP\nTAKE AND HOLD\nENHANCEMENTS\nCornucophagus\n▼ (-15) 20 pts\nFinal Ingredient\n20 pts\nNeedle of Nurgle\n25 pts\nVisions of Virulence\n15 pts\nCONTAGION ENGINES\n1DP\nRECONNAISSANCE\nENHANCEMENTS\nLancet of the Worldsore (Upgrade)\n15 pts\nParasitic Woe‑reaper (Upgrade)\n15 pts\nDEATH LORD’S CHOSEN\n2DP\nPRIORITY ASSETS\nENHANCEMENTS\nFace of Death\n10 pts\nHelm of The Fly King\n20 pts\nVile Vigour\n15 pts\nWarprot Talisman\n30 pts\nFLYBLOWN HOST\n1DP\nRECONNAISS"
+    }
+  ],
+  "DefilerCardSamples": [
+    "DEFILER\n▼\nYOUR 1ST UNIT COSTS\n1 model\n300 pts\nYOUR 2ND + UNIT COSTS\n1 model\n350 pts\nWARGEAR OPTIONS\nper Heavy Reaper Autocannon\n15 pts\nper Hades Lascannon\n▼ (-5) 10 pts"
+  ],
+  "Headings": [
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "sticky top-4 flex print:relative"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        },
+        {
+          "tag": "body",
+          "role": null,
+          "className": "flex min-h-full flex-col"
+        }
+      ],
+      "tag": "h1",
+      "text": "DEATH GUARD",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "sticky top-4 flex print:relative"
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": ""
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-2 flex flex-col items-center p-4"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": ""
+        }
+      ],
+      "tag": "h2",
+      "text": "v1.7",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": ""
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": ""
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        }
+      ],
+      "tag": "h1",
+      "text": "FACTION POINTS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": ""
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-5 flex flex-col"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        }
+      ],
+      "tag": "h3",
+      "text": "UNITS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "mb-5 flex flex-col"
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "pb-2"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-5 flex flex-col"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        }
+      ],
+      "tag": "h3",
+      "text": "PLAGUE LEGIONS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "pb-2"
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-5 flex flex-col"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        }
+      ],
+      "tag": "h3",
+      "text": "DETACHMENTS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "mb-5 flex flex-col"
+    }
+  ]
+}
