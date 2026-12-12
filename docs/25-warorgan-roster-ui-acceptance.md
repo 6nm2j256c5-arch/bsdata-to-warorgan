@@ -223,3 +223,14 @@ Additional acceptance cases:
 - [ ] Typhus appears exactly once in `Epic Hero` and zero times in `Character`.
 - [ ] Epic Hero classification is evaluated before ordinary Character grouping.
 - [ ] The existing Beast and Dedicated Transport sections remain distinct and in the specified positions.
+
+
+### User-confirmed unit category assignments — Beast and Dedicated Transport, 2026-12-12
+
+- **Chaos Spawn** belong in the top-level `Beast` category.
+- **Chaos Rhino** belongs in the top-level `Dedicated Transport` category.
+- These are display/category assignments; preserve the source datasheet keywords and rules. Each unit must appear once in the correct category and must not be duplicated in another category.
+
+Additional acceptance cases:
+- [ ] Chaos Spawn appears under `Beast` and nowhere else.
+- [ ] Chaos Rhino appears under `Dedicated Transport` and nowhere else.
