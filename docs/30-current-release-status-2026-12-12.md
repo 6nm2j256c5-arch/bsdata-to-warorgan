@@ -1,3 +1,22 @@
+# Follow-up verification — 12 December 2026, 20:36 UTC
+
+This is the newest verified checkpoint and supersedes the older "active checkpoint" below.
+
+- Branch: `work/bsdata-source-integration-2026-12-12`.
+- Branch head: `c49b200bdb4892bb548f1aa0f0da8e4346d7dc0e`.
+- All four workflows for this exact head completed successfully:
+  - CI: run `49023169800`.
+  - Death Guard focused integration: run `49023169787`.
+  - BSData source integration: run `49023169811`.
+  - Death Guard dataset build: run `49023169775`.
+- Latest internal build artifact: `16636974749`, 139,734 bytes. Outer ZIP SHA-256: `d6893ad41a35e66f98d00c39fc2d1f43cb956a5760c56172b560afd7bd630dec`. Each embedded dataset ZIP SHA-256: `297904e16b0aaea5279f2762a1c6b8b74502798bde0faf183c95c1dbf8c0ed1c`.
+- Independently inspected archive contents: the two matching dataset ZIP copies, MFM snapshots, build/audit/reconciliation reports and Nginx deployment examples/scripts. Each dataset ZIP contains `Death Guard.json`, `Chaos Knights.json`, `Legiones Daemonica.json`, `DataSetDefinition.json`, `DataSetInfo.json` and `README.md`; no Legends-named file is present.
+- The Death Guard roster payload contains 55 target datasheets in total: 30 Death Guard, 6 permitted Plague Legions daemons and 19 eligible Chaos Knights. The two separate ally JSON files are the WarOrgan ally-loading aliases and repeat the corresponding 6 and 19 ally entries; they are not extra unique datasheets.
+- `DataSetDefinition.json` contains 18 Secondary Missions. The structural audit reports zero errors; the build report reports zero warnings and zero errors. MFM reconciliation reports 55/55 official unit rows, 9/9 detachments and 30/30 Enhancements matched. Stratagem coverage is 10 Core plus 45 Detachment entries.
+- This remains an internal validation artifact, not a final user release. The screenshot-driven iOS UI acceptance remains open: selected-only weapon rendering, removal of literal `#` headings, separate ranged/melee visual groups, InSv/FNP placement, Epic Hero/Beast/Dedicated Transport category routing, and the dedicated Allied Chaos Knights group. The iOS app source is still not present in the connected repositories, and no on-device import has been verified.
+
+---
+
 # Death Guard release status — 12 December 2026
 
 ## Active checkpoint — current work (supersedes historical package claims below)
