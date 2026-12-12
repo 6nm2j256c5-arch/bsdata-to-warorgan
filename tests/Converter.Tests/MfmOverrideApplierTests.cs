@@ -307,6 +307,47 @@ public class MfmOverrideApplierTests
     }
 
     [Fact]
+    public void Pricing_preflight_rejects_a_late_missing_paid_slot_before_any_price_mutation()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                {
+                  "PointsValidation": "verified-official-mfm",
+                  "PricingValidation": "verified-official-mfm",
+                  "Factions": [{
+                    "Name": "Death Guard",
+                    "UnitPoints": [
+                      { "Unit": "Plague Marines", "Points": [{ "ModelCount": 7, "Cost": 130 }] }
+                    ],
+                    "Wargear": [
+                      { "Unit": "Foetid Bloat-Drone", "Slot": "missing slot", "Weapon": "Heavy Blight Launcher", "Cost": 15 }
+                    ]
+                  }]
+                }
+                """);
+
+            var plagueMarines = new Unit { DisplayName = "Plague Marines" };
+            plagueMarines.Points.Add(new PointsDefinition { ModelCount = 7, Cost = 125 });
+            var drone = new Unit { DisplayName = "Foetid Bloat-Drone" };
+            var roster = new FactionRoster { Name = "Death Guard", Units = [plagueMarines, drone] };
+            var report = new BuildReport();
+
+            var error = Assert.Throws<InvalidDataException>(() => MfmOverrideApplier.Apply([roster], path, report));
+
+            Assert.Contains("preflight failed", error.Message, StringComparison.OrdinalIgnoreCase);
+            Assert.Equal(125, Assert.Single(plagueMarines.Points).Cost);
+            Assert.Empty(drone.UnitComposition.WargearDefinitions);
+            Assert.Empty(report.Warnings);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void Core_stratagem_overrides_populate_definition_and_enable_feature_flag()
     {
         var path = Path.GetTempFileName();
