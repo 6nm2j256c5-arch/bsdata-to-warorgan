@@ -123,10 +123,15 @@ public class MfmRosterImportIntegrationTests
         var factions = new List<FactionInfo> { deathGuardFaction };
 
         var manifest = Path.Combine(AppContext.BaseDirectory, "MFM-2026-12-09-v1.7.json");
-        MfmRosterImportApplier.Apply(db, factions, rosters, manifest, report);
+        MfmRosterImportApplier.Apply(db, factions, rosters, manifest, report,
+            new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["Death Guard"] = BsdDatabase.Str(db.Roots["Chaos - Death Guard.json"], "id")!
+            });
         MfmOverrideApplier.Apply(rosters, manifest, report);
 
         Assert.Equal(36, deathGuard.Units.Count);
+        Assert.DoesNotContain(report.Warnings, warning => warning.Contains("Beasts of Nurgle: points: unsupported instanceOf", StringComparison.OrdinalIgnoreCase));
 
         var expectedDaemonPrices = new Dictionary<string, (int? UnitCount, int ModelCount, int Cost)[]>
         {
