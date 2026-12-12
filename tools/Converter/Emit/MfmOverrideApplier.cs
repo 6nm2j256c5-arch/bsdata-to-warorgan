@@ -336,7 +336,8 @@ public static class MfmOverrideApplier
         var newWarnings = report.Warnings.Skip(warningsBeforeApply).ToArray();
         if (newWarnings.Length > 0)
             throw new InvalidDataException(
-                $"MFM override '{Path.GetFileName(path)}' was rejected; {newWarnings.Length} mapping/validation warning(s) must be resolved before a dataset can be published. First: {newWarnings[0]}");
+                $"MFM override '{Path.GetFileName(path)}' was rejected; {newWarnings.Length} mapping/validation warning(s) must be resolved before a dataset can be published:"
+                + Environment.NewLine + string.Join(Environment.NewLine, newWarnings));
 
         report.Notes.Add($"Applied MFM override file '{Path.GetFileName(path)}' ({overrides.Source ?? "source not specified"}, {overrides.Updated ?? "date not specified"}).");
     }
