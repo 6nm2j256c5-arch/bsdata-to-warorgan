@@ -303,43 +303,48 @@ try {
           return index < 0 ? null : { phrase, context: text.slice(Math.max(0, index - 180), Math.min(text.length, index + 420)) };
         })
         .filter(Boolean);
-      const wargearCardNodes = [...document.querySelectorAll("div.flex.flex-col.m-1")]
-        .filter(visible)
-        .filter(el => /\\bWARGEAR OPTIONS\\b/i.test(el.innerText || ""));
-      const wargearOptionCards = wargearCardNodes
-        .filter(el => !wargearCardNodes.some(other => other !== el && other.contains(el)))
-        .map(el => {
-          const lines = (el.innerText || "").split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
-          const sectionIndex = lines.findIndex(x => /^WARGEAR OPTIONS$/i.test(x));
-          const unitName = lines.find(x => x && !/^[▲▼]$/.test(x) && !/^YOUR\\b/i.test(x) && !/^\\d+\\s+models?\\b/i.test(x) && !/^\\d+\\s*pts\\b/i.test(x) && !/^WARGEAR OPTIONS$/i.test(x)) || "";
-          const priceRows = [];
-          const unparsedRows = [];
-          for (let i = sectionIndex + 1; i < lines.length; i++) {
-            if (/^(?:ENHANCEMENTS|DETACHMENTS|STRATAGEMS|ABILITIES)$/i.test(lines[i])) break;
-            const optionMatch = lines[i].match(/^per\\s+(.+)$/i);
-            if (!optionMatch) continue;
-            const priceLine = lines[i + 1] || "";
-            const priceMatch = priceLine.match(/(?:[▼▲]\\s*\\((?<deltaSign>[+-])(?<delta>\\d+)\\)\\s*)?(?<points>\\d+)\\s*pts\\b/i);
-            if (!priceMatch) {
-              unparsedRows.push({ UnitName: unitName, OptionName: optionMatch[1].trim(), PriceLine: priceLine });
-              continue;
-            }
-            priceRows.push({
-              UnitName: unitName,
-              OptionName: optionMatch[1].trim(),
-              Points: Number(priceMatch.groups.points),
-              DeltaPoints: priceMatch.groups.delta ? Number(priceMatch.groups.deltaSign + priceMatch.groups.delta) : null,
-              RawMatch: lines[i] + " | " + priceLine
-            });
-            i++;
+      const bodyLines = text.split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
+      const normalizeLabel = value => (value || "")
+        .replace(/[’‘]/g, "'").replace(/[–—−]/g, "-").replace(/\\u00a0/g, " ")
+        .replace(/\\s+/g, " ").trim().toUpperCase();
+      const unitNameSet = new Set(unitTiers.map(x => normalizeLabel(x.Name)));
+      const wargearOptionCards = [];
+      const unparsedWargearOptionRows = [];
+      for (let i = 0; i < bodyLines.length; i++) {
+        if (!/^WARGEAR OPTIONS$/i.test(bodyLines[i])) continue;
+        let unitName = "";
+        for (let j = i - 1; j >= 0; j--) {
+          if (unitNameSet.has(normalizeLabel(bodyLines[j]))) { unitName = bodyLines[j]; break; }
+          if (/^DETACHMENTS$/i.test(bodyLines[j])) break;
+        }
+        const priceRows = [];
+        for (let j = i + 1; j < bodyLines.length; j++) {
+          const line = bodyLines[j];
+          if (/^(?:DETACHMENTS|ENHANCEMENTS|STRATAGEMS|ABILITIES)$/i.test(line)) break;
+          if (unitNameSet.has(normalizeLabel(line))) break;
+          const optionMatch = line.match(/^per\\s+(.+)$/i);
+          if (!optionMatch) continue;
+          const priceLine = bodyLines[j + 1] || "";
+          const priceMatch = priceLine.match(/(?:[▼▲]\\s*\\((?<deltaSign>[+-])(?<delta>\\d+)\\)\\s*)?(?<points>\\d+)\\s*pts\\b/i);
+          if (!priceMatch) {
+            unparsedWargearOptionRows.push({ UnitName: unitName, OptionName: optionMatch[1].trim(), PriceLine: priceLine });
+            continue;
           }
-          return { UnitName: unitName, PriceRows: priceRows, UnparsedRows: unparsedRows, RawCardText: (el.innerText || "").trim().slice(0, 5000) };
-        });
-      const unparsedWargearOptionRows = wargearOptionCards.flatMap(card => card.UnparsedRows);
+          priceRows.push({
+            UnitName: unitName,
+            OptionName: optionMatch[1].trim(),
+            Points: Number(priceMatch.groups.points),
+            DeltaPoints: priceMatch.groups.delta ? Number(priceMatch.groups.deltaSign + priceMatch.groups.delta) : null,
+            RawMatch: line + " | " + priceLine
+          });
+          j++;
+        }
+        wargearOptionCards.push({ UnitName: unitName, PriceRows: priceRows });
+      }
 
-      const detachmentLines = text.slice(Math.max(0, text.toUpperCase().indexOf("DETACHMENTS")))
+      const detachmentLines = text.slice(Math.max(0, text.toUpperCase().lastIndexOf("DETACHMENTS")) )
         .split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
-      const normalizeLabel = value => (value || "").replace(/\\s+/g, " ").trim().toUpperCase();
+      const normalizeLabel = value => (value || "").replace(/[’‘]/g, "'").replace(/[–—−]/g, "-").replace(/\\u00a0/g, " ").replace(/\\s+/g, " ").trim().toUpperCase();
       const enhancementPriceRows = [];
       const unparsedEnhancementPriceRows = [];
       for (let d = 0; d < detachmentCardSamples.length; d++) {
