@@ -8,7 +8,8 @@ from pathlib import Path
 
 EXPECTED_FACTIONS = {"Death Guard", "Chaos Knights", "Adeptus Custodes", "Orks"}
 DEATH_GUARD_ONLY = {"Death Guard"}
-REQUIRED_STATS = {"M", "T", "Sv", "W", "LD", "OC", "InSv", "FNP"}
+REQUIRED_STATS = {"M", "T", "W", "Sv", "LD", "OC"}
+OPTIONAL_STATS = {"InSv", "FNP"}
 REQUIRED_WEAPON_STATS = {"Range", "A", "S", "AP", "D"}
 EXPECTED_DG_STRATAGEM_COUNTS = {
     "Champions of Contagion": 6,
@@ -387,12 +388,17 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         if stat.get("Id") in REQUIRED_STATS and not str(stat.get("Value", "")).strip():
                             errors.append(f"{faction}/{unit_name}/{line.get('StatName')}: empty {stat.get('Id')} value")
                     ordered_ids = [stat.get("Id") for stat in line.get("Stats", [])]
-                    expected_order = ["M", "T", "Sv", "W", "LD", "OC", "InSv", "FNP"]
+                    ids = set(ordered_ids)
+                    expected_order = ["M", "T", "W"]
+                    if "InSv" in ids:
+                        expected_order.append("InSv")
+                    expected_order.extend(["Sv", "LD", "OC"])
+                    if "FNP" in ids:
+                        expected_order.append("FNP")
                     if ordered_ids != expected_order:
                         errors.append(
                             f"{faction}/{unit_name}/{line.get('StatName')}: stat order must be {expected_order}, got {ordered_ids}"
                         )
-                    ids = set(ordered_ids)
                     missing = REQUIRED_STATS - ids
                     if missing:
                         errors.append(f"{faction}/{unit_name}/{line.get('StatName')}: missing stats {sorted(missing)}")
