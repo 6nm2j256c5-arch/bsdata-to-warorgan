@@ -35,3 +35,42 @@ The pricing implementation must support:
 ## Release status
 
 This document records the user's requirement and the verified engineering gap. It does not claim that general paid-wargear pricing has been implemented or that any MFM prices have been applied.
+
+---
+
+## Update — implementation and official capture status, 12 December 2026
+
+### What the current official MFM v1.7 capture actually contains
+
+The latest official rendered-page capture (run 48962206857, artifact 16611008429, source SHA-256 `49fff431c1222500659a44ea1a4754c2815bb96b0a0bedada7c70a1f8ff5419c`) found:
+- two paid rows in the Death Guard WARGEAR OPTIONS section, both for Defiler:
+  - Heavy Reaper Autocannon — 15 points per option;
+  - Hades Lascannon — 10 points per option (a 5-point reduction).
+- zero unparsed WARGEAR OPTIONS rows.
+
+The two options are legal replacements in two independent Defiler slots (heavy baleflamer and heavy missile launcher). The converter manifest therefore represents four unit/slot/weapon mappings. The 15-point Parasitic Woe-reaper sample is an Enhancement price, not a third WARGEAR OPTIONS row.
+
+No other paid Death Guard WARGEAR OPTIONS row was observed in this v1.7 capture. Do not invent additional paid options. The generic mechanism is retained so any later official MFM paid option on another unit can be added without a Defiler-specific code path.
+
+### Verified generic implementation tests
+
+The current tested branch exercises the generic slot-aware applier with:
+- Plague Marines using two separately priced slots;
+- the same paid weapon selected in both slots and charged independently;
+- multiple models selecting that paid option;
+- Foetid Bloat-Drone as a second non-Defiler unit with its own paid option and price;
+- Defiler's two official options mapped to both independent slots;
+- a pending paid-pricing flag rejected before any roster mutation.
+
+The pinned-BSData Death Guard integration also verifies the four Defiler slot definitions against the official MFM manifest. Standard CI passed (142 passed, 20 skipped, zero failures), and the Death Guard focused integration passed.
+
+### Remaining acceptance gap
+
+The converter tests verify the slot-specific cost data and a test-side sum of selected costs. They do **not** yet prove the final total in the actual WarOrgan 3.1 iOS client. The following remain mandatory before release:
+- verify that the client adds each selected slot's `WargearDefinition.Cost` to the unit/roster total exactly once;
+- verify unselected paid options add zero in the actual client;
+- verify multiple models carrying a paid option are charged according to the MFM basis in the actual client;
+- complete the all-record preflight so an unresolved paid mapping cannot leave any partially mutated in-memory roster;
+- re-run the capture and reconciliation whenever the official MFM version/hash changes.
+
+**Release status:** generic paid-wargear handling has passed converter-level tests across multiple units and slots. Actual WarOrgan 3.1 iOS roster-total verification is still outstanding; no final ZIP has been published.
