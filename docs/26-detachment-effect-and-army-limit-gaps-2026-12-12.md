@@ -56,6 +56,12 @@ A shared-model contract is now proposed in [WarOrgan.Data PR #1](https://github.
 
 Do not populate the production list from summaries or older mission decks. Add entries only after the actual current deck cards and applicable errata are verified.
 
+## WarOrgan 3.1 validation identity limitation
+
+The app-behaviour audit in `docs/07-app-behaviour.md` records that army-validation rules are enabled only for the two built-in dataset IDs. A custom dataset ID receives no army validation beyond the points cap. Reusing the built-in 11th-edition ID would activate hard-coded generic and faction-specific rules keyed to unit/detachment names, so it is not a safe shortcut for a custom Death Guard dataset.
+
+Therefore, adding `ArmyListLimits` to the shared data model is necessary but not sufficient: WarOrgan itself must be updated to consume the new fields for this custom dataset ID. The same applies to the new Secondary Missions feature flag and list.
+
 ## Application and final ZIP gates
 
 The converter repository can generate the dataset ZIP, but it does not contain the WarOrgan iOS application. The connected GitHub repositories currently include the converter and the shared data-model fork; the application UI/army-validator source has not been located.
