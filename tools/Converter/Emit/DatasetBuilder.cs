@@ -74,7 +74,7 @@ public static class DatasetBuilder
                         .Select(node => BsdDatabase.Str(node!, "name") ?? "<unnamed>")
                         .Distinct(StringComparer.OrdinalIgnoreCase)
                         .Order(StringComparer.OrdinalIgnoreCase);
-                    report.Notes.Add($"{roster.Name}: {keyword} ally candidates ({ids.Count}): {string.Join(", ", names)}");
+                    report.Notes.Add($"{DisplayName(catalogueName)}: {keyword} ally candidates ({ids.Count}): {string.Join(", ", names)}");
                 }
             var army = extracted.ArmyRules;
             var roster = new FactionRoster { Name = DisplayName(catalogueName) };
