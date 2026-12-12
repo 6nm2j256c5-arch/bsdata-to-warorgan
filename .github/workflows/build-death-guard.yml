@@ -347,6 +347,9 @@ jobs:
             output/build-report.txt
             output/structural-audit.txt
             output/roster-reconciliation.txt
+            output/DEATH-GUARD-MFM.json
+            output/CHAOS-KNIGHTS-ALLY-MFM.json
+            output/ALL-DEATH-GUARD-MFM.json
             output/BSData-source-commit.txt
             output/Converter-source-commit.txt
             output/deploy/README.md
