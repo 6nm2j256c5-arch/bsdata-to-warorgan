@@ -131,6 +131,7 @@ public static class DatasetBuilder
         var allRosters = rosters
             .Concat(explicitAllyRosterEntries.Select(entry => entry.Roster))
             .ToList();
+        report.Units = allRosters.Sum(r => r.Units.Count);
 
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
