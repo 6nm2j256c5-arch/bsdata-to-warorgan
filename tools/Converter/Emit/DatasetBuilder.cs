@@ -30,12 +30,13 @@ public sealed class BuildReport
 /// <summary>Stage 8: turns extracted rosters into a DataSetDefinition and rosters, validates them and writes the zip.</summary>
 public static class DatasetBuilder
 {
-    /// <summary>Unit keywords the app groups units by; only those present in the data are emitted (the builder requires a match).</summary>
-    // Match the agreed WarOrgan roster-creation sections. Epic Hero and Monster are
-    // traits of units, not separate roster sections; Characters remain unrestricted here
-    // and are limited only by the actual army-building rules.
+    /// <summary>Top-level roster sections; only keywords present in the selected data are emitted.</summary>
+    // Epic Hero is a distinct roster section and must precede Character. The client must
+    // route Epic Hero units (e.g. Mortarion and Typhus) exclusively to that section while
+    // preserving their source Character keyword for rules. Ally-roster provenance takes
+    // precedence over these ordinary unit categories in the client.
     private static readonly string[] CategoryOrder =
-        ["Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"];
+        ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"];
 
     private static readonly Dictionary<string, (string Main, string Dark)> FactionColors = new(StringComparer.OrdinalIgnoreCase)
     {
