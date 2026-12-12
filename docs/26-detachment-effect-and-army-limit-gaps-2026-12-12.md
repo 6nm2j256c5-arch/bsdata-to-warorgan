@@ -6,7 +6,7 @@ The latest successful preview build (converter source commit `729ec8349a8cbe74e4
 
 The previous 19-unit warning was traced to hidden/visibility modifiers inside detachment Enhancement and Upgrades wrappers. Those options are already emitted through `Detachment.Enhancements`; they are not datasheet effects. The extractor now skips those wrappers, and the latest build no longer reports the 19 false-positive hidden-effect warnings.
 
-The latest verified artifact is run `48986787742`, artifact `16622455014`, created 12 December 2026 at 14:41 UTC. Its structural audit passes: 55/55 official Death Guard unit rows, all 9 detachments, all 30 enhancements, 251 weapon profiles, and no MFM text/points mismatches. The build report now contains exactly one remaining rule warning:
+The latest verified artifact is run `48987823848`, artifact `16622104347`, created 12 December 2026 at 14:52 UTC (converter merge commit `03d664e93914f1f8b68ddf05960fed801dfaf421`; branch head `1e879f77f0b30787013db79e1f30872ffe658e1a`). Its structural audit passes: 55/55 official Death Guard unit rows, all 9 detachments, all 30 enhancements, 251 weapon profiles, and no MFM text/points mismatches. The build report now contains exactly one remaining rule warning:
 
 
 - Poxwalkers: the normal army limit is 3 units; Shamblerot Vectorium changes the limit to 6. BSData expresses this as a conditional max-selection constraint, not as a unit characteristic or ordinary detachment effect.
@@ -17,7 +17,7 @@ The Beasts of Nurgle point warning was also resolved. Explicit allied-unit impor
 
 `DetachmentEffect` in the current WarOrgan.Data model supports affected unit IDs, stat adjustments, weapon adjustments, added abilities/info sections, datasheet adjustments, and points overrides. It does not expose a unit-count/list-building limit override. `Unit` and `FactionRoster` also have no such field.
 
-The converter repository does not contain the WarOrgan iOS army-validation implementation needed to enforce the limit. Adding a text note could inform the user but would not prevent an illegal fourth Poxwalkers unit; it must not be presented as enforcement.
+The converter now writes an `AddedInfoSections` note onto the Poxwalkers effect for Shamblerot Vectorium: the limit rises from 3 to 6, and the same increase also applies to Crusade Force armies. The latest ZIP contains this note under `Shamblerot Vectorium.Effects`. The converter repository does not contain the WarOrgan iOS army-validation implementation needed to enforce the limit; the note does not prevent an illegal seventh unit and must not be presented as enforcement.
 
 ## Other release blockers
 
