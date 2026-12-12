@@ -1,5 +1,25 @@
 # Death Guard release status — 12 December 2026 (supersedes earlier preview notes)
 
+## Current verified checkpoint — 12 December 2026, 18:48 UTC
+
+This section supersedes earlier historical statements in this file that detachment colours and Poxwalker army-list limits were not emitted.
+
+- Converter branch: `work/bsdata-source-integration-2026-12-12`.
+- Current branch head after documentation refresh: `912bdebc3ea833ba7848ccbd3622690dbc8ad0d3`.
+- Build input head: `ef5fb30a86aa4eb83fd1f624d028e6431aa6220a`; the later `912bdebc` commit changes documentation only.
+- All four workflows for the build input head passed: CI (163 passed, 26 skipped, 0 failed), BSData source integration, Death Guard focused integration and Death Guard dataset build.
+- Latest build artifact: [16632368139](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/actions/runs/49011904028), 160,942 bytes. Downloaded and independently inspected at `/mnt/data/WarOrgan-DeathGuard-2026-12-12.zip`; SHA-256 `173bcd7ec99857d3b0dda8600fd57ed78857c8a9bb535cf9ebaf96d454e6a9a2`.
+- Both inner dataset ZIPs contain 18 Secondary Missions.
+- Generated Death Guard roster JSON contains Poxwalkers default maximum 3 and Shamblerot Vectorium override maximum 6.
+- All nine Death Guard detachments have non-null, unique UI accent colours. These are project UI accents, not official Games Workshop colour assignments.
+- The package contains the separate `Chaos Knights.json` ally roster (19 units), `Legiones Daemonica.json` ally roster (6 units), and `Death Guard Legends.json` (11 units).
+- The structural auditor passed; build log reports 4 rosters / 91 units, 55 primary roster datasheets, 251 weapon profiles, zero warnings and zero errors. MFM reconciliation and Nginx bundle steps passed.
+
+### Still open — client-side acceptance
+
+The three user screenshots remain failing acceptance evidence for the installed iOS app: hide unequipped weapon profiles and empty groups, remove literal `#` headings, render exactly Ranged Weapons above Melee Weapons, place InSv/FNP beneath Save, route Chaos Rhino to Dedicated Transport, and route Chaos Knights into the dedicated Allies group rather than Character. The converter-side data now preserves the needed range ordering, secondary stat ordering, Rhino keyword, ally roster and detachment palette/limits, but none of that proves the iOS renderer consumes them correctly. The connected GitHub repositories still do not include the WarOrgan iOS application source. Do not mark the product UI complete or merge the draft PRs as a finished app release until client source/import testing is available.
+
+
 ## Scope
 Death Guard is the only primary faction deliverable. The roster includes six permitted Plague Legions daemon allies and 19 eligible Chaos Knights Dreadblades. Orks and Adeptus Custodes are out of scope.
 
