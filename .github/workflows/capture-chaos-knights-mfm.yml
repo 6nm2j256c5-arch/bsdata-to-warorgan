@@ -78,5 +78,7 @@ jobs:
             echo "Official Chaos Knights MFM capture is unchanged."
           else
             git commit -m "data: capture official Chaos Knights MFM v1.7 [skip ci]"
+            git fetch origin work/bsdata-source-integration-2026-12-12
+            git rebase origin/work/bsdata-source-integration-2026-12-12
             git push origin HEAD:work/bsdata-source-integration-2026-12-12
           fi
