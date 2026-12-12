@@ -166,7 +166,7 @@ public static class DatasetBuilder
                 // Explicit ally imports (for example Plague Legions) already carry their own
                 // allowed-detachment and unit-include rules. Do not try to resolve them as a
                 // separate catalogue faction or emit a misleading "unknown allied faction" error.
-                if (faction.AlliedFactions?.Any(a => string.Equals(a.FactionKeyword, keyword, StringComparison.Ordinal)) == true)
+                if (faction.Allies?.Any(a => string.Equals(a.FactionKeyword, keyword, StringComparison.Ordinal)) == true)
                     continue;
 
                 var allyFaction = factions.FirstOrDefault(f => f.FactionKeyword == keyword && f != faction);
