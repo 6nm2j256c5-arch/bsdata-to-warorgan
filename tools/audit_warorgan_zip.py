@@ -396,7 +396,9 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
 
             for unit in units:
                 unit_name = unit.get("DisplayName", unit.get("Id", "<unnamed>"))
-                if faction == "Death Guard" and norm(unit_name) in DEATH_GUARD_LEGENDS:
+                if faction == "Death Guard" and (
+                    norm(unit_name) in DEATH_GUARD_LEGENDS or "legends" in norm(unit_name)
+                ):
                     errors.append(
                         f"Death Guard/{unit_name}: official Warhammer Legends datasheet must be excluded from the standard dataset"
                     )
