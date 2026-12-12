@@ -22,9 +22,11 @@ public class MfmRosterImportIntegrationTests
         deathGuard.Units.AddRange(extracted.Units);
         deathGuard.Detachments.AddRange(extracted.Detachments);
         var rosters = new List<FactionRoster> { deathGuard };
+        var deathGuardFaction = new FactionInfo { Name = "Death Guard", FactionKeyword = "Death Guard" };
+        var factions = new List<FactionInfo> { deathGuardFaction };
 
         var manifest = Path.Combine(AppContext.BaseDirectory, "MFM-2026-12-09-v1.7.json");
-        MfmRosterImportApplier.Apply(db, rosters, manifest, report);
+        MfmRosterImportApplier.Apply(db, factions, rosters, manifest, report);
         MfmOverrideApplier.Apply(rosters, manifest, report);
 
         Assert.Equal(36, deathGuard.Units.Count);
@@ -52,6 +54,11 @@ public class MfmRosterImportIntegrationTests
         }
 
         var tallyband = Assert.Single(deathGuard.Detachments, d => d.Name == "Tallyband Summoners");
+        var daemonAlly = Assert.Single(deathGuardFaction.AlliedFactions, a => a.FactionKeyword == "Legiones Daemonica");
+        Assert.False(daemonAlly.IsIncludedInPrimaryRoster);
+        Assert.Equal(new[] { "Tallyband Summoners" }, daemonAlly.AllowedDetachments);
+        Assert.Equal(6, Assert.Single(daemonAlly.UnitIncludeRules!).AffectedUnitsFilter.Count);
+        Assert.Contains("Legiones Daemonica", deathGuardFaction.AdditionalFactionKeywords ?? []);
         Assert.Contains("Legiones Daemonica", tallyband.AdditionalFactionKeywords ?? []);
         Assert.All(deathGuard.Detachments.Where(d => d.Name != "Tallyband Summoners"),
             d => Assert.DoesNotContain("Legiones Daemonica", d.AdditionalFactionKeywords ?? []));
