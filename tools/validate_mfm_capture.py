@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Reconcile the live official Death Guard MFM capture against the checked-in WarOrgan manifest."""
+# Diagnostic output intentionally includes the exact missing and extra price-tier tuples.
 from __future__ import annotations
 
 import hashlib
