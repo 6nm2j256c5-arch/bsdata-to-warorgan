@@ -82,6 +82,14 @@ class MfmPointsAuditTests(unittest.TestCase):
         self.assertEqual([], errors)
         self.assertEqual(1, report["Death Guard"]["matched_units"])
 
+    def test_default_release_scope_is_death_guard_only(self):
+        errors = []
+        overrides = self.complete_overrides()
+        overrides["Factions"] = [item for item in overrides["Factions"] if item["Name"] == "Death Guard"]
+        report = audit_mfm_points(self.rosters, overrides, errors)
+        self.assertEqual([], errors)
+        self.assertEqual({"Death Guard"}, set(report))
+
     def test_multiple_official_capture_sections_for_one_roster_are_merged(self):
         combined = self.complete_overrides()
         combined["Factions"].append({
