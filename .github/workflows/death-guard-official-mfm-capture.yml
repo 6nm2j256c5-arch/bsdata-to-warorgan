@@ -12,6 +12,8 @@ on:
     branches: [work/bsdata-source-integration-2026-12-12]
     paths:
       - "scripts/probe-official-mfm.mjs"
+      - "tools/validate_mfm_capture.py"
+      - "tools/Converter/Overrides/MFM-2026-12-09-v1.7.json"
       - ".github/workflows/death-guard-official-mfm-capture.yml"
   workflow_dispatch:
 
