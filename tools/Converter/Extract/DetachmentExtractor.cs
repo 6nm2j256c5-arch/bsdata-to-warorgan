@@ -370,7 +370,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
     private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedEnhancementContainers(IEnumerable<JsonObject> roots)
     {
         foreach (var root in roots)
-            foreach (var node in BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
+            foreach (var node in BsdDatabase.Arr(root, "sharedSelectionEntryGroups"))
                 foreach (var found in Find(node, []))
                     yield return found;
 
