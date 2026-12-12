@@ -89,7 +89,7 @@ public sealed class DetachmentEffectExtractor
     {
         if (!seen.Add(node)) return;
         var nodeName = BsdDatabase.Str(node, "name");
-        if (!isRoot && (Scope.IsSkippedEntry(nodeName) || IsEnhancementContainer(nodeName))) return;
+        if (!isRoot && (Scope.IsSkippedEntry(nodeName) || IsDetachmentEnhancementContainer(node))) return;
         Modifiers(node, node, unitIndex, unit, byId, effects, unsupported);
         foreach (var key in new[] { "selectionEntries", "selectionEntryGroups" })
             foreach (var child in BsdDatabase.Arr(node, key))
@@ -98,8 +98,8 @@ public sealed class DetachmentEffectExtractor
         {
             if (BsdDatabase.Str(l, "targetId") is not { } id || _db.Resolve(id, node) is not { } t
                 || Scope.IsSkippedEntry(BsdDatabase.Str(t.Node, "name"))
-                || IsEnhancementContainer(BsdDatabase.Str(l, "name"))
-                || IsEnhancementContainer(BsdDatabase.Str(t.Node, "name"))) continue;
+                || IsDetachmentEnhancementContainer(l)
+                || IsDetachmentEnhancementContainer(t.Node)) continue;
             Modifiers(l, t.Node, unitIndex, unit, byId, effects, unsupported);   // a modifier on a weapon link affects that weapon
             Walk(t.Node, root, unitIndex, unit, byId, effects, unsupported, seen, isRoot: false);
         }
@@ -115,8 +115,18 @@ public sealed class DetachmentEffectExtractor
 
     // Enhancement eligibility and visibility are emitted through Detachment.Enhancements. Their
     // hidden modifiers are selection UI filters, not conditional changes to the datasheet itself.
-    private static bool IsEnhancementContainer(string? name) =>
-        string.Equals(name?.Trim(), "Enhancements", StringComparison.OrdinalIgnoreCase);
+    private static bool IsDetachmentEnhancementContainer(JsonObject node)
+    {
+        var name = BsdDatabase.Str(node, "name")?.Trim();
+        if (string.Equals(name, "Enhancements", StringComparison.OrdinalIgnoreCase)) return true;
+
+        // Some BSData catalogues place each detachment's enhancement choices under an
+        // "Upgrades" wrapper with child groups named "<detachment> Upgrades".
+        // These are already emitted as Detachment.Enhancements, not datasheet effects.
+        return string.Equals(name, "Upgrades", StringComparison.OrdinalIgnoreCase)
+            && BsdDatabase.Arr(node, "selectionEntryGroups").Any(group =>
+                BsdDatabase.Str(group, "name")?.Trim().EndsWith(" Upgrades", StringComparison.OrdinalIgnoreCase) == true);
+    }
 
     /// <summary>
     /// An ability that is hidden unless a detachment is selected ("fewer than 1 of this detachment" hides it) is an ability that
