@@ -531,7 +531,8 @@ public class MfmOverrideApplierTests
                     "Name": "Death Guard",
                     "Wargear": [
                       { "Unit": "Plague Marines", "Slot": "special weapon", "Weapon": "Plague Spewer", "Cost": 10 },
-                      { "Unit": "Plague Marines", "Slot": "heavy weapon", "Weapon": "Plague Spewer", "Cost": 10 }
+                      { "Unit": "Plague Marines", "Slot": "heavy weapon", "Weapon": "Plague Spewer", "Cost": 10 },
+                      { "Unit": "Foetid Bloat-Drone", "Slot": "plaguespitters", "Weapon": "Heavy Blight Launcher", "Cost": 15 }
                     ]
                   }]
                 }
@@ -580,7 +581,27 @@ public class MfmOverrideApplierTests
                 ]
             });
 
-            var roster = new FactionRoster { Name = "Death Guard", Units = [plagueMarines] };
+            var drone = new Unit { DisplayName = "Foetid Bloat-Drone" };
+            drone.UnitComposition.ModelCompositions.Add(new ModelComposition
+            {
+                ModelName = "Foetid Bloat-Drone",
+                Wargear =
+                [
+                    new ModelWargear
+                    {
+                        Options =
+                        [
+                            new WargearOption
+                            {
+                                Replaces = ["plaguespitters"],
+                                Options = [new WargearChoice { Items = ["heavy blight launcher"] }]
+                            }
+                        ]
+                    }
+                ]
+            });
+
+            var roster = new FactionRoster { Name = "Death Guard", Units = [plagueMarines, drone] };
             var report = new BuildReport();
             MfmOverrideApplier.Apply([roster], path, report);
 
@@ -603,6 +624,11 @@ public class MfmOverrideApplierTests
             Assert.Equal(2, selectedKeys.Distinct().Count());
             var selectedCost = selectedKeys.Sum(key => definitions.Single(definition => definition.Key == key).Cost!.Value);
             Assert.Equal(30, selectedCost);
+
+            var droneDefinition = Assert.Single(drone.UnitComposition.WargearDefinitions);
+            Assert.Equal(15, droneDefinition.Cost);
+            Assert.Equal("Heavy Blight Launcher", droneDefinition.DisplayName);
+            Assert.Equal(["heavy blight launcher"], droneDefinition.GrantsWeapons);
         }
         finally
         {
