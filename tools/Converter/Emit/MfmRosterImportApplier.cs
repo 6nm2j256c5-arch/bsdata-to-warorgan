@@ -20,7 +20,7 @@ public static class MfmRosterImportApplier
         PropertyNameCaseInsensitive = true
     };
 
-    public static void Apply(BsdDatabase db, IReadOnlyList<FactionInfo> factions, IReadOnlyList<FactionRoster> rosters, string path, BuildReport report)
+    public static void Apply(BsdDatabase db, IReadOnlyList<FactionInfo> factions, IReadOnlyList<FactionRoster> rosters, string path, BuildReport report, IReadOnlyDictionary<string, string>? primaryCatalogueIds = null)
     {
         if (!File.Exists(path)) return;
 
@@ -94,10 +94,14 @@ public static class MfmRosterImportApplier
         foreach (var (roster, import, entry) in unitPlan)
         {
             var extractionWarnings = new List<string>();
+            var primaryCatalogueId = primaryCatalogueIds is not null && primaryCatalogueIds.TryGetValue(roster.Name, out var catalogueId)
+                ? catalogueId
+                : null;
             var unit = new UnitExtractor(db).Extract(
                 new ResolvedUnit(entry, import.SourceFile, Imported: true),
                 new HashSet<string>(StringComparer.Ordinal),
-                extractionWarnings);
+                extractionWarnings,
+                primaryCatalogueId);
 
             if (!import.PreserveFactionKeywords)
             {
