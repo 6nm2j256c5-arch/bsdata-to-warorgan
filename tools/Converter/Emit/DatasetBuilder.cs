@@ -95,7 +95,7 @@ public static class DatasetBuilder
             allyUnits.Add((roster.Name, extracted.ImportedByFaction ?? [], extracted.ParentKeyword));
 
             var legendsWarnings = new List<string>();
-            var extractedLegends = RosterExtractor.ExtractLegends(db, file, legendsWarnings, army);
+            var extractedLegends = RosterExtractor.ExtractLegends(db, file, legendsWarnings, extracted);
             if (extractedLegends.Units.Count > 0)
             {
                 var legendsRoster = new FactionRoster { Name = DisplayName(catalogueName) };
