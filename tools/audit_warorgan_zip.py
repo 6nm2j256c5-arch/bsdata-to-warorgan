@@ -497,7 +497,7 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         errors.append("Death Guard: missing separate Chaos Knights ally roster JSON alias")
                 if "Chaos Knights" not in faction_info.get("AdditionalFactionKeywords", []):
                     errors.append("Death Guard: Chaos Knights faction keyword must remain globally available for the Dreadblades ally")
-                category_order = ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Dedicated Transport", "Vehicle", "Fortification"]
+                category_order = ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"]
                 actual_categories = [item.get("Keyword") for item in definition.get("CategoryKeywords", [])]
                 expected_present_order = [category for category in category_order if category in actual_categories]
                 if actual_categories != expected_present_order:
