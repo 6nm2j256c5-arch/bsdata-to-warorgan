@@ -13,20 +13,20 @@ public class MfmImportPreflightTests
     private static MfmImportPlan ValidPlan() => new(
         ["Mortarion|1", "Plague Marines|5", "Plague Marines|7"],
         [
-            new("Mortarion|1", 390),
-            new("Plague Marines|5", 100),
-            new("Plague Marines|7", 125)
+            new("Mortarion|1", 390, 390),
+            new("Plague Marines|5", 100, 100),
+            new("Plague Marines|7", 125, 125)
         ],
         ["Champions of Contagion", "Contagion Engines", "Death Lord's Chosen"],
         [
-            new("Champions of Contagion", 2),
-            new("Contagion Engines", 1),
-            new("Death Lord's Chosen", 2)
+            new("Champions of Contagion", 2, 2),
+            new("Contagion Engines", 1, 1),
+            new("Death Lord's Chosen", 2, 2)
         ],
         ["Defiler|heavy missile launcher|hades lascannon", "Defiler|heavy baleflamer|hades lascannon"],
         [
-            new("Defiler|heavy missile launcher|hades lascannon", 10),
-            new("Defiler|heavy baleflamer|hades lascannon", 10)
+            new("Defiler|heavy missile launcher|hades lascannon", 10, 10),
+            new("Defiler|heavy baleflamer|hades lascannon", 10, 10)
         ]);
 
     [Fact]
@@ -38,12 +38,50 @@ public class MfmImportPreflightTests
         Assert.Empty(result.Errors);
     }
 
+
+    [Fact]
+    public void Candidate_price_mismatch_blocks_preflight_even_when_all_keys_match()
+    {
+        var plan = ValidPlan() with
+        {
+            UnitPointTiers =
+            [
+                new("Mortarion|1", 395, 390),
+                new("Plague Marines|5", 100, 100),
+                new("Plague Marines|7", 125, 125)
+            ]
+        };
+
+        var result = MfmImportPreflight.Validate(ValidProvenance(), plan);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.Contains("candidate cost 395 does not match official cost 390", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Missing_official_cost_blocks_preflight()
+    {
+        var plan = ValidPlan() with
+        {
+            WargearCosts =
+            [
+                new("Defiler|heavy missile launcher|hades lascannon", 10, 10),
+                new("Defiler|heavy baleflamer|hades lascannon", 10)
+            ]
+        };
+
+        var result = MfmImportPreflight.Validate(ValidProvenance(), plan);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, e => e.Contains("has no reconciled official cost", StringComparison.Ordinal));
+    }
+
     [Fact]
     public void Missing_unit_tier_blocks_preflight()
     {
         var plan = ValidPlan() with
         {
-            UnitPointTiers = [new("Mortarion|1", 390), new("Plague Marines|7", 125)]
+            UnitPointTiers = [new("Mortarion|1", 390, 390), new("Plague Marines|7", 125, 125)]
         };
 
         var result = MfmImportPreflight.Validate(ValidProvenance(), plan);
@@ -59,10 +97,10 @@ public class MfmImportPreflightTests
         {
             UnitPointTiers =
             [
-                new("Mortarion|1", 390),
-                new("Plague Marines|5", 100),
-                new("Plague Marines|5", 100),
-                new("Plague Marines|7", 125)
+                new("Mortarion|1", 390, 390),
+                new("Plague Marines|5", 100, 100),
+                new("Plague Marines|5", 100, 100),
+                new("Plague Marines|7", 125, 125)
             ]
         };
 
@@ -94,7 +132,7 @@ public class MfmImportPreflightTests
     {
         var plan = ValidPlan() with
         {
-            WargearCosts = [new("Defiler|heavy missile launcher|hades lascannon", 10)]
+            WargearCosts = [new("Defiler|heavy missile launcher|hades lascannon", 10, 10)]
         };
 
         var result = MfmImportPreflight.Validate(ValidProvenance(), plan);
