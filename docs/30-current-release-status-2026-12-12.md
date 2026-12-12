@@ -147,3 +147,14 @@ The build job log confirms converter tests, pinned BSData integration, MFM audit
 The uploaded outer ZIP was independently opened in the working environment. It contains both packaged dataset ZIP names, MFM source snapshots, audit/reconciliation reports, commit provenance and Nginx deployment examples. Both nested dataset ZIPs contain `DataSetDefinition.json` with exactly 18 SecondaryMissions; the four Fixed cards are Engage on All Fronts, Assassination, A Grievous Blow and Bring It Down. Feature flags are `All`. The current artifact was copied to the user-visible working path `/mnt/data/WarOrgan-DeathGuard-2026-12-12.zip` (160,944 bytes; SHA-256 `fb446e9c3eb1afeace0ea6644e10ccfeca678c5c836b8562e2420c81a2ae7873`).
 
 Important: the successful converter/data build does not close the screenshot UI acceptance items. The iOS app source remains absent from connected repositories; selected-only wargear filtering, hiding literal # markers, visual ranged/melee sections, InSv/FNP placement and app-side Rhino/Chaos Knights grouping remain unverified and must not be described as fixed.
+
+
+### Additional archive-level roster audit
+
+The downloaded artifact was also inspected at the profile level:
+- No empty weapon sets or weapon sets with empty profiles were found in the Death Guard roster JSON.
+- All statlines follow the main order `M,T,Sv,W,LD,OC`; InSv/FNP are present only as secondary stat IDs.
+- Chaos Rhino retains the exact `Dedicated Transport` keyword.
+- The Chaos Knights ally roster contains 19 units; the Plague Legions ally roster contains 6.
+- Important mixed-profile edge case: Chaos Cerastus Knight Atrapos' single Atrapos lascutter WeaponSet contains both a Melee and a 24" profile. The iOS renderer must split at individual profile level, not just move entire WeaponSets between sections.
+
