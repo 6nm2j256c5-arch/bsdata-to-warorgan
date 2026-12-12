@@ -380,6 +380,18 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                     }
                     if len(daemon_units) != len(DEATH_GUARD_PLAGUE_LEGIONS) or allowed_ids != daemon_units:
                         errors.append("Death Guard/Legiones Daemonica: expected exactly the six Plague Legions datasheets and matching ally include IDs")
+                    try:
+                        ally_roster = find_member(archive, "Legiones Daemonica.json")
+                        alias_units = {
+                            unit.get("Id") for unit in ally_roster.get("Units", [])
+                            if norm(unit.get("DisplayName")) in DEATH_GUARD_PLAGUE_LEGIONS
+                            and "Plague Legions" in unit.get("Keywords", [])
+                            and "Legiones Daemonica" in unit.get("FactionKeywords", [])
+                        }
+                        if alias_units != allowed_ids or len(ally_roster.get("Units", [])) != len(DEATH_GUARD_PLAGUE_LEGIONS):
+                            errors.append("Death Guard/Legiones Daemonica: alias roster must contain exactly the six permitted Plague Legions datasheets")
+                    except ValueError:
+                        errors.append("Death Guard: missing separate Legiones Daemonica ally roster JSON alias")
                 tallyband = next((item for item in roster.get("Detachments", []) if item.get("Name") == "Tallyband Summoners"), None)
                 if tallyband is None or "Legiones Daemonica" not in tallyband.get("AdditionalFactionKeywords", []):
                     errors.append("Death Guard/Tallyband Summoners: missing Legiones Daemonica faction keyword")
