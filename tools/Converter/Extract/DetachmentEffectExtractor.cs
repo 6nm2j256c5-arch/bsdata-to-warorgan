@@ -97,7 +97,9 @@ public sealed class DetachmentEffectExtractor
         foreach (var l in BsdDatabase.Arr(node, "entryLinks"))
         {
             if (BsdDatabase.Str(l, "targetId") is not { } id || _db.Resolve(id, node) is not { } t
-                || Scope.IsSkippedEntry(BsdDatabase.Str(t.Node, "name")) || IsEnhancementContainer(BsdDatabase.Str(t.Node, "name"))) continue;
+                || Scope.IsSkippedEntry(BsdDatabase.Str(t.Node, "name"))
+                || IsEnhancementContainer(BsdDatabase.Str(l, "name"))
+                || IsEnhancementContainer(BsdDatabase.Str(t.Node, "name"))) continue;
             Modifiers(l, t.Node, unitIndex, unit, byId, effects, unsupported);   // a modifier on a weapon link affects that weapon
             Walk(t.Node, root, unitIndex, unit, byId, effects, unsupported, seen, isRoot: false);
         }
