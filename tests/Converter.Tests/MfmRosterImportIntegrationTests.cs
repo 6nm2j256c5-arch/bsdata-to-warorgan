@@ -66,9 +66,11 @@ public class MfmRosterImportIntegrationTests
         var despoiler = Assert.Single(deathGuard.Units, unit => unit.DisplayName == "Knight Despoiler");
         Assert.Equal(360, despoiler.Points.Single(point => point.UnitCount == 1).Cost);
         Assert.Equal(390, despoiler.Points.Single(point => point.UnitCount == 2).Cost);
-        Assert.Equal(4, despoiler.UnitComposition.WargearDefinitions.Count);
-        Assert.Equal(2, despoiler.UnitComposition.WargearDefinitions.Count(definition => definition.Cost == 25));
-        Assert.Equal(2, despoiler.UnitComposition.WargearDefinitions.Count(definition => definition.Cost == 10));
+        var despoilerPaid = despoiler.UnitComposition.WargearDefinitions;
+        Assert.Equal(25, despoilerPaid.Single(definition => definition.Key == "despoiler gatling cannon::slot:reaper chainsword").Cost);
+        Assert.Equal(25, despoilerPaid.Single(definition => definition.Key == "despoiler gatling cannon::slot:warpstrike claw").Cost);
+        Assert.Equal(10, despoilerPaid.Single(definition => definition.Key == "despoiler battle cannon::slot:reaper chainsword").Cost);
+        Assert.Equal(10, despoilerPaid.Single(definition => definition.Key == "despoiler battle cannon::slot:warpstrike claw").Cost);
         Assert.Empty(chaosKnights.Detachments);
         Assert.Equal(3, report.Rosters);
     }
