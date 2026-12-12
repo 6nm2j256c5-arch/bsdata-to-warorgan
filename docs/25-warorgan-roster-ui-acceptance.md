@@ -66,7 +66,9 @@ Beast is a distinct section. Character is not a hard-coded 0/1 section: it conta
 
 ## Legends filtering
 
-All Death Guard units officially moved to Legends must be hidden from the normal army-building experience:
+All 11 Death Guard datasheets marked `[Legends]` in the pinned 11th-edition BSData source are emitted to the separate `Death Guard Legends.json` roster. WarOrgan's `FactionManager.LoadRoster` loads that filename and marks those units `IsLegend`; this keeps them out of the ordinary roster while allowing the app's Legends setting to control availability.
+
+When Legends are disabled, the client must hide them from every normal surface:
 
 - general unit list;
 - search results;
@@ -74,7 +76,7 @@ All Death Guard units officially moved to Legends must be hidden from the normal
 - roster editor;
 - cached available-unit lists.
 
-Do not delete the underlying source records; keep the filter tied to the official Legends status so it can be updated when official sources change.
+Do not put them in `Death Guard.json`. Do not delete the source records. Keep the 11-name inventory pinned in the integration test and refresh it against official Legends updates. The app-side filtering of `IsLegend` must still be verified in WarOrgan 3.1 on iOS.
 
 ## Dataset and client validation boundary
 
@@ -92,6 +94,7 @@ The converter currently emits the separate ally roster files and the correct fac
 - [ ] Dreadblades allow one Titanic Knight OR up to three War Dogs, never both.
 - [ ] Dreadblades cannot be Warlord and cannot receive Enhancements.
 - [ ] Roster view has a separate expandable Secondary Missions section containing the full list and complete descriptions.
+- [ ] Legends disabled hides all 11 IsLegend units from list, search, filters, editor and cached available units; enabling Legends exposes them only through the Legends setting.
 - [ ] App entry checks for a newer database version and exposes version history.
 - [ ] Final dated ZIP and matching Nginx file are generated only after all official data gates pass.
 - [ ] ZIP imports successfully into WarOrgan 3.1 on iPhone/iPad.
