@@ -59,13 +59,15 @@ public class DeathGuardWargearScopeTests
         var units = RosterExtractor.Extract(
             BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Chaos Knights.json", warnings).Units;
         var atrapos = Assert.Single(units, unit => unit.DisplayName == "Chaos Cerastus Knight Atrapos");
-        var lascutter = Assert.Single(atrapos.Weapons, set => set.DisplayName == "Atrapos lascutter");
+        var ranged = Assert.Single(atrapos.Weapons, set => set.DisplayName == "Ranged Weapons");
+        var melee = Assert.Single(atrapos.Weapons, set => set.DisplayName == "Melee Weapons");
 
-        Assert.Equal(2, lascutter.Weapons.Count);
-        Assert.Contains(lascutter.Weapons, weapon =>
-            weapon.Stats.Any(stat => stat.Id == "Range" && stat.Value == "Melee"));
-        Assert.Contains(lascutter.Weapons, weapon =>
-            weapon.Stats.Any(stat => stat.Id == "Range" && stat.Value == "24\""));
+        var rangedProfile = Assert.Single(ranged.Weapons, weapon => weapon.Id == "atrapos lascutter");
+        var meleeProfile = Assert.Single(melee.Weapons, weapon => weapon.Id == "atrapos lascutter");
+        Assert.Contains(rangedProfile.Stats, stat => stat.Id == "Range" && stat.Value == "24\\\"");
+        Assert.Contains(meleeProfile.Stats, stat => stat.Id == "Range" && stat.Value == "Melee");
+        Assert.DoesNotContain(ranged.Weapons, weapon => weapon.Stats.Any(stat => stat.Id == "Range" && stat.Value == "Melee"));
+        Assert.DoesNotContain(melee.Weapons, weapon => weapon.Stats.Any(stat => stat.Id == "Range" && stat.Value != "Melee"));
     }
 
     [IntegrationFact]
