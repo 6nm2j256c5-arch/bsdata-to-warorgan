@@ -1,0 +1,89 @@
+name: Orks and Adeptus Custodes official MFM capture
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/probe-official-mfm.mjs"
+      - ".github/workflows/capture-orks-custodes-mfm.yml"
+  push:
+    branches: [work/bsdata-source-integration-2026-12-12]
+    paths:
+      - "scripts/probe-official-mfm.mjs"
+      - ".github/workflows/capture-orks-custodes-mfm.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: orks-custodes-official-mfm-capture-v1
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser tooling
+        run: |
+          npm init -y
+          npm install --no-save playwright robots-parser
+          npx playwright install --with-deps chromium
+      - name: Capture official Orks and Adeptus Custodes MFM
+        env:
+          MFM_FACTIONS: "Orks,Adeptus Custodes"
+        run: node scripts/probe-official-mfm.mjs > orks-custodes-mfm-capture-log.json
+      - name: Upload raw official-source captures for audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: orks-custodes-official-mfm-v1.7-${{ github.run_id }}
+          path: |
+            mfm-captures/orks.json
+            mfm-captures/adeptus-custodes.json
+            orks-custodes-mfm-capture-log.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Validate full official captures
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from urllib.parse import urlparse
+
+          expected = {
+              "Orks": Path("mfm-captures/orks.json"),
+              "Adeptus Custodes": Path("mfm-captures/adeptus-custodes.json"),
+          }
+          for faction, path in expected.items():
+              if not path.exists():
+                  raise SystemExit(f"Official {faction} MFM capture was not produced: {path}")
+              data = json.loads(path.read_text(encoding="utf-8"))
+              assert data["Faction"] == faction, (faction, data.get("Faction"))
+              assert data["SourceVersion"] == "v1.7", (faction, data.get("SourceVersion"))
+              assert urlparse(data["SourceUrl"]).hostname == "40k-rules.warhammer-community.com", data["SourceUrl"]
+              assert len(data["SourceSha256"]) == 64
+              assert data["PointRowCount"] == data["ParsedUnitTierCount"] == len(data["UnitTiers"]) > 0
+              assert not data["UnparsedPointRows"], (faction, data["UnparsedPointRows"][:5])
+              detachment_names = [x["Name"] for x in data["Detachments"]]
+              assert detachment_names and len(detachment_names) == len(set(detachment_names)), (faction, detachment_names)
+              assert all(x["DetachmentPoints"] and x["ForceDispositions"] for x in data["Detachments"]), (faction, data["Detachments"])
+              assert not data["UnparsedEnhancementPriceRows"], (faction, data["UnparsedEnhancementPriceRows"][:5])
+              assert data["EnhancementPriceRows"], f"No enhancement prices captured for {faction}"
+              wargear_rows = [row for card in data["WargearOptionCards"] for row in card["PriceRows"]]
+              assert not data["UnparsedWargearOptionRows"], (faction, data["UnparsedWargearOptionRows"][:5])
+              assert all(str(row.get("UnitName", "")).strip()
+                         and str(row.get("OptionName", "")).strip()
+                         and isinstance(row.get("Points"), int) and row["Points"] > 0
+                         for row in wargear_rows), (faction, wargear_rows)
+              keys = [(row["UnitName"].casefold(), row["OptionName"].casefold(), row["Points"]) for row in wargear_rows]
+              assert len(keys) == len(set(keys)), (faction, wargear_rows)
+              print(f"PASS: {faction}: {len(data['UnitTiers'])} unit tiers; {len(detachment_names)} detachments; "
+                    f"{len(data['EnhancementPriceRows'])} enhancement prices; {len(wargear_rows)} paid wargear rows; "
+                    f"SHA256 {data['SourceSha256']}")
+          PY
