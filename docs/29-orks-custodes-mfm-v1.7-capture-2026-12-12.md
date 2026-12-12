@@ -20,6 +20,18 @@ Committed capture files:
 
 Both captures report MFM `v1.7`, have non-empty unit/detachment/enhancement data, and have empty unparsed point, enhancement-price, and paid-wargear collections.
 
+## Chaos Knights capture
+
+The full Chaos Knights official MFM v1.7 capture is also committed at `mfm-captures/chaos-knights.json`:
+
+- 35 unit tiers across 20 unique unit names.
+- 8 detachments and 28 enhancement-price rows.
+- 2 paid wargear rows.
+- 0 unparsed point, enhancement, or paid-wargear rows.
+- Official source SHA256: `ea671e4d131de08e0cfe199f511b8b154b847800d35b85845de2c4d609363bfa`.
+
+This is the full Chaos Knights faction capture. The existing `CHAOS-KNIGHTS-ALLY-MFM.json` remains a separate Death Guard ally-specific pricing overlay; it must not be mistaken for the full Chaos Knights faction manifest.
+
 ## Comparison with the user-provided MFM v1.6 master CSV
 
 The raw v1.7 captures were compared against `MFM_v1.6_visually_verified_master.csv` from the user's Library. The comparison normalizes case, punctuation, and spaces, then matches unit name, model count, cost condition, and unit-count ceiling.
