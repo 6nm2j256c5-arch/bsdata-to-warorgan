@@ -30,7 +30,7 @@ public class MfmRosterImportIntegrationTests
         var deathGuard = Assert.Single(model.Rosters, entry => entry.Roster.Name == "Death Guard").Roster;
         var daemons = Assert.Single(model.Rosters, entry => entry.Roster.Name == "Legiones Daemonica").Roster;
         var deathGuardFaction = Assert.Single(model.Definition.Factions, faction => faction.Name == "Death Guard");
-        var ally = Assert.Single(deathGuardFaction.AlliedFactions, item => item.FactionKeyword == "Legiones Daemonica");
+        var ally = Assert.Single(deathGuardFaction.Allies, item => item.FactionKeyword == "Legiones Daemonica");
 
         Assert.Equal(30, deathGuard.Units.Count);
         Assert.Equal(6, daemons.Units.Count);
