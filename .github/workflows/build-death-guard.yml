@@ -80,7 +80,7 @@ jobs:
           BSDATA_SRC: ${{ github.workspace }}/bsdata
         run: >
           dotnet test bsdata-to-warorgan.slnx --configuration Release
-          --filter "FullyQualifiedName~DeathGuardWargearScopeTests|FullyQualifiedName~MfmRosterImportIntegrationTests|FullyQualifiedName~IntegrationTests.Every_catalogue_loads_and_resolves_a_roster|FullyQualifiedName~IntegrationTests.Death_Guard_Chaos_Knights_ally_candidates_match_WarOrgan_unit_ids"
+          --filter "FullyQualifiedName~DeathGuardWargearScopeTests|FullyQualifiedName~MfmRosterImportIntegrationTests|FullyQualifiedName~IntegrationTests.Every_catalogue_loads_and_resolves_a_roster|FullyQualifiedName~IntegrationTests.Death_Guard_Chaos_Knights_ally_candidates_match_WarOrgan_unit_ids|FullyQualifiedName~IntegrationTests.Death_Guard_Legends_datasheets_are_excluded_from_the_playable_roster"
 
       - name: Test MFM audit scripts
         run: python -m unittest discover -s tools -p 'test_*.py' -v
