@@ -63,7 +63,7 @@ class CoreStratagemSourceTests(unittest.TestCase):
 
     def test_special_cost_and_reference_details_are_preserved(self):
         records = {record["data"]["Name"]: record["data"] for record in self.document["coreStratagems"]}
-        self.assertIn("Into the Fray costs +1CP", records["Heroic Intervention"]["Restrictions"])
+        self.assertEqual([("Leap to Defend", 0), ("Into the Fray", 1)], [(option["Title"], option["CPCost"]) for option in records["Heroic Intervention"]["Options"]])
         self.assertIn("Snap Shooting", records["Fire Overwatch"]["Effect"])
         self.assertIn("once per battle", records["Insane Bravery"]["Restrictions"])
         self.assertIn("first battle round", records["Rapid Ingress"]["Restrictions"])
