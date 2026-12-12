@@ -22,4 +22,8 @@
     <ProjectReference Include="..\..\tools\Converter\Converter.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="../../tools/Converter/Overrides/MFM-2026-12-09-v1.7.json" Link="MFM-2026-12-09-v1.7.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
