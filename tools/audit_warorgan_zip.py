@@ -502,6 +502,30 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 expected_present_order = [category for category in category_order if category in actual_categories]
                 if actual_categories != expected_present_order:
                     errors.append(f"Death Guard: roster category order must follow {category_order}, got {actual_categories}")
+                required_categories = {"Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"}
+                missing_categories = required_categories - set(actual_categories)
+                if missing_categories:
+                    errors.append(f"Death Guard: missing required roster categories {sorted(missing_categories)}")
+                primary_by_name = {norm(unit.get("DisplayName") or unit.get("Id")): unit for unit in units}
+                spawn = primary_by_name.get("chaos spawn")
+                if spawn is None or "Beast" not in (spawn or {}).get("Keywords", []):
+                    errors.append("Death Guard: Chaos Spawn must retain the Beast keyword for its dedicated display section")
+                rhino = primary_by_name.get("chaos rhino")
+                if rhino is None:
+                    errors.append("Death Guard: Chaos Rhino datasheet is missing")
+                else:
+                    rhino_keywords = set(rhino.get("Keywords", []))
+                    if not {"Vehicle", "Transport", "Dedicated Transport"}.issubset(rhino_keywords):
+                        errors.append("Death Guard: Chaos Rhino must retain Vehicle, Transport and Dedicated Transport keywords")
+                missions = definition.get("SecondaryMissions", [])
+                if len(missions) != 18:
+                    errors.append(f"Death Guard: expected 18 informational Secondary Missions, got {len(missions)}")
+                else:
+                    mission_names = [mission.get("Name") for mission in missions]
+                    if len(set(mission_names)) != 18 or any(
+                        not mission.get("Description") or not mission.get("Scoring") for mission in missions
+                    ):
+                        errors.append("Death Guard: Secondary Missions must have 18 unique cards with full descriptions and scoring text")
                 if len(units) != 30:
                     errors.append(f"Death Guard: expected exactly 30 primary datasheets (allies belong in separate roster files), got {len(units)}")
                 if "Legiones Daemonica" in faction_info.get("AdditionalFactionKeywords", []):
