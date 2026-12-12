@@ -29,17 +29,26 @@ public class MfmRosterImportIntegrationTests
 
         Assert.Equal(36, deathGuard.Units.Count);
 
-        var daemonNames = new[]
+        var expectedDaemonPrices = new Dictionary<string, (int? UnitCount, int ModelCount, int Cost)[]>
         {
-            "Beasts of Nurgle", "Great Unclean One", "Nurglings",
-            "Plaguebearers", "Plague Drones", "Rotigus"
+            ["Beasts of Nurgle"] = [(null, 1, 70), (null, 2, 140)],
+            ["Great Unclean One"] = [(2, 1, 255), (3, 1, 270)],
+            ["Nurglings"] = [(null, 3, 40), (null, 6, 90)],
+            ["Plaguebearers"] = [(null, 10, 105)],
+            ["Plague Drones"] = [(null, 3, 100), (null, 6, 200)],
+            ["Rotigus"] = [(null, 1, 270)]
         };
-        foreach (var name in daemonNames)
+        foreach (var (name, expectedPrices) in expectedDaemonPrices)
         {
             var daemon = Assert.Single(deathGuard.Units, u => string.Equals(u.DisplayName, name, StringComparison.OrdinalIgnoreCase));
             Assert.Contains("Plague Legions", daemon.Keywords);
             Assert.Contains("Legiones Daemonica", daemon.FactionKeywords ?? []);
-            Assert.NotEmpty(daemon.Points);
+            var actualPrices = daemon.Points
+                .Select(p => (p.UnitCount, p.ModelCount, p.Cost))
+                .OrderBy(p => p.UnitCount)
+                .ThenBy(p => p.ModelCount)
+                .ToArray();
+            Assert.Equal(expectedPrices, actualPrices);
         }
 
         var tallyband = Assert.Single(deathGuard.Detachments, d => d.Name == "Tallyband Summoners");
