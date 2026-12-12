@@ -229,7 +229,33 @@ public static class DatasetBuilder
             foreach (var r in BsdDatabase.Arr(root, "sharedRules"))
                 if (BsdDatabase.Str(r, "name")?.Trim() is { Length: > 0 } name)
                     rules.TryAdd(name, BsdDatabase.Str(r, "description") ?? "");
+
+        // BSData also stores weapon-specific and datasheet-local rules on selection entries,
+        // not only in the game-system sharedRules table (e.g. the Plaguebearers' Doomsday bell).
+        foreach (var root in db.Roots.Values)
+            foreach (var owner in DescendantObjects(root))
+                foreach (var rule in BsdDatabase.Arr(owner, "rules"))
+                    if (BsdDatabase.Str(rule, "name")?.Trim() is { Length: > 0 } name
+                        && BsdDatabase.Str(rule, "description") is { Length: > 0 } description)
+                        rules.TryAdd(name, description.Trim());
         return rules;
+    }
+
+    private static IEnumerable<JsonObject> DescendantObjects(JsonNode? node)
+    {
+        if (node is JsonObject obj)
+        {
+            yield return obj;
+            foreach (var child in obj.Select(pair => pair.Value))
+                foreach (var descendant in DescendantObjects(child))
+                    yield return descendant;
+        }
+        else if (node is JsonArray array)
+        {
+            foreach (var child in array)
+                foreach (var descendant in DescendantObjects(child))
+                    yield return descendant;
+        }
     }
 
     /// <summary>"Xenos - Orks" becomes "Orks".</summary>
