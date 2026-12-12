@@ -79,3 +79,8 @@ Only populate sections 1–3 with entries whose current official rules and point
 - [ ] Confirm the separate subsections in the installed WarOrgan app.
 
 No dataset, points or ZIP was changed by this audit.
+
+
+## Explicit exclusions confirmed by user
+
+The user confirms that **Imperial Agents** and **Imperial Knights** cannot be attached to Chaos armies and must not be offered as allied units for Death Guard. Keep both categories excluded from the Death Guard roster editor. This is a scope confirmation; it does not replace the requirement to verify every positive ally permission against current official rules.
