@@ -371,6 +371,33 @@ public class IntegrationTests
         foreach (var rule in custodes.Allies!.SelectMany(a => a.UnitIncludeRules ?? []))
             Assert.All(rule.AffectedUnitsFilter!, id => Assert.Contains(id, rosterIds));
     }
+
+    [IntegrationFact]
+    public void Death_Guard_dataset_exposes_Epic_Hero_before_Character_without_mutating_source_keywords()
+    {
+        var settings = new WarOrganConverter.Emit.BuildSettings(
+            "Death Guard Category Test",
+            new Version(1, 0, 0, 0),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Chaos - Death Guard.json"]);
+        var model = WarOrganConverter.Emit.DatasetBuilder.Build(Database.Value, settings, new WarOrganConverter.Emit.BuildReport());
+
+        var categories = model.Definition.CategoryKeywords.Select(c => c.Keyword).ToList();
+        var epicHeroIndex = categories.IndexOf("Epic Hero");
+        var characterIndex = categories.IndexOf("Character");
+        Assert.True(epicHeroIndex >= 0, "Epic Hero must be emitted as a top-level roster category.");
+        Assert.True(characterIndex >= 0, "Character must remain a top-level roster category.");
+        Assert.True(epicHeroIndex < characterIndex, "Epic Hero must precede Character in the category order.");
+
+        var units = model.Rosters.Single(r => r.Roster.Name == "Death Guard").Roster.Units;
+        foreach (var name in new[] { "Mortarion", "Typhus" })
+        {
+            var unit = Assert.Single(units, u => string.Equals(u.DisplayName, name, StringComparison.OrdinalIgnoreCase));
+            Assert.Contains("Epic Hero", unit.Keywords);
+            Assert.Contains("Character", unit.Keywords);
+        }
+    }
+
 }
 
 public class IntegrationTheoryAttribute : TheoryAttribute
