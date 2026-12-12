@@ -61,6 +61,9 @@ public static class DatasetBuilder
     {
         var rules = SourceRules(db);
         var rosters = new List<FactionRoster>();
+        // Legends are emitted under the dedicated filename so WarOrgan marks them IsLegend
+        // and can keep them out of normal list/search/editor surfaces when Legends are disabled.
+        // The build audit verifies that all 11 pinned Death Guard Legends entries stay in this file.
         var legendsRosters = new List<FactionRoster>();
         var allyUnits = new List<(string Roster, Dictionary<string, List<string>> ByFaction, string? Parent)>();
         var factions = new List<FactionInfo>();
