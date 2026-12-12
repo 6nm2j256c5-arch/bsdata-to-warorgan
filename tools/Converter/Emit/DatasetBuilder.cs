@@ -101,15 +101,16 @@ public static class DatasetBuilder
         }
         if (rosters.Count == 0) throw new InvalidOperationException("No catalogues matched; nothing to convert.");
         report.Rosters = rosters.Count;
+        var explicitAllyRosterEntries = new List<FactionRosterEntry>();
         if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
         {
             MfmRosterImportApplier.Apply(db, factions, rosters, settings.MfmOverridesPath, report);
             MfmOverrideApplier.Apply(rosters, settings.MfmOverridesPath, report);
-            MaterializeExplicitAlliedRosters(factions, rosters, report);
+            explicitAllyRosterEntries = MaterializeExplicitAlliedRosters(factions, rosters, report);
         }
         AddAllies(factions, rosters, allyUnits, report);
         report.Units = rosters.Sum(r => r.Units.Count);
-        report.Rosters = rosters.Count;
+        report.Rosters = rosters.Count + explicitAllyRosterEntries.Count;
 
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
@@ -137,7 +138,8 @@ public static class DatasetBuilder
         foreach (var t in unmatched.Distinct()) report.Warnings.Add($"no rule text found for ability or keyword '{t}'");
 
         var info = new DataSetInfo(settings.DataSetId, settings.Version, DataSetInfo.CurrentDataSetFormatVersion, DateTime.UtcNow);
-        var model = new DatasetBuildModel(info, definition, rosters.Select(r => new FactionRosterEntry(r)).ToList(), []);
+        var rosterEntries = rosters.Select(r => new FactionRosterEntry(r)).Concat(explicitAllyRosterEntries).ToList();
+        var model = new DatasetBuildModel(info, definition, rosterEntries, []);
         TextCleaner.CleanAll(model);
         return model;
     }
@@ -147,13 +149,14 @@ public static class DatasetBuilder
     /// WarOrgan's FactionAlly lookup. Prices are applied first while the units are still
     /// in the source faction roster, so the official MFM preflight remains atomic.
     /// </summary>
-    public static void MaterializeExplicitAlliedRosters(List<FactionInfo> factions, List<FactionRoster> rosters, BuildReport report)
+    public static List<FactionRosterEntry> MaterializeExplicitAlliedRosters(List<FactionInfo> factions, List<FactionRoster> rosters, BuildReport report)
     {
-        var plans = new List<(FactionInfo Faction, FactionAlly Ally, FactionRoster Source, List<Unit> Units, string RosterName, FactionInfo? ExistingFaction)>();
+        var plans = new List<(FactionInfo Faction, FactionAlly Ally, FactionRoster Source, List<Unit> Units, string RosterName)>();
         var plannedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        // Resolve and validate every ally before moving any unit. A later invalid ally must
-        // not leave an earlier roster partially materialized.
+        // Validate every alias before creating any output entry. The main faction roster
+        // deliberately retains the allied units: the app needs them in its primary roster
+        // cache, while FactionAlly resolves a second JSON filename for the allied keyword.
         foreach (var faction in factions.ToList())
         foreach (var ally in faction.Allies ?? [])
         {
@@ -185,25 +188,25 @@ public static class DatasetBuilder
                 throw new InvalidDataException($"Explicit ally '{ally.FactionKeyword}' contains units without the matching faction keyword: {string.Join(", ", wrongFaction.Select(u => u.DisplayName ?? u.Id))}.");
 
             var existingFaction = factions.SingleOrDefault(f => string.Equals(f.FactionKeyword, ally.FactionKeyword, StringComparison.Ordinal));
-            var allyRosterName = existingFaction?.Name ?? ally.FactionKeyword;
-            if (rosters.Any(r => string.Equals(r.Name, allyRosterName, StringComparison.OrdinalIgnoreCase))
-                || !plannedNames.Add(allyRosterName))
-                throw new InvalidDataException($"Explicit ally roster '{allyRosterName}' already exists or is requested more than once; refusing to merge or overwrite its units.");
+            var rosterName = existingFaction?.Name ?? ally.FactionKeyword;
+            if (existingFaction is not null && rosters.Any(r => r.Name == rosterName))
+                continue; // A real faction roster already supplies the required filename.
 
-            plans.Add((faction, ally, sourceRoster, selected, allyRosterName, existingFaction));
+            if (rosters.Any(r => string.Equals(r.Name, rosterName, StringComparison.OrdinalIgnoreCase))
+                || !plannedNames.Add(rosterName))
+                throw new InvalidDataException($"Explicit ally roster alias '{rosterName}.json' conflicts with an existing or planned roster name.");
+
+            plans.Add((faction, ally, sourceRoster, selected, rosterName));
         }
 
+        var entries = new List<FactionRosterEntry>();
         foreach (var plan in plans)
         {
-            foreach (var unit in plan.Units)
-            {
-                plan.Source.Units.Remove(unit);
-            }
-
             // The imported keyword was temporarily added to the primary faction so the
-            // pre-materialization dataset could validate. Once those units live in their
-            // own ally roster, keep the keyword restricted to the permitted detachment.
-            if (!plan.Source.Units.Any(u => u.FactionKeywords.Contains(plan.Ally.FactionKeyword, StringComparer.Ordinal))
+            // pre-materialization dataset could validate. Keep it restricted to the allowed
+            // detachment; the same units remain in the primary roster for app-side selection.
+            if (!plan.Source.Units.Any(u => !plan.Units.Contains(u)
+                    && u.FactionKeywords.Contains(plan.Ally.FactionKeyword, StringComparer.Ordinal))
                 && plan.Faction.AdditionalFactionKeywords is { } extraKeywords)
             {
                 extraKeywords.RemoveAll(k => string.Equals(k, plan.Ally.FactionKeyword, StringComparison.Ordinal));
@@ -211,25 +214,16 @@ public static class DatasetBuilder
                     plan.Faction.AdditionalFactionKeywords = null;
             }
 
-            var allyRoster = new FactionRoster { Name = plan.RosterName };
-            allyRoster.Units.AddRange(plan.Units);
-            rosters.Add(allyRoster);
-
-            if (plan.ExistingFaction is null)
+            var allyRoster = new FactionRoster
             {
-                factions.Add(new FactionInfo
-                {
-                    Name = plan.RosterName,
-                    FactionKeyword = plan.Ally.FactionKeyword,
-                    Category = "Chaos",
-                    MainColor = "#6B5548",
-                    DarkColor = "#382B24",
-                    AdditionalFactionKeywords = plan.Ally.AdditionalFactionKeywords?.ToList(),
-                });
-            }
-
-            report.Notes.Add($"Materialized allied roster '{plan.RosterName}' with {allyRoster.Units.Count} explicitly permitted unit(s) for '{plan.Faction.Name}'.");
+                Name = plan.Faction.Name,
+                Units = plan.Units.ToList()
+            };
+            entries.Add(new FactionRosterEntry(allyRoster, _ => $"{plan.RosterName}.json"));
+            report.Notes.Add($"Created allied roster alias '{plan.RosterName}.json' with {allyRoster.Units.Count} explicitly permitted unit(s) for '{plan.Faction.Name}'; primary roster entries were retained.");
         }
+
+        return entries;
     }
 
     /// <summary>
