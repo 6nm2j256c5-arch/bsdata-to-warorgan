@@ -103,6 +103,10 @@ public class IntegrationTests
 
         var extracted = RosterExtractor.Extract(db, catalogue, []);
         Assert.DoesNotContain(extracted.Units, unit => sourceLegends.Contains(unit.DisplayName ?? string.Empty));
+
+        var legends = RosterExtractor.ExtractLegends(db, catalogue, [], extracted.ArmyRules);
+        Assert.Equal(expectedLegends, legends.Units.Select(unit => unit.DisplayName)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase));
     }
 
     [IntegrationTheory]
