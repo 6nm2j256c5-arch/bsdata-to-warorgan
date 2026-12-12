@@ -27,6 +27,8 @@ Paid Wargear options captured for Knight Despoiler:
 - Despoiler gatling cannon — 25 points per cannon.
 - Despoiler battle cannon — 10 points per cannon.
 
+The BSData model exposes two independent replacement slots (`Reaper chainsword` and `Warpstrike claw`), each with both paid alternatives. The generic MFM applier therefore needs four slot-specific mappings, not two unit-wide prices. PR #8 adds a regression test that checks both alternatives in both slots and the official first/second unit price tiers (360/390 points).
+
 ## Death Guard ally integration status
 
 The Death Guard BSData catalogue imports 19 Chaos Knights ally candidates. The official Chaos Knights MFM capture contains 20 unique datasheets; Knight Ruinator is the one not exposed as a Death Guard ally because its BSData primary-catalogue visibility rule hides it when Death Guard is the primary catalogue. PR #8 pins the 19-candidate expectation in an integration test. The `RosterExtractor` implementation was also found to store uppercased display names in `ImportedByFaction`, although downstream `DatasetBuilder.AddAllies` compares those values with stable `Unit.Id` values. PR #8 changes the extractor to retain the BSData entry IDs and verifies that all 19 IDs resolve.
