@@ -59,7 +59,18 @@
       "SourceId": "wahapedia-mission-deck-2026-27",
       "SourceUrl": "https://wahapedia.ru/wh40k11ed/the-rules/mission-deck-2026-27/#Secondary-Mission-deck",
       "SourceVersion": "2026-27",
-      "EffectiveDate": "2026-12-12"
+      "EffectiveDate": "2026-12-12",
+      "RuleNotes": [
+        {
+          "SourceId": "warhammer-event-companion-v1.4",
+          "SourceUrl": "https://assets.warhammer-community.com/eng_09-12_warhammer40k_event_companion-nhuujbdwr1-bkjc4crzf4.pdf",
+          "SourceVersion": "Warhammer Event Companion v1.4, p.4",
+          "EffectiveDate": "2026-12-09",
+          "EventPlayOnly": true,
+          "Title": "Official event FAQ — terrain area and territory",
+          "Text": "The requirement for the terrain area to be 'not within your territory' refers to the terrain area, not to the unit."
+        }
+      ]
     },
     {
       "Name": "Defend Stronghold",
@@ -203,7 +214,18 @@
       "SourceId": "wahapedia-mission-deck-2026-27",
       "SourceUrl": "https://wahapedia.ru/wh40k11ed/the-rules/mission-deck-2026-27/#Secondary-Mission-deck",
       "SourceVersion": "2026-27",
-      "EffectiveDate": "2026-12-12"
+      "EffectiveDate": "2026-12-12",
+      "RuleNotes": [
+        {
+          "SourceId": "warhammer-event-companion-v1.4",
+          "SourceUrl": "https://assets.warhammer-community.com/eng_09-12_warhammer40k_event_companion-nhuujbdwr1-bkjc4crzf4.pdf",
+          "SourceVersion": "Warhammer Event Companion v1.4, p.4",
+          "EffectiveDate": "2026-12-09",
+          "EventPlayOnly": true,
+          "Title": "Official event FAQ — destroyed Beacon unit",
+          "Text": "If the unit selected as your Beacon unit is destroyed before achieving the mission, you cannot select a new Beacon unit; you will be unable to achieve that mission."
+        }
+      ]
     },
     {
       "Name": "A Tempting Target",
