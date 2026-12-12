@@ -464,6 +464,8 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         }
                         if alias_units != allowed_knight_ids or len(ally_roster.get("Units", [])) != len(DEATH_GUARD_CHAOS_KNIGHTS):
                             errors.append("Death Guard/Chaos Knights: alias roster must contain exactly the 19 permitted datasheets")
+                        if ally_roster.get("Detachments", []):
+                            errors.append("Death Guard/Chaos Knights: allied roster must not include Chaos Knights Detachments or Enhancements")
                     except ValueError:
                         errors.append("Death Guard: missing separate Chaos Knights ally roster JSON alias")
                 if "Chaos Knights" not in faction_info.get("AdditionalFactionKeywords", []):
