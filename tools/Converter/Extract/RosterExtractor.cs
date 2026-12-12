@@ -60,6 +60,27 @@ public static class RosterExtractor
         return new RosterResult(resolved, units, armyRules, detachments, imported, parentKeyword);
     }
 
+    /// <summary>
+    /// Extracts only the catalogue's explicitly suffixed Legends datasheets for the separate
+    /// "{Faction} Legends.json" roster. Normal roster extraction continues to exclude them.
+    /// </summary>
+    public static RosterResult ExtractLegends(BsdDatabase db, string catalogueFile, List<string> warnings, ISet<string>? armyRuleIds = null)
+    {
+        var catalogueName = BsdDatabase.Str(db.Roots[catalogueFile], "name") ?? "";
+        var shortName = (catalogueName.LastIndexOf(" - ", StringComparison.Ordinal) is var i and >= 0 ? catalogueName[(i + 3)..] : catalogueName).Trim();
+        var resolved = new RosterResolver(db).Resolve(catalogueFile, includeLegends: true)
+            .Where(r => BsdDatabase.Str(r.Entry, "name")?.EndsWith("[Legends]", StringComparison.OrdinalIgnoreCase) == true)
+            .Where(r => FactionKeywords(db, r.Entry).Contains(shortName, StringComparer.OrdinalIgnoreCase))
+            .ToList();
+
+        var rules = armyRuleIds ?? UnitExtractor.FindArmyRules(resolved);
+        var extractor = new UnitExtractor(db);
+        var units = resolved.Select(r => extractor.Extract(r, rules, warnings)).ToList();
+        new LeaderExtractor(db).Apply(resolved, units, warnings);
+        new LeaderGrantExtractor(db).Apply(resolved, units, warnings);
+        return new RosterResult(resolved, units, rules.ToHashSet(StringComparer.Ordinal), [], null, null);
+    }
+
     private static List<string> FactionKeywords(BsdDatabase db, System.Text.Json.Nodes.JsonObject entry) =>
         BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(BsdDatabase.Str(l, "targetId"), db.OwnerOf(entry))?.Trim())
             .Where(n => n is not null && n.StartsWith("Faction: ", StringComparison.Ordinal)).Select(n => n!["Faction: ".Length..].Trim()).ToList();
