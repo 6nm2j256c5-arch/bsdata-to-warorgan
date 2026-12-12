@@ -622,10 +622,10 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                                 for item in choice.get("Items", []):
                                     if item not in valid_gear_keys:
                                         errors.append(f"{faction}/{unit_name}/{model_name}: selectable item '{item}' has no definition or weapon profile")
-                for definition in definitions:
-                    for weapon_id in definition.get("GrantsWeapons") or []:
+                for wargear_definition in definitions:
+                    for weapon_id in wargear_definition.get("GrantsWeapons") or []:
                         if weapon_id not in weapon_ids:
-                            errors.append(f"{faction}/{unit_name}/{definition.get('Key')}: grants missing weapon profile '{weapon_id}'")
+                            errors.append(f"{faction}/{unit_name}/{wargear_definition.get('Key')}: grants missing weapon profile '{weapon_id}'")
 
             if faction == "Death Guard":
                 for required_unit, expected_fnp in (("Mortarion", "5+"), ("Poxwalkers", "5+")):
