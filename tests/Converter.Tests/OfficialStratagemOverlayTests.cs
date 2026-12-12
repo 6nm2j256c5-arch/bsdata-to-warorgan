@@ -179,6 +179,22 @@ public class OfficialStratagemOverlayTests
     }
 
     [Fact]
+    public void Rejects_wrong_cp_cost_even_when_it_is_non_negative()
+    {
+        var path = WriteOverlay();
+        try
+        {
+            var root = JsonNode.Parse(File.ReadAllText(path))!;
+            root["coreStratagems"]![9]!["data"]!["CPCost"] = 1;
+            File.WriteAllText(path, root.ToJsonString());
+            var model = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report));
+            AssertLegacyEntriesRemain(model);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void Rejects_records_missing_target_text()
     {
         var path = WriteOverlay();
