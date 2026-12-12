@@ -112,3 +112,18 @@ Added docs/26-warorgan-ios-rendering-contract-2026-12-12.md. The contract is gro
 ### Audit correction after CI log review
 
 The prior ZIP build failure was traced to the independent Python ZIP auditor still enforcing the old statline sequence `M,T,W,(InSv),Sv,LD,OC,(FNP)`. Updated `tools/audit_warorgan_zip.py` to enforce the requested card contract: `M,T,Sv,W,LD,OC`, followed by `InSv` and `FNP` when present. This aligns the audit with `UnitExtractor` and the iOS rendering contract. The latest commit is fe0c3bdbe950f2001f61343a986451ca4305ea71; four workflows have started for that exact head and are currently in progress. No success is claimed until they finish.
+
+
+## Final artifact verification — 12 December 2026, 18:43 UTC
+
+The latest branch head at this checkpoint is `ef5fb30a86aa4eb83fd1f624d028e6431aa6220a`. All four workflows for this exact head completed successfully:
+- CI run 49011536757 — success (163 passed, 26 skipped, 0 failed).
+- BSData source integration run 49011536791 — success.
+- Death Guard focused integration run 49011536835 — success.
+- Death Guard dataset build run 49011536868 — success; artifact 16632751171, 160,945 bytes.
+
+The build job log confirms converter tests, pinned BSData integration, MFM audit scripts, Nginx deployment package, full MFM reconciliation, dataset generation and artifact upload all succeeded. The generated dataset reports 0 warnings and 0 errors; structural audit passed; MFM reconciliation is 55/55 unit rows, 9/9 detachments and 30/30 enhancements.
+
+The uploaded outer ZIP was independently opened in the working environment. It contains both packaged dataset ZIP names, MFM source snapshots, audit/reconciliation reports, commit provenance and Nginx deployment examples. Both nested dataset ZIPs contain `DataSetDefinition.json` with exactly 18 SecondaryMissions; the four Fixed cards are Engage on All Fronts, Assassination, A Grievous Blow and Bring It Down. Feature flags are `All`. The current artifact was copied to the user-visible working path `/mnt/data/WarOrgan-DeathGuard-2026-12-12.zip` (160,944 bytes; SHA-256 `fb446e9c3eb1afeace0ea6644e10ccfeca678c5c836b8562e2420c81a2ae7873`).
+
+Important: the successful converter/data build does not close the screenshot UI acceptance items. The iOS app source remains absent from connected repositories; selected-only wargear filtering, hiding literal # markers, visual ranged/melee sections, InSv/FNP placement and app-side Rhino/Chaos Knights grouping remain unverified and must not be described as fixed.
