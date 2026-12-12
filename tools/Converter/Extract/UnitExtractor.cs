@@ -17,7 +17,7 @@ public sealed class UnitExtractor(BsdDatabase db)
     /// <summary>Game-system rules that are modelled elsewhere (leader attachment) and so are not core abilities.</summary>
     private static readonly HashSet<string> NotCoreAbilities = new(StringComparer.Ordinal) { "Leader", "Support", "Crucible" };
 
-    public Unit Extract(ResolvedUnit resolved, ISet<string> armyRuleIds, List<string> warnings)
+    public Unit Extract(ResolvedUnit resolved, ISet<string> armyRuleIds, List<string> warnings, string? primaryCatalogueId = null)
     {
         var entry = resolved.Entry;
         var name = BsdDatabase.Str(entry, "name") ?? "UNKNOWN";
@@ -30,7 +30,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         unit.UnitComposition.ModelCompositions.AddRange(comp.Models);
         new WargearExtractor(db).Apply(unit, entry, comp, warnings);
         VariantMerger.Merge(unit, comp, warnings);
-        var pts = new PointsExtractor().Extract(entry, name, comp.MinModels, comp.MaxModels, PointsContext(entry, comp, name, warnings));
+        var pts = new PointsExtractor().Extract(entry, name, comp.MinModels, comp.MaxModels, PointsContext(entry, comp, name, warnings, primaryCatalogueId));
         unit.Points.AddRange(pts.Points);
         foreach (var u in pts.Unsupported) warnings.Add($"{name}: points: unsupported {u}");
         // A statline no model refers to would be rejected by the builder; show it on the datasheet anyway.
@@ -41,7 +41,7 @@ public sealed class UnitExtractor(BsdDatabase db)
     }
 
     /// <summary>Per-model cost (when the unit entry has none) and the names that stand for "all models" of a one-model-type unit.</summary>
-    private PointsExtractor.Context PointsContext(JsonObject unitEntry, CompositionExtractor.Result comp, string unitName, List<string> warnings)
+    private PointsExtractor.Context PointsContext(JsonObject unitEntry, CompositionExtractor.Result comp, string unitName, List<string> warnings, string? primaryCatalogueId)
     {
         var modelCosts = comp.Sources.Values.Select(m => BsdDatabase.Arr(m, "costs").Where(c => BsdDatabase.Str(c, "typeId") == PointsExtractor.PtsTypeId)
                 .Select(c => c["value"] is JsonValue v && v.TryGetValue<double>(out var d) ? (int)d : 0).FirstOrDefault())
@@ -61,7 +61,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         var modelIds = comp.Sources.Values.Select(m => BsdDatabase.Str(m, "id")).OfType<string>().ToHashSet();
         foreach (var group in BsdDatabase.Arr(unitEntry, "selectionEntryGroups"))
             if (modelIds.Count > 0 && BsdDatabase.Str(group, "name") is { } gn && modelIds.IsSubsetOf(ReachableIds(group))) whole.Add(gn.Trim());
-        return new PointsExtractor.Context(id => db.Name(id, db.OwnerOf(unitEntry)), whole, perModel);
+        return new PointsExtractor.Context(id => db.Name(id, db.OwnerOf(unitEntry)), whole, perModel, primaryCatalogueId);
     }
 
     /// <summary>Ids of everything below a node, following entry links to their targets.</summary>
