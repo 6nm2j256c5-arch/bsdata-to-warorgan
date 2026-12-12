@@ -1,0 +1,36 @@
+name: Death Guard focused integration
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  death-guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out converter and WarOrgan.Data
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Check out pinned BSData 11e source
+        uses: actions/checkout@v4
+        with:
+          repository: Guil-Lima/wh40k-11e
+          ref: d43373f3f9440c809a992a25d48f80d0f4a1946b
+          path: bsdata
+
+      - name: Install .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Run Death Guard wargear-scope regression
+        env:
+          BSDATA_SRC: ${{ github.workspace }}/bsdata
+        run: dotnet test bsdata-to-warorgan.slnx --filter FullyQualifiedName~DeathGuardWargearScopeTests --logger "console;verbosity=normal"
