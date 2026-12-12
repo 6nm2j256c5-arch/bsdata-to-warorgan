@@ -303,10 +303,11 @@ try {
           return index < 0 ? null : { phrase, context: text.slice(Math.max(0, index - 180), Math.min(text.length, index + 420)) };
         })
         .filter(Boolean);
-      const wargearOptionCards = [...document.querySelectorAll("div.flex.flex-col.m-1")]
+      const wargearCardNodes = [...document.querySelectorAll("div.flex.flex-col.m-1")]
         .filter(visible)
-        .filter(el => /\\bWARGEAR OPTIONS\\b/i.test(el.innerText || ""))
-        .filter(el => ![...el.children].some(child => /\\bWARGEAR OPTIONS\\b/i.test(child.innerText || "")))
+        .filter(el => /\\bWARGEAR OPTIONS\\b/i.test(el.innerText || ""));
+      const wargearOptionCards = wargearCardNodes
+        .filter(el => !wargearCardNodes.some(other => other !== el && other.contains(el)))
         .map(el => {
           const lines = (el.innerText || "").split(/\\r?\\n/).map(x => x.trim()).filter(Boolean);
           const sectionIndex = lines.findIndex(x => /^WARGEAR OPTIONS$/i.test(x));
