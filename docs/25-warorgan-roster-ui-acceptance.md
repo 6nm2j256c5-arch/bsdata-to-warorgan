@@ -172,3 +172,6 @@ The user imported the generated database into WarOrgan on iOS and supplied three
 Do not mark these acceptance cases complete from a converter ZIP audit. The current repository does not include the WarOrgan iOS UI source, so the actual fixes for the literal heading marker, selected-wargear filtering, stat-cell layout and client category rendering require the iOS app repository/source.
 
 Converter-side follow-up can improve source ordering and prevent genuinely empty profile sets, but cannot by itself prove the saved-roster UI behaviour. The current acceptance checklist remains open.
+
+
+Implementation-level rendering contract: see docs/26-warorgan-ios-rendering-contract-2026-12-12.md. It records the verified shared-model fields and the exact client rules for selected-wargear filtering, ranged/melee grouping, stat placement, Dedicated Transport, and Allies: Chaos Knights. All screenshot acceptance cases remain open until validated in an updated iOS app.
