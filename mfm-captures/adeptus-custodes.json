@@ -1,0 +1,1930 @@
+{
+  "SourceFile": "Official MFM v1.7 — Adeptus Custodes",
+  "SourceUrl": "https://40k-rules.warhammer-community.com/en/adeptus-custodes",
+  "SourceVersion": "v1.7",
+  "SourceLanguage": "en",
+  "SourceSha256": "94d6cdf1b8233c04d888e89a5c370115c65ba53fd6780c4913f0936fd5559db0",
+  "Faction": "Adeptus Custodes",
+  "ExtractedUtc": "2026-12-12T14:57:53.673Z",
+  "UnitTiers": [
+    {
+      "Name": "ALLARUS CUSTODIANS",
+      "Models": 2,
+      "Points": 180,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n180 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "ALLARUS CUSTODIANS",
+      "Models": 3,
+      "Points": 270,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n270 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "ALLARUS CUSTODIANS",
+      "Models": 2,
+      "Points": 210,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n210 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "ALLARUS CUSTODIANS",
+      "Models": 3,
+      "Points": 300,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n300 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "AQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS",
+      "Models": 3,
+      "Points": 270,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-15) 270 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -15
+    },
+    {
+      "Name": "AQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS",
+      "Models": 3,
+      "Points": 300,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-15) 300 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -15
+    },
+    {
+      "Name": "AQUILON TERMINATORS WITH SOLARITE POWER TALONS",
+      "Models": 3,
+      "Points": 260,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-15) 260 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -15
+    },
+    {
+      "Name": "AQUILON TERMINATORS WITH SOLARITE POWER TALONS",
+      "Models": 3,
+      "Points": 290,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-15) 290 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -15
+    },
+    {
+      "Name": "ARES GUNSHIP",
+      "Models": 1,
+      "Points": 580,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n580 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "ARES GUNSHIP",
+      "Models": 1,
+      "Points": 610,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n610 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BLADE CHAMPION",
+      "Models": 1,
+      "Points": 165,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-10) 165 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "BLADE CHAMPION",
+      "Models": 1,
+      "Points": 185,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-10) 185 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "CALADIUS ANNIHILATOR GRAV‑TANK",
+      "Models": 1,
+      "Points": 250,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n250 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CALADIUS ANNIHILATOR GRAV‑TANK",
+      "Models": 1,
+      "Points": 280,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n280 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CALADIUS GRAV-TANK",
+      "Models": 1,
+      "Points": 230,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n230 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CALADIUS GRAV-TANK",
+      "Models": 1,
+      "Points": 260,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n260 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CONTEMPTOR-ACHILLUS DREADNOUGHT",
+      "Models": 1,
+      "Points": 230,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n230 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CONTEMPTOR-ACHILLUS DREADNOUGHT",
+      "Models": 1,
+      "Points": 260,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n260 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CONTEMPTOR-GALATUS DREADNOUGHT",
+      "Models": 1,
+      "Points": 230,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 230 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "CONTEMPTOR-GALATUS DREADNOUGHT",
+      "Models": 1,
+      "Points": 260,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 260 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "CORONUS GRAV-CARRIER",
+      "Models": 1,
+      "Points": 210,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-15) 210 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -15
+    },
+    {
+      "Name": "CORONUS GRAV-CARRIER",
+      "Models": 1,
+      "Points": 230,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-15) 230 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -15
+    },
+    {
+      "Name": "CUSTODIAN GUARD SODALITY",
+      "Models": 3,
+      "Points": 230,
+      "CostCondition": "first-third",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-10) 230 pts | YOUR 1ST TO 3RD UNITS COST",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "CUSTODIAN GUARD SODALITY",
+      "Models": 3,
+      "Points": 260,
+      "CostCondition": "fourth-plus",
+      "UnitCount": 4,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-10) 260 pts | YOUR 4TH + UNIT COSTS",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "CUSTODIAN WARDENS",
+      "Models": 2,
+      "Points": 190,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n▼ (-10) 190 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "CUSTODIAN WARDENS",
+      "Models": 3,
+      "Points": 285,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-10) 285 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "CUSTODIAN WARDENS",
+      "Models": 2,
+      "Points": 220,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n220 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "CUSTODIAN WARDENS",
+      "Models": 3,
+      "Points": 315,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n315 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "GYRFALCON JETBIKE SODALITY",
+      "Models": 2,
+      "Points": 250,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n▼ (-10) 250 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "GYRFALCON JETBIKE SODALITY",
+      "Models": 2,
+      "Points": 280,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n280 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "ORION ASSAULT DROPSHIP",
+      "Models": 1,
+      "Points": 690,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n690 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "ORION ASSAULT DROPSHIP",
+      "Models": 1,
+      "Points": 740,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n740 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "PALLAS GRAV-ATTACK",
+      "Models": 1,
+      "Points": 125,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-10) 125 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "PALLAS GRAV-ATTACK",
+      "Models": 1,
+      "Points": 135,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n135 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "SENTINEL GUARD SODALITY",
+      "Models": 3,
+      "Points": 230,
+      "CostCondition": "first-third",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-10) 230 pts | YOUR 1ST TO 3RD UNITS COST",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "SENTINEL GUARD SODALITY",
+      "Models": 3,
+      "Points": 260,
+      "CostCondition": "fourth-plus",
+      "UnitCount": 4,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-10) 260 pts | YOUR 4TH + UNIT COSTS",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "SHIELD-CAPTAIN",
+      "Models": 1,
+      "Points": 180,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n180 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "SHIELD-CAPTAIN",
+      "Models": 1,
+      "Points": 200,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n200 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "SHIELD-CAPTAIN IN ALLARUS TERMINATOR ARMOUR",
+      "Models": 1,
+      "Points": 175,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-10) 175 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "SHIELD-CAPTAIN IN ALLARUS TERMINATOR ARMOUR",
+      "Models": 1,
+      "Points": 195,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-10) 195 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "SHIELD-CAPTAIN ON DAWNEAGLE JETBIKE",
+      "Models": 1,
+      "Points": 205,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n205 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "SHIELD-CAPTAIN ON DAWNEAGLE JETBIKE",
+      "Models": 1,
+      "Points": 225,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n225 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "TELEMON HEAVY DREADNOUGHT",
+      "Models": 1,
+      "Points": 290,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 290 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "TELEMON HEAVY DREADNOUGHT",
+      "Models": 1,
+      "Points": 320,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n320 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "TRAJANN VALORIS",
+      "Models": 1,
+      "Points": 280,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+15) 280 pts | YOUR UNIT COSTS",
+      "DeltaPoints": 15
+    },
+    {
+      "Name": "VENATARI WITH KINETIC DESTROYERS",
+      "Models": 3,
+      "Points": 230,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-25) 230 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -25
+    },
+    {
+      "Name": "VENATARI WITH KINETIC DESTROYERS",
+      "Models": 3,
+      "Points": 255,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n▼ (-25) 255 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -25
+    },
+    {
+      "Name": "VENATARI WITH VERUTUM LANCES",
+      "Models": 3,
+      "Points": 270,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n270 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "VENATARI WITH VERUTUM LANCES",
+      "Models": 3,
+      "Points": 300,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n300 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "VERTUS PRAETORS",
+      "Models": 2,
+      "Points": 220,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n220 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "VERTUS PRAETORS",
+      "Models": 3,
+      "Points": 330,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n330 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "VERTUS PRAETORS",
+      "Models": 2,
+      "Points": 240,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n240 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "VERTUS PRAETORS",
+      "Models": 3,
+      "Points": 350,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n350 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "ANATHEMA PSYKANA RHINO",
+      "Models": 1,
+      "Points": 70,
+      "CostCondition": "first-third",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n70 pts | YOUR 1ST TO 3RD UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "ANATHEMA PSYKANA RHINO",
+      "Models": 1,
+      "Points": 80,
+      "CostCondition": "fourth-plus",
+      "UnitCount": 4,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n80 pts | YOUR 4TH + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KNIGHT-CENTURA",
+      "Models": 1,
+      "Points": 55,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n55 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "PROSECUTOR SQUAD",
+      "Models": 4,
+      "Points": 45,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "4 models\n45 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "PROSECUTOR SQUAD",
+      "Models": 5,
+      "Points": 50,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n50 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "PROSECUTOR SQUAD",
+      "Models": 9,
+      "Points": 80,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "9 models\n80 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "PROSECUTOR SQUAD",
+      "Models": 10,
+      "Points": 90,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n90 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "VIGILATOR SQUAD",
+      "Models": 4,
+      "Points": 50,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "4 models\n50 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "VIGILATOR SQUAD",
+      "Models": 5,
+      "Points": 55,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n55 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "VIGILATOR SQUAD",
+      "Models": 9,
+      "Points": 90,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "9 models\n90 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "VIGILATOR SQUAD",
+      "Models": 10,
+      "Points": 100,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n100 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WITCHSEEKER SQUAD",
+      "Models": 4,
+      "Points": 55,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "4 models\n55 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WITCHSEEKER SQUAD",
+      "Models": 5,
+      "Points": 60,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n60 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WITCHSEEKER SQUAD",
+      "Models": 9,
+      "Points": 100,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "9 models\n100 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WITCHSEEKER SQUAD",
+      "Models": 10,
+      "Points": 110,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n110 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    }
+  ],
+  "Detachments": [
+    {
+      "Name": "AQUILAN SHIELD",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "TAKE AND HOLD"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "AQUILAN SHIELD 1 DP"
+    },
+    {
+      "Name": "AURIC CHAMPIONS",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "AURIC CHAMPIONS 1 DP"
+    },
+    {
+      "Name": "DREAD HOST",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "DREAD HOST 1 DP"
+    },
+    {
+      "Name": "EMISSARIES IMPERATUS",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PRIORITY ASSETS"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "EMISSARIES IMPERATUS 1 DP"
+    },
+    {
+      "Name": "EMPEROR’S CHOSEN",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PRIORITY ASSETS"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "EMPEROR’S CHOSEN 1 DP"
+    },
+    {
+      "Name": "GRAV‑ASSAULT FORCE",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "RECONNAISSANCE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "GRAV‑ASSAULT FORCE 1 DP"
+    },
+    {
+      "Name": "GUARDIANS OF THE THRONE",
+      "DetachmentPoints": 3,
+      "ForceDispositions": [
+        "PRIORITY ASSETS",
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "GUARDIANS OF THE THRONE 3 DP"
+    },
+    {
+      "Name": "HONOURED COMPANIONS",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "TAKE AND HOLD"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "HONOURED COMPANIONS 1 DP"
+    },
+    {
+      "Name": "LIONS OF THE EMPEROR",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "DISRUPTION"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "LIONS OF THE EMPEROR 1 DP"
+    },
+    {
+      "Name": "MIGHT OF THE MORITOI",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "TAKE AND HOLD"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "MIGHT OF THE MORITOI 1 DP"
+    },
+    {
+      "Name": "NULL MAIDEN VIGIL",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "DISRUPTION"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "NULL MAIDEN VIGIL 1 DP"
+    },
+    {
+      "Name": "SHADOWKEEPERS",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "SHADOWKEEPERS 1 DP"
+    },
+    {
+      "Name": "SOLAR WATCH",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "RECONNAISSANCE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "SOLAR WATCH 1 DP"
+    }
+  ],
+  "DetachmentCardSamples": [
+    {
+      "name": "AQUILAN SHIELD",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "TAKE AND HOLD"
+      ]
+    },
+    {
+      "name": "AURIC CHAMPIONS",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PURGE THE FOE"
+      ]
+    },
+    {
+      "name": "DREAD HOST",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PURGE THE FOE"
+      ]
+    },
+    {
+      "name": "EMISSARIES IMPERATUS",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PRIORITY ASSETS"
+      ]
+    },
+    {
+      "name": "EMPEROR’S CHOSEN",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PRIORITY ASSETS"
+      ]
+    },
+    {
+      "name": "GRAV‑ASSAULT FORCE",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "RECONNAISSANCE"
+      ]
+    },
+    {
+      "name": "GUARDIANS OF THE THRONE",
+      "detachmentPoints": 3,
+      "dispositionLabels": [
+        "PRIORITY ASSETS",
+        "PURGE THE FOE"
+      ]
+    },
+    {
+      "name": "HONOURED COMPANIONS",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "TAKE AND HOLD"
+      ]
+    },
+    {
+      "name": "LIONS OF THE EMPEROR",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "DISRUPTION"
+      ]
+    },
+    {
+      "name": "MIGHT OF THE MORITOI",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "TAKE AND HOLD"
+      ]
+    },
+    {
+      "name": "NULL MAIDEN VIGIL",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "DISRUPTION"
+      ]
+    },
+    {
+      "name": "SHADOWKEEPERS",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PURGE THE FOE"
+      ]
+    },
+    {
+      "name": "SOLAR WATCH",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "RECONNAISSANCE"
+      ]
+    }
+  ],
+  "DpTextSamples": [],
+  "PointRowCount": 68,
+  "ParsedUnitTierCount": 68,
+  "ScrollDiagnostics": [],
+  "TargetUnitSamples": [],
+  "UnparsedPointRows": [],
+  "PointRows": [
+    {
+      "rowText": "2 models\n180 pts",
+      "parentText": "2 models\n180 pts\n3 models\n270 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "2 models\n180 pts\n3 models\n270 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 27",
+          "headings": [
+            "UNITS",
+            "ANATHEMA PSYKANA"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "3 models\n270 pts",
+      "parentText": "2 models\n180 pts\n3 models\n270 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "2 models\n180 pts\n3 models\n270 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 27",
+          "headings": [
+            "UNITS",
+            "ANATHEMA PSYKANA"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "2 models\n210 pts",
+      "parentText": "2 models\n210 pts\n3 models\n300 pts",
+      "grandparentText": "YOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "2 models\n210 pts\n3 models\n300 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 27",
+          "headings": [
+            "UNITS",
+            "ANATHEMA PSYKANA"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "3 models\n300 pts",
+      "parentText": "2 models\n210 pts\n3 models\n300 pts",
+      "grandparentText": "YOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "2 models\n210 pts\n3 models\n300 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 27",
+          "headings": [
+            "UNITS",
+            "ANATHEMA PSYKANA"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "3 models\n▼ (-15) 270 pts",
+      "parentText": "3 models\n▼ (-15) 270 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "3 models\n▼ (-15) 270 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "AQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\nYOUR 3RD + UNIT COSTS\n3 models\n▼ (-15) 300 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 27",
+          "headings": [
+            "UNITS",
+            "ANATHEMA PSYKANA"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "3 models\n▼ (-15) 300 pts",
+      "parentText": "3 models\n▼ (-15) 300 pts",
+      "grandparentText": "YOUR 3RD + UNIT COSTS\n3 models\n▼ (-15) 300 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "3 models\n▼ (-15) 300 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 3RD + UNIT COSTS\n3 models\n▼ (-15) 300 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "AQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\nYOUR 3RD + UNIT COSTS\n3 models\n▼ (-15) 300 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 27",
+          "headings": [
+            "UNITS",
+            "ANATHEMA PSYKANA"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "3 models\n▼ (-15) 260 pts",
+      "parentText": "3 models\n▼ (-15) 260 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 260 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "3 models\n▼ (-15) 260 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 260 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "AQUILON TERMINATORS WITH SOLARITE POWER TALONS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 260 pts\nYOUR 3RD + UNIT COSTS\n3 models\n▼ (-15) 290 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 27",
+          "headings": [
+            "UNITS",
+            "ANATHEMA PSYKANA"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "3 models\n▼ (-15) 290 pts",
+      "parentText": "3 models\n▼ (-15) 290 pts",
+      "grandparentText": "YOUR 3RD + UNIT COSTS\n3 models\n▼ (-15) 290 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "3 models\n▼ (-15) 290 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 3RD + UNIT COSTS\n3 models\n▼ (-15) 290 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "AQUILON TERMINATORS WITH SOLARITE POWER TALONS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 260 pts\nYOUR 3RD + UNIT COSTS\n3 models\n▼ (-15) 290 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 27",
+          "headings": [
+            "UNITS",
+            "ANATHEMA PSYKANA"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n580 pts",
+      "parentText": "1 model\n580 pts",
+      "grandparentText": "YOUR 1ST UNIT COSTS\n1 model\n580 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n580 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST UNIT COSTS\n1 model\n580 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "ARES GUNSHIP\nYOUR 1ST UNIT COSTS\n1 model\n580 pts\nYOUR 2ND + UNIT COSTS\n1 model\n610 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 27",
+          "headings": [
+            "UNITS",
+            "ANATHEMA PSYKANA"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n610 pts",
+      "parentText": "1 model\n610 pts",
+      "grandparentText": "YOUR 2ND + UNIT COSTS\n1 model\n610 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n610 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 2ND + UNIT COSTS\n1 model\n610 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "ARES GUNSHIP\nYOUR 1ST UNIT COSTS\n1 model\n580 pts\nYOUR 2ND + UNIT COSTS\n1 model\n610 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 27",
+          "headings": [
+            "UNITS",
+            "ANATHEMA PSYKANA"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n▼ (-10) 165 pts",
+      "parentText": "1 model\n▼ (-10) 165 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n1 model\n▼ (-10) 165 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n▼ (-10) 165 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n1 model\n▼ (-10) 165 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BLADE CHAMPION\n▼\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▼ (-10) 165 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▼ (-10) 185 pts\nLEADER\nCUSTODIAN GUARD SODALITY, CUSTODIAN WARDENS, SENTINEL GUARD SODALITY",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 27",
+          "headings": [
+            "UNITS",
+            "ANATHEMA PSYKANA"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n▼ (-10) 185 pts",
+      "parentText": "1 model\n▼ (-10) 185 pts",
+      "grandparentText": "YOUR 3RD + UNIT COSTS\n1 model\n▼ (-10) 185 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n▼ (-10) 185 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 3RD + UNIT COSTS\n1 model\n▼ (-10) 185 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BLADE CHAMPION\n▼\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▼ (-10) 165 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▼ (-10) 185 pts\nLEADER\nCUSTODIAN GUARD SODALITY, CUSTODIAN WARDENS, SENTINEL GUARD SODALITY",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "ALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 270 pts\n",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nALLARUS CUSTODIANS\nYOUR 1ST TO 2ND UNITS COST\n2 models\n180 pts\n3 models\n270 pts\nYOUR 3RD + UNIT COSTS\n2 models\n210 pts\n3 models\n300 pts\nAQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS\n▼\nYOUR 1ST TO 2ND UNITS COST\n3 models\n▼ (-15) 27",
+          "headings": [
+            "UNITS",
+            "ANATHEMA PSYKANA"
+          ],
+          "buttons": []
+        }
+      ]
+    }
+  ],
+  "WargearPriceSamples": [
+    {
+      "text": "▲ (+10) 35 pts",
+      "parentText": "per Praesidium Shield▲ (+10) 35 pts"
+    },
+    {
+      "text": "▲ (+10) 40 pts",
+      "parentText": "Augury Uplink (one per army) (Upgrade)▲ (+10) 40 pts"
+    },
+    {
+      "text": "30 pts",
+      "parentText": "Memento Moritoi (one per army) (Upgrade)30 pts"
+    }
+  ],
+  "WargearOptionCards": [
+    {
+      "UnitName": "SENTINEL GUARD SODALITY",
+      "PriceRows": [
+        {
+          "UnitName": "SENTINEL GUARD SODALITY",
+          "OptionName": "Praesidium Shield",
+          "Points": 35,
+          "DeltaPoints": 10,
+          "RawMatch": "per Praesidium Shield\n▲ (+10) 35 pts"
+        }
+      ],
+      "RawSection": "\nper Praesidium Shield\n▲ (+10) 35 pts\n"
+    }
+  ],
+  "UnparsedWargearOptionRows": [],
+  "EnhancementPriceRows": [
+    {
+      "DetachmentName": "AQUILAN SHIELD",
+      "EnhancementName": "Not a Shell Wasted",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nNot a Shell Wasted\n10 pts"
+    },
+    {
+      "DetachmentName": "AQUILAN SHIELD",
+      "EnhancementName": "Pareldor’s Caducatrix",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nPareldor’s Caducatrix\n30 pts"
+    },
+    {
+      "DetachmentName": "AURIC CHAMPIONS",
+      "EnhancementName": "Inspirational Exemplar",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nInspirational Exemplar\n10 pts"
+    },
+    {
+      "DetachmentName": "AURIC CHAMPIONS",
+      "EnhancementName": "Shroud of the Hidden Blade",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nShroud of the Hidden Blade\n20 pts"
+    },
+    {
+      "DetachmentName": "AURIC CHAMPIONS",
+      "EnhancementName": "Superior Creation",
+      "Points": 35,
+      "DeltaPoints": 5,
+      "RawMatch": "\nSuperior Creation\n▲ (+5) 35 pts"
+    },
+    {
+      "DetachmentName": "DREAD HOST",
+      "EnhancementName": "Auric Exemplar",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nAuric Exemplar\n15 pts"
+    },
+    {
+      "DetachmentName": "DREAD HOST",
+      "EnhancementName": "Flawless Bladework",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nFlawless Bladework\n15 pts"
+    },
+    {
+      "DetachmentName": "EMISSARIES IMPERATUS",
+      "EnhancementName": "Auriferous Orb",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nAuriferous Orb\n20 pts"
+    },
+    {
+      "DetachmentName": "EMISSARIES IMPERATUS",
+      "EnhancementName": "Edge of the Blade",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nEdge of the Blade\n15 pts"
+    },
+    {
+      "DetachmentName": "EMPEROR’S CHOSEN",
+      "EnhancementName": "From the Hall of Armouries",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nFrom the Hall of Armouries\n15 pts"
+    },
+    {
+      "DetachmentName": "EMPEROR’S CHOSEN",
+      "EnhancementName": "Radiant Mantle",
+      "Points": 40,
+      "DeltaPoints": null,
+      "RawMatch": "\nRadiant Mantle\n40 pts"
+    },
+    {
+      "DetachmentName": "GRAV‑ASSAULT FORCE",
+      "EnhancementName": "Anti-gravitic Mobility (Upgrade)",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nAnti-gravitic Mobility (Upgrade)\n15 pts"
+    },
+    {
+      "DetachmentName": "GRAV‑ASSAULT FORCE",
+      "EnhancementName": "Combat Deployment (Upgrade)",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nCombat Deployment (Upgrade)\n20 pts"
+    },
+    {
+      "DetachmentName": "GUARDIANS OF THE THRONE",
+      "EnhancementName": "Bane of Abominations",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nBane of Abominations\n20 pts"
+    },
+    {
+      "DetachmentName": "GUARDIANS OF THE THRONE",
+      "EnhancementName": "Castellan’s Mark",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nCastellan’s Mark\n25 pts"
+    },
+    {
+      "DetachmentName": "GUARDIANS OF THE THRONE",
+      "EnhancementName": "Eagle’s Eye",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nEagle’s Eye\n30 pts"
+    },
+    {
+      "DetachmentName": "GUARDIANS OF THE THRONE",
+      "EnhancementName": "Emperor’s Light",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nEmperor’s Light\n15 pts"
+    },
+    {
+      "DetachmentName": "HONOURED COMPANIONS",
+      "EnhancementName": "Arae-Shrike",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nArae-Shrike\n20 pts"
+    },
+    {
+      "DetachmentName": "HONOURED COMPANIONS",
+      "EnhancementName": "Celeritous Sentries (Upgrade)",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nCeleritous Sentries (Upgrade)\n15 pts"
+    },
+    {
+      "DetachmentName": "LIONS OF THE EMPEROR",
+      "EnhancementName": "Leonine Ferocity",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nLeonine Ferocity\n20 pts"
+    },
+    {
+      "DetachmentName": "LIONS OF THE EMPEROR",
+      "EnhancementName": "Lightning Descent",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nLightning Descent\n20 pts"
+    },
+    {
+      "DetachmentName": "MIGHT OF THE MORITOI",
+      "EnhancementName": "Augury Uplink (one per army) (Upgrade)",
+      "Points": 40,
+      "DeltaPoints": 10,
+      "RawMatch": "\nAugury Uplink (one per army) (Upgrade)\n▲ (+10) 40 pts"
+    },
+    {
+      "DetachmentName": "MIGHT OF THE MORITOI",
+      "EnhancementName": "Memento Moritoi (one per army) (Upgrade)",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nMemento Moritoi (one per army) (Upgrade)\n30 pts"
+    },
+    {
+      "DetachmentName": "NULL MAIDEN VIGIL",
+      "EnhancementName": "Huntress’ Eye",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nHuntress’ Eye\n10 pts"
+    },
+    {
+      "DetachmentName": "NULL MAIDEN VIGIL",
+      "EnhancementName": "Oblivion Knight",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nOblivion Knight\n15 pts"
+    },
+    {
+      "DetachmentName": "SHADOWKEEPERS",
+      "EnhancementName": "Genalchemic Warding",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nGenalchemic Warding\n30 pts"
+    },
+    {
+      "DetachmentName": "SHADOWKEEPERS",
+      "EnhancementName": "Unstoppable Destroyer",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nUnstoppable Destroyer\n25 pts"
+    },
+    {
+      "DetachmentName": "SOLAR WATCH",
+      "EnhancementName": "Auric Eagle (Upgrade)",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nAuric Eagle (Upgrade)\n15 pts"
+    },
+    {
+      "DetachmentName": "SOLAR WATCH",
+      "EnhancementName": "Sally Forth",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nSally Forth\n30 pts"
+    }
+  ],
+  "UnparsedEnhancementPriceRows": [],
+  "WargearTextSamples": [
+    {
+      "phrase": "WARGEAR OPTIONS",
+      "context": "SODALITY, CUSTODIAN GUARD SODALITY WITH ADRASITE SPEARS, CUSTODIAN GUARD SODALITY WITH PYRITHITE SPEARS, CUSTODIAN WARDENS, SAGITTARUM CUSTODIANS SODALITY, SENTINEL GUARD SODALITY\nWARGEAR OPTIONS\nper Praesidium Shield\n▲ (+10) 35 pts\nSHIELD-CAPTAIN IN ALLARUS TERMINATOR ARMOUR\n▼\nYOUR 1ST UNIT COSTS\n1 model\n▼ (-10) 175 pts\nYOUR 2ND + UNIT COSTS\n1 model\n▼ (-10) 195 pts\nLEADER\nALLARUS CUSTODIANS, AQUILON TERMINATORS WITH SOLARITE POWER GAUNTLETS, AQUILON TERMINATORS WITH SOLARITE POWER TALONS\nSHIELD-CAPTAIN ON DAWNEAGLE JETBIKE\nYOUR 1ST UNIT COSTS\n1 model\n205 pts\nYOUR 2ND + UNIT COSTS\n1 model\n225 "
+    },
+    {
+      "phrase": "ENHANCEMENTS",
+      "context": "odels\n100 pts\nWITCHSEEKER SQUAD\nYOUR UNIT COSTS\n4 models\n55 pts\n5 models\n60 pts\n9 models\n100 pts\n10 models\n110 pts\nDETACHMENTS\nAQUILAN SHIELD\n1DP\nTAKE AND HOLD\nUNIQUE: SHIELD HOST\nENHANCEMENTS\nNot a Shell Wasted\n10 pts\nPareldor’s Caducatrix\n30 pts\nAURIC CHAMPIONS\n1DP\nPURGE THE FOE\nENHANCEMENTS\nInspirational Exemplar\n10 pts\nShroud of the Hidden Blade\n20 pts\nSuperior Creation\n▲ (+5) 35 pts\nDREAD HOST\n1DP\nPURGE THE FOE\nUNIQUE: SHIELD HOST\nENHANCEMENTS\nAuric Exemplar\n15 pts\nFlawless Bladework\n15 pts\nEMISSARIES IMPERATUS\n1DP\nPRIORITY ASSETS\nUNIQUE: SHIELD HOST\nENHANCEMENTS\nAuriferous Orb\n20 pts\nEdg"
+    }
+  ],
+  "DefilerCardSamples": [],
+  "Headings": [
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "sticky top-4 flex print:relative"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        },
+        {
+          "tag": "body",
+          "role": null,
+          "className": "flex min-h-full flex-col"
+        }
+      ],
+      "tag": "h1",
+      "text": "ADEPTUS CUSTODES",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "sticky top-4 flex print:relative"
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": ""
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-2 flex flex-col items-center p-4"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": ""
+        }
+      ],
+      "tag": "h2",
+      "text": "v1.7",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": ""
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": ""
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        }
+      ],
+      "tag": "h1",
+      "text": "FACTION POINTS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": ""
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-5 flex flex-col"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        }
+      ],
+      "tag": "h3",
+      "text": "UNITS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "mb-5 flex flex-col"
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "pb-2"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-5 flex flex-col"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        }
+      ],
+      "tag": "h3",
+      "text": "ANATHEMA PSYKANA",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "pb-2"
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-5 flex flex-col"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        }
+      ],
+      "tag": "h3",
+      "text": "DETACHMENTS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "mb-5 flex flex-col"
+    }
+  ]
+}
