@@ -1,0 +1,72 @@
+name: Death Guard official MFM capture
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [work/death-guard-official-mfm-capture]
+    paths:
+      - "scripts/probe-official-mfm.mjs"
+      - ".github/workflows/death-guard-official-mfm-capture.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: death-guard-official-mfm-capture
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser tooling
+        run: |
+          npm init -y
+          npm install --no-save playwright robots-parser
+          npx playwright install --with-deps chromium
+      - name: Capture official Death Guard MFM
+        env:
+          MFM_FACTIONS: "Death Guard"
+        run: node scripts/probe-official-mfm.mjs
+      - name: Validate capture completeness and provenance
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path("mfm-captures/death-guard.json")
+          d = json.loads(p.read_text())
+          assert d["Faction"] == "Death Guard"
+          assert d["SourceVersion"] == "v1.7", d["SourceVersion"]
+          assert d["SourceUrl"].startswith("https://mfm.warhammer-community.com/")
+          assert len(d["SourceSha256"]) == 64
+          assert d["PointRowCount"] == d["ParsedUnitTierCount"] == len(d["UnitTiers"]) == 63
+          assert not d["UnparsedPointRows"], d["UnparsedPointRows"][:5]
+          names = [x["Name"] for x in d["Detachments"]]
+          expected = {
+            "CHAMPIONS OF CONTAGION",
+            "CONTAGION ENGINES",
+            "DEATH LORD’S CHOSEN",
+            "FLYBLOWN HOST",
+            "MORTARION’S HAMMER",
+            "PARAGONS OF PUTRESCENCE",
+            "SHAMBLEROT VECTORIUM",
+            "TALLYBAND SUMMONERS",
+            "VIRULENT VECTORIUM",
+          }
+          assert len(names) == len(set(names)) == 9, names
+          assert set(names) == expected, names
+          assert all(x["DetachmentPoints"] and x["ForceDispositions"] for x in d["Detachments"])
+          print(f"PASS: {len(d['UnitTiers'])} official unit tiers; {len(d['Detachments'])} detachments; SHA256 {d['SourceSha256']}")
+          PY
+      - name: Upload dated official-source capture
+        uses: actions/upload-artifact@v4
+        with:
+          name: death-guard-official-mfm-v1.7-${{ github.run_id }}
+          path: mfm-captures/death-guard.json
+          if-no-files-found: error
+          retention-days: 7
