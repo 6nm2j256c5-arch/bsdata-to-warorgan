@@ -73,6 +73,19 @@ Units originating from the separate Chaos Knights ally roster must appear in **A
 The connected repositories contain the converter and shared data model, but not the WarOrgan iOS application source. The converter can preserve the fields and provide ordering/tests; only the iOS client can implement the visual grouping, selected-wargear filtering, removal of `#`, stat-cell placement and roster category routing. These cases must remain open until an updated app is imported and the same screenshots are rechecked.
 
 
+### Ally roster provenance and duplicate cache entries — verified against build 1.7.0.0
+
+The generated package intentionally contains the 19 eligible Chaos Knights in both the primary Death Guard JSON (for dataset/cache materialisation) and the separate `Chaos Knights.json` ally roster alias. The Death Guard `DataSetDefinition.Factions[].Allies` entry marks Chaos Knights with `IsIncludedInPrimaryRoster: false`; the separate alias is the selectable ally roster. Therefore, seeing the same UnitId in both JSON files is not permission to display two selectable copies.
+
+The 19-unit ally alias contains 13 datasheets with the `Character` keyword. The client must use the active roster/ally provenance and `IsIncludedInPrimaryRoster` contract to resolve ownership, then render the unit once in `Allied Chaos Knights`. Do not infer the section from `Character`, and do not expose the cached primary-roster copy as a second Death Guard choice.
+
+The six Legiones Daemonica units are also a separate ally alias with `IsIncludedInPrimaryRoster: false` and `AllowedDetachments: [Tallyband Summoners]`. They must not be offered for other Death Guard detachments.
+
+Client regression checks:
+- [ ] A Chaos Knight UnitId present in the primary JSON cache and ally alias is exposed as one selectable ally entry, not two.
+- [ ] All 19 Chaos Knights are rendered once in `Allied Chaos Knights`; 13 Character-keyword examples are not routed to Character.
+- [ ] The six Legiones Daemonica units are selectable only while Tallyband Summoners is active.
+
 ### Category routing precedence: allied faction before datasheet role
 
 Resolve the owning roster/faction before applying category keywords. For a unit originating from the separate **Chaos Knights** ally roster, route it directly to **Allied Chaos Knights** and stop ordinary Death Guard category classification. This rule applies to all 19 Chaos Knights allies, including any with the `Character` keyword. Do not show an allied Knight in Death Guard **Character**, do not duplicate it in another standard category, and do not strip or rewrite its `Character` keyword in the underlying data. The keyword remains available for rules; it simply does not determine the UI section when ally provenance identifies a different owning group.
