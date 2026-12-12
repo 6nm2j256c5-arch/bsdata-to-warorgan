@@ -50,7 +50,7 @@ The overlay applier clears existing Core and detachment Stratagems before applyi
 
 Secondary Missions remain required. The current converter build does not include them.
 
-The official Chapter Approved Mission Deck 2026–27 is the applicable 11th-edition deck. The user's Library contains the Core Rules and Event Companion references, but the actual Secondary Mission card text has not yet been located. The official Event Companion explains Fixed/Tactical selection; it is not a substitute for the mission-card descriptions.
+The official Chapter Approved Mission Deck 2026–27 is the applicable 11th-edition deck. It contains 18 Secondary Mission cards; 4 are Fixed-eligible and 14 are Tactical-only (secondary cross-check: https://www.11th.help/secondary_missions.html). The user's Library contains the Core Rules and Event Companion references, but the actual Secondary Mission card text has not yet been located. The official Event Companion explains Fixed/Tactical selection; it is not a substitute for the mission-card descriptions.
 
 A shared-model contract is now proposed in [WarOrgan.Data PR #1](https://github.com/6nm2j256c5-arch/WarOrgan.Data/pull/1): `DataSetDefinition.SecondaryMissions` with Name, Type, full Description and source metadata. This only provides a place to store mission content. The WarOrgan app must still implement the separate expandable **Secondary Missions** section in roster view, including expand/collapse, saved-roster viewing, scrolling and iPhone/iPad layout.
 
