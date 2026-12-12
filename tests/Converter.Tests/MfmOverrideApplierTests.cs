@@ -472,4 +472,42 @@ public class MfmOverrideApplierTests
         }
     }
 
+    [Fact]
+    public void Mfm_override_rejects_unresolved_mapping_instead_of_silently_publishing_partial_data()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                {
+                  "PointsValidation": "verified-official-mfm",
+                  "Factions": [{
+                    "Name": "Death Guard",
+                    "Keywords": [{ "Unit": "Defiler", "Add": ["FRAME"] }],
+                    "WeaponProfiles": [{
+                      "Unit": "Defiler",
+                      "Weapon": "Missing weapon profile",
+                      "Stat": "S",
+                      "Value": "10"
+                    }]
+                  }]
+                }
+                """);
+
+            var defiler = new Unit { DisplayName = "Defiler" };
+            var roster = new FactionRoster { Name = "Death Guard", Units = [defiler] };
+            var report = new BuildReport();
+
+            var error = Assert.Throws<InvalidDataException>(
+                () => MfmOverrideApplier.Apply([roster], path, report));
+
+            Assert.Contains("was rejected", error.Message);
+            Assert.Contains(report.Warnings, warning => warning.Contains("Missing weapon profile"));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
 }
