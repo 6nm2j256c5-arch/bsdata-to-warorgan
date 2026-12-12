@@ -149,6 +149,11 @@ public static class DatasetBuilder
     /// </summary>
     public static void MaterializeExplicitAlliedRosters(List<FactionInfo> factions, List<FactionRoster> rosters, BuildReport report)
     {
+        var plans = new List<(FactionInfo Faction, FactionAlly Ally, FactionRoster Source, List<Unit> Units, string RosterName, FactionInfo? ExistingFaction)>();
+        var plannedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // Resolve and validate every ally before moving any unit. A later invalid ally must
+        // not leave an earlier roster partially materialized.
         foreach (var faction in factions.ToList())
         foreach (var ally in faction.Allies ?? [])
         {
@@ -181,31 +186,38 @@ public static class DatasetBuilder
 
             var existingFaction = factions.SingleOrDefault(f => string.Equals(f.FactionKeyword, ally.FactionKeyword, StringComparison.Ordinal));
             var allyRosterName = existingFaction?.Name ?? ally.FactionKeyword;
-            if (rosters.Any(r => string.Equals(r.Name, allyRosterName, StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidDataException($"Explicit ally roster '{allyRosterName}' already exists; refusing to merge or overwrite its units.");
+            if (rosters.Any(r => string.Equals(r.Name, allyRosterName, StringComparison.OrdinalIgnoreCase))
+                || !plannedNames.Add(allyRosterName))
+                throw new InvalidDataException($"Explicit ally roster '{allyRosterName}' already exists or is requested more than once; refusing to merge or overwrite its units.");
 
-            var allyRoster = new FactionRoster { Name = allyRosterName };
-            foreach (var unit in selected)
+            plans.Add((faction, ally, sourceRoster, selected, allyRosterName, existingFaction));
+        }
+
+        foreach (var plan in plans)
+        {
+            foreach (var unit in plan.Units)
             {
-                sourceRoster.Units.Remove(unit);
-                allyRoster.Units.Add(unit);
+                plan.Source.Units.Remove(unit);
             }
+
+            var allyRoster = new FactionRoster { Name = plan.RosterName };
+            allyRoster.Units.AddRange(plan.Units);
             rosters.Add(allyRoster);
 
-            if (existingFaction is null)
+            if (plan.ExistingFaction is null)
             {
                 factions.Add(new FactionInfo
                 {
-                    Name = allyRosterName,
-                    FactionKeyword = ally.FactionKeyword,
+                    Name = plan.RosterName,
+                    FactionKeyword = plan.Ally.FactionKeyword,
                     Category = "Chaos",
                     MainColor = "#6B5548",
                     DarkColor = "#382B24",
-                    AdditionalFactionKeywords = ally.AdditionalFactionKeywords?.ToList(),
+                    AdditionalFactionKeywords = plan.Ally.AdditionalFactionKeywords?.ToList(),
                 });
             }
 
-            report.Notes.Add($"Materialized allied roster '{allyRosterName}' with {allyRoster.Units.Count} explicitly permitted unit(s) for '{faction.Name}'.");
+            report.Notes.Add($"Materialized allied roster '{plan.RosterName}' with {allyRoster.Units.Count} explicitly permitted unit(s) for '{plan.Faction.Name}'.");
         }
     }
 
