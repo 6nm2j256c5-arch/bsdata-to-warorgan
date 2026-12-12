@@ -192,6 +192,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         var ranged = new WeaponSet { Id = "RANGED WEAPONS", DisplayName = "Ranged Weapons" };
         var melee = new WeaponSet { Id = "MELEE WEAPONS", DisplayName = "Melee Weapons" };
         var other = new WeaponSet { Id = "OTHER WEAPONS", DisplayName = "Other Weapons" };
+        var seenProfiles = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var f in _walker.Profiles(entry, "Ranged Weapons", "Melee Weapons"))
         {
@@ -207,8 +208,8 @@ public sealed class UnitExtractor(BsdDatabase db)
             var set = string.Equals(range, "Melee", StringComparison.OrdinalIgnoreCase)
                 ? melee
                 : string.IsNullOrWhiteSpace(range) ? other : ranged;
-            if (set.Weapons.Any(w => w.Id == ownerName.ToLowerInvariant() && w.DisplayName == profileName))
-                continue; // same weapon profile linked from several models
+            var profileKey = ownerName.ToLowerInvariant() + "|" + profileName;
+            if (!seenProfiles.Add(profileKey)) continue; // same profile can be linked under both ranged and melee entry groups
 
             set.Weapons.Add(new Weapon
             {
