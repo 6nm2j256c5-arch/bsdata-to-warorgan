@@ -105,9 +105,11 @@ public static class DatasetBuilder
         {
             MfmRosterImportApplier.Apply(db, factions, rosters, settings.MfmOverridesPath, report);
             MfmOverrideApplier.Apply(rosters, settings.MfmOverridesPath, report);
+            MaterializeExplicitAlliedRosters(factions, rosters, report);
         }
         AddAllies(factions, rosters, allyUnits, report);
         report.Units = rosters.Sum(r => r.Units.Count);
+        report.Rosters = rosters.Count;
 
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
@@ -138,6 +140,73 @@ public static class DatasetBuilder
         var model = new DatasetBuildModel(info, definition, rosters.Select(r => new FactionRosterEntry(r)).ToList(), []);
         TextCleaner.CleanAll(model);
         return model;
+    }
+
+    /// <summary>
+    /// Moves explicitly imported allied datasheets into the separate roster required by
+    /// WarOrgan's FactionAlly lookup. Prices are applied first while the units are still
+    /// in the source faction roster, so the official MFM preflight remains atomic.
+    /// </summary>
+    public static void MaterializeExplicitAlliedRosters(List<FactionInfo> factions, List<FactionRoster> rosters, BuildReport report)
+    {
+        foreach (var faction in factions.ToList())
+        foreach (var ally in faction.Allies ?? [])
+        {
+            if (ally.IsIncludedInPrimaryRoster)
+                continue;
+
+            var unitIds = (ally.UnitIncludeRules ?? [])
+                .SelectMany(rule => rule.AffectedUnitsFilter ?? [])
+                .Distinct(StringComparer.Ordinal)
+                .ToHashSet(StringComparer.Ordinal);
+            if (unitIds.Count == 0)
+                continue;
+
+            var sourceRosters = rosters.Where(r => r.Name == faction.Name).ToList();
+            if (sourceRosters.Count != 1)
+                throw new InvalidDataException($"Explicit ally '{ally.FactionKeyword}' requires exactly one source roster '{faction.Name}', found {sourceRosters.Count}.");
+
+            var sourceRoster = sourceRosters[0];
+            var selected = sourceRoster.Units.Where(u => unitIds.Contains(u.Id)).ToList();
+            if (selected.Count != unitIds.Count)
+            {
+                var found = selected.Select(u => u.Id).ToHashSet(StringComparer.Ordinal);
+                var missing = unitIds.Where(id => !found.Contains(id));
+                throw new InvalidDataException($"Explicit ally '{ally.FactionKeyword}' has missing imported unit IDs: {string.Join(", ", missing)}.");
+            }
+
+            var wrongFaction = selected.Where(u => !u.FactionKeywords.Contains(ally.FactionKeyword, StringComparer.Ordinal)).ToList();
+            if (wrongFaction.Count > 0)
+                throw new InvalidDataException($"Explicit ally '{ally.FactionKeyword}' contains units without the matching faction keyword: {string.Join(", ", wrongFaction.Select(u => u.DisplayName ?? u.Id))}.");
+
+            var existingFaction = factions.SingleOrDefault(f => string.Equals(f.FactionKeyword, ally.FactionKeyword, StringComparison.Ordinal));
+            var allyRosterName = existingFaction?.Name ?? ally.FactionKeyword;
+            if (rosters.Any(r => string.Equals(r.Name, allyRosterName, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidDataException($"Explicit ally roster '{allyRosterName}' already exists; refusing to merge or overwrite its units.");
+
+            var allyRoster = new FactionRoster { Name = allyRosterName };
+            foreach (var unit in selected)
+            {
+                sourceRoster.Units.Remove(unit);
+                allyRoster.Units.Add(unit);
+            }
+            rosters.Add(allyRoster);
+
+            if (existingFaction is null)
+            {
+                factions.Add(new FactionInfo
+                {
+                    Name = allyRosterName,
+                    FactionKeyword = ally.FactionKeyword,
+                    Category = "Chaos",
+                    MainColor = "#6B5548",
+                    DarkColor = "#382B24",
+                    AdditionalFactionKeywords = ally.AdditionalFactionKeywords?.ToList(),
+                });
+            }
+
+            report.Notes.Add($"Materialized allied roster '{allyRosterName}' with {allyRoster.Units.Count} explicitly permitted unit(s) for '{faction.Name}'.");
+        }
     }
 
     /// <summary>
