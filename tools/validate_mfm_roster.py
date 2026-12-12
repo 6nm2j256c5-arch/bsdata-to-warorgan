@@ -26,7 +26,7 @@ def main(override_path, roster_path):
     if faction is None:
         raise SystemExit("MFM override has no Death Guard section")
 
-    units = {norm(u.get("Name")): u.get("Name") for u in roster.get("Units", [])}
+    units = {norm(u.get("DisplayName") or u.get("Name")): (u.get("DisplayName") or u.get("Name")) for u in roster.get("Units", [])}
     detachments = {norm(d.get("Name")): d for d in roster.get("Detachments", [])}
     imports = [item for item in overrides.get("UnitImports", []) if norm(item.get("Faction")) == "death guard"]
     imported_names = {norm(item.get("UnitName")) for item in imports}
