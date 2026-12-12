@@ -304,8 +304,8 @@ try {
         })
         .filter(Boolean);
       const normalizeLabel = value => (value || "")
-        .replace(/[’‘]/g, "'").replace(/[–—−]/g, "-").replace(/\\u00a0/g, " ")
-        .replace(/\\s+/g, " ").trim().toUpperCase();
+        .replace(/[’‘]/g, "'").replace(/[–—−]/g, "-").replace(/\u00a0/g, " ")
+        .replace(/\s+/g, " ").trim().toUpperCase();
       const unitNames = [...new Set(unitTiers.map(x => x.Name))].sort((a, b) => b.length - a.length);
       const wargearOptionCards = [];
       const unparsedWargearOptionRows = [];
@@ -324,7 +324,7 @@ try {
         const detachmentIndex = upperText.indexOf("DETACHMENTS", headerIndex + "WARGEAR OPTIONS".length);
         const endIndex = Math.min(nextUnitIndex, detachmentIndex >= 0 ? detachmentIndex : text.length);
         const section = text.slice(headerIndex + "WARGEAR OPTIONS".length, endIndex);
-        const priceRegex = /per\\s+(.+?)(?:[▼▲]\\s*\\(([-+])\\s*(\\d+)\\)\\s*)?(\\d+)\\s*pts/gi;
+        const priceRegex = /per\s+(.+?)(?:[▼▲]\s*\(([-+])\s*(\d+)\)\s*)?(\d+)\s*pts/gi;
         const priceRows = [];
         for (const match of section.matchAll(priceRegex)) {
           priceRows.push({
@@ -362,9 +362,9 @@ try {
           continue;
         }
         const enhancementText = section.slice(enhancementIndex + "ENHANCEMENTS".length);
-        const priceRegex = /(.+?)(?:[▼▲]\\s*\\(([-+])\\s*(\\d+)\\)\\s*)?(\\d+)\\s*pts/gi;
+        const priceRegex = /(.+?)(?:[▼▲]\s*\(([-+])\s*(\d+)\)\s*)?(\d+)\s*pts/gi;
         for (const match of enhancementText.matchAll(priceRegex)) {
-          const enhancementName = match[1].replace(/^(?:\\s|[•·|])+/, "").trim();
+          const enhancementName = match[1].replace(/^(?:\s|[•·|])+/, "").trim();
           if (!enhancementName || /^(?:STRATAGEMS|RULES|ABILITIES)$/i.test(enhancementName)) {
             unparsedEnhancementPriceRows.push({ DetachmentName: detachmentName, RawMatch: match[0] });
             continue;
