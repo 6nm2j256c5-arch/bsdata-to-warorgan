@@ -443,16 +443,16 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         unit_id for rule in daemon_ally.get("UnitIncludeRules", [])
                         for unit_id in rule.get("AffectedUnitsFilter", [])
                     }
-                    daemon_units = {
-                        unit.get("Id") for unit in units
-                        if norm(unit.get("DisplayName")) in DEATH_GUARD_PLAGUE_LEGIONS
-                        and "Plague Legions" in unit.get("Keywords", [])
-                        and "Legiones Daemonica" in unit.get("FactionKeywords", [])
-                    }
-                    if len(daemon_units) != len(DEATH_GUARD_PLAGUE_LEGIONS) or allowed_ids != daemon_units:
-                        errors.append("Death Guard/Legiones Daemonica: expected exactly the six Plague Legions datasheets and matching ally include IDs")
                     try:
                         ally_roster = find_member(archive, "Legiones Daemonica.json")
+                        daemon_units = {
+                            unit.get("Id") for unit in ally_roster.get("Units", [])
+                            if norm(unit.get("DisplayName")) in DEATH_GUARD_PLAGUE_LEGIONS
+                            and "Plague Legions" in unit.get("Keywords", [])
+                            and "Legiones Daemonica" in unit.get("FactionKeywords", [])
+                        }
+                        if len(daemon_units) != len(DEATH_GUARD_PLAGUE_LEGIONS) or allowed_ids != daemon_units:
+                            errors.append("Death Guard/Legiones Daemonica: expected exactly the six Plague Legions datasheets and matching ally include IDs")
                         alias_units = {
                             unit.get("Id") for unit in ally_roster.get("Units", [])
                             if norm(unit.get("DisplayName")) in DEATH_GUARD_PLAGUE_LEGIONS
@@ -475,15 +475,15 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         unit_id for rule in knight_ally.get("UnitIncludeRules", [])
                         for unit_id in rule.get("AffectedUnitsFilter", [])
                     }
-                    knight_units = {
-                        unit.get("Id") for unit in units
-                        if norm(unit.get("DisplayName")) in DEATH_GUARD_CHAOS_KNIGHTS
-                        and "Chaos Knights" in unit.get("FactionKeywords", [])
-                    }
-                    if len(knight_units) != len(DEATH_GUARD_CHAOS_KNIGHTS) or allowed_knight_ids != knight_units:
-                        errors.append("Death Guard/Chaos Knights: expected exactly the 19 permitted ally datasheets and matching include IDs")
                     try:
                         ally_roster = find_member(archive, "Chaos Knights.json")
+                        knight_units = {
+                            unit.get("Id") for unit in ally_roster.get("Units", [])
+                            if norm(unit.get("DisplayName")) in DEATH_GUARD_CHAOS_KNIGHTS
+                            and "Chaos Knights" in unit.get("FactionKeywords", [])
+                        }
+                        if len(knight_units) != len(DEATH_GUARD_CHAOS_KNIGHTS) or allowed_knight_ids != knight_units:
+                            errors.append("Death Guard/Chaos Knights: expected exactly the 19 permitted ally datasheets and matching include IDs")
                         alias_units = {
                             unit.get("Id") for unit in ally_roster.get("Units", [])
                             if norm(unit.get("DisplayName")) in DEATH_GUARD_CHAOS_KNIGHTS
@@ -497,13 +497,13 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         errors.append("Death Guard: missing separate Chaos Knights ally roster JSON alias")
                 if "Chaos Knights" not in faction_info.get("AdditionalFactionKeywords", []):
                     errors.append("Death Guard: Chaos Knights faction keyword must remain globally available for the Dreadblades ally")
-                category_order = ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"]
+                category_order = ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Dedicated Transport", "Vehicle", "Fortification"]
                 actual_categories = [item.get("Keyword") for item in definition.get("CategoryKeywords", [])]
                 expected_present_order = [category for category in category_order if category in actual_categories]
                 if actual_categories != expected_present_order:
                     errors.append(f"Death Guard: roster category order must follow {category_order}, got {actual_categories}")
-                if len(units) != 55:
-                    errors.append(f"Death Guard: expected 30 primary datasheets plus 6 Plague Legions and 19 Chaos Knights allies (55 total), got {len(units)}")
+                if len(units) != 30:
+                    errors.append(f"Death Guard: expected exactly 30 primary datasheets (allies belong in separate roster files), got {len(units)}")
                 if "Legiones Daemonica" in faction_info.get("AdditionalFactionKeywords", []):
                     errors.append("Death Guard: Legiones Daemonica must not be a global faction keyword; it is restricted to Tallyband Summoners")
                 tallyband = next((item for item in roster.get("Detachments", []) if item.get("Name") == "Tallyband Summoners"), None)
