@@ -64,7 +64,7 @@ public static class RosterExtractor
     /// Extracts only the catalogue's explicitly suffixed Legends datasheets for the separate
     /// "{Faction} Legends.json" roster. Normal roster extraction continues to exclude them.
     /// </summary>
-    public static RosterResult ExtractLegends(BsdDatabase db, string catalogueFile, List<string> warnings, ISet<string>? armyRuleIds = null)
+    public static RosterResult ExtractLegends(BsdDatabase db, string catalogueFile, List<string> warnings, RosterResult? primaryRoster = null)
     {
         var catalogueName = BsdDatabase.Str(db.Roots[catalogueFile], "name") ?? "";
         var shortName = (catalogueName.LastIndexOf(" - ", StringComparison.Ordinal) is var i and >= 0 ? catalogueName[(i + 3)..] : catalogueName).Trim();
@@ -73,11 +73,29 @@ public static class RosterExtractor
             .Where(r => FactionKeywords(db, r.Entry).Contains(shortName, StringComparer.OrdinalIgnoreCase))
             .ToList();
 
-        var rules = armyRuleIds ?? UnitExtractor.FindArmyRules(resolved);
+        var rules = primaryRoster?.ArmyRules ?? UnitExtractor.FindArmyRules(resolved);
         var extractor = new UnitExtractor(db);
         var units = resolved.Select(r => extractor.Extract(r, rules, warnings)).ToList();
-        new LeaderExtractor(db).Apply(resolved, units, warnings);
-        new LeaderGrantExtractor(db).Apply(resolved, units, warnings);
+
+        if (primaryRoster is not null)
+        {
+            // Leaders in a Legends roster can join ordinary Death Guard units and vice versa.
+            // Resolve leader relationships against both rosters together, while retaining the
+            // units in their separate output files so WarOrgan can mark the Legends units.
+            var combinedResolved = primaryRoster.Resolved.Concat(resolved).ToList();
+            var combinedUnits = primaryRoster.Units.Concat(units).ToList();
+            var combinedWarnings = new List<string>();
+            new LeaderExtractor(db).Apply(combinedResolved, combinedUnits, combinedWarnings);
+            new LeaderGrantExtractor(db).Apply(combinedResolved, combinedUnits, combinedWarnings);
+            var legendNames = units.Select(u => u.DisplayName ?? string.Empty).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            warnings.AddRange(combinedWarnings.Where(w => legendNames.Any(name => w.StartsWith(name + ":", StringComparison.OrdinalIgnoreCase))));
+        }
+        else
+        {
+            new LeaderExtractor(db).Apply(resolved, units, warnings);
+            new LeaderGrantExtractor(db).Apply(resolved, units, warnings);
+        }
+
         return new RosterResult(resolved, units, rules.ToHashSet(StringComparer.Ordinal), [], null, null);
     }
 
