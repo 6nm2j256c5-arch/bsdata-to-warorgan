@@ -34,7 +34,7 @@ DEATH_GUARD_CHAOS_KNIGHTS = {
     "chaos cerastus knight atrapos",
     "chaos cerastus knight castigator",
     "chaos cerastus knight lancer",
-    "chaos questoris knight magaera",
+    "knight ruinator",
     "chaos questoris knight styrix",
     "knight abominant",
     "knight desecrator",
