@@ -168,8 +168,10 @@ public sealed class UnitExtractor(BsdDatabase db)
             var line = new StatLine { StatName = profileName };
             var statOrder = new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                ["M"] = 0, ["T"] = 1, ["W"] = 2, ["InSv"] = 3,
-                ["Sv"] = 4, ["LD"] = 5, ["OC"] = 6, ["FNP"] = 7,
+                // The first six values are the main stat row. Invulnerable Save and FNP
+                // follow as secondary stats; the iOS client must render them beneath SV.
+                ["M"] = 0, ["T"] = 1, ["Sv"] = 2, ["W"] = 3,
+                ["LD"] = 4, ["OC"] = 5, ["InSv"] = 6, ["FNP"] = 7,
             };
             line.Stats.AddRange(Characteristics(f.Profile)
                 .Where(c => c.Id != "Base") // base size: BaseInfo is handled separately
@@ -191,6 +193,8 @@ public sealed class UnitExtractor(BsdDatabase db)
             var chars = Characteristics(f.Profile).ToList();
             var keywords = chars.FirstOrDefault(c => c.Id == "Keywords")?.Value;
             chars.RemoveAll(c => c.Id == "Keywords");
+            // Do not emit a WeaponSet heading for a profile with no actual weapon characteristics.
+            if (chars.Count == 0) continue;
             var normalisedKeywords = AbilityDefinitions.NormaliseKeywords(keywords);
             if (!sets.TryGetValue(ownerName, out var set))
                 sets[ownerName] = set = new WeaponSet { Id = ownerName.ToUpperInvariant(), DisplayName = ownerName };
@@ -203,7 +207,22 @@ public sealed class UnitExtractor(BsdDatabase db)
                 Stats = chars,
             });
         }
-        return sets.Values;
+        // Keep all ranged weapon sets before melee weapon sets. Classify from the actual
+        // profile Range characteristic, never from the wargear option's display name.
+        return sets.Values
+            .Select((set, index) => (Set: set, Index: index, Priority: WeaponSetRangePriority(set)))
+            .OrderBy(item => item.Priority)
+            .ThenBy(item => item.Index)
+            .Select(item => item.Set);
+    }
+
+    private static int WeaponSetRangePriority(WeaponSet set)
+    {
+        var ranges = set.Weapons.Select(w => w.Stats.FirstOrDefault(s => s.Id == "Range")?.Value)
+            .Where(value => !string.IsNullOrWhiteSpace(value))
+            .ToList();
+        if (ranges.Count == 0) return 2;
+        return ranges.Any(value => !string.Equals(value, "Melee", StringComparison.OrdinalIgnoreCase)) ? 0 : 1;
     }
 
     private static IEnumerable<Characteristic> Characteristics(JsonObject profile)
