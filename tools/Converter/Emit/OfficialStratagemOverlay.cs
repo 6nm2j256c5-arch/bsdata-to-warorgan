@@ -38,13 +38,14 @@ public static class OfficialStratagemOverlay
         var sourceIdList = sources.Select(s => Require(s!.AsObject(), "id")).ToList();
         if (sourceIdList.Distinct(StringComparer.Ordinal).Count() != sourceIdList.Count) throw new InvalidDataException("Overlay source IDs must be unique.");
         var sourceIds = sourceIdList.ToHashSet(StringComparer.Ordinal);
-        // An official overlay is an authoritative replacement, not a partial append.
+        var verificationCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+        // A verified overlay is an authoritative replacement, not a partial append.
         // Clear legacy entries first so third-party stratagems cannot leak into a release.
         definition.CoreStratagems = [];
         foreach (var detachment in rosters.SelectMany(r => r.Detachments))
             detachment.Stratagems = [];
         var core = root["coreStratagems"]?.AsArray() ?? throw new InvalidDataException("Overlay 'coreStratagems' array is required.");
-        var loadedCore = core.Select(n => ReadRecord(n, sourceIds, "Core")).ToList();
+        var loadedCore = core.Select(n => ReadRecord(n, sourceIds, "Core", verificationCounts)).ToList();
         if (loadedCore.Count > 0) definition.CoreStratagems = loadedCore;
 
         var detachmentRecords = root["detachments"]?.AsArray() ?? throw new InvalidDataException("Overlay 'detachments' array is required.");
@@ -58,21 +59,24 @@ public static class OfficialStratagemOverlay
             if (matches.Count != 1)
                 throw new InvalidDataException($"Overlay detachment '{name}' matched {matches.Count} dataset detachments; exactly one is required.");
             var records = item["stratagems"]?.AsArray() ?? throw new InvalidDataException($"Detachment '{name}' needs a stratagems array.");
-            var loaded = records.Select(n => ReadRecord(n, sourceIds, name)).ToList();
+            var loaded = records.Select(n => ReadRecord(n, sourceIds, name, verificationCounts)).ToList();
             matches[0].Stratagems = loaded;
         }
 
-        report.Notes.Add($"Official stratagem overlay applied: {loadedCore.Count} Core Stratagem(s), {detachmentRecords.Count} detachment record(s); source provenance recorded in overlay.");
+        var officialCount = verificationCounts.GetValueOrDefault("official-verified");
+        var secondaryCount = verificationCounts.GetValueOrDefault("secondary-verified");
+        report.Notes.Add($"Source-verified stratagem overlay applied: {loadedCore.Count} Core Stratagem(s), {detachmentRecords.Count} detachment record(s); {officialCount} official-verified and {secondaryCount} secondary-verified record(s); source provenance recorded in overlay.");
     }
 
-    private static Stratagem ReadRecord(JsonNode? node, HashSet<string> sourceIds, string category)
+    private static Stratagem ReadRecord(JsonNode? node, HashSet<string> sourceIds, string category, Dictionary<string, int> verificationCounts)
     {
         var record = node?.AsObject() ?? throw new InvalidDataException("Each stratagem record must be an object.");
         var sourceId = Require(record, "sourceId");
         if (!sourceIds.Contains(sourceId)) throw new InvalidDataException($"Stratagem references unknown source '{sourceId}'.");
         var status = Require(record, "verificationStatus");
-        if (status != "official-verified")
-            throw new InvalidDataException($"Stratagem '{record["data"]?["name"]}' is '{status}', not official-verified; refusing to publish it.");
+        if (status is not ("official-verified" or "secondary-verified"))
+            throw new InvalidDataException($"Stratagem '{record["data"]?["name"]}' has unsupported verification status '{status}'; only official-verified and secondary-verified records are accepted.");
+        verificationCounts[status] = verificationCounts.GetValueOrDefault(status) + 1;
         Require(record, "sourceVersion");
         Require(record, "effectiveDate");
         var data = record["data"]?.AsObject() ?? throw new InvalidDataException("Stratagem record needs a 'data' object.");
