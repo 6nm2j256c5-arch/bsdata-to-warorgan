@@ -37,6 +37,11 @@ The Ranged Weapons group must be above the Melee Weapons group. Do not interleav
 
 Never display a literal `#` marker as a heading, prefix or placeholder in the roster UI.
 
+
+### Mixed Range profiles within one source WeaponSet
+
+Do not assume every `WeaponSet` is exclusively ranged or exclusively melee. The Chaos Cerastus Knight Atrapos **Atrapos lascutter** is a pinned counterexample: its single source set contains a Melee low-intensity profile and a 24" high-intensity profile. Filter and group at the individual `Weapon` profile level using each profile's own `Range` stat. This prevents one profile from appearing in the wrong section or the whole set being forced into a single section.
+
 ### 3. Stat card order and secondary saves
 
 The main stat row order is:
