@@ -42,7 +42,9 @@ jobs:
           d = json.loads(p.read_text())
           assert d["Faction"] == "Death Guard"
           assert d["SourceVersion"] == "v1.7", d["SourceVersion"]
-          assert d["SourceUrl"].startswith("https://mfm.warhammer-community.com/")
+          from urllib.parse import urlparse
+          source_host = urlparse(d["SourceUrl"]).hostname
+          assert source_host == "40k-rules.warhammer-community.com", d["SourceUrl"]
           assert len(d["SourceSha256"]) == 64
           assert d["PointRowCount"] == d["ParsedUnitTierCount"] == len(d["UnitTiers"]) == 63
           assert not d["UnparsedPointRows"], d["UnparsedPointRows"][:5]
