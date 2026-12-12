@@ -83,6 +83,52 @@ def main(capture_path: str, manifest_path: str) -> None:
     data_sha256 = hashlib.sha256(
         json.dumps(canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
     ).hexdigest()
+    if data_sha256 != manifest.get("DataSha256"):
+        expected = {
+            "UnitTiers": Counter(
+                (norm_unit(row.get("Unit")), point.get("UnitCount"), point.get("ModelCount"),
+                 point.get("Cost"), point.get("CostCondition"))
+                for row in faction.get("UnitPoints", []) for point in row.get("Points", [])
+            ),
+            "Detachments": Counter(
+                (norm(row.get("Detachment")), row.get("Cost"),
+                 tuple(sorted(norm(v) for v in row.get("ForceDispositions", []))))
+                for row in faction.get("DetachmentPoints", [])
+            ),
+            "Enhancements": Counter(
+                (norm(row.get("Detachment")), norm_enhancement(row.get("Name")), row.get("Cost"))
+                for row in faction.get("Enhancements", [])
+            ),
+            "Wargear": Counter(
+                (norm(row.get("Unit")), norm(row.get("Weapon")), row.get("Cost"))
+                for row in faction.get("Wargear", [])
+            ),
+        }
+        observed = {
+            "UnitTiers": Counter(
+                (norm_unit(row.get("Name")), row.get("UnitCount"), row.get("Models"),
+                 row.get("Points"), row.get("CostCondition"))
+                for row in capture.get("UnitTiers", [])
+            ),
+            "Detachments": Counter(
+                (norm(row.get("Name")), row.get("DetachmentPoints"),
+                 tuple(sorted(norm(v) for v in row.get("ForceDispositions", []))))
+                for row in capture.get("Detachments", [])
+            ),
+            "Enhancements": Counter(
+                (norm(row.get("DetachmentName")), norm_enhancement(row.get("EnhancementName")), row.get("Points"))
+                for row in capture.get("EnhancementPriceRows", [])
+            ),
+            "Wargear": Counter(
+                (norm(row.get("UnitName")), norm(row.get("OptionName")), row.get("Points"))
+                for card in capture.get("WargearOptionCards", []) for row in card.get("PriceRows", [])
+            ),
+        }
+        for section in expected:
+            missing = list((observed[section] - expected[section]).items())
+            extra = list((expected[section] - observed[section]).items())
+            if missing or extra:
+                print(f"{section} official-source differences: missing from manifest={missing[:25]}; extra in manifest={extra[:25]}", file=sys.stderr)
     require(data_sha256 == manifest.get("DataSha256"),
             f"normalized official MFM data SHA256 differs (capture={data_sha256}, manifest={manifest.get('DataSha256')})")
     require(manifest.get("PointsValidation") == "verified-official-mfm",
