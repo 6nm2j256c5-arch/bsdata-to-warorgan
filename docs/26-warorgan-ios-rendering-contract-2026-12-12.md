@@ -81,3 +81,32 @@ Regression assertions for the client:
 - [ ] All 19 Chaos Knights ally datasheets appear exactly once in **Allies: Chaos Knights**.
 - [ ] No Chaos Knights ally datasheet appears in Death Guard **Character**.
 - [ ] Ally/faction provenance is evaluated before `Character`, `Vehicle` or other role keywords.
+
+
+## Final top-level roster category layout (user-confirmed screenshot, 2026-12-12)
+
+Render the main roster accordion in this exact top-to-bottom order:
+
+1. `Epic Hero`
+2. `Character`
+3. `Battleline`
+4. `Infantry`
+5. `Swarm`
+6. `Beast`
+7. `Vehicle`
+8. `Dedicated Transport`
+9. `Fortification`
+10. `Allies: Chaos Knights`
+
+Resolve display ownership/category before rendering the accordion:
+- Route **Mortarion** and **Typhus** to `Epic Hero` only. Do not duplicate either in `Character`.
+- `Epic Hero` is an independent top-level category. Do not merge it into, nest it under, or rename it to `Character`.
+- Retain all original datasheet keywords; this is a display-routing rule, not a data mutation.
+- Route Chaos Knights by ally-roster provenance to `Allies: Chaos Knights` before applying Character/Vehicle/etc. categories. No Chaos Knights ally may appear in ordinary Death Guard categories.
+- Keep `Beast` as a separate category and `Dedicated Transport` as a separate category.
+
+Client regression checks:
+- [ ] Assert exact category order and labels as listed above.
+- [ ] Mortarion and Typhus each appear once under Epic Hero and never under Character.
+- [ ] All 19 Chaos Knights allies appear once under Allies: Chaos Knights, including Character-keyword units.
+- [ ] No changes to source keywords are made to achieve the display grouping.
