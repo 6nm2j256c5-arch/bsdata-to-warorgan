@@ -711,6 +711,20 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 )
                 if not pox_battleline:
                     errors.append("Death Guard/Shamblerot Vectorium: Poxwalkers Battleline effect is missing")
+                roster_pox_limits = [
+                    limit for limit in roster.get("ArmyListLimits", [])
+                    if limit.get("UnitId") == "POXWALKERS"
+                ]
+                if len(roster_pox_limits) != 1 or roster_pox_limits[0].get("MaxUnits") != 3:
+                    errors.append("Death Guard: Poxwalkers roster limit must be exactly 3 units")
+                detachment_pox_limits = [
+                    limit for limit in (shamblerot or {}).get("ArmyListLimits", [])
+                    if limit.get("UnitId") == "POXWALKERS"
+                ]
+                if len(detachment_pox_limits) != 1 or detachment_pox_limits[0].get("MaxUnits") != 6:
+                    errors.append("Death Guard/Shamblerot Vectorium: Poxwalkers limit override must be exactly 6 units")
+                if "ArmyListLimits" not in str(definition.get("Features", "")):
+                    errors.append("Death Guard: dataset feature flag ArmyListLimits is not enabled")
 
             detachments = roster.get("Detachments", [])
             summary["factions"][faction] = {
