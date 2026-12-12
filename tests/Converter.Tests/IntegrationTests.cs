@@ -53,6 +53,19 @@ public class IntegrationTests
             Assert.NotNull(resolver.Resolve(file));
     }
 
+    [IntegrationFact]
+    public void Death_Guard_Chaos_Knights_ally_candidates_are_stored_as_resolvable_BSData_ids()
+    {
+        var db = Database.Value;
+        var extracted = RosterExtractor.Extract(db, "Chaos - Death Guard.json", []);
+        Assert.NotNull(extracted.ImportedByFaction);
+        Assert.True(extracted.ImportedByFaction!.TryGetValue("Chaos Knights", out var ids));
+        Assert.NotEmpty(ids!);
+        Assert.Equal(ids!.Count, ids.Distinct(StringComparer.Ordinal).Count());
+        foreach (var id in ids)
+            Assert.NotNull(db.Resolve(id, "Chaos - Death Guard.json"));
+    }
+
     [IntegrationTheory]
     [MemberData(nameof(AllFactions))]
     public void Roster_has_a_plausible_size_and_no_out_of_scope_entries(string file)
