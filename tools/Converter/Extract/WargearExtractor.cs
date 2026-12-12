@@ -207,7 +207,12 @@ public sealed class WargearExtractor(BsdDatabase db)
     {
         if (IsHidden(c)) return false;
         if (skipModels && BsdDatabase.Str(c, "type") == "model") return false;
-        return !Scope.IsSkippedEntry(BsdDatabase.Str(c, "name"));
+        var name = BsdDatabase.Str(c, "name")?.Trim() ?? "";
+        // Detachment and unit-specific Enhancements are handled by DetachmentExtractor, never as selectable wargear.
+        if (IsGroup(c) && (name.Equals("Enhancements", StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith(" Upgrades", StringComparison.OrdinalIgnoreCase)))
+            return false;
+        return !Scope.IsSkippedEntry(name);
     }
 
     private static bool IsHidden(JsonObject n) => n["hidden"] is JsonValue v && v.TryGetValue<bool>(out var h) && h;
