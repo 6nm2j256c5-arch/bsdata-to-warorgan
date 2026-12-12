@@ -98,7 +98,26 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expecte
     """Compare every applied unit, detachment and enhancement price with the verified official MFM override."""
     roster_by_name = {norm(name): roster for name, roster in rosters.items()}
     report = {}
-    override_names = {norm(f.get("Name")) for f in overrides.get("Factions", [])}
+    # Several official captures may price different subsets of the same primary roster
+    # (for example Death Guard datasheets and its Chaos Knights allies). Audit them as
+    # one combined faction override so each subset does not falsely flag the other's rows.
+    list_fields = (
+        "UnitPoints", "DetachmentPoints", "Enhancements", "Wargear", "WeaponProfiles",
+        "StatlineValues", "Keywords", "RemoveEnhancements", "DetachmentRules",
+        "ArmyRules", "UnitAbilities", "Stratagems", "RenameStratagems",
+    )
+    grouped_overrides = {}
+    for item in overrides.get("Factions", []):
+        key = norm(item.get("Name"))
+        if key not in grouped_overrides:
+            grouped_overrides[key] = dict(item)
+            for field in list_fields:
+                grouped_overrides[key][field] = list(item.get(field, []))
+        else:
+            for field in list_fields:
+                grouped_overrides[key][field].extend(item.get(field, []))
+    faction_overrides = list(grouped_overrides.values())
+    override_names = set(grouped_overrides)
     for expected in expected_factions:
         if norm(expected) not in override_names:
             message = f"{expected}: no official MFM override section is present"
@@ -106,7 +125,7 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expecte
                 print(f"WARNING: {message}", file=sys.stderr)
             else:
                 errors.append(message)
-    for faction_override in overrides.get("Factions", []):
+    for faction_override in faction_overrides:
         faction_name = faction_override.get("Name", "")
         roster = roster_by_name.get(norm(faction_name))
         if roster is None:
