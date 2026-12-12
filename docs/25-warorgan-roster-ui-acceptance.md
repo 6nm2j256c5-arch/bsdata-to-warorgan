@@ -57,6 +57,13 @@ Beast is a distinct section. Character is not a hard-coded 0/1 section: it conta
 - An allied Dreadblade cannot be the army's Warlord and cannot receive an Enhancement.
 - Classify the two groups using the datasheet keywords: TITANIC for the large Knights and WAR DOG for War Dogs.
 
+## Dataset update and release behaviour
+
+- Use Warhammer Community / Games Workshop as the primary authority for points, rules, datasheets and official updates. Use BSData for catalogue structure and Wahapedia only as a secondary cross-check.
+- Keep the dataset easy to update when official sources change. On app entry, check whether a newer dataset version is available and expose a version history; do not silently replace the user's current data.
+- The release deliverables are a dated, validated ZIP containing the complete Death Guard dataset and a matching Nginx deployment file.
+- A successful CI run or structural ZIP audit is not proof of product readiness. Before declaring completion, verify the ZIP contents and import it into WarOrgan 3.1 on iPhone/iPad.
+
 ## Legends filtering
 
 All Death Guard units officially moved to Legends must be hidden from the normal army-building experience:
@@ -85,3 +92,6 @@ The converter currently emits the separate ally roster files and the correct fac
 - [ ] Dreadblades allow one Titanic Knight OR up to three War Dogs, never both.
 - [ ] Dreadblades cannot be Warlord and cannot receive Enhancements.
 - [ ] Roster view has a separate expandable Secondary Missions section containing the full list and complete descriptions.
+- [ ] App entry checks for a newer database version and exposes version history.
+- [ ] Final dated ZIP and matching Nginx file are generated only after all official data gates pass.
+- [ ] ZIP imports successfully into WarOrgan 3.1 on iPhone/iPad.
