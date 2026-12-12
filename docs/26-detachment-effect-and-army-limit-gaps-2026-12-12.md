@@ -64,6 +64,8 @@ The app-behaviour audit in `docs/07-app-behaviour.md` is based on a decompiled i
 
 This finding is not yet verified against the user's **WarOrgan 3.1 iOS app**. The iOS app source and a runnable test environment are not present in the connected repositories. Do not assume the Windows behavior is identical on iOS: final iOS import and roster-validation testing must establish whether the new `ArmyListLimits` contract is consumed. If it is not, the iOS app must be updated to consume it for the custom Death Guard dataset ID.
 
+The App Store's 3.1 release notes describe the generic data format, dataset management, UI updates, custom themes and faction colours, but do not document Secondary Missions or dataset-defined army-list limits. That absence is not proof that the app lacks support; it means we need an actual 3.1 iOS import/validation test rather than assuming either outcome: https://apps.apple.com/ru/app/war-organ/id6737458881.
+
 ## Application and final ZIP gates
 
 The converter repository can generate the dataset ZIP, but it does not contain the WarOrgan iOS application. The connected GitHub repositories currently include the converter and the shared data-model fork; the application UI/army-validator source has not been located.
