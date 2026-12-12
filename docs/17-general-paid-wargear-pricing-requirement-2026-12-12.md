@@ -74,3 +74,9 @@ The converter tests verify the slot-specific cost data and a test-side sum of se
 - re-run the capture and reconciliation whenever the official MFM version/hash changes.
 
 **Release status:** generic paid-wargear handling has passed converter-level tests across multiple units and slots. Actual WarOrgan 3.1 iOS roster-total verification is still outstanding; no final ZIP has been published.
+
+### Capture hash stability
+
+The rendered Warhammer Community page's raw SHA-256 changed between two captures even though all structured MFM price rows remained the same. Raw page hash is retained for provenance; the release gate now pins the normalized structured data instead. This prevents a cookie/UI markup change from being mistaken for a points change while still failing on any changed unit tier, detachment DP/disposition, Enhancement price or paid WARGEAR OPTIONS price.
+
+Latest normalized data SHA-256: `e86cba8b97f83344f26296188e8cbe9c3678330bdc1536ab614c6e27d999a91f`. The automated rerun is pending.
