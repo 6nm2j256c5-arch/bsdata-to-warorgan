@@ -4,7 +4,7 @@
 
 This document covers the Death Guard dataset only: 10 Core Stratagems plus 45 Death Guard detachment Stratagems across the nine current detachments.
 
-The overlay applier now validates the complete replacement before mutating the dataset: the exact 10 Core Stratagem names, all 9 named Death Guard detachments, and the exact 45 detachment Stratagem names in the 6/6/6/6/6/6/3/3/3 distribution. Duplicate, missing or unexpected names are rejected, and an incomplete or malformed overlay is rejected without clearing existing data. An incomplete overlay must never be treated as a release dataset.
+The overlay applier now validates the complete replacement before mutating the dataset: the exact 10 Core Stratagem names and CP costs, all 9 named Death Guard detachments, and the exact 45 detachment Stratagem names and CP costs in the 6/6/6/6/6/6/3/3/3 distribution. Duplicate, missing or unexpected names and incorrect CP costs are rejected, and an incomplete or malformed overlay is rejected without clearing existing data. An incomplete overlay must never be treated as a release dataset.
 
 ## Full-text source inventory
 
@@ -22,7 +22,7 @@ The overlay applier now validates the complete replacement before mutating the d
 
 Current full-text source coverage: **15 of 45 Death Guard detachment Stratagems**. Nine official-verified records are already structured in `data/official/death-guard-faction-pack-v1.4-stratagems.json`; the six Virulent Vectorium records remain in the user's captured source files and have not yet been structured in the overlay.
 
-A separate name-only catalog now records all 10 Core and 45 Death Guard detachment Stratagem names. Its Death Guard names are cross-checked against the user's workbook inventory; the workbook itself explicitly says its descriptions are shortened. The catalog is used only to reject missing, duplicate or unexpected names. It does not convert summaries into full rules text and does not change the full-text source coverage above.
+A separate name-and-CP catalog now records all 10 Core and 45 Death Guard detachment Stratagems. Its Death Guard names and CP costs are cross-checked against the user's workbook inventory; the workbook itself explicitly says its descriptions are shortened. The catalog is used only to reject missing, duplicate or unexpected names and incorrect CP costs. It does not convert summaries into full rules text and does not change the full-text source coverage above.
 
 ## Core Stratagems
 
