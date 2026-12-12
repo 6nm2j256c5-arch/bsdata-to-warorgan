@@ -28,8 +28,12 @@ public class MfmRosterImportIntegrationTests
         DatasetBuilder.Validate(model);
 
         var deathGuard = Assert.Single(model.Rosters, entry => entry.Roster.Name == "Death Guard").Roster;
-        var daemons = Assert.Single(model.Rosters, entry => entry.Roster.Name == "Legiones Daemonica").Roster;
+        var daemonEntry = Assert.Single(model.Rosters, entry =>
+            entry.NameOverride?.Invoke(entry.Roster) == "Legiones Daemonica.json");
+        var daemons = daemonEntry.Roster;
         var deathGuardFaction = Assert.Single(model.Definition.Factions, faction => faction.Name == "Death Guard");
+        Assert.Single(model.Definition.Factions);
+        Assert.Equal("Death Guard", daemons.Name);
         var ally = Assert.Single(deathGuardFaction.Allies, item => item.FactionKeyword == "Legiones Daemonica");
 
         Assert.Equal(30, deathGuard.Units.Count);
