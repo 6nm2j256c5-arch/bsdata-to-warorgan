@@ -8,10 +8,7 @@ A command-line tool that converts [BattleScribe](https://battlescribe.net/) data
 tool on your own computer, against your own copy of a BSData repository, and the dataset it creates stays on your
 computer.
 
-> **Status: early development; release 0.1.0 is published on the Releases page (the repo is private, so collaborators only).** The tool converts BSData catalogues for one tabletop wargame (the first
-> target of the project): units, statlines, weapons, wargear, points, army rules, leaders, detachments, enhancements and
-> detachment effects. The current user deliverable is Death Guard only; cross-faction allies are out of scope. An official Death Guard stratagem overlay is implemented, but Core Stratagems and older Codex detachment coverage remain pending. The current dataset is not yet certified for release. Generated datasets
-> have been imported into WarOrgan and used to build army lists. See [What works today](#3-what-works-today).
+> **Status: early development; release 0.1.0 is published on the Releases page (the repo is private, so collaborators only).** The current user deliverable is a complete Death Guard dataset. The approved scope includes Nurgle Daemon datasheets exposed only through the Death Guard Tallyband Summoners / PLAGUE LEGIONS rules; Chaos Knights are in scope only as allied units, not as a separate primary faction. Other factions are deferred. The converter handles units, statlines, weapons, wargear, points, army rules, leaders, detachments, enhancements and detachment effects. Core Stratagem coverage, all current Death Guard detachment Stratagems, Legends filtering, Secondary Missions viewer support, and actual WarOrgan 3.1 iOS import verification remain release gates. The current dataset is not certified for release. See [What works today](#3-what-works-today).
 
 ---
 
