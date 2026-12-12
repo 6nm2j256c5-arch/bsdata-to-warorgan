@@ -16,7 +16,7 @@ The previous text in this document described an earlier preview with no Stratage
 ## Remaining work
 
 ### Detachment colours
-The converter now assigns stable project UI accent colours to all nine Death Guard detachments in `DetachmentExtractor.BuildDetachment`. These are interface accents, not official Games Workshop colours. Change committed in converter branch `work/bsdata-source-integration-2026-12-12`, commit `9d75ea4f3809ba1efa79dad9aad9e54ae6dc9aba`. CI and pinned-source integration checks are running; do not mark colour serialization as verified until the resulting dataset JSON audit confirms nine non-null valid hex values.
+The palette design was prototyped, but the current pinned `WarOrgan.Data` submodule does not yet expose `Detachment.Color`; CI caught the compile-time contract mismatch. The attempted converter assignment was therefore reverted in commit `fc45be7cea3f4d6357fe0926ca2774174e2bb9d9`. The shared-model field exists only in Draft PR #1 and must be integrated into the submodule before the converter can assign or serialize colours. Do not mark this feature as implemented until the shared contract is integrated, the build passes, and the dataset JSON audit confirms nine non-null valid hex values.
 
 ### Poxwalkers unit-count limits
 Required behavior: maximum 3 Poxwalkers units by default, maximum 6 in Shamblerot Vectorium. Shared model PR #1 proposes roster defaults and detachment overrides. Converter emission and app-side enforcement remain outstanding. A note in the detachment description is not enforcement.
