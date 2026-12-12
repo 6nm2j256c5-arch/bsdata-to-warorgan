@@ -46,6 +46,16 @@ Everything else (list building, points, leaders, wargear, detachments, PDF/text/
 | Q6 | Custom points limits | `GetDefinitionByPoints`: sorts battle sizes by `PointsTotal` and picks the **first with `PointsTotal >= army max points`**, else the last, else a default (2000 pts, 3 DP, 1 enhancement, 1 unit). So any limit works and maps to the tier at or above it. |
 | Q7 | Legends roster naming | `FactionManager.LoadRoster`: reads `"<FactionInfo.Name>.json"`, then `"<Name with ' Allies' removed> Legends.json"` and marks those units `IsLegend`. |
 
+### Legends roster loading
+
+The pinned model and client analysis establish the data convention:
+
+- `FactionManager.LoadRoster` loads `<FactionInfo.Name>.json` and then `<FactionInfo.Name> Legends.json`.
+- Units loaded from the Legends filename are marked `Unit.IsLegend = true`.
+- User army lists carry `ArmyList.IsLegendsEnabled`.
+
+The converter therefore emits Death Guard Legends only in `Death Guard Legends.json`, never in the normal `Death Guard.json`. The model proves the flag and file-loading convention; it does not by itself prove that every client surface (unit list, search, filters, editor and cached available units) honours `IsLegendsEnabled`. That all-surface behaviour remains an iOS acceptance test.
+
 ## 3. Facts the converter must respect
 
 ### Points (`PointsCalculationExtensions.WithCalculatedPoints`)
