@@ -71,6 +71,8 @@ public class MfmRosterImportIntegrationTests
         Assert.Equal(6, daemons.Units.Count);
         Assert.Equal(19, chaosKnights.Units.Count);
         Assert.Equal(11, legends.Units.Count);
+        Assert.DoesNotContain(legends.Units.SelectMany(unit => unit.Weapons).SelectMany(set => set.Weapons),
+            weapon => weapon.Keywords == "-");
         Assert.Empty(legends.Detachments);
         Assert.Empty(legends.ArmyRules);
         Assert.All(legends.Units, unit => Assert.True((unit.DisplayName ?? string.Empty).EndsWith("[Legends]", StringComparison.OrdinalIgnoreCase)));
