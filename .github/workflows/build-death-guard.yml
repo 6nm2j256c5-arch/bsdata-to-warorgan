@@ -308,6 +308,7 @@ jobs:
             --faction "Death Guard"
             --mfm-overrides ./output/DEATH-GUARD-MFM.json
             --mfm-ally-overrides ./output/CHAOS-KNIGHTS-ALLY-MFM.json
+            --secondary-missions ./data/secondary/mission-deck-2026-27.json
           )
           if [[ -s output/DEATH-GUARD-stratagem-overlay.json ]]; then
             args+=(--official-stratagem-overlay ./output/DEATH-GUARD-stratagem-overlay.json)
