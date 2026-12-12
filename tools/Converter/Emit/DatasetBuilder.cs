@@ -36,7 +36,7 @@ public static class DatasetBuilder
     // preserving their source Character keyword for rules. Ally-roster provenance takes
     // precedence over these ordinary unit categories in the client.
     private static readonly string[] CategoryOrder =
-        ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Dedicated Transport", "Vehicle", "Fortification"];
+        ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"];
 
     private static readonly Dictionary<string, (string Main, string Dark)> FactionColors = new(StringComparer.OrdinalIgnoreCase)
     {
