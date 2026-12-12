@@ -4,30 +4,33 @@
 
 This document covers the Death Guard dataset only: 10 Core Stratagems plus 45 Death Guard detachment Stratagems across the nine current detachments.
 
-The overlay applier now validates the complete replacement before mutating the dataset: the exact 10 Core Stratagem names and CP costs, all 9 named Death Guard detachments, and the exact 45 detachment Stratagem names and CP costs in the 6/6/6/6/6/6/3/3/3 distribution. Duplicate, missing or unexpected names and incorrect CP costs are rejected, and an incomplete or malformed overlay is rejected without clearing existing data. An incomplete overlay must never be treated as a release dataset.
+The overlay applier validates the complete replacement before mutating the dataset: the exact 10 Core Stratagem names and CP costs, all 9 named Death Guard detachments, and the exact 45 detachment Stratagem names and CP costs in the 6/6/6/6/6/6/3/3/3 distribution. Duplicate, missing or unexpected names and incorrect CP costs are rejected, and an incomplete or malformed overlay is rejected without clearing existing data. An incomplete overlay must never be treated as a release dataset.
 
 ## Full-text source inventory
 
-| Detachment | Stratagems | Full-text source coverage |
+| Detachment | Stratagems | Full-text source and status |
 |---|---:|---|
-| Virulent Vectorium | 6 | Full text in the user's 8 December Wahapedia capture PDFs; secondary source, eligible for `secondary-verified` status. |
-| Mortarion's Hammer | 6 | Workbook contains shortened summaries only. |
-| Champions of Contagion | 6 | Workbook contains shortened summaries only. |
-| Tallyband Summoners | 6 | Workbook contains shortened summaries only. |
-| Shamblerot Vectorium | 6 | Workbook contains shortened summaries only. |
-| Death Lord's Chosen | 6 | Workbook contains shortened summaries only. |
-| Contagion Engines | 3 | Full text in official Death Guard Faction Pack v1.4 PDF. |
-| Flyblown Host | 3 | Full text in official Death Guard Faction Pack v1.4 PDF. |
-| Paragons of Putrescence | 3 | Full text in official Death Guard Faction Pack v1.4 PDF. |
+| Virulent Vectorium | 6 | Full text in the current Wahapedia 11e Death Guard page; the user's 8 December capture PDFs also contain this section. Eligible for `secondary-verified`. |
+| Mortarion's Hammer | 6 | Full text in the current Wahapedia 11e Death Guard page. Eligible for `secondary-verified`; apply the official Stinking Mire erratum. |
+| Champions of Contagion | 6 | Full text in the current Wahapedia 11e Death Guard page. Eligible for `secondary-verified`. |
+| Tallyband Summoners | 6 | Full text in the current Wahapedia 11e Death Guard page. Eligible for `secondary-verified`. |
+| Shamblerot Vectorium | 6 | Full text in the current Wahapedia 11e Death Guard page. Eligible for `secondary-verified`. |
+| Death Lord's Chosen | 6 | Full text in the current Wahapedia 11e Death Guard page. Eligible for `secondary-verified`. |
+| Contagion Engines | 3 | Official Death Guard Faction Pack v1.4 PDF; `official-verified`. |
+| Flyblown Host | 3 | Official Death Guard Faction Pack v1.4 PDF; `official-verified`. |
+| Paragons of Putrescence | 3 | Official Death Guard Faction Pack v1.4 PDF; `official-verified`. |
 
-Current full-text source coverage: **15 of 45 Death Guard detachment Stratagems**. Nine official-verified records are already structured in `data/official/death-guard-faction-pack-v1.4-stratagems.json`; the six Virulent Vectorium records remain in the user's captured source files and have not yet been structured in the overlay.
+**Full-text source availability: 45/45.** The previous audit's statement that 30 full texts were unavailable is superseded: the current live Wahapedia 11e Death Guard page exposes the full text for all nine detachments. The remaining 36 non-officially sourced records can be assigned `secondary-verified` only after each record is individually checked and transcribed with its complete Phase/When/Target/Effect/CP fields and any restrictions. Do not treat source availability as proof that records have already been structured.
 
-A separate name-and-CP catalog now records all 10 Core and 45 Death Guard detachment Stratagems. Its Death Guard names and CP costs are cross-checked against the user's workbook inventory; the workbook itself explicitly says its descriptions are shortened. The catalog is used only to reject missing, duplicate or unexpected names and incorrect CP costs. It does not convert summaries into full rules text and does not change the full-text source coverage above.
+**Structured detachment records: 9/45.** The nine official-verified records for Contagion Engines, Flyblown Host and Paragons of Putrescence are already structured in `data/official/death-guard-faction-pack-v1.4-stratagems.json`. The other 36 records are not yet structured in the complete overlay.
+
+A separate name-and-CP catalog records all 10 Core and 45 Death Guard detachment Stratagems. Its names and CP costs are cross-checked against the user's workbook inventory. The workbook itself explicitly says its descriptions are shortened; it is not used as a full-text source.
 
 ## Core Stratagems
 
-The user's 11th-edition Core Rules PDF `Снимок экрана 2026—12—08 в 22.24.35.pdf` contains all 10 Core Stratagems on pages 56–57 (PDF pages 56–57 of 88):
+All 10 Core Stratagems have now been structured in `data/official/core-rules-11e-stratagems-2026-06-01.json` from the user-provided 11th-edition Core Rules PDF, pages 56–57 (PDF pages 56–57 of 88), with the official Warhammer Community Core Rules announcement recorded as source provenance.
 
+The source fragment contains exactly:
 - Command Re-roll
 - Explosives
 - Epic Challenge
@@ -39,14 +42,14 @@ The user's 11th-edition Core Rules PDF `Снимок экрана 2026—12—08
 - Heroic Intervention
 - Counteroffensive
 
-These source records are available for transcription/verification into the project format, but the current overlay JSON still has an empty `coreStratagems` array. The preview ZIP therefore contains zero Core Stratagems.
+Automated source checks were added in `tools/test_core_stratagem_source.py` for the ten names, CP costs, complete required fields, source provenance and special-cost/reference details. This fragment is intentionally separate from the complete Death Guard overlay until all 45 detachment records are ready. Therefore the preview ZIP still contains zero Core Stratagems.
 
 ## Overlay verification rules
 
 The overlay accepts two explicit provenance statuses:
 
 - `official-verified`: full text checked against an official Warhammer Community/Core Rules source.
-- `secondary-verified`: full text checked against the captured Wahapedia 11e page where an official full-text source is not available.
+- `secondary-verified`: full text checked against the current Wahapedia 11e page where an official full-text source is not available.
 
 `summary-only`, `official-partial`, and unknown statuses are rejected. Every record must cite a source ID, source version, effective date and complete Phase/When/Target/Effect/CP fields. The build report counts official and secondary records separately.
 
@@ -56,16 +59,21 @@ The overlay accepts two explicit provenance statuses:
 - All 45 Death Guard detachment Stratagems must be represented exactly once under the correct detachment.
 - Full-text records must use `official-verified` or `secondary-verified`; shortened workbook summaries are not release records.
 - Every record must pass source, version, effective-date, Phase, When, Target, Effect and CP validation.
+- Apply current official errata, including Mortarion's Hammer / Stinking Mire.
 - Do not apply a partial overlay to a release build: the applier rejects incomplete coverage before replacing legacy Core and detachment Stratagems.
 - The current preview ZIP still contains zero Core and zero detachment Stratagems because no complete overlay is wired into the build; it is not the final release ZIP.
 
-## Remaining source requirement
+## Remaining work
 
-Full text is still missing for 30 Death Guard Stratagems across Mortarion's Hammer, Champions of Contagion, Tallyband Summoners, Shamblerot Vectorium and Death Lord's Chosen. Do not invent their descriptions or promote workbook summaries to full rules text. Obtain a permitted full-text source for these sections before wiring the overlay into the release build.
+1. Transcribe and individually verify the 36 secondary-verified detachment records against the current Wahapedia page, preserving all Phase/When/Target/Effect/Restrictions and CP values.
+2. Merge the 10 Core records, 9 official detachment records and 36 secondary-verified records into one complete overlay.
+3. Run the existing strict overlay tests and the Death Guard dataset build; confirm the report counts 10 Core + 45 detachment Stratagems with provenance.
+4. Only then produce a non-preview ZIP.
 
 ## References
 
 - Project workbook: `Death_Guard_11th_Edition_Detachments.xlsx` (inventory and shortened summaries; source URL recorded inside the workbook).
-- Wahapedia 11e Death Guard page: https://www.wahapedia.ru/wh40k11ed/factions/death-guard/ (secondary reference; captured in the user's 8 December screenshot PDFs).
+- Wahapedia 11e Death Guard page: https://www.wahapedia.ru/wh40k11ed/factions/death-guard/ (secondary reference; current page accessed 12 December 2026).
 - Official Games Workshop Death Guard Faction Pack v1.4: https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf.
+- Official Core Rules announcement: https://www.warhammer-community.com/en-gb/articles/nhqt9wx3/new40k-rules-download-the-free-core-rules-now/.
 - User-provided 11th-edition Core Rules PDF: `Снимок экрана 2026—12—08 в 22.24.35.pdf`, pages 56–57.
