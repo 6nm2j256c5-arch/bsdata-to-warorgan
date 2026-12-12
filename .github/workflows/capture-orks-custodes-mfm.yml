@@ -93,5 +93,7 @@ jobs:
             echo "Official MFM captures are unchanged."
           else
             git commit -m "data: capture official Orks and Adeptus Custodes MFM v1.7 [skip ci]"
+            git fetch origin work/bsdata-source-integration-2026-12-12
+            git rebase origin/work/bsdata-source-integration-2026-12-12
             git push origin HEAD:work/bsdata-source-integration-2026-12-12
           fi
