@@ -17,7 +17,7 @@ The recovered four-faction candidate contains the Death Guard roster JSON and al
 
 ## Unit point reconciliation
 
-The latest official capture contains **63/63 parsed point tiers**, zero unparsed rows and 36 distinct unit names. All 36 names reconcile to the 36 Death Guard candidate entries with one explicit singular/plural display-name alias:
+The latest official capture contains **63/63 parsed point tiers**, zero unparsed rows and 36 distinct unit names. This is not 36 Death Guard faction datasheets: the 36 comprise 30 Death Guard datasheets plus six allied daemon datasheets. For the Death Guard-only deliverable, the six allies must be explicitly excluded: Beasts of Nurgle, Great Unclean One, Nurglings, Plague Drones, Plaguebearers and Rotigus. The remaining 30 Death Guard datasheets reconcile to the faction-only candidate after applying one explicit singular/plural display-name alias:
 
 - Official MFM: `MYPHITIC BLIGHT-HAULERS`
 - BSData/WarOrgan candidate: `Myphitic Blight-hauler`
@@ -26,7 +26,7 @@ The alias is a display-name difference only. The candidate entry's point tiers a
 
 The following official unit rows were checked against the candidate's point-tier arrays, including model-count and unit-count bands: Beasts of Nurgle; Biologus Putrifier; Blightlord Terminators; Chaos Land Raider; Chaos Predator Annihilator; Chaos Predator Destructor; Chaos Rhino; Chaos Spawn; Daemon Prince of Nurgle; Daemon Prince of Nurgle with Wings; Deathshroud Terminators; Defiler; Foetid Bloat-Drone; Foetid Bloat-Drone with Heavy Blight Launcher; Foul Blightspawn; Great Unclean One; Helbrute; Icon Bearer; Lord of Contagion; Lord of Poxes; Lord of Virulence; Malignant Plaguecaster; Miasmic Malignifier; Mortarion; Myphitic Blight-haulers; Noxious Blightbringer; Nurglings; Plague Drones; Plague Marines; Plague Surgeon; Plaguebearers; Plagueburst Crawler; Poxwalkers; Rotigus; Tallyman; Typhus.
 
-**Observed result:** all official unit tier keys and costs match the candidate values after applying only the explicit Myphitic singular/plural alias. The recovered candidate already contains the current official values; this report does not apply or mutate prices.
+**Observed result:** the official tier keys and costs for the 30 Death Guard faction datasheets match the Death Guard-only candidate after applying only the explicit Myphitic singular/plural alias. The six allied daemon entries are outside the faction-only deliverable. The recovered candidate already contains the current official values; this report does not apply or mutate prices.
 
 ## Detachments
 
