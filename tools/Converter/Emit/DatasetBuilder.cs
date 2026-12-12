@@ -16,7 +16,7 @@ public sealed record BuildSettings(
     Version Version,
     string OutputPath,
     IReadOnlyList<string> Catalogues,
-    string? OfficialStratagemOverlayPath = null, string? MfmOverridesPath = null);
+    string? OfficialStratagemOverlayPath = null, string? MfmOverridesPath = null, string? MfmAllyOverridesPath = null);
 
 public sealed class BuildReport
 {
@@ -105,9 +105,17 @@ public static class DatasetBuilder
         if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
         {
             MfmRosterImportApplier.Apply(db, factions, rosters, settings.MfmOverridesPath, report);
+            if (!string.IsNullOrWhiteSpace(settings.MfmAllyOverridesPath))
+                MfmRosterImportApplier.Apply(db, factions, rosters, settings.MfmAllyOverridesPath, report);
+
             MfmOverrideApplier.Apply(rosters, settings.MfmOverridesPath, report);
+            if (!string.IsNullOrWhiteSpace(settings.MfmAllyOverridesPath))
+                MfmOverrideApplier.Apply(rosters, settings.MfmAllyOverridesPath, report);
+
             explicitAllyRosterEntries = MaterializeExplicitAlliedRosters(factions, rosters, report);
         }
+        else if (!string.IsNullOrWhiteSpace(settings.MfmAllyOverridesPath))
+            throw new InvalidOperationException("Ally MFM overrides require the primary faction MFM manifest.");
         AddAllies(factions, rosters, allyUnits, report);
         report.Units = rosters.Sum(r => r.Units.Count);
         report.Rosters = rosters.Count + explicitAllyRosterEntries.Count;
@@ -205,7 +213,8 @@ public static class DatasetBuilder
             // The imported keyword was temporarily added to the primary faction so the
             // pre-materialization dataset could validate. Keep it restricted to the allowed
             // detachment; the same units remain in the primary roster for app-side selection.
-            if (!plan.Source.Units.Any(u => !plan.Units.Contains(u)
+            if (plan.Ally.AllowedDetachments is { Count: > 0 }
+                && !plan.Source.Units.Any(u => !plan.Units.Contains(u)
                     && u.FactionKeywords.Contains(plan.Ally.FactionKeyword, StringComparer.Ordinal))
                 && plan.Faction.AdditionalFactionKeywords is { } extraKeywords)
             {
