@@ -1,0 +1,49 @@
+# Death Guard release status — 12 December 2026 (supersedes earlier preview notes)
+
+## Scope
+Death Guard is the only primary faction deliverable. The roster includes six permitted Plague Legions daemon allies and 19 eligible Chaos Knights Dreadblades. Orks and Adeptus Custodes are out of scope.
+
+## Latest verified package
+- Dataset version: 1.7.0.0
+- Artifact: `40K-11th-Death-Guard-build-1.7.0.0`
+- GitHub Actions run: [49000197782](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/actions/runs/49000197782)
+- Converter commit: `6a375f359713f48ef7c52d17c0db0282cd2c93a4`
+- Downloaded and inspected archive: `Death-Guard-1.7.0.0.zip` (personal-use dataset; do not publish or redistribute).
+
+Build, CI, BSData integration, focused integration, converter tests, MFM audit, Nginx package tests and artifact upload passed. Structural audit: **AUDIT PASSED**, zero errors. MFM reconciliation: 55/55 units, 9/9 detachments, 30/30 Enhancements matched; no points or rules-text mismatches reported.
+
+Package contents:
+- 55 primary roster units: 30 Death Guard, 6 Plague Legions allies, 19 Chaos Knights allies.
+- 11 Legends datasheets in separate `Death Guard Legends.json`.
+- 9 detachments, 30 Enhancements, 251 weapon profiles.
+- 10 Core Stratagems and 45 Death Guard detachment Stratagems.
+- Nginx deployment bundle and audit/build reports.
+- Build completed with zero warnings and zero errors; a separate informational note remains for Poxwalkers unit-count enforcement.
+
+## Confirmed data gaps and client gates
+
+### Detachment colours
+All nine `Detachment.Color` values in the generated dataset are currently null. The shared-model contract for optional `#RRGGBB` colours is proposed in [WarOrgan.Data PR #1](https://github.com/6nm2j256c5-arch/WarOrgan.Data/pull/1), but that PR is Draft and not merged. Converter serialization and WarOrgan 3.1 colour rendering are not yet integrated or tested. Any palette assigned by this project must be labelled as a UI accent palette, not an official Games Workshop colour scheme.
+
+### Poxwalkers army-list limits
+The intended rule data is a default maximum of 3 Poxwalkers units, overridden to 6 in Shamblerot Vectorium. The shared-model PR proposes `FactionRoster.ArmyListLimits` and `Detachment.ArmyListLimits`, but the converter does not yet emit these fields and the iOS app has not been shown to enforce them. An informational note is not enforcement.
+
+### Secondary Missions
+The shared-model PR proposes `DataSetDefinition.SecondaryMissions` with description, Fixed/Tactical eligibility and source provenance. The actual complete 2026–27 card descriptions have not been verified from a usable source in the project files. Do not invent text or populate from summaries/older decks. The app-side expandable Secondary Missions section, including saved-roster viewing and iPhone/iPad scrolling, remains unverified.
+
+### WarOrgan 3.1 iOS
+The connected repositories contain the converter and a shared data-model fork, not the WarOrgan iOS application source. No actual import/roster-editing test on the user's iPhone/iPad has been performed. Windows client observations must not be assumed to prove iOS behavior.
+
+## PR status
+- Converter [PR #7](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/pull/7): Draft/open; main unchanged.
+- Shared model [PR #1](https://github.com/6nm2j256c5-arch/WarOrgan.Data/pull/1): Draft/open; CI for the new model contracts passed; not merged.
+- Do not merge either PR or call the product release-final until integration and client acceptance gates are complete.
+
+## Next work
+1. Integrate the shared-model branch into the converter's pinned model dependency on a dedicated branch; emit validated Poxwalker limits and stable detachment accent colours only after tests prove serialization.
+2. Run the complete build and structural audit again, confirming the 10+45 Stratagem coverage is preserved.
+3. Continue locating a legitimate complete source for the active Secondary Mission card text; otherwise keep this as an explicit blocker.
+4. Prepare a concise iOS 3.1 import checklist and obtain actual on-device validation.
+5. Produce a new dated package only after the remaining data and client gates pass.
+
+This status supersedes earlier notes that described Stratagems as absent or incomplete.
