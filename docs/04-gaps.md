@@ -9,7 +9,7 @@ turned out to be solved by existing app features and are kept here as a record.
 | G1 | Points that depend on the army context (allies) | **Open**, workaround exists |
 | G2 | Enhancement taken up to 3 times, counting once | **Solved**: `EnhancementFeature.Upgrade` |
 | G3 | Detachment-point cap depends on the chosen detachment | **Solved / non-issue** |
-| G4 | Per-unit army copy limits | **Mostly solved**; 9 exceptions open |
+| G4 | Per-unit army copy limits | **Mostly solved**; generic custom limits are proposed in WarOrgan.Data PR #1, app support pending |
 | G5 | Detachments with several rules | **Open**, cosmetic workaround |
 | G6 | Validator and app constraints to design around | Design notes |
 | G7 | **App rules only run for two hard-wired dataset IDs** | **New, decision needed (O7)** |
@@ -71,8 +71,7 @@ Grimaldus, Kill Team Cassius [Legends]); 33 units carry no constraint.
 **App:** limit = `UnitLimit` (3), Battleline = 2 x UnitLimit, Dedicated Transport = 6, `Epic Hero` = 1. Keywords must be
 spelled exactly `Battleline`, `Dedicated Transport`, `Epic Hero`.
 
-**Remaining gap:** the 9 non-Epic units limited to 1 and the 33 unconstrained units cannot be expressed. Workaround:
-none in the dataset; mention in the dataset README or ask whether a `Unit` flag would be welcome.
+**Remaining gap:** the 9 non-Epic units limited to 1 and the 33 unconstrained units cannot be expressed by the current upstream model. For the Death Guard release, the special Poxwalkers limit (3 normally; 6 in Shamblerot Vectorium) now has a proposed generic data contract in [WarOrgan.Data PR #1](https://github.com/6nm2j256c5-arch/WarOrgan.Data/pull/1): roster-level `ArmyListLimits` plus detachment overrides. This is a draft model extension; the WarOrgan client still has to enforce it.
 
 ---
 
@@ -178,9 +177,9 @@ What is still open:
   written on the leader as a `LeaderAbilityRef` (adds the ability to the bodyguard unit). The unit is picked by no name when the leader
   can lead only units that get it, by a keyword that exactly those units share, or by a keyword of the unit's own name. Where none of
   those works the ability is left out and `convert` warns (for example one leader whose granted units are a part of the units he leads).
-- **Cannot be represented in the WarOrgan model** (so they stay as documented, not as tasks): a price that depends on the count of one
+- **Still not represented in the current upstream WarOrgan model** (so they stay documented, not silently approximated): a price that depends on the count of one
   model group or optional model type (Windriders, Wolf Guard Headtakers), one size cap shared by differently-statlined model types,
-  list-building limit changes of a detachment, and ally-only prices (G1). The Titans libraries have no faction of their own.
+  and ally-only prices (G1). Detachment-specific unit-count limits now have a draft model contract in WarOrgan.Data PR #1, but are not usable until the client consumes and enforces it. The Titans libraries have no faction of their own.
 - **Text markup.** BSData texts use "^^" (keywords) and "**" (emphasis), which the app shows literally. `TextCleaner` removes them from
   every text, description, value and keyword list before the dataset is validated, and turns non-breaking spaces into spaces.
 - **Unit-wide options** (an instrument or icon bearer that the unit as a whole may take) are offered through the kind of model that has

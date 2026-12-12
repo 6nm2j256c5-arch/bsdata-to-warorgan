@@ -19,7 +19,7 @@ public sealed class PointsExtractor
     /// What the evaluator needs to know beyond the unit entry: how to name a referenced entry, which names stand for "all models of the
     /// unit" (a unit with one kind of model), and a per-model cost when the price sits on the model entries.
     /// </summary>
-    public sealed record Context(Func<string?, string?> NameOf, IReadOnlySet<string> WholeUnitNames, int? PerModelCost);
+    public sealed record Context(Func<string?, string?> NameOf, IReadOnlySet<string> WholeUnitNames, int? PerModelCost, string? PrimaryCatalogueId = null);
 
     /// <summary>Entries of campaign or alternative modes: never active in a standard game.</summary>
     private static bool IsOutOfScopeMode(string? name) =>
@@ -170,6 +170,21 @@ public sealed class PointsExtractor
         var child = BsdDatabase.Str(c, "childId");
         var scope = BsdDatabase.Str(c, "scope");
         var childName = child is null or "model" or "any" ? null : context?.NameOf(child);
+        // BSData can price an imported datasheet differently when it belongs to a different primary army.
+        // Resolve this against the roster's actual primary catalogue, not the library that owns the imported entry.
+        if (field == "selections" && scope == "primary-catalogue" && child is not null && context?.PrimaryCatalogueId is { } primaryCatalogueId)
+        {
+            var isPrimaryCatalogue = string.Equals(child, primaryCatalogueId, StringComparison.Ordinal);
+            var primaryValue = c["value"] is JsonValue pv && pv.TryGetValue<double>(out var pd) ? pd : 1d;
+            return BsdDatabase.Str(c, "type") switch
+            {
+                "instanceOf" => isPrimaryCatalogue && 1d >= primaryValue,
+                "notInstanceOf" => !isPrimaryCatalogue && 1d >= primaryValue,
+                "atLeast" or "greaterThan" or "atMost" or "lessThan" or "equalTo" or "notEqualTo"
+                    => Compare(BsdDatabase.Str(c, "type"), isPrimaryCatalogue ? 1d : 0d, primaryValue),
+                _ => Unsupported(unsupported, $"primary-catalogue selections {BsdDatabase.Str(c, "type")}")
+            };
+        }
         if (IsOutOfScopeMode(childName))
             return BsdDatabase.Str(c, "type") is "notInstanceOf" or "lessThan" or "atMost" or "equalTo" && (c["value"]?.ToString() is "0" || BsdDatabase.Str(c, "type") != "equalTo");
         // A unit size chosen through an upgrade entry named "10 models": selected when the unit has that many models.

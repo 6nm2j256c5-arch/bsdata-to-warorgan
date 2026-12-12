@@ -16,7 +16,7 @@ public sealed record BuildSettings(
     Version Version,
     string OutputPath,
     IReadOnlyList<string> Catalogues,
-    string? OfficialStratagemOverlayPath = null);
+    string? OfficialStratagemOverlayPath = null, string? MfmOverridesPath = null, string? MfmAllyOverridesPath = null, string? SecondaryMissionsPath = null);
 
 public sealed class BuildReport
 {
@@ -31,8 +31,11 @@ public sealed class BuildReport
 public static class DatasetBuilder
 {
     /// <summary>Unit keywords the app groups units by; only those present in the data are emitted (the builder requires a match).</summary>
+    // Match the agreed WarOrgan roster-creation sections. Epic Hero and Monster are
+    // traits of units, not separate roster sections; Characters remain unrestricted here
+    // and are limited only by the actual army-building rules.
     private static readonly string[] CategoryOrder =
-        ["Epic Hero", "Character", "Battleline", "Infantry", "Mounted", "Beast", "Monster", "Vehicle", "Swarm", "Dedicated Transport", "Fortification"];
+        ["Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"];
 
     private static readonly Dictionary<string, (string Main, string Dark)> FactionColors = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -58,16 +61,27 @@ public static class DatasetBuilder
     {
         var rules = SourceRules(db);
         var rosters = new List<FactionRoster>();
+        var legendsRosters = new List<FactionRoster>();
         var allyUnits = new List<(string Roster, Dictionary<string, List<string>> ByFaction, string? Parent)>();
         var factions = new List<FactionInfo>();
+        var primaryCatalogueIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var (file, root) in SelectCatalogues(db, settings.Catalogues, report))
         {
             var catalogueName = BsdDatabase.Str(root, "name") ?? file;
             var warnings = new List<string>();
             var extracted = RosterExtractor.Extract(db, file, warnings);
+            if (extracted.ImportedByFaction is { Count: > 0 } importedAllies)
+                foreach (var (keyword, ids) in importedAllies.OrderBy(x => x.Key, StringComparer.Ordinal))
+                {
+                    var names = ids.Distinct(StringComparer.OrdinalIgnoreCase)
+                        .OrderBy(id => id, StringComparer.OrdinalIgnoreCase);
+                    report.Notes.Add($"{DisplayName(catalogueName)}: {keyword} ally candidates ({ids.Count}): {string.Join(", ", names)}");
+                }
             var army = extracted.ArmyRules;
             var roster = new FactionRoster { Name = DisplayName(catalogueName) };
+            if (BsdDatabase.Str(root, "id") is { } primaryCatalogueId)
+                primaryCatalogueIds[roster.Name] = primaryCatalogueId;
             foreach (var unit in extracted.Units)
             {
                 foreach (var set in unit.Weapons)
@@ -76,12 +90,25 @@ public static class DatasetBuilder
                 roster.Units.Add(unit);
             }
             roster.Detachments.AddRange(extracted.Detachments);
+            ApplyDeathGuardArmyListLimits(roster);
             foreach (var id in army.Order())
-                if (db.ById.TryGetValue(id, out var r) && BsdDatabase.Str(r.Node, "description") is { } text && !string.IsNullOrWhiteSpace(text))
+                if (db.Resolve(id, file) is { } r && BsdDatabase.Str(r.Node, "description") is { } text && !string.IsNullOrWhiteSpace(text))
                     roster.ArmyRules.Add(new UnitInfoSection { Title = BsdDatabase.Str(r.Node, "name")!.Trim(), Text = text.Trim() });
             foreach (var w in warnings) report.Warnings.Add($"{roster.Name}: {w}");
             rosters.Add(roster);
             allyUnits.Add((roster.Name, extracted.ImportedByFaction ?? [], extracted.ParentKeyword));
+
+            var legendsWarnings = new List<string>();
+            var extractedLegends = RosterExtractor.ExtractLegends(db, file, legendsWarnings, extracted);
+            if (extractedLegends.Units.Count > 0)
+            {
+                var legendsRoster = new FactionRoster { Name = DisplayName(catalogueName) };
+                legendsRoster.Units.AddRange(extractedLegends.Units);
+                legendsRosters.Add(legendsRoster);
+                report.Notes.Add($"{roster.Name}: {legendsRoster.Units.Count} Legends datasheet(s) emitted to '{legendsRoster.Name} Legends.json'; not available in the normal roster.");
+            }
+            foreach (var w in legendsWarnings) report.Warnings.Add($"{roster.Name} Legends: {w}");
+
             var factionInfo = FactionFor(catalogueName, roster);
             // A datasheet with no faction category (some characters) belongs to the roster it is listed in; the builder needs a keyword.
             foreach (var unit in roster.Units.Where(u => u.FactionKeywords.Count == 0))
@@ -91,38 +118,148 @@ public static class DatasetBuilder
         }
         if (rosters.Count == 0) throw new InvalidOperationException("No catalogues matched; nothing to convert.");
         report.Rosters = rosters.Count;
+        var explicitAllyRosterEntries = new List<FactionRosterEntry>();
+        if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
+        {
+            MfmRosterImportApplier.Apply(db, factions, rosters, settings.MfmOverridesPath, report, primaryCatalogueIds);
+            if (!string.IsNullOrWhiteSpace(settings.MfmAllyOverridesPath))
+                MfmRosterImportApplier.Apply(db, factions, rosters, settings.MfmAllyOverridesPath, report, primaryCatalogueIds);
+
+            MfmOverrideApplier.Apply(rosters, settings.MfmOverridesPath, report);
+            if (!string.IsNullOrWhiteSpace(settings.MfmAllyOverridesPath))
+                MfmOverrideApplier.Apply(rosters, settings.MfmAllyOverridesPath, report);
+
+            explicitAllyRosterEntries = MaterializeExplicitAlliedRosters(factions, rosters, report);
+        }
+        else if (!string.IsNullOrWhiteSpace(settings.MfmAllyOverridesPath))
+            throw new InvalidOperationException("Ally MFM overrides require the primary faction MFM manifest.");
         AddAllies(factions, rosters, allyUnits, report);
-        report.Units = rosters.Sum(r => r.Units.Count);
+        report.Units = rosters.Sum(r => r.Units.Count) + legendsRosters.Sum(r => r.Units.Count);
+        report.Rosters = rosters.Count + explicitAllyRosterEntries.Count + legendsRosters.Count;
+        var allRosters = rosters.Concat(legendsRosters).ToList();
 
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
         {
             Features = DataSetFeatures.ArmyRules
                        | (rosters.Any(r => r.Detachments.Count > 0) ? DataSetFeatures.Detachments | DataSetFeatures.Dispositions : 0)
-                       | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0),
+                       | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0)
+                       | (rosters.Any(r => r.ArmyListLimits.Count > 0 || r.Detachments.Any(d => d.ArmyListLimits.Count > 0)) ? DataSetFeatures.ArmyListLimits : 0)
+                       | (!string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath) ? DataSetFeatures.SecondaryMissions : 0),
             Factions = factions,
+            SecondaryMissions = string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath)
+                ? [] : SecondaryMissionDeckLoader.Load(settings.SecondaryMissionsPath),
             BattleSizeDefinitions = BattleSizes(),
-            CoreAbilities = AbilityDefinitions.Build(rosters.SelectMany(r => r.Units).SelectMany(u => u.CoreAbilities), rules, unmatched),
+            CoreAbilities = AbilityDefinitions.Build(allRosters.SelectMany(r => r.Units).SelectMany(u => u.CoreAbilities), rules, unmatched),
             WeaponAbilities = AbilityDefinitions.Build(
-                rosters.SelectMany(r => r.Units).SelectMany(u => u.Weapons).SelectMany(s => s.Weapons).SelectMany(w => AbilityDefinitions.SplitKeywords(w.Keywords))
-                    .Concat(rosters.SelectMany(r => r.Detachments).SelectMany(d => d.Effects).SelectMany(e => e.WeaponStatAdjustments ?? [])
+                allRosters.SelectMany(r => r.Units).SelectMany(u => u.Weapons).SelectMany(s => s.Weapons).SelectMany(w => AbilityDefinitions.SplitKeywords(w.Keywords))
+                    .Concat(allRosters.SelectMany(r => r.Detachments).SelectMany(d => d.Effects).SelectMany(e => e.WeaponStatAdjustments ?? [])
                         .Where(a => a.TargetStatId == "Keywords").SelectMany(a => AbilityDefinitions.SplitKeywords(a.Value))),
                 rules, unmatched),
         };
+        foreach (var roster in rosters.Where(r => string.Equals(r.Name, "Death Guard", StringComparison.OrdinalIgnoreCase)))
+            DetachmentAccentPalette.Apply(roster.Detachments);
         if (!string.IsNullOrWhiteSpace(settings.OfficialStratagemOverlayPath))
         {
             OfficialStratagemOverlay.Apply(settings.OfficialStratagemOverlayPath, definition, rosters, report);
             if (definition.CoreStratagems.Count > 0 || rosters.Any(r => r.Detachments.Any(d => d.Stratagems.Count > 0)))
                 definition.Features |= DataSetFeatures.Stratagems;
         }
-        var present = rosters.SelectMany(r => r.Units).SelectMany(u => u.Keywords).ToHashSet(StringComparer.Ordinal);
+        var present = allRosters.SelectMany(r => r.Units).SelectMany(u => u.Keywords).ToHashSet(StringComparer.Ordinal);
         definition.CategoryKeywords = CategoryOrder.Where(present.Contains).Select(k => new CategoryKeyword(k)).ToList();
         foreach (var t in unmatched.Distinct()) report.Warnings.Add($"no rule text found for ability or keyword '{t}'");
 
         var info = new DataSetInfo(settings.DataSetId, settings.Version, DataSetInfo.CurrentDataSetFormatVersion, DateTime.UtcNow);
-        var model = new DatasetBuildModel(info, definition, rosters.Select(r => new FactionRosterEntry(r)).ToList(), []);
+        var rosterEntries = rosters.Select(r => new FactionRosterEntry(r))
+            .Concat(explicitAllyRosterEntries)
+            .Concat(legendsRosters.Select(r => new FactionRosterEntry(r, _ => $"{r.Name} Legends.json")))
+            .ToList();
+        var model = new DatasetBuildModel(info, definition, rosterEntries, []);
         TextCleaner.CleanAll(model);
         return model;
+    }
+
+    /// <summary>
+    /// Moves explicitly imported allied datasheets into the separate roster required by
+    /// WarOrgan's FactionAlly lookup. Prices are applied first while the units are still
+    /// in the source faction roster, so the official MFM preflight remains atomic.
+    /// </summary>
+    public static List<FactionRosterEntry> MaterializeExplicitAlliedRosters(List<FactionInfo> factions, List<FactionRoster> rosters, BuildReport report)
+    {
+        var plans = new List<(FactionInfo Faction, FactionAlly Ally, FactionRoster Source, List<Unit> Units, string RosterName)>();
+        var plannedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        // Validate every alias before creating any output entry. The main faction roster
+        // deliberately retains the allied units: the app needs them in its primary roster
+        // cache, while FactionAlly resolves a second JSON filename for the allied keyword.
+        foreach (var faction in factions.ToList())
+        foreach (var ally in faction.Allies ?? [])
+        {
+            if (ally.IsIncludedInPrimaryRoster)
+                continue;
+
+            var unitIds = (ally.UnitIncludeRules ?? [])
+                .SelectMany(rule => rule.AffectedUnitsFilter ?? [])
+                .Distinct(StringComparer.Ordinal)
+                .ToHashSet(StringComparer.Ordinal);
+            if (unitIds.Count == 0)
+                continue;
+
+            var sourceRosters = rosters.Where(r => r.Name == faction.Name).ToList();
+            if (sourceRosters.Count != 1)
+                throw new InvalidDataException($"Explicit ally '{ally.FactionKeyword}' requires exactly one source roster '{faction.Name}', found {sourceRosters.Count}.");
+
+            var sourceRoster = sourceRosters[0];
+            var selected = sourceRoster.Units.Where(u => unitIds.Contains(u.Id)).ToList();
+            if (selected.Count != unitIds.Count)
+            {
+                var found = selected.Select(u => u.Id).ToHashSet(StringComparer.Ordinal);
+                var missing = unitIds.Where(id => !found.Contains(id));
+                throw new InvalidDataException($"Explicit ally '{ally.FactionKeyword}' has missing imported unit IDs: {string.Join(", ", missing)}.");
+            }
+
+            var wrongFaction = selected.Where(u => !u.FactionKeywords.Contains(ally.FactionKeyword, StringComparer.Ordinal)).ToList();
+            if (wrongFaction.Count > 0)
+                throw new InvalidDataException($"Explicit ally '{ally.FactionKeyword}' contains units without the matching faction keyword: {string.Join(", ", wrongFaction.Select(u => u.DisplayName ?? u.Id))}.");
+
+            var existingFaction = factions.SingleOrDefault(f => string.Equals(f.FactionKeyword, ally.FactionKeyword, StringComparison.Ordinal));
+            var rosterName = existingFaction?.Name ?? ally.FactionKeyword;
+            if (existingFaction is not null && rosters.Any(r => r.Name == rosterName))
+                continue; // A real faction roster already supplies the required filename.
+
+            if (rosters.Any(r => string.Equals(r.Name, rosterName, StringComparison.OrdinalIgnoreCase))
+                || !plannedNames.Add(rosterName))
+                throw new InvalidDataException($"Explicit ally roster alias '{rosterName}.json' conflicts with an existing or planned roster name.");
+
+            plans.Add((faction, ally, sourceRoster, selected, rosterName));
+        }
+
+        var entries = new List<FactionRosterEntry>();
+        foreach (var plan in plans)
+        {
+            // The imported keyword was temporarily added to the primary faction so the
+            // pre-materialization dataset could validate. Keep it restricted to the allowed
+            // detachment; the same units remain in the primary roster for app-side selection.
+            if (plan.Ally.AllowedDetachments is { Count: > 0 }
+                && !plan.Source.Units.Any(u => !plan.Units.Contains(u)
+                    && u.FactionKeywords.Contains(plan.Ally.FactionKeyword, StringComparer.Ordinal))
+                && plan.Faction.AdditionalFactionKeywords is { } extraKeywords)
+            {
+                extraKeywords.RemoveAll(k => string.Equals(k, plan.Ally.FactionKeyword, StringComparison.Ordinal));
+                if (extraKeywords.Count == 0)
+                    plan.Faction.AdditionalFactionKeywords = null;
+            }
+
+            var allyRoster = new FactionRoster
+            {
+                Name = plan.Faction.Name,
+                Units = plan.Units.ToList()
+            };
+            entries.Add(new FactionRosterEntry(allyRoster, _ => $"{plan.RosterName}.json"));
+            report.Notes.Add($"Created allied roster alias '{plan.RosterName}.json' with {allyRoster.Units.Count} explicitly permitted unit(s) for '{plan.Faction.Name}'; primary roster entries were retained.");
+        }
+
+        return entries;
     }
 
     /// <summary>
@@ -148,6 +285,12 @@ public static class DatasetBuilder
             if (foreign.Count > 0) faction.AdditionalFactionKeywords = faction.AdditionalFactionKeywords?.Where(k => !otherKeywords.Contains(k)).ToList() is { Count: > 0 } kept ? kept : null;
             foreach (var (keyword, ids) in byFaction.OrderBy(kv => kv.Key, StringComparer.Ordinal))
             {
+                // Explicit ally imports (for example Plague Legions) already carry their own
+                // allowed-detachment and unit-include rules. Do not try to resolve them as a
+                // separate catalogue faction or emit a misleading "unknown allied faction" error.
+                if (faction.Allies?.Any(a => string.Equals(a.FactionKeyword, keyword, StringComparison.Ordinal)) == true)
+                    continue;
+
                 var allyFaction = factions.FirstOrDefault(f => f.FactionKeyword == keyword && f != faction);
                 if (allyFaction is null)
                 {
@@ -164,6 +307,40 @@ public static class DatasetBuilder
                 (faction.Allies ??= []).Add(ally);
             }
         }
+    }
+
+
+    /// <summary>
+    /// Encodes the Death Guard Poxwalkers unit-count rule in the shared dataset model.
+    /// The app must still enforce these limits when editing an army list.
+    /// </summary>
+    public static void ApplyDeathGuardArmyListLimits(FactionRoster roster)
+    {
+        if (!string.Equals(roster.Name, "Death Guard", StringComparison.OrdinalIgnoreCase)) return;
+        const string poxwalkersId = "POXWALKERS";
+        if (!roster.Units.Any(u => string.Equals(u.Id, poxwalkersId, StringComparison.Ordinal)))
+            throw new InvalidDataException("Death Guard roster is missing the POXWALKERS unit required by the army-list limit.");
+
+        roster.ArmyListLimits.RemoveAll(x => x.UnitId == poxwalkersId);
+        roster.ArmyListLimits.Add(new ArmyListLimit
+        {
+            UnitId = poxwalkersId,
+            MaxUnits = 3,
+            Description = "Death Guard armies may include no more than three Poxwalkers units."
+        });
+
+        var shamblerot = roster.Detachments.SingleOrDefault(d =>
+            string.Equals(d.Name, "Shamblerot Vectorium", StringComparison.OrdinalIgnoreCase));
+        if (shamblerot is null)
+            throw new InvalidDataException("Death Guard roster is missing the Shamblerot Vectorium detachment required for the Poxwalkers limit override.");
+
+        shamblerot.ArmyListLimits.RemoveAll(x => x.UnitId == poxwalkersId);
+        shamblerot.ArmyListLimits.Add(new ArmyListLimit
+        {
+            UnitId = poxwalkersId,
+            MaxUnits = 6,
+            Description = "Shamblerot Vectorium increases the Poxwalkers limit to six units."
+        });
     }
 
     /// <summary>Runs the builder's validation; throws when the dataset is not valid.</summary>
@@ -224,7 +401,33 @@ public static class DatasetBuilder
             foreach (var r in BsdDatabase.Arr(root, "sharedRules"))
                 if (BsdDatabase.Str(r, "name")?.Trim() is { Length: > 0 } name)
                     rules.TryAdd(name, BsdDatabase.Str(r, "description") ?? "");
+
+        // BSData also stores weapon-specific and datasheet-local rules on selection entries,
+        // not only in the game-system sharedRules table (e.g. the Plaguebearers' Doomsday bell).
+        foreach (var root in db.Roots.Values)
+            foreach (var owner in DescendantObjects(root))
+                foreach (var rule in BsdDatabase.Arr(owner, "rules"))
+                    if (BsdDatabase.Str(rule, "name")?.Trim() is { Length: > 0 } name
+                        && BsdDatabase.Str(rule, "description") is { Length: > 0 } description)
+                        rules.TryAdd(name, description.Trim());
         return rules;
+    }
+
+    private static IEnumerable<JsonObject> DescendantObjects(JsonNode? node)
+    {
+        if (node is JsonObject obj)
+        {
+            yield return obj;
+            foreach (var child in obj.Select(pair => pair.Value))
+                foreach (var descendant in DescendantObjects(child))
+                    yield return descendant;
+        }
+        else if (node is JsonArray array)
+        {
+            foreach (var child in array)
+                foreach (var descendant in DescendantObjects(child))
+                    yield return descendant;
+        }
     }
 
     /// <summary>"Xenos - Orks" becomes "Orks".</summary>

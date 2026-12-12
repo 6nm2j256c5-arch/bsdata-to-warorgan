@@ -1,0 +1,84 @@
+# Death Guard release status — 12 December 2026 (supersedes earlier preview notes)
+
+## Scope
+Death Guard is the only primary faction deliverable. The roster includes six permitted Plague Legions daemon allies and 19 eligible Chaos Knights Dreadblades. Orks and Adeptus Custodes are out of scope.
+
+## Latest verified package
+- Dataset version: 1.7.0.0
+- Artifact: `40K-11th-Death-Guard-build-1.7.0.0`
+- GitHub Actions run: [49000197782](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/actions/runs/49000197782)
+- Converter commit: `6a375f359713f48ef7c52d17c0db0282cd2c93a4`
+- Downloaded and inspected archive: `Death-Guard-1.7.0.0.zip` (personal-use dataset; do not publish or redistribute).
+
+Build, CI, BSData integration, focused integration, converter tests, MFM audit, Nginx package tests and artifact upload passed. Structural audit: **AUDIT PASSED**, zero errors. MFM reconciliation: 55/55 units, 9/9 detachments, 30/30 Enhancements matched; no points or rules-text mismatches reported.
+
+Package contents:
+- 55 primary roster units: 30 Death Guard, 6 Plague Legions allies, 19 Chaos Knights allies.
+- 11 Legends datasheets in separate `Death Guard Legends.json`.
+- 9 detachments, 30 Enhancements, 251 weapon profiles.
+- 10 Core Stratagems and 45 Death Guard detachment Stratagems.
+- Nginx deployment bundle and audit/build reports.
+- Build completed with zero warnings and zero errors; a separate informational note remains for Poxwalkers unit-count enforcement.
+
+## Confirmed data gaps and client gates
+
+### Detachment colours
+All nine `Detachment.Color` values in the generated dataset are currently null. The shared-model contract for optional `#RRGGBB` colours is proposed in [WarOrgan.Data PR #1](https://github.com/6nm2j256c5-arch/WarOrgan.Data/pull/1), but that PR is Draft and not merged. Converter serialization and WarOrgan 3.1 colour rendering are not yet integrated or tested. Any palette assigned by this project must be labelled as a UI accent palette, not an official Games Workshop colour scheme.
+
+### Poxwalkers army-list limits
+The intended rule data is a default maximum of 3 Poxwalkers units, overridden to 6 in Shamblerot Vectorium. The shared-model PR proposes `FactionRoster.ArmyListLimits` and `Detachment.ArmyListLimits`, but the converter does not yet emit these fields and the iOS app has not been shown to enforce them. An informational note is not enforcement.
+
+### Secondary Missions
+The shared-model PR proposes `DataSetDefinition.SecondaryMissions` with description, Fixed/Tactical eligibility and source provenance. The user supplied the current Wahapedia 2026–27 Mission Deck page and screenshot captures. Search indexing now confirms the current Secondary Mission deck has 18 shared card definitions, labelled for Attacker and Defender availability; these must be stored once each, not duplicated into 36 records. The indexed current-page result exposes mission content, while older 2025–26 material is a separate deck and must not be mixed in. Some screenshot captures are cropped, and direct page opening remains unavailable in the browser retrieval service. Transcribe only text fully visible in the current 2026–27 source/screenshots; do not reconstruct cropped passages. The in-app expandable Secondary Missions section with card imagery, saved-roster viewing and iPhone/iPad scrolling remains unverified because the app UI source is not connected.
+
+### WarOrgan 3.1 iOS
+The connected repositories contain the converter and a shared data-model fork, not the WarOrgan iOS application source. No actual import/roster-editing test on the user's iPhone/iPad has been performed. Windows client observations must not be assumed to prove iOS behavior.
+
+## PR status
+- Converter [PR #7](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/pull/7): Draft/open; main unchanged.
+- Shared model [PR #1](https://github.com/6nm2j256c5-arch/WarOrgan.Data/pull/1): Draft/open; CI for the new model contracts passed; not merged.
+- Do not merge either PR or call the product release-final until integration and client acceptance gates are complete.
+
+## Next work
+1. Integrate the shared-model branch into the converter's pinned model dependency on a dedicated branch; emit validated Poxwalker limits and stable detachment accent colours only after tests prove serialization.
+2. Run the complete build and structural audit again, confirming the 10+45 Stratagem coverage is preserved.
+3. Build the 18-card 2026–27 Secondary Missions data and image inventory from the user-designated Wahapedia source; mark any cropped/unverifiable card text or missing individual card image as pending rather than guessing.
+4. Prepare a concise iOS 3.1 import checklist and obtain actual on-device validation.
+5. Produce a new dated package only after the remaining data and client gates pass.
+
+This status supersedes earlier notes that described Stratagems as absent or incomplete.
+
+## Verification after latest compatibility fix — 12 December 2026
+
+The attempted converter assignment of detachment colours was reverted because the currently pinned shared-model submodule does not expose `Detachment.Color`. The branch head after the compatibility fix is `af2a2b3b93622a0edeb9e488870eac8261e06bff`. All three reruns on that branch completed successfully:
+
+- CI: [49000818103](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/actions/runs/49000818103) — success.
+- Death Guard dataset build: [49000818075](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/actions/runs/49000818075) — success.
+- BSData source integration: [49000818066](https://github.com/6nm2j256c5-arch/bsdata-to-warorgan/actions/runs/49000818066) — success.
+
+This confirms the reverted converter branch is build-compatible; it does not add detachment colours or implement client UI changes.
+
+The user supplied the Wahapedia 2026–27 Mission Deck page and screenshot captures. The source URL is now confirmed as the working reference, so the former wording that no usable source had been located is superseded. The web retrieval service currently cannot open the Wahapedia page directly. The screenshots visibly identify the 18-card set, but some card text is cropped. Only fully readable user-supplied text should be transcribed; do not infer missing wording. The complete mission content and the saved-roster UI remain open gates.
+
+The screenshot-driven UI requirements are recorded in `docs/25-warorgan-roster-ui-acceptance.md`: Chaos Knights in a dedicated Allies group, Dedicated Transport separate (including Rhino), Plague Legions filtered to Tallyband Summoners, exactly Ranged Weapons and Melee Weapons in finished rosters, selected wargear only, and the agreed M/T/SV/W/LD/OC plus Invulnerable Save/FNP layout. These are client-side requirements; no iOS app source is present in the connected repositories.
+
+
+## Converter integration progress — 12 December 2026 (latest)
+
+The shared-model contract PR #1 is already pinned by the converter's external/WarOrgan.Data gitlink at commit 6a4eccf8d29ecd74faf5e3ea01c9ab3c05884f31; no second model import is needed.
+
+Implemented on the existing Draft converter PR branch:
+- --secondary-missions CLI input and build setting.
+- A strict loader for data/secondary/mission-deck-2026-27.json: exactly 18 unique cards, four Fixed-eligible cards, all Tactical-eligible, shared Attacker/Defender availability, non-empty description/scoring and complete source provenance.
+- DataSetDefinition.SecondaryMissions population and SecondaryMissions feature flag.
+- Death Guard Poxwalkers default army-list limit of 3, with a Shamblerot Vectorium override of 6, using the shared model fields.
+- A stable, unique nine-colour UI accent palette assigned to Death Guard detachments only. These are project UI accents, not official Games Workshop colours.
+- Unit tests for mission loading, dataset-definition serialization, Poxwalker limits and detachment palette values.
+- The Death Guard build workflow now passes the current 2026–27 mission deck into the converter.
+
+Current verification:
+- Four PR workflows for head 7c70b52a4d618244f7079ec6a03505809a5c4367 all completed successfully: CI #1652 (run 49009650078), Death Guard focused integration #281 (run 49009650058), BSData source integration #282 (run 49009650054) and Death Guard dataset build #428 (run 49009650132).
+- Build artifact 16632415163 was downloaded and inspected. Inner dataset ZIP contains 18 unique Secondary Missions (4 Fixed-eligible, all 18 Tactical-eligible, shared Attacker/Defender), complete per-card provenance, 3 default Poxwalkers units / 6 in Shamblerot Vectorium, all nine unique detachment UI accent colours, 10 Core and 45 detachment Stratagems, 55 primary roster units, 11 separate Legends and both ally roster files.
+- Structural audit passed with zero errors; official MFM reconciliation remains 55/55 units, 9/9 detachments and 30/30 Enhancements. The previous Poxwalkers informational-only warning is no longer emitted. Build report has zero warnings and zero errors.
+- Matching Nginx deployment bundle is included in the downloaded workflow artifact.
+- WarOrgan 3.1 iOS UI remains unverified: the connected repositories do not include the iOS app source. The screenshot-driven saved-roster Secondary Missions view, selected-only wargear presentation, category/ally rendering and actual client enforcement remain acceptance gates.

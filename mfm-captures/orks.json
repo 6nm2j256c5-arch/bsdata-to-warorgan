@@ -1,0 +1,2490 @@
+{
+  "SourceFile": "Official MFM v1.7 — Orks",
+  "SourceUrl": "https://40k-rules.warhammer-community.com/en/orks",
+  "SourceVersion": "v1.7",
+  "SourceLanguage": "en",
+  "SourceSha256": "ee90fa22a15b1a654c231f3b437c76e784b267aad03481d19cf95546a532b39a",
+  "Faction": "Orks",
+  "ExtractedUtc": "2026-12-12T15:05:33.970Z",
+  "UnitTiers": [
+    {
+      "Name": "BANNERNOB",
+      "Models": 1,
+      "Points": 25,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-5) 25 pts | YOUR UNIT COSTS",
+      "DeltaPoints": -5
+    },
+    {
+      "Name": "BATTLEWAGON",
+      "Models": 1,
+      "Points": 170,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 170 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "BATTLEWAGON",
+      "Models": 1,
+      "Points": 190,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 190 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "BEASTBOSS",
+      "Models": 1,
+      "Points": 85,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n85 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BEASTBOSS ON SQUIGOSAUR",
+      "Models": 1,
+      "Points": 140,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n140 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BEASTBOSS ON SQUIGOSAUR",
+      "Models": 1,
+      "Points": 155,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n155 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BEAST SNAGGA BOYZ",
+      "Models": 10,
+      "Points": 80,
+      "CostCondition": "first-third",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n80 pts | YOUR 1ST TO 3RD UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BEAST SNAGGA BOYZ",
+      "Models": 20,
+      "Points": 160,
+      "CostCondition": "first-third",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "20 models\n160 pts | YOUR 1ST TO 3RD UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BEAST SNAGGA BOYZ",
+      "Models": 10,
+      "Points": 90,
+      "CostCondition": "fourth-plus",
+      "UnitCount": 4,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n90 pts | YOUR 4TH + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BEAST SNAGGA BOYZ",
+      "Models": 20,
+      "Points": 170,
+      "CostCondition": "fourth-plus",
+      "UnitCount": 4,
+      "PageNumber": 1,
+      "RawMatch": "20 models\n170 pts | YOUR 4TH + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BIGBOSS",
+      "Models": 1,
+      "Points": 50,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n50 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BIG’ED BOSSBUNKA",
+      "Models": 1,
+      "Points": 135,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n135 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BIG MEK",
+      "Models": 1,
+      "Points": 100,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n100 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BIG MEK",
+      "Models": 1,
+      "Points": 115,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n115 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BIG MEK DAKKARIG",
+      "Models": 1,
+      "Points": 165,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+5) 165 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": 5
+    },
+    {
+      "Name": "BIG MEK DAKKARIG",
+      "Models": 1,
+      "Points": 190,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 190 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "BIG MEK IN MEGA ARMOUR",
+      "Models": 1,
+      "Points": 90,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n90 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BIG MEK WITH SHOKK ATTACK GUN",
+      "Models": 1,
+      "Points": 110,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n110 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BIG MEK WITH SHOKK ATTACK GUN",
+      "Models": 1,
+      "Points": 125,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n125 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BLITZA-BOMMER",
+      "Models": 1,
+      "Points": 115,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n115 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BOSS SNIKROT",
+      "Models": 1,
+      "Points": 80,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n80 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BOYZ",
+      "Models": 10,
+      "Points": 85,
+      "CostCondition": "first-third",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n85 pts | YOUR 1ST TO 3RD UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BOYZ",
+      "Models": 20,
+      "Points": 170,
+      "CostCondition": "first-third",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "20 models\n170 pts | YOUR 1ST TO 3RD UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BOYZ",
+      "Models": 10,
+      "Points": 95,
+      "CostCondition": "fourth-plus",
+      "UnitCount": 4,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n95 pts | YOUR 4TH + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BOYZ",
+      "Models": 20,
+      "Points": 180,
+      "CostCondition": "fourth-plus",
+      "UnitCount": 4,
+      "PageNumber": 1,
+      "RawMatch": "20 models\n180 pts | YOUR 4TH + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "BREAKA BOYZ",
+      "Models": 6,
+      "Points": 110,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n▼ (-10) 110 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "BREAKA BOYZ",
+      "Models": 6,
+      "Points": 120,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n▼ (-10) 120 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "BURNA-BOMMER",
+      "Models": 1,
+      "Points": 125,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n125 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DAKKAJET",
+      "Models": 1,
+      "Points": 125,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n125 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEFF DREAD",
+      "Models": 1,
+      "Points": 130,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n130 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEFF DREAD",
+      "Models": 1,
+      "Points": 140,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n140 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEFFKILLA WARTRIKE",
+      "Models": 1,
+      "Points": 80,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n80 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEFFKOPTAS",
+      "Models": 3,
+      "Points": 85,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n85 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEFFKOPTAS",
+      "Models": 6,
+      "Points": 170,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n170 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEFFKOPTAS",
+      "Models": 3,
+      "Points": 95,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n95 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "DEFFKOPTAS",
+      "Models": 6,
+      "Points": 180,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n180 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "FLASH GITZ",
+      "Models": 5,
+      "Points": 110,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n110 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "FLASH GITZ",
+      "Models": 10,
+      "Points": 220,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n220 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "FLASH GITZ",
+      "Models": 5,
+      "Points": 150,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n150 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "FLASH GITZ",
+      "Models": 10,
+      "Points": 260,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n260 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "GARGANTUAN SQUIGGOTH",
+      "Models": 1,
+      "Points": 500,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n500 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "GARGANTUAN SQUIGGOTH",
+      "Models": 1,
+      "Points": 600,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n600 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "GHAZGHKULL THRAKA",
+      "Models": 1,
+      "Points": 290,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n290 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "GORKANAUT",
+      "Models": 1,
+      "Points": 305,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-20) 305 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -20
+    },
+    {
+      "Name": "GORKANAUT",
+      "Models": 1,
+      "Points": 335,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-20) 335 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -20
+    },
+    {
+      "Name": "GRETCHIN",
+      "Models": 10,
+      "Points": 45,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n45 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "GRETCHIN",
+      "Models": 20,
+      "Points": 90,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "20 models\n▲ (+10) 90 pts | YOUR UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "GUNWAGON",
+      "Models": 1,
+      "Points": 150,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n150 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "GUNWAGON",
+      "Models": 1,
+      "Points": 160,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n160 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "HUNTA RIG",
+      "Models": 1,
+      "Points": 165,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n165 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "HUNTA RIG",
+      "Models": 1,
+      "Points": 185,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n185 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KILLA KANS",
+      "Models": 3,
+      "Points": 130,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n130 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KILLA KANS",
+      "Models": 6,
+      "Points": 285,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n▲ (+10) 285 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "KILLA KANS",
+      "Models": 3,
+      "Points": 170,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n170 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "KILLA KANS",
+      "Models": 6,
+      "Points": 325,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n▲ (+10) 325 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "KILL RIG",
+      "Models": 1,
+      "Points": 185,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 185 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "KILL RIG",
+      "Models": 1,
+      "Points": 205,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 205 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "KOMMANDOS",
+      "Models": 10,
+      "Points": 115,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n▼ (-10) 115 pts | YOUR UNIT COSTS",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "MEGANOBZ",
+      "Models": 2,
+      "Points": 70,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n70 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEGANOBZ",
+      "Models": 3,
+      "Points": 105,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n105 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEGANOBZ",
+      "Models": 5,
+      "Points": 175,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n175 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEGANOBZ",
+      "Models": 6,
+      "Points": 210,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n210 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEGANOBZ",
+      "Models": 2,
+      "Points": 110,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n110 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEGANOBZ",
+      "Models": 3,
+      "Points": 145,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n145 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEGANOBZ",
+      "Models": 5,
+      "Points": 215,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n215 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEGANOBZ",
+      "Models": 6,
+      "Points": 250,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n250 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEK",
+      "Models": 1,
+      "Points": 65,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 65 pts | YOUR UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "MEK GUNZ",
+      "Models": 1,
+      "Points": 55,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n55 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEK GUNZ",
+      "Models": 2,
+      "Points": 110,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n110 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEK GUNZ",
+      "Models": 3,
+      "Points": 165,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n165 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEK GUNZ",
+      "Models": 1,
+      "Points": 65,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n65 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEK GUNZ",
+      "Models": 2,
+      "Points": 120,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n120 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MEK GUNZ",
+      "Models": 3,
+      "Points": 175,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n175 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "MORKANAUT",
+      "Models": 1,
+      "Points": 325,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-20) 325 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -20
+    },
+    {
+      "Name": "MORKANAUT",
+      "Models": 1,
+      "Points": 355,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▼ (-20) 355 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -20
+    },
+    {
+      "Name": "MOZROG SKRAGBAD",
+      "Models": 1,
+      "Points": 170,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n170 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "NAZDREG",
+      "Models": 1,
+      "Points": 175,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 175 pts | YOUR UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "NOBZ",
+      "Models": 5,
+      "Points": 110,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n▼ (-5) 110 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -5
+    },
+    {
+      "Name": "NOBZ",
+      "Models": 10,
+      "Points": 220,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n▼ (-10) 220 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "NOBZ",
+      "Models": 5,
+      "Points": 130,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n▼ (-15) 130 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -15
+    },
+    {
+      "Name": "NOBZ",
+      "Models": 10,
+      "Points": 240,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n▼ (-20) 240 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -20
+    },
+    {
+      "Name": "PAINBOSS",
+      "Models": 1,
+      "Points": 60,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n60 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "PAINBOSS",
+      "Models": 1,
+      "Points": 70,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n70 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "PAINBOY",
+      "Models": 1,
+      "Points": 45,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n45 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "RUKKATRUKK SQUIGBUGGIES",
+      "Models": 1,
+      "Points": 85,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n85 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "RUKKATRUKK SQUIGBUGGIES",
+      "Models": 2,
+      "Points": 160,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n160 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "RUNTHERD",
+      "Models": 1,
+      "Points": 10,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n10 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "SQUIGHOG BOYZ",
+      "Models": 4,
+      "Points": 120,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "4 models\n▼ (-10) 120 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "SQUIGHOG BOYZ",
+      "Models": 8,
+      "Points": 240,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "8 models\n▼ (-20) 240 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": -20
+    },
+    {
+      "Name": "SQUIGHOG BOYZ",
+      "Models": 4,
+      "Points": 150,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "4 models\n▼ (-10) 150 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "SQUIGHOG BOYZ",
+      "Models": 8,
+      "Points": 270,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "8 models\n▼ (-20) 270 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": -20
+    },
+    {
+      "Name": "STOMPA",
+      "Models": 1,
+      "Points": 700,
+      "CostCondition": "first-only",
+      "UnitCount": 1,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n700 pts | YOUR 1ST UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "STOMPA",
+      "Models": 1,
+      "Points": 800,
+      "CostCondition": "second-plus",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n800 pts | YOUR 2ND + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "STORMBOYZ",
+      "Models": 5,
+      "Points": 65,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "5 models\n▼ (-5) 65 pts | YOUR UNIT COSTS",
+      "DeltaPoints": -5
+    },
+    {
+      "Name": "STORMBOYZ",
+      "Models": 10,
+      "Points": 130,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "10 models\n▼ (-10) 130 pts | YOUR UNIT COSTS",
+      "DeltaPoints": -10
+    },
+    {
+      "Name": "TANKBUSTAS",
+      "Models": 6,
+      "Points": 170,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n▲ (+10) 170 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "TANKBUSTAS",
+      "Models": 6,
+      "Points": 180,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n▲ (+10) 180 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "TRUKK",
+      "Models": 1,
+      "Points": 70,
+      "CostCondition": "first-third",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 70 pts | YOUR 1ST TO 3RD UNITS COST",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "TRUKK",
+      "Models": 1,
+      "Points": 80,
+      "CostCondition": "fourth-plus",
+      "UnitCount": 4,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n▲ (+10) 80 pts | YOUR 4TH + UNIT COSTS",
+      "DeltaPoints": 10
+    },
+    {
+      "Name": "WARBIKERS",
+      "Models": 3,
+      "Points": 75,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "3 models\n75 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WARBIKERS",
+      "Models": 6,
+      "Points": 140,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "6 models\n140 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WARBOSS",
+      "Models": 1,
+      "Points": 100,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n100 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WARBOSS IN MEGA ARMOUR",
+      "Models": 1,
+      "Points": 115,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n115 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WARBOSS IN MEGA ARMOUR",
+      "Models": 1,
+      "Points": 130,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n130 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WARBUGGIES",
+      "Models": 1,
+      "Points": 70,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n70 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WARBUGGIES",
+      "Models": 2,
+      "Points": 130,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n130 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WARTRAKKS",
+      "Models": 1,
+      "Points": 70,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n70 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WARTRAKKS",
+      "Models": 2,
+      "Points": 130,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "2 models\n130 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WAZBOM BLASTAJET",
+      "Models": 1,
+      "Points": 215,
+      "CostCondition": "first-second",
+      "UnitCount": 2,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n215 pts | YOUR 1ST TO 2ND UNITS COST",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WAZBOM BLASTAJET",
+      "Models": 1,
+      "Points": 235,
+      "CostCondition": "third-plus",
+      "UnitCount": 3,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n235 pts | YOUR 3RD + UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WAZDAKKA GUTSMEK",
+      "Models": 1,
+      "Points": 200,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n200 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "WEIRDBOY",
+      "Models": 1,
+      "Points": 60,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n60 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    },
+    {
+      "Name": "ZODGROD WORTSNAGGA",
+      "Models": 1,
+      "Points": 50,
+      "CostCondition": "standard",
+      "UnitCount": null,
+      "PageNumber": 1,
+      "RawMatch": "1 model\n50 pts | YOUR UNIT COSTS",
+      "DeltaPoints": null
+    }
+  ],
+  "Detachments": [
+    {
+      "Name": "BLITZ BRIGADE",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "TAKE AND HOLD"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "BLITZ BRIGADE 1 DP"
+    },
+    {
+      "Name": "BRUTE BOSSES",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "BRUTE BOSSES 1 DP"
+    },
+    {
+      "Name": "BULLY BOYZ",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "BULLY BOYZ 1 DP"
+    },
+    {
+      "Name": "DA BIG HUNT",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "DA BIG HUNT 1 DP"
+    },
+    {
+      "Name": "DREAD MOB",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "DREAD MOB 1 DP"
+    },
+    {
+      "Name": "FLYBOYZ",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "RECONNAISSANCE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "FLYBOYZ 1 DP"
+    },
+    {
+      "Name": "GREEN TIDE",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "TAKE AND HOLD"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "GREEN TIDE 1 DP"
+    },
+    {
+      "Name": "KULT OF SPEED",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "RECONNAISSANCE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "KULT OF SPEED 1 DP"
+    },
+    {
+      "Name": "MADCAP MEKS",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "DISRUPTION"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "MADCAP MEKS 1 DP"
+    },
+    {
+      "Name": "RUNT SWARM",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PRIORITY ASSETS"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "RUNT SWARM 1 DP"
+    },
+    {
+      "Name": "SHOOTA BOYZ",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "SHOOTA BOYZ 1 DP"
+    },
+    {
+      "Name": "TAKTIKAL BRIGADE",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "TAKE AND HOLD"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "TAKTIKAL BRIGADE 1 DP"
+    },
+    {
+      "Name": "WAR HORDE",
+      "DetachmentPoints": 3,
+      "ForceDispositions": [
+        "TAKE AND HOLD",
+        "PURGE THE FOE"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "WAR HORDE 3 DP"
+    },
+    {
+      "Name": "WRECKAS",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "PRIORITY ASSETS"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "WRECKAS 1 DP"
+    },
+    {
+      "Name": "WURRBAND",
+      "DetachmentPoints": 1,
+      "ForceDispositions": [
+        "DISRUPTION"
+      ],
+      "PageNumber": 1,
+      "RawMatch": "WURRBAND 1 DP"
+    }
+  ],
+  "DetachmentCardSamples": [
+    {
+      "name": "BLITZ BRIGADE",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "TAKE AND HOLD"
+      ]
+    },
+    {
+      "name": "BRUTE BOSSES",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PURGE THE FOE"
+      ]
+    },
+    {
+      "name": "BULLY BOYZ",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PURGE THE FOE"
+      ]
+    },
+    {
+      "name": "DA BIG HUNT",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PURGE THE FOE"
+      ]
+    },
+    {
+      "name": "DREAD MOB",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PURGE THE FOE"
+      ]
+    },
+    {
+      "name": "FLYBOYZ",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "RECONNAISSANCE"
+      ]
+    },
+    {
+      "name": "GREEN TIDE",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "TAKE AND HOLD"
+      ]
+    },
+    {
+      "name": "KULT OF SPEED",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "RECONNAISSANCE"
+      ]
+    },
+    {
+      "name": "MADCAP MEKS",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "DISRUPTION"
+      ]
+    },
+    {
+      "name": "RUNT SWARM",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PRIORITY ASSETS"
+      ]
+    },
+    {
+      "name": "SHOOTA BOYZ",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PURGE THE FOE"
+      ]
+    },
+    {
+      "name": "TAKTIKAL BRIGADE",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "TAKE AND HOLD"
+      ]
+    },
+    {
+      "name": "WAR HORDE",
+      "detachmentPoints": 3,
+      "dispositionLabels": [
+        "TAKE AND HOLD",
+        "PURGE THE FOE"
+      ]
+    },
+    {
+      "name": "WRECKAS",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "PRIORITY ASSETS"
+      ]
+    },
+    {
+      "name": "WURRBAND",
+      "detachmentPoints": 1,
+      "dispositionLabels": [
+        "DISRUPTION"
+      ]
+    }
+  ],
+  "DpTextSamples": [],
+  "PointRowCount": 113,
+  "ParsedUnitTierCount": 113,
+  "ScrollDiagnostics": [],
+  "TargetUnitSamples": [
+    {
+      "tag": "div",
+      "className": "bg-slate-500 px-1 py-0.5 text-xl font-bold text-white dark:bg-slate-800",
+      "visible": true,
+      "text": "BIG MEK WITH SHOKK ATTACK GUN",
+      "top": 1201,
+      "bottom": 1233,
+      "parentText": "BIG MEK WITH SHOKK ATTACK GUN\nYOUR 1ST UNIT COSTS\n1 model\n110 pts\nYOUR 2ND + UNIT COSTS\n1 model\n125 pts\nLEADER\nBOYZ, LOOTAS, MEK GUNZ, NOBZ, TANKBUSTAS\nUPDATED\nBODYGUARD UNITS UPDATED"
+    }
+  ],
+  "UnparsedPointRows": [],
+  "PointRows": [
+    {
+      "rowText": "1 model\n▼ (-5) 25 pts",
+      "parentText": "1 model\n▼ (-5) 25 pts",
+      "grandparentText": "YOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n▼ (-5) 25 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST ",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n▲ (+10) 170 pts",
+      "parentText": "1 model\n▲ (+10) 170 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n▲ (+10) 170 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST ",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n▲ (+10) 190 pts",
+      "parentText": "1 model\n▲ (+10) 190 pts",
+      "grandparentText": "YOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n▲ (+10) 190 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST ",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n85 pts",
+      "parentText": "1 model\n85 pts",
+      "grandparentText": "YOUR UNIT COSTS\n1 model\n85 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n85 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR UNIT COSTS\n1 model\n85 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA BOYZ",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST ",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n140 pts",
+      "parentText": "1 model\n140 pts",
+      "grandparentText": "YOUR 1ST TO 2ND UNITS COST\n1 model\n140 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n140 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 2ND UNITS COST\n1 model\n140 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BEASTBOSS ON SQUIGOSAUR\nYOUR 1ST TO 2ND UNITS COST\n1 model\n140 pts\nYOUR 3RD + UNIT COSTS\n1 model\n155 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST ",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n155 pts",
+      "parentText": "1 model\n155 pts",
+      "grandparentText": "YOUR 3RD + UNIT COSTS\n1 model\n155 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n155 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 3RD + UNIT COSTS\n1 model\n155 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BEASTBOSS ON SQUIGOSAUR\nYOUR 1ST TO 2ND UNITS COST\n1 model\n140 pts\nYOUR 3RD + UNIT COSTS\n1 model\n155 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST ",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "10 models\n80 pts",
+      "parentText": "10 models\n80 pts\n20 models\n160 pts",
+      "grandparentText": "YOUR 1ST TO 3RD UNITS COST\n10 models\n80 pts\n20 models\n160 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "10 models\n80 pts\n20 models\n160 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 3RD UNITS COST\n10 models\n80 pts\n20 models\n160 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BEAST SNAGGA BOYZ\nYOUR 1ST TO 3RD UNITS COST\n10 models\n80 pts\n20 models\n160 pts\nYOUR 4TH + UNIT COSTS\n10 models\n90 pts\n20 models\n170 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST ",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "20 models\n160 pts",
+      "parentText": "10 models\n80 pts\n20 models\n160 pts",
+      "grandparentText": "YOUR 1ST TO 3RD UNITS COST\n10 models\n80 pts\n20 models\n160 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "10 models\n80 pts\n20 models\n160 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 1ST TO 3RD UNITS COST\n10 models\n80 pts\n20 models\n160 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BEAST SNAGGA BOYZ\nYOUR 1ST TO 3RD UNITS COST\n10 models\n80 pts\n20 models\n160 pts\nYOUR 4TH + UNIT COSTS\n10 models\n90 pts\n20 models\n170 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST ",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "10 models\n90 pts",
+      "parentText": "10 models\n90 pts\n20 models\n170 pts",
+      "grandparentText": "YOUR 4TH + UNIT COSTS\n10 models\n90 pts\n20 models\n170 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "10 models\n90 pts\n20 models\n170 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 4TH + UNIT COSTS\n10 models\n90 pts\n20 models\n170 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BEAST SNAGGA BOYZ\nYOUR 1ST TO 3RD UNITS COST\n10 models\n80 pts\n20 models\n160 pts\nYOUR 4TH + UNIT COSTS\n10 models\n90 pts\n20 models\n170 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST ",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "20 models\n170 pts",
+      "parentText": "10 models\n90 pts\n20 models\n170 pts",
+      "grandparentText": "YOUR 4TH + UNIT COSTS\n10 models\n90 pts\n20 models\n170 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "10 models\n90 pts\n20 models\n170 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR 4TH + UNIT COSTS\n10 models\n90 pts\n20 models\n170 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BEAST SNAGGA BOYZ\nYOUR 1ST TO 3RD UNITS COST\n10 models\n80 pts\n20 models\n160 pts\nYOUR 4TH + UNIT COSTS\n10 models\n90 pts\n20 models\n170 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST ",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n50 pts",
+      "parentText": "1 model\n50 pts",
+      "grandparentText": "YOUR UNIT COSTS\n1 model\n50 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n50 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR UNIT COSTS\n1 model\n50 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BIGBOSS\nYOUR UNIT COSTS\n1 model\n50 pts\nSUPPORT\nBOYZ, BREAKA BOYZ, NOBZ",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST ",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    },
+    {
+      "rowText": "1 model\n135 pts",
+      "parentText": "1 model\n135 pts",
+      "grandparentText": "YOUR UNIT COSTS\n1 model\n135 pts",
+      "ancestors": [
+        {
+          "tag": "ul",
+          "className": "leaders bg-yellow",
+          "text": "1 model\n135 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "space-y-1",
+          "text": "YOUR UNIT COSTS\n1 model\n135 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "m-1 flex flex-col space-y-1 print:break-inside-avoid-page",
+          "text": "BIG’ED BOSSBUNKA\nYOUR UNIT COSTS\n1 model\n135 pts",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "grid grid-cols-1 gap-1 text-sm md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 print:grid-cols-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "pb-2",
+          "text": "BANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST SNAGGA",
+          "headings": [],
+          "buttons": []
+        },
+        {
+          "tag": "div",
+          "className": "mb-5 flex flex-col",
+          "text": "UNITS\nBANNERNOB\n▼\nYOUR UNIT COSTS\n1 model\n▼ (-5) 25 pts\nSUPPORT\nBOYZ, NOBZ\nBATTLEWAGON\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 170 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 190 pts\nBEASTBOSS\nYOUR UNIT COSTS\n1 model\n85 pts\nLEADER\nBEAST ",
+          "headings": [
+            "UNITS"
+          ],
+          "buttons": []
+        }
+      ]
+    }
+  ],
+  "WargearPriceSamples": [
+    {
+      "text": "10 pts",
+      "parentText": "per Zzap Gun10 pts"
+    },
+    {
+      "text": "5 pts",
+      "parentText": "per Twin Killsaws5 pts"
+    },
+    {
+      "text": "5 pts",
+      "parentText": "per Killsaw5 pts"
+    },
+    {
+      "text": "5 pts",
+      "parentText": "per Paired Krumpas5 pts"
+    },
+    {
+      "text": "15 pts",
+      "parentText": "Proper Killy15 pts"
+    }
+  ],
+  "WargearOptionCards": [
+    {
+      "UnitName": "GUNWAGON",
+      "PriceRows": [
+        {
+          "UnitName": "GUNWAGON",
+          "OptionName": "Zzap Gun",
+          "Points": 10,
+          "DeltaPoints": null,
+          "RawMatch": "per Zzap Gun\n10 pts"
+        }
+      ],
+      "RawSection": "\nper Zzap Gun\n10 pts\n"
+    },
+    {
+      "UnitName": "NOBZ",
+      "PriceRows": [
+        {
+          "UnitName": "NOBZ",
+          "OptionName": "Twin Killsaws",
+          "Points": 5,
+          "DeltaPoints": null,
+          "RawMatch": "per Twin Killsaws\n5 pts"
+        },
+        {
+          "UnitName": "NOBZ",
+          "OptionName": "Killsaw",
+          "Points": 5,
+          "DeltaPoints": null,
+          "RawMatch": "per Killsaw\n5 pts"
+        }
+      ],
+      "RawSection": "\nper Twin Killsaws\n5 pts\nper Killsaw\n5 pts\n"
+    },
+    {
+      "UnitName": "NOBZ",
+      "PriceRows": [
+        {
+          "UnitName": "NOBZ",
+          "OptionName": "Paired Krumpas",
+          "Points": 5,
+          "DeltaPoints": null,
+          "RawMatch": "per Paired Krumpas\n5 pts"
+        }
+      ],
+      "RawSection": "\nper Paired Krumpas\n5 pts\n"
+    }
+  ],
+  "UnparsedWargearOptionRows": [],
+  "EnhancementPriceRows": [
+    {
+      "DetachmentName": "BLITZ BRIGADE",
+      "EnhancementName": "Boss Boomer (Upgrade)",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nBoss Boomer (Upgrade)\n10 pts"
+    },
+    {
+      "DetachmentName": "BLITZ BRIGADE",
+      "EnhancementName": "Targetin’ Gizmos (Upgrade)",
+      "Points": 35,
+      "DeltaPoints": 10,
+      "RawMatch": "\nTargetin’ Gizmos (Upgrade)\n▲ (+10) 35 pts"
+    },
+    {
+      "DetachmentName": "BRUTE BOSSES",
+      "EnhancementName": "Blitzboss",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nBlitzboss\n20 pts"
+    },
+    {
+      "DetachmentName": "BRUTE BOSSES",
+      "EnhancementName": "Brutal But Kunnin’",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nBrutal But Kunnin’\n30 pts"
+    },
+    {
+      "DetachmentName": "BRUTE BOSSES",
+      "EnhancementName": "Da Gobshot Thunderbuss",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nDa Gobshot Thunderbuss\n20 pts"
+    },
+    {
+      "DetachmentName": "BRUTE BOSSES",
+      "EnhancementName": "Morgog’s Finkin’ Cap",
+      "Points": 50,
+      "DeltaPoints": null,
+      "RawMatch": "\nMorgog’s Finkin’ Cap\n50 pts"
+    },
+    {
+      "DetachmentName": "BRUTE BOSSES",
+      "EnhancementName": "Proper Killy",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nProper Killy\n15 pts"
+    },
+    {
+      "DetachmentName": "BRUTE BOSSES",
+      "EnhancementName": "Surly as a Squiggoth",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nSurly as a Squiggoth\n25 pts"
+    },
+    {
+      "DetachmentName": "BULLY BOYZ",
+      "EnhancementName": "Tellyporta Boss",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nTellyporta Boss\n20 pts"
+    },
+    {
+      "DetachmentName": "BULLY BOYZ",
+      "EnhancementName": "Wimp-kickaz (Upgrade)",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nWimp-kickaz (Upgrade)\n15 pts"
+    },
+    {
+      "DetachmentName": "DA BIG HUNT",
+      "EnhancementName": "Glory Hog",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nGlory Hog\n25 pts"
+    },
+    {
+      "DetachmentName": "DA BIG HUNT",
+      "EnhancementName": "It Came from da Drops",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nIt Came from da Drops\n20 pts"
+    },
+    {
+      "DetachmentName": "DREAD MOB",
+      "EnhancementName": "Cybork Boosta",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nCybork Boosta\n10 pts"
+    },
+    {
+      "DetachmentName": "DREAD MOB",
+      "EnhancementName": "Dreadherder",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nDreadherder\n30 pts"
+    },
+    {
+      "DetachmentName": "FLYBOYZ",
+      "EnhancementName": "Flyboss (Upgrade)",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nFlyboss (Upgrade)\n20 pts"
+    },
+    {
+      "DetachmentName": "FLYBOYZ",
+      "EnhancementName": "Impulsive Recon (Upgrade)",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nImpulsive Recon (Upgrade)\n15 pts"
+    },
+    {
+      "DetachmentName": "GREEN TIDE",
+      "EnhancementName": "'Ardboyz (Upgrade)",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\n'Ardboyz (Upgrade)\n25 pts"
+    },
+    {
+      "DetachmentName": "GREEN TIDE",
+      "EnhancementName": "Ferocious Show Off",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nFerocious Show Off\n15 pts"
+    },
+    {
+      "DetachmentName": "KULT OF SPEED",
+      "EnhancementName": "Competitive Streak",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nCompetitive Streak\n15 pts"
+    },
+    {
+      "DetachmentName": "KULT OF SPEED",
+      "EnhancementName": "Smoky Gubbinz (Upgrade)",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nSmoky Gubbinz (Upgrade)\n10 pts"
+    },
+    {
+      "DetachmentName": "MADCAP MEKS",
+      "EnhancementName": "Enhanced Runt-maw (Upgrade)",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nEnhanced Runt-maw (Upgrade)\n10 pts"
+    },
+    {
+      "DetachmentName": "MADCAP MEKS",
+      "EnhancementName": "Mekwaaagh! Mastermind",
+      "Points": 30,
+      "DeltaPoints": null,
+      "RawMatch": "\nMekwaaagh! Mastermind\n30 pts"
+    },
+    {
+      "DetachmentName": "MADCAP MEKS",
+      "EnhancementName": "Temperamental Shokka (Upgrade)",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nTemperamental Shokka (Upgrade)\n20 pts"
+    },
+    {
+      "DetachmentName": "RUNT SWARM",
+      "EnhancementName": "Extra Sneaky (Upgrade)",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nExtra Sneaky (Upgrade)\n10 pts"
+    },
+    {
+      "DetachmentName": "RUNT SWARM",
+      "EnhancementName": "Minefield Detail (Upgrade)",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nMinefield Detail (Upgrade)\n10 pts"
+    },
+    {
+      "DetachmentName": "SHOOTA BOYZ",
+      "EnhancementName": "Supa-glowy Fing",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nSupa-glowy Fing\n25 pts"
+    },
+    {
+      "DetachmentName": "SHOOTA BOYZ",
+      "EnhancementName": "Targetin' Squigs",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nTargetin' Squigs\n20 pts"
+    },
+    {
+      "DetachmentName": "TAKTIKAL BRIGADE",
+      "EnhancementName": "Kill Kommanda",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nKill Kommanda\n20 pts"
+    },
+    {
+      "DetachmentName": "TAKTIKAL BRIGADE",
+      "EnhancementName": "LEADER:KOMMANDOS\nThroat-slittas (Upgrade)",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nLEADER:KOMMANDOS\nThroat-slittas (Upgrade)\n15 pts"
+    },
+    {
+      "DetachmentName": "WAR HORDE",
+      "EnhancementName": "Da Boss is Watchin'",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nDa Boss is Watchin'\n25 pts"
+    },
+    {
+      "DetachmentName": "WAR HORDE",
+      "EnhancementName": "Follow Me Ladz",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nFollow Me Ladz\n20 pts"
+    },
+    {
+      "DetachmentName": "WAR HORDE",
+      "EnhancementName": "Headwoppa’s Killchoppa",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\nHeadwoppa’s Killchoppa\n15 pts"
+    },
+    {
+      "DetachmentName": "WAR HORDE",
+      "EnhancementName": "Kunnin’ But Brutal",
+      "Points": 20,
+      "DeltaPoints": null,
+      "RawMatch": "\nKunnin’ But Brutal\n20 pts"
+    },
+    {
+      "DetachmentName": "WRECKAS",
+      "EnhancementName": "Kaptin's Hat",
+      "Points": 35,
+      "DeltaPoints": 10,
+      "RawMatch": "\nKaptin's Hat\n▲ (+10) 35 pts"
+    },
+    {
+      "DetachmentName": "WRECKAS",
+      "EnhancementName": "LEADER:FLASH GITZ\nSupa-snazz Dakka (Upgrade)",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nLEADER:FLASH GITZ\nSupa-snazz Dakka (Upgrade)\n25 pts"
+    },
+    {
+      "DetachmentName": "WURRBAND",
+      "EnhancementName": "Da Krunch",
+      "Points": 10,
+      "DeltaPoints": null,
+      "RawMatch": "\nDa Krunch\n10 pts"
+    },
+    {
+      "DetachmentName": "WURRBAND",
+      "EnhancementName": "'Eadbanger",
+      "Points": 15,
+      "DeltaPoints": null,
+      "RawMatch": "\n'Eadbanger\n15 pts"
+    },
+    {
+      "DetachmentName": "WURRBAND",
+      "EnhancementName": "Warphead",
+      "Points": 25,
+      "DeltaPoints": null,
+      "RawMatch": "\nWarphead\n25 pts"
+    }
+  ],
+  "UnparsedEnhancementPriceRows": [],
+  "WargearTextSamples": [
+    {
+      "phrase": "WARGEAR OPTIONS",
+      "context": "odel\n▼ (-20) 335 pts\nGRETCHIN\n▲\nYOUR UNIT COSTS\n10 models\n45 pts\n20 models\n▲ (+10) 90 pts\nGUNWAGON\nYOUR 1ST TO 2ND UNITS COST\n1 model\n150 pts\nYOUR 3RD + UNIT COSTS\n1 model\n160 pts\nWARGEAR OPTIONS\nper Zzap Gun\n10 pts\nHUNTA RIG\nYOUR 1ST TO 2ND UNITS COST\n1 model\n165 pts\nYOUR 3RD + UNIT COSTS\n1 model\n185 pts\nKILLA KANS\n▲\nYOUR 1ST TO 2ND UNITS COST\n3 models\n130 pts\n6 models\n▲ (+10) 285 pts\nYOUR 3RD + UNIT COSTS\n3 models\n170 pts\n6 models\n▲ (+10) 325 pts\nKILL RIG\n▲\nYOUR 1ST TO 2ND UNITS COST\n1 model\n▲ (+10) 185 pts\nYOUR 3RD + UNIT COSTS\n1 model\n▲ (+10) 205 pts\nKOMMANDOS\n▼\nYOUR UNIT COSTS\n10 models\n▼"
+    },
+    {
+      "phrase": "ENHANCEMENTS",
+      "context": "IRDBOY\nYOUR UNIT COSTS\n1 model\n60 pts\nSUPPORT\nBEAST SNAGGA BOYZ, BOYZ\nZODGROD WORTSNAGGA\nYOUR UNIT COSTS\n1 model\n50 pts\nLEADER\nGRETCHIN\nDETACHMENTS\nBLITZ BRIGADE\n1DP\nTAKE AND HOLD\nENHANCEMENTS\nBoss Boomer (Upgrade)\n10 pts\nTargetin’ Gizmos (Upgrade)\n▲ (+10) 35 pts\nBRUTE BOSSES\n1DP\nPURGE THE FOE\nENHANCEMENTS\nBlitzboss\n20 pts\nBrutal But Kunnin’\n30 pts\nDa Gobshot Thunderbuss\n20 pts\nMorgog’s Finkin’ Cap\n50 pts\nProper Killy\n15 pts\nSurly as a Squiggoth\n25 pts\nBULLY BOYZ\n1DP\nPURGE THE FOE\nENHANCEMENTS\nTellyporta Boss\n20 pts\nWimp-kickaz (Upgrade)\n15 pts\nDA BIG HUNT\n1DP\nPURGE THE FOE\nENHANCEMENTS\nGlory "
+    }
+  ],
+  "DefilerCardSamples": [],
+  "Headings": [
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "sticky top-4 flex print:relative"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        },
+        {
+          "tag": "body",
+          "role": null,
+          "className": "flex min-h-full flex-col"
+        }
+      ],
+      "tag": "h1",
+      "text": "ORKS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "sticky top-4 flex print:relative"
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": ""
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-2 flex flex-col items-center p-4"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": ""
+        }
+      ],
+      "tag": "h2",
+      "text": "v1.7",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": ""
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": ""
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        }
+      ],
+      "tag": "h1",
+      "text": "FACTION POINTS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": ""
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-5 flex flex-col"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        }
+      ],
+      "tag": "h3",
+      "text": "UNITS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "mb-5 flex flex-col"
+    },
+    {
+      "ancestors": [
+        {
+          "tag": "div",
+          "role": null,
+          "className": "mb-5 flex flex-col"
+        },
+        {
+          "tag": "div",
+          "role": null,
+          "className": "flex grow flex-col space-y-4"
+        },
+        {
+          "tag": "main",
+          "role": null,
+          "className": "flex items-start gap-4 p-4 print:flex-col"
+        }
+      ],
+      "tag": "h3",
+      "text": "DETACHMENTS",
+      "parentTag": "div",
+      "parentRole": null,
+      "parentClass": "mb-5 flex flex-col"
+    }
+  ]
+}

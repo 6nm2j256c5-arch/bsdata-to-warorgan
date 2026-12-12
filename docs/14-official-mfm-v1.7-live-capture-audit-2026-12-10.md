@@ -87,3 +87,64 @@ A successful CI/build is not a release certification. The log shows:
 4. Add the nine current official detachment DP/disposition records and ensure the two new detachments are represented by official v1.4 records.
 5. Keep Wahapedia-derived Stratagems disabled/cleared; add only verified official records.
 6. Rebuild, test ZIP contents, and arrange a real WarOrgan 3.1 import test before release.
+
+
+---
+
+## Update — 12 December 2026: latest official capture
+
+The 10 December run above is retained as historical evidence. The latest rendered-page capture supersedes its reconciliation status.
+
+- Workflow: **Death Guard official MFM capture**, run **48962206857**.
+- Branch/commit: `work/bsdata-source-integration-2026-12-12` / `859652544f3b1bb4f86fd0a3433bf6792cd2b424`.
+- Job: `capture`, conclusion: **success**.
+- Official page: `https://40k-rules.warhammer-community.com/en/death-guard`.
+- Version: **v1.7**.
+- Extracted UTC: **2026-12-12T10:17:34.183Z**.
+- Rendered-source SHA-256: `49fff431c1222500659a44ea1a4754c2815bb96b0a0bedada7c70a1f8ff5419c`.
+- Actions artifact: `death-guard-official-mfm-v1.7-48962206857`, ID **16611008429**, archive digest `sha256:25e201901fbcf1c44bd8b1c3661feb10bf10b6ea697e65d88625ab6bb9598ac9`, seven-day retention.
+
+Latest capture validation:
+- **63/63** official unit price tiers parsed; zero unparsed point rows.
+- **36** distinct datasheets: 30 Death Guard datasheets plus six Nurgle Daemon datasheets in the PLAGUE LEGIONS section.
+- All **9/9** detachment cards and their DP/disposition labels captured.
+- All **30/30** Enhancement price rows parsed; zero unparsed Enhancement rows.
+- The official WARGEAR OPTIONS section contains **two** paid Defiler options: Heavy Reaper Autocannon (**15 pts**) and Hades Lascannon (**10 pts**, reduced by 5). Zero unparsed WARGEAR OPTIONS rows.
+- The two paid Defiler options apply independently to the heavy baleflamer and heavy missile launcher slots, producing four slot-specific WarOrgan mappings. The 15-point Parasitic Woe-reaper sample belongs to Enhancement pricing, not the WARGEAR OPTIONS section.
+
+## Current reconciliation and integration result
+
+The current Death Guard manifest now contains 36 datasheet price rows and 63 tiers. The six Daemon datasheets are imported into the Death Guard roster with the PLAGUE LEGIONS keyword while preserving their original LEGIONES DAEMONICA faction keyword. Tallyband Summoners alone receives LEGIONES DAEMONICA as an additional faction keyword.
+
+The focused pinned-BSData integration verifies:
+- 36 units and all six imported allies;
+- nine detachments and 30 enhancements;
+- 63 unit price tiers;
+- four independent Defiler paid-wargear slot definitions;
+- the Tallyband-only faction-keyword gate.
+
+GitHub checks on the latest tested source branch:
+- Standard CI: **success**, 142 passed, 20 skipped, 0 failed.
+- Death Guard focused integration: **success**.
+- In-scope BSData integration: **success**.
+
+The broad all-catalogue test run had failures in unrelated factions. The source-integration workflow was narrowed to the agreed Death Guard/approved-ally scope plus the catalogue-load smoke test; it does not claim that every unrelated faction is release-ready.
+
+## Scope and release limitations
+
+- The six Nurgle Daemons are now in scope as PLAGUE LEGIONS allies; they are no longer excluded from the Death Guard deliverable.
+- A standalone Chaos Knights roster is not included. Chaos Knights allied datasheets still require a separate official rule/source reconciliation before import.
+- The capture does not provide the Core/Death Guard Stratagem rules text. Stratagem ingestion remains a separate incomplete task; no Wahapedia-derived text is promoted as official.
+- Legends filtering, complete Secondary Missions UI, final client/card review, dataset update/history checks, full release audit, Nginx packaging and actual WarOrgan 3.1 iOS import remain outstanding.
+
+**Decision:** the latest official MFM v1.7 snapshot is verified and its points, enhancement, detachment and paid Defiler option data are represented in the current branch. This is not a release certification. No final ZIP has been published and no iOS import has been confirmed.
+
+### Normalized-data pin — 12 December 2026, 10:22 UTC
+
+A subsequent capture (run **48962639763**, artifact **16611698607**) produced the same structured MFM counts and values, but a different raw rendered-page SHA-256: `91143d390abf08c7cd599e321079893f445ea9f01cbc21d9893cf8cad5261c90`. The raw hash includes page markup/cookie/UI content and is therefore not a stable pin for the actual point data.
+
+A canonical hash over the structured unit tiers, detachment DP/dispositions, Enhancement prices and WARGEAR OPTIONS prices was computed as:
+
+`e86cba8b97f83344f26296188e8cbe9c3678330bdc1536ab614c6e27d999a91f`
+
+The manifest now stores both hashes. The reconciliation script compares the normalized data hash and every price row, rather than rejecting a capture solely because the rendered page markup changed. The capture's inline source checks passed; the normalized-data workflow rerun is pending.

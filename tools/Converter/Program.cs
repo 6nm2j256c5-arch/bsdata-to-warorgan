@@ -8,8 +8,8 @@ using WarOrganConverter.Resolve;
 
 // Usage:
 //   warorgan-converter survey  --bsdata <folder> [--faction <catalogue name>]...
-//   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>]
-//   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--official-stratagem-overlay <json>]
+//   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>] [--json]
+//   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--official-stratagem-overlay <json>] [--mfm-overrides <json>] [--mfm-ally-overrides <json>] [--secondary-missions <json>]
 // (cache commands follow in later phases, see docs/05-plan.md)
 var argsList = args.ToList();
 string? Opt(string name)
@@ -63,7 +63,7 @@ if (command == "convert")
         Console.Error.WriteLine("--dataset-version must look like 1.0.0.0");
         return 2;
     }
-    var settings = new BuildSettings(id, version, output, Opts("--faction").ToList(), Opt("--official-stratagem-overlay"));
+    var settings = new BuildSettings(id, version, output, Opts("--faction").ToList(), Opt("--official-stratagem-overlay"), Opt("--mfm-overrides"), Opt("--mfm-ally-overrides"), Opt("--secondary-missions"));
     var report = new BuildReport();
     try
     {
@@ -88,14 +88,25 @@ var factions = Opts("--faction").ToList();
 foreach (var (file, root) in db.Roots.Where(kv => BsdDatabase.Str(kv.Value, "type") != "gameSystem" && !Scope.IsExcludedFile(kv.Key)))
 {
     var name = BsdDatabase.Str(root, "name")!;
-    if (factions.Count > 0 && !factions.Contains(name, StringComparer.OrdinalIgnoreCase)) continue;
+    var factionName = name.StartsWith("Chaos - ", StringComparison.OrdinalIgnoreCase)
+        ? name["Chaos - ".Length..]
+        : name;
+    if (factions.Count > 0
+        && !factions.Contains(name, StringComparer.OrdinalIgnoreCase)
+        && !factions.Contains(factionName, StringComparer.OrdinalIgnoreCase))
+        continue;
     var units = resolver.Resolve(file);
     if (command == "extract")
     {
         var warnings = new List<string>();
         var roster = RosterExtractor.Extract(db, file, warnings);
+        if (argsList.Contains("--json"))
+        {
+            Console.WriteLine(JsonSerializer.Serialize(roster, new JsonSerializerOptions { WriteIndented = true }));
+            continue;
+        }
         var armyRules = roster.ArmyRules;
-        Console.WriteLine($"  army rules: {string.Join(", ", armyRules.Select(db.Name))}");
+        Console.WriteLine($"  army rules: {string.Join(", ", armyRules.Select(id => db.Name(id, file)))}");
         var extracted = roster.Units;
         Console.WriteLine($"  keywords {extracted.Sum(u => u.Keywords.Count)}, faction keywords {extracted.Sum(u => u.FactionKeywords.Count)}, core abilities {extracted.Sum(u => u.CoreAbilities.Count)}, unit abilities {extracted.Sum(u => u.UnitAbilities.Count)}");
         Console.WriteLine($"  core abilities used: {string.Join("; ", extracted.SelectMany(u => u.CoreAbilities).Distinct().Order())}");

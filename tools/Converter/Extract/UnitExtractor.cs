@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using WarOrgan.Model.Unit;
+using WarOrganConverter.Emit;
 using WarOrganConverter.Load;
 using WarOrganConverter.Resolve;
 
@@ -16,7 +17,7 @@ public sealed class UnitExtractor(BsdDatabase db)
     /// <summary>Game-system rules that are modelled elsewhere (leader attachment) and so are not core abilities.</summary>
     private static readonly HashSet<string> NotCoreAbilities = new(StringComparer.Ordinal) { "Leader", "Support", "Crucible" };
 
-    public Unit Extract(ResolvedUnit resolved, ISet<string> armyRuleIds, List<string> warnings)
+    public Unit Extract(ResolvedUnit resolved, ISet<string> armyRuleIds, List<string> warnings, string? primaryCatalogueId = null)
     {
         var entry = resolved.Entry;
         var name = BsdDatabase.Str(entry, "name") ?? "UNKNOWN";
@@ -29,7 +30,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         unit.UnitComposition.ModelCompositions.AddRange(comp.Models);
         new WargearExtractor(db).Apply(unit, entry, comp, warnings);
         VariantMerger.Merge(unit, comp, warnings);
-        var pts = new PointsExtractor().Extract(entry, name, comp.MinModels, comp.MaxModels, PointsContext(entry, comp, name, warnings));
+        var pts = new PointsExtractor().Extract(entry, name, comp.MinModels, comp.MaxModels, PointsContext(entry, comp, name, warnings, primaryCatalogueId));
         unit.Points.AddRange(pts.Points);
         foreach (var u in pts.Unsupported) warnings.Add($"{name}: points: unsupported {u}");
         // A statline no model refers to would be rejected by the builder; show it on the datasheet anyway.
@@ -40,7 +41,7 @@ public sealed class UnitExtractor(BsdDatabase db)
     }
 
     /// <summary>Per-model cost (when the unit entry has none) and the names that stand for "all models" of a one-model-type unit.</summary>
-    private PointsExtractor.Context PointsContext(JsonObject unitEntry, CompositionExtractor.Result comp, string unitName, List<string> warnings)
+    private PointsExtractor.Context PointsContext(JsonObject unitEntry, CompositionExtractor.Result comp, string unitName, List<string> warnings, string? primaryCatalogueId)
     {
         var modelCosts = comp.Sources.Values.Select(m => BsdDatabase.Arr(m, "costs").Where(c => BsdDatabase.Str(c, "typeId") == PointsExtractor.PtsTypeId)
                 .Select(c => c["value"] is JsonValue v && v.TryGetValue<double>(out var d) ? (int)d : 0).FirstOrDefault())
@@ -60,7 +61,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         var modelIds = comp.Sources.Values.Select(m => BsdDatabase.Str(m, "id")).OfType<string>().ToHashSet();
         foreach (var group in BsdDatabase.Arr(unitEntry, "selectionEntryGroups"))
             if (modelIds.Count > 0 && BsdDatabase.Str(group, "name") is { } gn && modelIds.IsSubsetOf(ReachableIds(group))) whole.Add(gn.Trim());
-        return new PointsExtractor.Context(db.Name, whole, perModel);
+        return new PointsExtractor.Context(id => db.Name(id, db.OwnerOf(unitEntry)), whole, perModel, primaryCatalogueId);
     }
 
     /// <summary>Ids of everything below a node, following entry links to their targets.</summary>
@@ -73,7 +74,7 @@ public sealed class UnitExtractor(BsdDatabase db)
             foreach (var key in new[] { "selectionEntries", "selectionEntryGroups" })
                 foreach (var c in BsdDatabase.Arr(n, key)) Visit(c);
             foreach (var l in BsdDatabase.Arr(n, "entryLinks"))
-                if (BsdDatabase.Str(l, "targetId") is { } t && db.ById.TryGetValue(t, out var target)) Visit(target.Node);
+                if (BsdDatabase.Str(l, "targetId") is { } t && db.Resolve(t, node) is { } target) Visit(target.Node);
         }
         Visit(node);
         return ids;
@@ -94,7 +95,7 @@ public sealed class UnitExtractor(BsdDatabase db)
     {
         foreach (var l in BsdDatabase.Arr(entry, "categoryLinks"))
         {
-            var name = db.Name(BsdDatabase.Str(l, "targetId"))?.Trim();
+            var name = db.Name(BsdDatabase.Str(l, "targetId"), db.OwnerOf(entry))?.Trim();
             if (string.IsNullOrEmpty(name)) continue;
             if (name.StartsWith("Faction: ", StringComparison.Ordinal))
             {
@@ -114,7 +115,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         foreach (var l in BsdDatabase.Arr(entry, "infoLinks"))
         {
             var tid = BsdDatabase.Str(l, "targetId");
-            if (tid is null || !db.ById.TryGetValue(tid, out var t)) continue;
+            if (tid is null || db.Resolve(tid, entry) is not { } t) continue;
             var type = BsdDatabase.Str(l, "type");
             if (IsHiddenByDefault(l) || IsHiddenByDefault(t.Node)) continue;
             if (type == "rule")
@@ -165,11 +166,17 @@ public sealed class UnitExtractor(BsdDatabase db)
             var profileName = BsdDatabase.Str(f.Profile, "name") ?? "";
             if (!seen.Add(profileName)) continue;
             var line = new StatLine { StatName = profileName };
-            foreach (var c in Characteristics(f.Profile))
+            var statOrder = new Dictionary<string, int>(StringComparer.Ordinal)
             {
-                if (c.Id == "Base") continue; // base size: BaseInfo is handled separately
-                line.Stats.Add(c);
-            }
+                ["M"] = 0, ["T"] = 1, ["W"] = 2, ["InSv"] = 3,
+                ["Sv"] = 4, ["LD"] = 5, ["OC"] = 6, ["FNP"] = 7,
+            };
+            line.Stats.AddRange(Characteristics(f.Profile)
+                .Where(c => c.Id != "Base") // base size: BaseInfo is handled separately
+                .Select((stat, index) => (stat, index))
+                .OrderBy(item => statOrder.TryGetValue(item.stat.Id, out var order) ? order : int.MaxValue)
+                .ThenBy(item => item.index)
+                .Select(item => item.stat));
             yield return line;
         }
     }
@@ -184,6 +191,7 @@ public sealed class UnitExtractor(BsdDatabase db)
             var chars = Characteristics(f.Profile).ToList();
             var keywords = chars.FirstOrDefault(c => c.Id == "Keywords")?.Value;
             chars.RemoveAll(c => c.Id == "Keywords");
+            var normalisedKeywords = AbilityDefinitions.NormaliseKeywords(keywords);
             if (!sets.TryGetValue(ownerName, out var set))
                 sets[ownerName] = set = new WeaponSet { Id = ownerName.ToUpperInvariant(), DisplayName = ownerName };
             if (set.Weapons.Any(w => w.DisplayName == profileName)) continue; // same weapon on several models
@@ -191,7 +199,7 @@ public sealed class UnitExtractor(BsdDatabase db)
             {
                 Id = ownerName.ToLowerInvariant(),
                 DisplayName = profileName,
-                Keywords = string.IsNullOrWhiteSpace(keywords) ? null : keywords,
+                Keywords = normalisedKeywords.Length == 0 ? null : normalisedKeywords,
                 Stats = chars,
             });
         }

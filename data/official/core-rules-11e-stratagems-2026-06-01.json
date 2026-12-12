@@ -1,0 +1,189 @@
+{
+  "schemaVersion": "1.0",
+  "faction": "Death Guard",
+  "rulesetVersion": "Warhammer 40,000 Core Rules (11th edition)",
+  "effectiveDate": "2026-06-01",
+  "sources": [
+    {
+      "id": "gw-core-rules-11e-2026-06-01",
+      "title": "Warhammer 40,000 Core Rules — 11th edition",
+      "url": "https://www.warhammer-community.com/en-gb/articles/nhqt9wx3/new40k-rules-download-the-free-core-rules-now/",
+      "version": "11th edition, 1 June 2026",
+      "publicationDate": "2026-06-01"
+    }
+  ],
+  "coreStratagems": [
+    {
+      "sourceId": "gw-core-rules-11e-2026-06-01",
+      "sourceVersion": "11th edition, 1 June 2026",
+      "effectiveDate": "2026-06-01",
+      "verificationStatus": "official-verified",
+      "data": {
+        "Name": "Command Re-roll",
+        "Category": "Core",
+        "CPCost": 1,
+        "Phase": "Any phase",
+        "When": "Any phase, just after you make one of the following rolls for a friendly unit or model: Advance roll; Charge roll; Damage roll; Hazard roll; Hit roll; Save roll; Wound roll; or a roll to determine the number of attacks generated with a weapon.",
+        "Target": "That unit or model.",
+        "Effect": "You re-roll that roll. If you are rolling more than one dice together, select one of those dice to re-roll (excluding charge rolls, which you must re-roll in full).",
+        "Restrictions": ""
+      }
+    },
+    {
+      "sourceId": "gw-core-rules-11e-2026-06-01",
+      "sourceVersion": "11th edition, 1 June 2026",
+      "effectiveDate": "2026-06-01",
+      "verificationStatus": "official-verified",
+      "data": {
+        "Name": "Explosives",
+        "Category": "Core",
+        "CPCost": 1,
+        "Phase": "Shooting phase",
+        "When": "Your Shooting phase.",
+        "Target": "One friendly unengaged EXPLOSIVES/GRENADES unit that is eligible to shoot and did not make an Advance move this turn.",
+        "Effect": "Resolve the following sequence: 1. Select one EXPLOSIVES/GRENADES model in your unit. 2. Select one unengaged enemy unit within 8\" of and visible to that model. 3. Roll six D6: for each 4+, that enemy unit suffers 1 mortal wound (06.02).",
+        "Restrictions": ""
+      }
+    },
+    {
+      "sourceId": "gw-core-rules-11e-2026-06-01",
+      "sourceVersion": "11th edition, 1 June 2026",
+      "effectiveDate": "2026-06-01",
+      "verificationStatus": "official-verified",
+      "data": {
+        "Name": "Epic Challenge",
+        "Category": "Core",
+        "CPCost": 1,
+        "Phase": "Fight phase",
+        "When": "Fight phase, just after a friendly CHARACTER unit is selected to fight.",
+        "Target": "That CHARACTER unit.",
+        "Effect": "Select one CHARACTER model in your unit. Until the end of the phase, that model’s melee weapons have the [PRECISION] ability.",
+        "Restrictions": ""
+      }
+    },
+    {
+      "sourceId": "gw-core-rules-11e-2026-06-01",
+      "sourceVersion": "11th edition, 1 June 2026",
+      "effectiveDate": "2026-06-01",
+      "verificationStatus": "official-verified",
+      "data": {
+        "Name": "Crushing Impact",
+        "Category": "Core",
+        "CPCost": 1,
+        "Phase": "Charge phase",
+        "When": "Your Charge phase, just after a friendly MONSTER/VEHICLE unit ends a Charge move.",
+        "Target": "That MONSTER/VEHICLE unit.",
+        "Effect": "Resolve the following sequence: 1. Select one enemy unit engaged with your unit. 2. Select one model in your unit engaged with that enemy unit. 3. Roll a number of D6 equal to the Toughness characteristic of that model: for each 1, your unit suffers 1 mortal wound; for each 5+, that enemy unit suffers 1 mortal wound (to a maximum of 6 mortal wounds per unit).",
+        "Restrictions": ""
+      }
+    },
+    {
+      "sourceId": "gw-core-rules-11e-2026-06-01",
+      "sourceVersion": "11th edition, 1 June 2026",
+      "effectiveDate": "2026-06-01",
+      "verificationStatus": "official-verified",
+      "data": {
+        "Name": "Insane Bravery",
+        "Category": "Core",
+        "CPCost": 1,
+        "Phase": "Command phase",
+        "When": "Battle-shock step of your Command phase, just before you make a Battle-shock roll for a friendly unit.",
+        "Target": "That unit.",
+        "Effect": "That Battle-shock roll is automatically successful.",
+        "Restrictions": "You cannot use this Stratagem more than once per battle."
+      }
+    },
+    {
+      "sourceId": "gw-core-rules-11e-2026-06-01",
+      "sourceVersion": "11th edition, 1 June 2026",
+      "effectiveDate": "2026-06-01",
+      "verificationStatus": "official-verified",
+      "data": {
+        "Name": "Rapid Ingress",
+        "Category": "Core",
+        "CPCost": 1,
+        "Phase": "Opponent’s Movement phase",
+        "When": "End of your opponent’s Movement phase.",
+        "Target": "One friendly unit that is in Strategic Reserves (excluding AIRCRAFT).",
+        "Effect": "Your unit makes an ingress move (20.04).",
+        "Restrictions": "You cannot use this Stratagem during the first battle round."
+      }
+    },
+    {
+      "sourceId": "gw-core-rules-11e-2026-06-01",
+      "sourceVersion": "11th edition, 1 June 2026",
+      "effectiveDate": "2026-06-01",
+      "verificationStatus": "official-verified",
+      "data": {
+        "Name": "Fire Overwatch",
+        "Category": "Core",
+        "CPCost": 1,
+        "Phase": "Opponent’s Movement phase",
+        "When": "End of your opponent’s Movement phase.",
+        "Target": "One friendly unengaged unit (excluding TITANIC units).",
+        "Effect": "Your unit shoots using Snap Shooting (see Core Rules 15.09).",
+        "Restrictions": ""
+      }
+    },
+    {
+      "sourceId": "gw-core-rules-11e-2026-06-01",
+      "sourceVersion": "11th edition, 1 June 2026",
+      "effectiveDate": "2026-06-01",
+      "verificationStatus": "official-verified",
+      "data": {
+        "Name": "Smokescreen",
+        "Category": "Core",
+        "CPCost": 1,
+        "Phase": "Opponent’s Shooting phase",
+        "When": "Start of your opponent’s Shooting phase.",
+        "Target": "One friendly SMOKE unit.",
+        "Effect": "Until the end of the phase, each time an attack targets either your SMOKE unit, or a unit that is not fully visible to the attacking model because of one or more models in your SMOKE unit, the target has the benefit of cover against that attack (13.08).",
+        "Restrictions": ""
+      }
+    },
+    {
+      "sourceId": "gw-core-rules-11e-2026-06-01",
+      "sourceVersion": "11th edition, 1 June 2026",
+      "effectiveDate": "2026-06-01",
+      "verificationStatus": "official-verified",
+      "data": {
+        "Name": "Heroic Intervention",
+        "Category": "Core",
+        "CPCost": 1,
+        "Phase": "Opponent’s Charge phase",
+        "When": "End of your opponent’s Charge phase.",
+        "Target": "One friendly unengaged unit within 12\" of one or more enemy units. You can only select a VEHICLE unit if it is a CHARACTER/WALKER unit.",
+        "Effect": "Resolve a charge with your unit (11.02). Before making the charge roll, select one of the following modes.",
+        "Restrictions": "Into the Fray costs +1CP.",
+        "Options": [
+          {
+            "Title": "Leap to Defend",
+            "Text": "When selecting charge targets, you can only select enemy units that made a Charge move this phase and are within the maximum distance.",
+            "CPCost": 0
+          },
+          {
+            "Title": "Into the Fray",
+            "Text": "When making the charge roll, if the result is greater than 6 (after modifiers), change it to 6. When selecting charge targets, you can select any enemy units that are within 6\" of your unit and within the maximum distance.",
+            "CPCost": 1
+          }
+        ]
+      }
+    },
+    {
+      "sourceId": "gw-core-rules-11e-2026-06-01",
+      "sourceVersion": "11th edition, 1 June 2026",
+      "effectiveDate": "2026-06-01",
+      "verificationStatus": "official-verified",
+      "data": {
+        "Name": "Counteroffensive",
+        "Category": "Core",
+        "CPCost": 2,
+        "Phase": "Opponent’s Fight phase",
+        "When": "Fight step of your opponent’s Fight phase, just after an enemy unit has resolved its attacks.",
+        "Target": "One friendly unit that is eligible to fight.",
+        "Effect": "Until the end of the phase, your unit has the Fights First ability and it must be the next unit you select to fight (12.04).",
+        "Restrictions": ""
+      }
+    }
+  ]
+}

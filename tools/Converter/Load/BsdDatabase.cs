@@ -8,6 +8,9 @@ public sealed class BsdDatabase
 {
     public Dictionary<string, JsonObject> Roots { get; } = new(StringComparer.OrdinalIgnoreCase);
     public Dictionary<string, (JsonObject Node, string File)> ById { get; } = new(StringComparer.Ordinal);
+    public Dictionary<string, Dictionary<string, JsonObject>> ByFileId { get; } = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<JsonObject, string> _ownerByNode = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<string, List<string>> _linkedFiles = new(StringComparer.OrdinalIgnoreCase);
 
     public static BsdDatabase Load(string directory)
     {
@@ -25,6 +28,7 @@ public sealed class BsdDatabase
         }
         if (db.Roots.Count == 0)
             throw new InvalidOperationException($"No BSData catalogues found in {directory}");
+        db.BuildCatalogueLinks();
         return db;
     }
 
@@ -33,8 +37,14 @@ public sealed class BsdDatabase
         switch (n)
         {
             case JsonObject o:
+                _ownerByNode[o] = file;
                 if (o["id"] is JsonValue v && v.TryGetValue<string>(out var id))
+                {
                     ById.TryAdd(id, (o, file));
+                    if (!ByFileId.TryGetValue(file, out var fileIndex))
+                        ByFileId[file] = fileIndex = new Dictionary<string, JsonObject>(StringComparer.Ordinal);
+                    fileIndex.TryAdd(id, o);
+                }
                 foreach (var kv in o) Index(kv.Value, file);
                 break;
             case JsonArray a:
@@ -43,7 +53,53 @@ public sealed class BsdDatabase
         }
     }
 
-    public string? Name(string? id) => id is not null && ById.TryGetValue(id, out var e) ? Str(e.Node, "name") : id;
+    public string? OwnerOf(JsonObject? node) =>
+        node is not null && _ownerByNode.TryGetValue(node, out var file) ? file : null;
+
+    /// <summary>
+    /// Resolve an id in the catalogue that owns the referencing node first, then in that catalogue's
+    /// explicitly linked libraries, and only then use the legacy global index. BSData reuses some
+    /// group ids between faction catalogues, so a global first-match lookup can import another
+    /// faction's upgrades into the wrong roster.
+    /// </summary>
+    public (JsonObject Node, string File)? Resolve(string? id, string? preferredFile = null)
+    {
+        if (string.IsNullOrWhiteSpace(id)) return null;
+        if (preferredFile is not null
+            && ByFileId.TryGetValue(preferredFile, out var local)
+            && local.TryGetValue(id, out var localNode))
+            return (localNode, preferredFile);
+
+        if (preferredFile is not null && _linkedFiles.TryGetValue(preferredFile, out var linked))
+            foreach (var file in linked)
+                if (ByFileId.TryGetValue(file, out var linkedIndex) && linkedIndex.TryGetValue(id, out var linkedNode))
+                    return (linkedNode, file);
+
+        return ById.TryGetValue(id, out var fallback) ? fallback : null;
+    }
+
+    public (JsonObject Node, string File)? Resolve(string? id, JsonObject? contextNode) =>
+        Resolve(id, OwnerOf(contextNode));
+
+    public string? Name(string? id, string? preferredFile = null) =>
+        id is null ? null : Resolve(id, preferredFile)?.Node is { } node ? Str(node, "name") : id;
+
+    private void BuildCatalogueLinks()
+    {
+        var fileByCatalogueId = Roots
+            .Where(kv => Str(kv.Value, "id") is not null)
+            .GroupBy(kv => Str(kv.Value, "id")!, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.First().Key, StringComparer.Ordinal);
+
+        foreach (var (file, root) in Roots)
+        {
+            var linked = new List<string>();
+            foreach (var link in Arr(root, "catalogueLinks"))
+                if (Str(link, "targetId") is { } targetId && fileByCatalogueId.TryGetValue(targetId, out var linkedFile))
+                    linked.Add(linkedFile);
+            _linkedFiles[file] = linked;
+        }
+    }
 
     public static string? Str(JsonNode? n, string key) => n?[key] is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
 

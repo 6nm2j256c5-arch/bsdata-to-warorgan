@@ -53,6 +53,63 @@ public class IntegrationTests
             Assert.NotNull(resolver.Resolve(file));
     }
 
+    [IntegrationFact]
+    public void Death_Guard_Chaos_Knights_ally_candidates_match_WarOrgan_unit_ids()
+    {
+        var db = Database.Value;
+        var deathGuard = RosterExtractor.Extract(db, "Chaos - Death Guard.json", []);
+        Assert.NotNull(deathGuard.ImportedByFaction);
+        Assert.True(deathGuard.ImportedByFaction!.TryGetValue("Chaos Knights", out var ids));
+        Assert.Equal(19, ids!.Count);
+        Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
+
+        var chaosKnights = RosterExtractor.Extract(db, "Chaos - Chaos Knights.json", []);
+        var chaosKnightUnitIds = chaosKnights.Units.Select(unit => unit.Id).ToHashSet(StringComparer.Ordinal);
+        Assert.All(ids, id => Assert.Contains(id, chaosKnightUnitIds));
+
+        var candidateNames = ids.Select(id => chaosKnights.Units.Single(unit => unit.Id == id).DisplayName)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Magaera has no "Faction: Chaos Knights" category link in this BSData revision;
+        // Knight Ruinator does and is one of the 19 candidates exposed to Death Guard.
+        Assert.Contains("Knight Ruinator", candidateNames);
+        Assert.DoesNotContain("Chaos Questoris Knight Magaera", candidateNames);
+    }
+
+    [IntegrationFact]
+    public void Death_Guard_Legends_datasheets_are_excluded_from_the_playable_roster()
+    {
+        var db = Database.Value;
+        const string catalogue = "Chaos - Death Guard.json";
+        var sourceLegends = BsdDatabase.Arr(db.Roots[catalogue], "sharedSelectionEntries")
+            .Select(entry => BsdDatabase.Str(entry, "name"))
+            .Where(name => name is not null && name.EndsWith("[Legends]", StringComparison.OrdinalIgnoreCase))
+            .Select(name => name!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var expectedLegends = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Death Guard Chaos Lord [Legends]",
+            "Death Guard Chaos Lord in Terminator Armour [Legends]",
+            "Death Guard Sorcerer in Terminator Armour [Legends]",
+            "Death Guard Cultists [Legends]",
+            "Chaos Lord on Palanquin of Nurgle [Legends]",
+            "Gellerpox Infected [Legends]",
+            "Hellblade [Legends]",
+            "Hell Talon [Legends]",
+            "Mutoid Vermin [Legends]",
+            "Sorcerer on Palanquin of Nurgle [Legends]",
+            "Death Guard Possessed [Legends]"
+        };
+        Assert.True(expectedLegends.SetEquals(sourceLegends));
+
+        var extracted = RosterExtractor.Extract(db, catalogue, []);
+        Assert.DoesNotContain(extracted.Units, unit => sourceLegends.Contains(unit.DisplayName ?? string.Empty));
+
+        var legends = RosterExtractor.ExtractLegends(db, catalogue, [], extracted);
+        var extractedLegendNames = legends.Units.Select(unit => unit.DisplayName)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Assert.True(expectedLegends.SetEquals(extractedLegendNames));
+    }
+
     [IntegrationTheory]
     [MemberData(nameof(AllFactions))]
     public void Roster_has_a_plausible_size_and_no_out_of_scope_entries(string file)

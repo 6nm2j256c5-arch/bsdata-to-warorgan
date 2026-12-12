@@ -1,0 +1,113 @@
+name: Death Guard official MFM capture
+
+on:
+  push:
+    branches: [work/bsdata-source-integration-2026-12-12]
+    paths:
+      - "scripts/probe-official-mfm.mjs"
+      - "tools/validate_mfm_capture.py"
+      - "tools/Converter/Overrides/MFM-2026-12-09-v1.7.json"
+      - ".github/workflows/death-guard-official-mfm-capture.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: official-mfm-capture-v1
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser tooling
+        run: |
+          npm init -y
+          npm install --no-save playwright robots-parser
+          npx playwright install --with-deps chromium
+      - name: Capture official Death Guard MFM
+        env:
+          MFM_FACTIONS: "Death Guard"
+        run: node scripts/probe-official-mfm.mjs
+      - name: Upload raw official-source capture for audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: death-guard-official-mfm-v1.7-${{ github.run_id }}
+          path: mfm-captures/death-guard.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Validate full official capture
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from urllib.parse import urlparse
+          p = Path("mfm-captures/death-guard.json")
+          d = json.loads(p.read_text())
+          assert d["Faction"] == "Death Guard"
+          assert d["SourceVersion"] == "v1.7", d["SourceVersion"]
+          assert urlparse(d["SourceUrl"]).hostname == "40k-rules.warhammer-community.com", d["SourceUrl"]
+          assert len(d["SourceSha256"]) == 64
+          assert d["PointRowCount"] == d["ParsedUnitTierCount"] == len(d["UnitTiers"]) == 63
+          assert not d["UnparsedPointRows"], d["UnparsedPointRows"][:5]
+          expected = {
+            "CHAMPIONS OF CONTAGION", "CONTAGION ENGINES", "DEATH LORD’S CHOSEN",
+            "FLYBLOWN HOST", "MORTARION’S HAMMER", "PARAGONS OF PUTRESCENCE",
+            "SHAMBLEROT VECTORIUM", "TALLYBAND SUMMONERS", "VIRULENT VECTORIUM",
+          }
+          names = [x["Name"] for x in d["Detachments"]]
+          assert len(names) == len(set(names)) == 9 and set(names) == expected, names
+          assert all(x["DetachmentPoints"] and x["ForceDispositions"] for x in d["Detachments"])
+          # Reconcile every paid option discovered on the official faction page.
+          # Do not constrain the number of cards, units, options or independent slots to Defiler.
+          wargear_cards = d["WargearOptionCards"]
+          assert not d["UnparsedWargearOptionRows"], d["UnparsedWargearOptionRows"]
+          wargear_rows = [row for card in wargear_cards for row in card["PriceRows"]]
+          assert all(str(row.get("UnitName", "")).strip()
+                     and str(row.get("OptionName", "")).strip()
+                     and isinstance(row.get("Points"), int) and row["Points"] > 0
+                     for row in wargear_rows), wargear_rows
+          wargear_keys = [(row["UnitName"].casefold(), row["OptionName"].casefold(), row["Points"])
+                          for row in wargear_rows]
+          assert len(wargear_keys) == len(set(wargear_keys)), wargear_rows
+          assert not d["UnparsedEnhancementPriceRows"], d["UnparsedEnhancementPriceRows"]
+          enhancements = d["EnhancementPriceRows"]
+          assert len(enhancements) == 30, len(enhancements)
+          assert len({(x["DetachmentName"], x["EnhancementName"]) for x in enhancements}) == 30
+          assert {x["DetachmentName"] for x in enhancements} == expected
+          print(f"PASS: {len(d['UnitTiers'])} unit tiers; {len(d['Detachments'])} detachments; {len(wargear_rows)} paid wargear rows; {len(enhancements)} enhancement prices; SHA256 {d['SourceSha256']}")
+          PY
+      - name: Reconcile live capture against checked-in manifest
+        run: python tools/validate_mfm_capture.py mfm-captures/death-guard.json tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
+
+      - name: Commit validated official MFM capture
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add mfm-captures/death-guard.json
+          if git diff --cached --quiet; then
+            echo "Official Death Guard MFM capture is unchanged."
+          else
+            git commit -m "data: capture official Death Guard MFM v1.7 [skip ci]"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin work/bsdata-source-integration-2026-12-12
+              git rebase origin/work/bsdata-source-integration-2026-12-12
+              if git push origin HEAD:work/bsdata-source-integration-2026-12-12; then
+                echo "Capture commit pushed."
+                exit 0
+              fi
+              echo "Push race on attempt $attempt; retrying."
+              sleep 2
+            done
+            echo "Could not push capture commit after five attempts."
+            exit 1
+          fi

@@ -112,4 +112,67 @@ public class VariantMergerTests
         Assert.Equal(["reaper"], option.Replaces);
         Assert.Equal(["isolator"], Assert.Single(option.Options).Items);
     }
+    [Fact]
+    public void Different_loadout_caps_remain_independent_after_variant_merge()
+    {
+        const string catalogue = """
+            { "catalogue": {
+              "id": "c", "name": "C",
+              "sharedSelectionEntries": [
+                { "id": "base", "name": "Base weapon", "type": "upgrade",
+                  "profiles": [ { "id": "pb", "name": "Base weapon", "typeName": "Melee Weapons",
+                    "characteristics": [ { "name": "Range", "$text": "Melee" }, { "name": "A", "$text": "1" },
+                      { "name": "WS", "$text": "3+" }, { "name": "S", "$text": "4" },
+                      { "name": "AP", "$text": "0" }, { "name": "D", "$text": "1" } ] } ] },
+                { "id": "a", "name": "Weapon A", "type": "upgrade",
+                  "profiles": [ { "id": "pa", "name": "Weapon A", "typeName": "Melee Weapons",
+                    "characteristics": [ { "name": "Range", "$text": "Melee" }, { "name": "A", "$text": "2" },
+                      { "name": "WS", "$text": "3+" }, { "name": "S", "$text": "5" },
+                      { "name": "AP", "$text": "-1" }, { "name": "D", "$text": "1" } ] } ] },
+                { "id": "b", "name": "Weapon B", "type": "upgrade",
+                  "profiles": [ { "id": "pc", "name": "Weapon B", "typeName": "Melee Weapons",
+                    "characteristics": [ { "name": "Range", "$text": "Melee" }, { "name": "A", "$text": "3" },
+                      { "name": "WS", "$text": "3+" }, { "name": "S", "$text": "6" },
+                      { "name": "AP", "$text": "-2" }, { "name": "D", "$text": "2" } ] } ] },
+                { "id": "u", "name": "Test Unit", "type": "unit",
+                  "profiles": [ { "id": "pu", "name": "Model", "typeName": "Unit",
+                    "characteristics": [ { "name": "M", "$text": "5\"" }, { "name": "T", "$text": "4" },
+                      { "name": "Sv", "$text": "3+" }, { "name": "W", "$text": "1" },
+                      { "name": "Ld", "$text": "6+" }, { "name": "OC", "$text": "1" } ] } ],
+                  "selectionEntryGroups": [ { "id": "g", "name": "10 Models", "defaultSelectionEntryId": "m0",
+                    "constraints": [ { "type": "min", "value": 10, "field": "selections", "scope": "parent" },
+                      { "type": "max", "value": 10, "field": "selections", "scope": "parent" } ],
+                    "selectionEntries": [
+                      { "id": "m0", "name": "Model w/ base", "type": "model",
+                        "constraints": [ { "type": "max", "value": 10, "field": "selections", "scope": "parent" } ],
+                        "entryLinks": [ { "id": "l0", "targetId": "base", "type": "selectionEntry",
+                          "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" } ] } ] },
+                      { "id": "m1", "name": "Model w/ A", "type": "model",
+                        "constraints": [ { "type": "max", "value": 4, "field": "selections", "scope": "parent" } ],
+                        "entryLinks": [
+                          { "id": "l1", "targetId": "base", "type": "selectionEntry",
+                            "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" } ] },
+                          { "id": "la", "targetId": "a", "type": "selectionEntry",
+                            "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" } ] } ] },
+                      { "id": "m2", "name": "Model w/ B", "type": "model",
+                        "constraints": [ { "type": "max", "value": 2, "field": "selections", "scope": "parent" } ],
+                        "entryLinks": [
+                          { "id": "l2", "targetId": "base", "type": "selectionEntry",
+                            "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" } ] },
+                          { "id": "lb", "targetId": "b", "type": "selectionEntry",
+                            "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" } ] } ] }
+                    ] } ] }
+              ],
+              "entryLinks": [ { "id": "root", "targetId": "u", "type": "selectionEntry" } ]
+            } }
+            """;
+        var (unit, _) = Extract(catalogue);
+        var model = Assert.Single(unit.UnitComposition.ModelCompositions);
+        var options = model.Wargear.Single().Options;
+        var caps = options.SelectMany(option => option.Options.Select(choice => (Item: Assert.Single(choice.Items), option.Max)))
+            .ToDictionary(item => item.Item, item => item.Max);
+        Assert.Equal(4, caps["weapon a"]);
+        Assert.Equal(2, caps["weapon b"]);
+    }
+
 }

@@ -8,10 +8,7 @@ A command-line tool that converts [BattleScribe](https://battlescribe.net/) data
 tool on your own computer, against your own copy of a BSData repository, and the dataset it creates stays on your
 computer.
 
-> **Status: early development; release 0.1.0 is published on the Releases page (the repo is private, so collaborators only).** The tool converts BSData catalogues for one tabletop wargame (the first
-> target of the project): units, statlines, weapons, wargear, points, army rules, leaders, detachments, enhancements and
-> detachment effects. The current user deliverable is Death Guard only; cross-faction allies are out of scope. An official Death Guard stratagem overlay is implemented, but Core Stratagems and older Codex detachment coverage remain pending. The current dataset is not yet certified for release. Generated datasets
-> have been imported into WarOrgan and used to build army lists. See [What works today](#3-what-works-today).
+> **Status: Death Guard dataset preview 1.7.0.0 built and structurally audited (12 December 2026).** The approved scope is Death Guard, with six permitted Plague Legions daemon allies and 19 eligible Chaos Knights Dreadblades as allies only; other primary factions are deferred. The latest verified build includes 55 primary roster units, 11 separately emitted Legends datasheets, 9 detachments, 30 Enhancements, 251 weapon profiles, 10 Core Stratagems and 45 Death Guard detachment Stratagems. CI, integration tests, MFM reconciliation, structural audit and Nginx package tests passed. This is a validated dataset preview, not yet a fully accepted WarOrgan 3.1 iOS product release: detachment colour values and Poxwalker unit-limit fields are not yet emitted, complete current Secondary Mission card text and app viewer are still outstanding, and on-device iOS import/roster editing has not been tested. See [current release status](docs/30-current-release-status-2026-12-12.md) and [What works today](#3-what-works-today).
 
 ---
 
@@ -159,7 +156,7 @@ Every phase of the converter ships with tests; see [docs/05-plan](docs/05-plan.m
 | Enhancements (cost, text, who may take them), including upgrade enhancements limited to one unit | done |
 | Detachment effects on datasheets (weapon and unit stat changes, added keywords and abilities and categories, unlocked options) | done; list-building limit changes and a few effects under extra conditions are reported, not converted |
 | Dataset definition, ability lists, validation with the WarOrgan builder, zip | done |
-| Allies / cross-faction imports | Out of scope for the current Death Guard-only deliverable; do not emit Chaos Knights ally entries |
+| Death Guard allies | In scope inside the Death Guard army only: six Nurgle Daemon datasheets, gated to Tallyband Summoners / PLAGUE LEGIONS, plus 19 approved Chaos Knights ally datasheets. Auxiliary ally roster JSON files are WarOrgan's loading mechanism, not separate faction datasets. |
 | Stratagems (official-source curated overlay; Death Guard Faction Pack v1.4) | Loader implemented; 9 detachment entries verified against the official v1.4 PDF; Core and older Codex detachment entries pending |
 | Settings file and cache commands | planned |
 

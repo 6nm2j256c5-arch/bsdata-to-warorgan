@@ -21,9 +21,9 @@ public class DetachmentEffectTests
     private static string Mod(string field, string type, string value, string condition) =>
         $$"""{ "field": "{{field}}", "type": "{{type}}", "value": {{value}}, "conditions": [ {{condition}} ] }""";
 
-    private static string Catalogue(string unitModifiers, string unitModifierGroups = "", string extraEntries = "") => $$"""
+    private static string Catalogue(string unitModifiers, string unitModifierGroups = "", string extraEntries = "", string unitConstraints = "") => $$"""
         { "catalogue": { "id": "c", "name": "Test - Orks",
-          "categoryEntries": [ { "id": "c-bl", "name": "Battleline" }, { "id": "c-fac", "name": "Faction: Orks" } ],
+          "categoryEntries": [ { "id": "c-bl", "name": "Battleline" }, { "id": "c-fac", "name": "Faction: Orks" }, { "id": "crusade", "name": "Crusade Force" } ],
           "sharedProfiles": [ { "id": "ab1", "name": "Bonus", "typeName": "Abilities", "characteristics": [ { "name": "Description", "$text": "Bonus text." } ] } ],
           "sharedSelectionEntries": [
             { "id": "Detachment", "name": "Detachment", "type": "upgrade", "selectionEntries": [
@@ -32,6 +32,7 @@ public class DetachmentEffectTests
             { "id": "u", "name": "Rig", "type": "model", "categoryLinks": [ { "targetId": "c-fac" } ],
               "profiles": [ { "id": "pu", "name": "Rig", "typeName": "Unit", "characteristics": [ { "name": "M", "$text": "8\"" } ] } ],
               "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 100 } ],
+              "constraints": [ {{unitConstraints}} ],
               "selectionEntries": [
                 {{extraEntries}}
                 { "id": "gun", "name": "Gun", "type": "upgrade", "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" } ],
@@ -189,4 +190,57 @@ public class DetachmentEffectTests
         var (r, _) = Run(Catalogue(Mod("ch-ms", "increment", "1", AtLeast("d-a"))));
         Assert.Empty(r.Detachments.Single(d => d.Name == "Beta").Effects);
     }
+    [Fact]
+    public void Enhancement_visibility_filters_are_not_reported_as_datasheet_effects()
+    {
+        var enhancementContainer = """
+            { "id": "g-enh", "name": "Enhancements", "type": "upgrade", "selectionEntries": [
+              { "id": "enh", "name": "Locked Enhancement", "type": "upgrade",
+                "modifiers": [ { "field": "hidden", "type": "set", "value": true,
+                  "conditions": [
+                    { "type": "atLeast", "childId": "d-a", "field": "selections", "scope": "force", "value": 1 },
+                    { "type": "atLeast", "childId": "other-selection", "field": "selections", "scope": "force", "value": 1 }
+                  ] } ] }
+            ] },
+            { "id": "g-up", "name": "Upgrades", "type": "upgrade", "selectionEntryGroups": [
+              { "id": "det-up", "name": "Alpha Upgrades", "type": "upgrade", "selectionEntries": [
+                { "id": "det-enh", "name": "Detachment Enhancement", "type": "upgrade",
+                  "modifiers": [ { "field": "hidden", "type": "set", "value": true,
+                    "conditions": [
+                      { "type": "atLeast", "childId": "d-a", "field": "selections", "scope": "force", "value": 1 },
+                      { "type": "atLeast", "childId": "other-selection", "field": "selections", "scope": "force", "value": 1 }
+                    ] } ] }
+              ] }
+            ] },
+            """;
+        var (roster, warnings) = Run(Catalogue("", "", enhancementContainer));
+
+        Assert.Empty(roster.Detachments.Single(d => d.Name == "Alpha").Effects);
+        Assert.DoesNotContain(warnings, warning => warning.Contains("not converted", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void Detachment_unit_count_limit_is_surfaced_as_info_without_claiming_enforcement()
+    {
+        var limitModifier = """
+            { "field": "limit", "type": "set", "value": 6,
+              "conditionGroups": [ { "type": "or", "conditions": [
+                { "type": "atLeast", "childId": "d-a", "field": "selections", "scope": "force", "value": 1 },
+                { "type": "instanceOf", "childId": "crusade", "field": "selections", "scope": "force", "value": 1 }
+              ] } ] }
+            """;
+        var limitConstraint = """
+            { "id": "limit", "type": "max", "value": 3, "field": "selections", "scope": "force" }
+            """;
+        var (roster, warnings) = Run(Catalogue(limitModifier, unitConstraints: limitConstraint));
+
+        var effect = Effect(roster, "Alpha");
+        var info = Assert.Single(effect.AddedInfoSections!);
+        Assert.Equal("Army composition limit", info.Title);
+        Assert.Contains("up to 6", info.Text);
+        Assert.Contains("instead of 3", info.Text);
+        Assert.Contains("Crusade Force", info.Text);
+        Assert.Contains(warnings, warning => warning.Contains("cannot enforce unit-count limits", StringComparison.OrdinalIgnoreCase));
+    }
+
 }
