@@ -305,6 +305,72 @@ public class MfmOverrideApplierTests
     }
 
     [Fact]
+    public void Paid_wargear_is_applied_to_multiple_non_defiler_death_guard_units()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                {
+                  "Factions": [{
+                    "Name": "Death Guard",
+                    "Wargear": [
+                      { "Unit": "Plague Marines", "Slot": "boltgun", "Weapon": "Meltagun", "Cost": 5 },
+                      { "Unit": "Foetid Bloat-Drone", "Slot": "plaguespitters", "Weapon": "Heavy Blight Launcher", "Cost": 10 }
+                    ]
+                  }]
+                }
+                """);
+
+            static Unit PaidOptionUnit(string name, string modelName, string slot, string weapon)
+            {
+                var unit = new Unit { DisplayName = name };
+                unit.UnitComposition.ModelCompositions.Add(new ModelComposition
+                {
+                    ModelName = modelName,
+                    Wargear =
+                    [
+                        new ModelWargear
+                        {
+                            Options =
+                            [
+                                new WargearOption
+                                {
+                                    Replaces = [slot],
+                                    Options = [new WargearChoice { Items = [weapon.ToLowerInvariant()] }]
+                                }
+                            ]
+                        }
+                    ]
+                });
+                return unit;
+            }
+
+            var marines = PaidOptionUnit("Plague Marines", "Plague Marine", "boltgun", "Meltagun");
+            var drone = PaidOptionUnit("Foetid Bloat-Drone", "Foetid Bloat-Drone", "plaguespitters", "Heavy Blight Launcher");
+            var roster = new FactionRoster { Name = "Death Guard", Units = [marines, drone] };
+            var report = new BuildReport();
+
+            MfmOverrideApplier.Apply([roster], path, report);
+
+            var marineDefinition = Assert.Single(marines.UnitComposition.WargearDefinitions);
+            Assert.Equal(5, marineDefinition.Cost);
+            Assert.Equal("Meltagun", marineDefinition.DisplayName);
+            Assert.Equal(["meltagun"], marineDefinition.GrantsWeapons);
+
+            var droneDefinition = Assert.Single(drone.UnitComposition.WargearDefinitions);
+            Assert.Equal(10, droneDefinition.Cost);
+            Assert.Equal("Heavy Blight Launcher", droneDefinition.DisplayName);
+            Assert.Equal(["heavy blight launcher"], droneDefinition.GrantsWeapons);
+            Assert.Empty(report.Warnings);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void Core_stratagem_overrides_populate_definition_and_enable_feature_flag()
     {
         var path = Path.GetTempFileName();
