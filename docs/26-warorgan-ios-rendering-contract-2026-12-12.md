@@ -77,6 +77,13 @@ The connected repositories contain the converter and shared data model, but not 
 
 The generated package intentionally contains the 19 eligible Chaos Knights in both the primary Death Guard JSON (for dataset/cache materialisation) and the separate `Chaos Knights.json` ally roster alias. The Death Guard `DataSetDefinition.Factions[].Allies` entry marks Chaos Knights with `IsIncludedInPrimaryRoster: false`; the separate alias is the selectable ally roster. Therefore, seeing the same UnitId in both JSON files is not permission to display two selectable copies.
 
+The serialized ownership fields in the verified 1.7.0.0 package are:
+- `DataSetDefinition.Factions[Death Guard].Allies[]` contains two ally descriptors.
+- The Chaos Knights descriptor has `FactionKeyword: "Chaos Knights"`, `IsIncludedInPrimaryRoster: false` and an explicit `UnitIncludeRules[].AffectedUnitsFilter` listing the 19 eligible unit IDs.
+- The Legiones Daemonica descriptor has `FactionKeyword: "Legiones Daemonica"`, `IsIncludedInPrimaryRoster: false`, `AllowedDetachments: ["Tallyband Summoners"]` and its six-unit include filter.
+- Each unit record retains its own `FactionKeywords`; for example, Knight Abominant has `["Chaos Knights"]`, while Typhus has `["Death Guard"]`.
+- The main Death Guard JSON intentionally contains the 19 Knight records as cached candidate data. The separate Chaos Knights JSON is the ally roster alias. Use the `DataSetDefinition.Factions[].Allies` descriptor plus the active roster selection as the authoritative relationship; never rely on the filename alone or on `Keywords: Character` to infer ownership.
+
 The 19-unit ally alias contains 13 datasheets with the `Character` keyword. The client must use the active roster/ally provenance and `IsIncludedInPrimaryRoster` contract to resolve ownership, then render the unit once in `Allied Chaos Knights`. Do not infer the section from `Character`, and do not expose the cached primary-roster copy as a second Death Guard choice.
 
 The six Legiones Daemonica units are also a separate ally alias with `IsIncludedInPrimaryRoster: false` and `AllowedDetachments: [Tallyband Summoners]`. They must not be offered for other Death Guard detachments.
