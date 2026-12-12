@@ -29,7 +29,7 @@ Paid Wargear options captured for Knight Despoiler:
 
 ## Death Guard ally integration status
 
-The Death Guard BSData catalogue imports 19 Chaos Knights ally candidates. The `RosterExtractor` implementation was found to store their uppercased display names in `ImportedByFaction`, although downstream `DatasetBuilder.AddAllies` compares those values with stable `Unit.Id` values. PR #8 changes the extractor to retain the BSData entry IDs and adds an integration test that each candidate ID resolves.
+The Death Guard BSData catalogue imports 19 Chaos Knights ally candidates. The official Chaos Knights MFM capture contains 20 unique datasheets; Knight Ruinator is the one not exposed as a Death Guard ally because its BSData primary-catalogue visibility rule hides it when Death Guard is the primary catalogue. PR #8 pins the 19-candidate expectation in an integration test. The `RosterExtractor` implementation was also found to store uppercased display names in `ImportedByFaction`, although downstream `DatasetBuilder.AddAllies` compares those values with stable `Unit.Id` values. PR #8 changes the extractor to retain the BSData entry IDs and verifies that all 19 IDs resolve.
 
 The official Chaos Knights capture is available and complete at the rendered-row level, but its unit tiers, Despoiler paid options, and Enhancement prices have not yet been reconciled to the 19 eligible Death Guard ally datasheets or integrated into the Death Guard build. Do not use stale BSData points or mark Chaos Knights allies complete until that mapping is done.
 
