@@ -31,7 +31,7 @@ The BSData model exposes two independent replacement slots (`Reaper chainsword` 
 
 ## Official prices for the 19 Death Guard-eligible candidates
 
-The captured MFM has 35 point rows for 20 unique datasheets. Removing the two Knight Ruinator rows leaves 33 point tiers for the 19 datasheets exposed to Death Guard:
+The captured MFM has 35 point rows for 20 unique datasheets. The pinned BSData Death Guard catalogue exposes 19 Chaos Knights datasheets. It includes Knight Ruinator (325 points for the first two units; 345 points for the third+) and excludes Chaos Questoris Knight Magaera, whose library entry has no `Faction: Chaos Knights` category link. Removing Magaera's two MFM rows leaves 33 point tiers for the 19 datasheets exposed to Death Guard:
 
 | Datasheet | Official MFM price tiers |
 |---|---:|
@@ -41,7 +41,7 @@ The captured MFM has 35 point rows for 20 unique datasheets. Removing the two Kn
 | Chaos Cerastus Knight Atrapos | 385 first; 415 second+ |
 | Chaos Cerastus Knight Castigator | 370 first; 385 second+ |
 | Chaos Cerastus Knight Lancer | 385 first; 415 second+ |
-| Chaos Questoris Knight Magaera | 375 first; 390 second+ |
+| Knight Ruinator | 325 first–second; 345 third+ |
 | Chaos Questoris Knight Styrix | 365 first; 380 second+ |
 | Knight Abominant | 350 first–second; 370 third+ |
 | Knight Desecrator | 350 first–second; 370 third+ |
@@ -58,7 +58,7 @@ The captured MFM has 35 point rows for 20 unique datasheets. Removing the two Kn
 All prices are points per one-model unit. The `first`, `second+`, `first–second`, and `third+` labels must be mapped to WarOrgan's `UnitCount` tiers, not treated as model-count tiers.
 ## Death Guard ally integration status
 
-The Death Guard BSData catalogue imports 19 Chaos Knights ally candidates. The official Chaos Knights MFM capture contains 20 unique datasheets; Knight Ruinator is the one not exposed as a Death Guard ally because its BSData primary-catalogue visibility rule hides it when Death Guard is the primary catalogue. PR #8 pins the 19-candidate expectation in an integration test. `RosterExtractor` stores WarOrgan's internal unit identifiers in `ImportedByFaction`; these are uppercase datasheet names, matching `Unit.Id`, not BSData entry GUIDs. The previous diagnostic attempted to resolve those internal IDs as BSData GUIDs and therefore printed no names. PR #8 fixes the diagnostic to report the stored identifiers and adds an integration test proving all 19 candidate identifiers match units in the Chaos Knights roster.
+The Death Guard BSData catalogue imports 19 Chaos Knights ally candidates. The official Chaos Knights MFM capture contains 20 unique datasheets; Chaos Questoris Knight Magaera is not exposed as a Death Guard ally because its BSData library entry lacks the `Faction: Chaos Knights` category link, while Knight Ruinator is included. PR #8 pins this 19-candidate mapping in an integration test. `RosterExtractor` stores WarOrgan's internal unit identifiers in `ImportedByFaction`; these are uppercase datasheet names, matching `Unit.Id`, not BSData entry GUIDs. The previous diagnostic attempted to resolve those internal IDs as BSData GUIDs and therefore printed no names. PR #8 fixes the diagnostic to report the stored identifiers and adds an integration test proving all 19 candidate identifiers match units in the Chaos Knights roster.
 
 The official Chaos Knights capture is available and complete at the rendered-row level, but its unit tiers, Despoiler paid options, and Enhancement prices have not yet been reconciled to the 19 eligible Death Guard ally datasheets or integrated into the Death Guard build. Do not use stale BSData points or mark Chaos Knights allies complete until that mapping is done.
 
