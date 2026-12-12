@@ -11,7 +11,7 @@ public class MfmRosterImportIntegrationTests
     private static readonly Lazy<BsdDatabase> SourceDatabase = new(() => BsdDatabase.Load(IntegrationTests.Source!));
 
     [IntegrationFact]
-    public void Full_Death_Guard_dataset_registers_and_validates_both_approved_ally_rosters()
+    public void Full_Death_Guard_dataset_registers_allies_and_the_opt_in_Legends_roster()
     {
         var db = SourceDatabase.Value;
         var report = new BuildReport();
@@ -52,6 +52,8 @@ public class MfmRosterImportIntegrationTests
         Assert.Equal(6, daemons.Units.Count);
         Assert.Equal(19, chaosKnights.Units.Count);
         Assert.Equal(11, legends.Units.Count);
+        Assert.Empty(legends.Detachments);
+        Assert.Empty(legends.ArmyRules);
         Assert.All(legends.Units, unit => Assert.EndsWith("[Legends]", unit.DisplayName ?? string.Empty, StringComparison.OrdinalIgnoreCase));
         Assert.DoesNotContain(deathGuard.Units, unit => (unit.DisplayName ?? string.Empty).EndsWith("[Legends]", StringComparison.OrdinalIgnoreCase));
         Assert.All(daemons.Units, unit => Assert.Contains(unit.Id, deathGuard.Units.Select(primary => primary.Id)));
