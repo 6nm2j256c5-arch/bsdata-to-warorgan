@@ -102,11 +102,19 @@ jobs:
           if data.get("PointsValidation") != "verified-official-mfm":
               raise SystemExit("Release blocked: all Death Guard points, detachment costs, enhancements and paid wargear must be reconciled against the official GW MFM before release.")
           faction = next((f for f in data.get("Factions", []) if f.get("Name") == "Death Guard"), {})
-          if len(faction.get("UnitPoints", [])) != 30:
-              raise SystemExit("Release blocked: expected all 30 Death Guard roster unit price rows.")
-          expected_allies = {"Beasts Of Nurgle", "Great Unclean One", "Nurglings", "Plague Drones", "Plaguebearers", "Rotigus"}
-          if set(faction.get("ExcludedAlliedUnits", [])) != expected_allies:
-              raise SystemExit("Release blocked: six Plague Legions allied datasheets must be explicitly excluded from the Death Guard-only roster.")
+          if len(faction.get("UnitPoints", [])) != 36:
+              raise SystemExit("Release blocked: expected 30 Death Guard datasheets plus all six Plague Legions allied datasheets.")
+          if sum(len(row.get("Points", [])) for row in faction.get("UnitPoints", [])) != 63:
+              raise SystemExit("Release blocked: expected all 63 official MFM v1.7 unit pricing tiers.")
+          expected_allies = {"Beasts of Nurgle", "Great Unclean One", "Nurglings", "Plague Drones", "Plaguebearers", "Rotigus"}
+          imports = [row for row in data.get("UnitImports", []) if row.get("Faction") == "Death Guard"]
+          if {row.get("UnitName") for row in imports} != expected_allies or len(imports) != 6:
+              raise SystemExit("Release blocked: all six Nurgle Daemon allies must be imported into Death Guard.")
+          if any(row.get("SourceFile") != "Chaos - Chaos Daemons Library.json" or row.get("PreserveFactionKeywords") is not True or "Plague Legions" not in row.get("AdditionalKeywords", []) for row in imports):
+              raise SystemExit("Release blocked: Plague Legions imports must preserve Legiones Daemonica and add the Plague Legions keyword.")
+          gates = [row for row in data.get("DetachmentAdditionalFactionKeywords", []) if row.get("Faction") == "Death Guard" and row.get("Detachment") == "Tallyband Summoners"]
+          if len(gates) != 1 or "Legiones Daemonica" not in gates[0].get("Keywords", []):
+              raise SystemExit("Release blocked: Tallyband Summoners must be the Death Guard detachment granting Legiones Daemonica.")
           if len(faction.get("DetachmentPoints", [])) != 9:
               raise SystemExit("Release blocked: expected all 9 Death Guard detachment costs.")
           if len(faction.get("Enhancements", [])) != 30:
