@@ -24,7 +24,7 @@ public sealed class LeaderGrantExtractor(BsdDatabase db)
         {
             foreach (var link in BsdDatabase.Arr(resolved[i].Entry, "infoLinks"))
             {
-                if (BsdDatabase.Str(link, "type") != "rule" || BsdDatabase.Str(link, "targetId") is not { } rid || !db.Resolve(rid, resolved[i].OwnerFile) is { } rule) continue;
+                if (BsdDatabase.Str(link, "type") != "rule" || BsdDatabase.Str(link, "targetId") is not { } rid || db.Resolve(rid, resolved[i].OwnerFile) is not { } rule) continue;
                 if (!db.Roots.TryGetValue(rule.File, out var owner) || BsdDatabase.Str(owner, "type") != "gameSystem") continue;
                 var name = BsdDatabase.Str(rule.Node, "name") ?? "";
                 foreach (var m in BsdDatabase.Arr(link, "modifiers"))
