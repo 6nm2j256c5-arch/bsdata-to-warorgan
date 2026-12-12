@@ -54,7 +54,7 @@ The pinned model and client analysis establish the data convention:
 - Units loaded from the Legends filename are marked `Unit.IsLegend = true`.
 - User army lists carry `ArmyList.IsLegendsEnabled`.
 
-The converter therefore emits Death Guard Legends only in `Death Guard Legends.json`, never in the normal `Death Guard.json`. The model proves the flag and file-loading convention; it does not by itself prove that every client surface (unit list, search, filters, editor and cached available units) honours `IsLegendsEnabled`. That all-surface behaviour remains an iOS acceptance test.
+For this project, the user explicitly requires all `[Legends]` datasheets to be excluded from generated WarOrgan output. The converter therefore emits neither a `Death Guard Legends.json` file nor any `[Legends]` unit in `Death Guard.json` or ally rosters. The client model still supports a Legends filename convention, but this dataset intentionally does not use it; no Legends toggle or selectable Legends entry is part of the deliverable.
 
 ## 3. Facts the converter must respect
 
