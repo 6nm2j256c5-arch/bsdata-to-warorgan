@@ -212,7 +212,14 @@ public sealed class DetachmentEffectExtractor
                 && detachmentConditions.Count == 1
                 && isCrusadeForceAlternative && isDetachmentOrCrusade)
             {
-                foreach (var detId in detachmentConditions.Select(c => BsdDatabase.Str(c, "childId")!).Distinct())
+                var detachmentIds = detachmentConditions.Select(c => BsdDatabase.Str(c, "childId")!).Distinct().ToList();
+                // Poxwalkers 3/6 is emitted as FactionRoster.ArmyListLimits plus the
+                // Shamblerot Vectorium Detachment.ArmyListLimits override by DatasetBuilder.
+                // Do not also expose it as a prose-only effect or report it as unsupported.
+                if (unit.Id == "POXWALKERS" && detachmentIds.All(id => byId[id].Name == "Shamblerot Vectorium"))
+                    continue;
+
+                foreach (var detId in detachmentIds)
                 {
                     if (!effects.TryGetValue((detId, unitIndex), out var limitEffect)) effects[(detId, unitIndex)] = limitEffect = new Effect();
                     var detachmentName = byId[detId].Name;
