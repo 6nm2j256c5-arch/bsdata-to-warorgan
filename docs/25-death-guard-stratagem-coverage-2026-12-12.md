@@ -20,9 +20,9 @@ The overlay applier validates the complete replacement before mutating the datas
 | Flyblown Host | 3 | Official Death Guard Faction Pack v1.4 PDF; `official-verified`. |
 | Paragons of Putrescence | 3 | Official Death Guard Faction Pack v1.4 PDF; `official-verified`. |
 
-**Full-text source availability: 45/45.** The previous audit's statement that 30 full texts were unavailable is superseded: the current live Wahapedia 11e Death Guard page exposes the full text for all nine detachments. The remaining **24 unstructured records** (four older detachments at six records each: Champions of Contagion, Tallyband Summoners, Shamblerot Vectorium and Death Lord's Chosen) can be assigned `secondary-verified` only after each record is individually checked and transcribed with its complete Phase/When/Target/Effect/CP fields and any restrictions. The six Virulent Vectorium and six Mortarion's Hammer records are already structured and are not part of this remaining count. Do not treat source availability as proof that records have already been structured.
+**Full-text source availability: 45/45.** The previous audit's statement that 30 full texts were unavailable is superseded: the current live Wahapedia 11e Death Guard page exposes the full text for all nine detachments. The remaining unstructured records were completed in this iteration: Champions of Contagion (6), Tallyband Summoners (6), Shamblerot Vectorium (6), and Death Lord's Chosen (6). Each is represented with full Phase/When/Target/Effect/CP fields and source provenance. The complete overlay now contains all 45 detachment records. Do not treat source availability as proof that records have already been structured.
 
-**Structured detachment records: 21/45.** Nine official-verified records for Contagion Engines, Flyblown Host and Paragons of Putrescence are structured in `data/official/death-guard-faction-pack-v1.4-stratagems.json`. Six secondary-verified Virulent Vectorium records and six secondary-verified Mortarion's Hammer records are structured separately in their respective JSON files under `data/secondary/`. The other 24 records are not yet structured in the complete overlay.
+**Structured detachment records: 45/45.** Nine official-verified records for Contagion Engines, Flyblown Host and Paragons of Putrescence are structured in `data/official/death-guard-faction-pack-v1.4-stratagems.json`. Six secondary-verified Virulent Vectorium records and six secondary-verified Mortarion's Hammer records are structured separately in their respective JSON files under `data/secondary/`. All 45 detachment records are now assembled in `data/official/death-guard-stratagem-overlay-2026-12-12.json` together with the 10 Core records.
 
 A separate name-and-CP catalog records all 10 Core and 45 Death Guard detachment Stratagems. Its names and CP costs are cross-checked against the user's workbook inventory. The workbook itself explicitly says its descriptions are shortened; it is not used as a full-text source.
 
@@ -65,10 +65,10 @@ The overlay accepts two explicit provenance statuses:
 
 ## Remaining work
 
-1. Transcribe and individually verify the remaining 24 detachment records for Champions of Contagion, Tallyband Summoners, Shamblerot Vectorium and Death Lord's Chosen against the current Wahapedia page, preserving all Phase/When/Target/Effect/Restrictions and CP values; apply the official v1.4 Shambling Wall correction.
-2. Merge the 10 Core records and all 45 detachment records (9 official-verified + 36 secondary-verified, subject to source audit) into one complete overlay.
-3. Run the existing strict overlay tests and the Death Guard dataset build; confirm the report counts 10 Core + 45 detachment Stratagems with provenance.
-4. Only then produce a non-preview ZIP.
+1. Run the strict overlay validation and all source tests against the assembled 10 Core + 45 detachment overlay.
+2. Build the Death Guard dataset with the committed overlay enabled; verify that the build report and ZIP audit both show 10 Core + 45 detachment Stratagems.
+3. Confirm the Shambling Wall v1.4 FAQ wording against the official FAQ before marking that individual record final.
+4. Complete remaining app/iOS acceptance checks, Secondary Missions data, and final deployment packaging before release.
 
 ## References
 
@@ -149,3 +149,10 @@ The v1.4 official PDF explicitly corrects Shambling Wall and Stinking Mire and p
 Six Mortarion's Hammer Stratagems have now been transcribed into `data/secondary/wahapedia-mortarions-hammer-2026-12-12.json`: Blighted Land (2CP), Relentless Grind (1CP), Drawn to Despair (1CP), Font of Filth (1CP), Eyestinger Storm (1CP) and Stinking Mire (1CP). The source test `tools/test_mortarions_hammer_source.py` checks the exact six-name/CP inventory, full required fields, detachment identity and provenance. Stinking Mire's Target and Effect are taken from the official v1.4 correction (effective 2026-12-09), not the older secondary wording. This raises structured detachment coverage from 15/45 to **21/45**; the complete overlay is still blocked with 24 records outstanding.
 
 The current CI, Death Guard focused integration, BSData integration and dataset-build workflows have been triggered for the new branch head and are pending at the time of this update. Do not treat them as passed until their results are complete.
+
+
+## Complete overlay assembly — 12 December 2026
+
+The complete overlay has been assembled at `data/official/death-guard-stratagem-overlay-2026-12-12.json`: 10 Core records and 45 detachment records across all nine detachments (6/6/6/6/6/6/3/3/3). The four previously missing six-record detachments were transcribed and each has a focused Python source test. Tallyband Summoners' Mireslick was cross-checked against the current 11th-edition rules text and a second rules reference. The build workflow now copies the committed overlay by default when no external overlay URL is supplied and passes it through the converter's `--official-stratagem-overlay` option. Workflow path filters include the new source files and tests.
+
+This completes source assembly, not release acceptance. The overlay has not yet been confirmed by the converter build and structural ZIP audit. Shambling Wall's official v1.4 FAQ interaction still requires exact text reconciliation before the release gate is closed; do not describe the ZIP as final until the build and audit pass and the remaining app/iOS/Secondary Missions requirements are satisfied.
