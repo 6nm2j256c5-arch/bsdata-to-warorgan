@@ -119,6 +119,11 @@ The following requirements were confirmed by the user from WarOrgan iOS screensh
 - In finished roster view, render only the weapon profiles actually equipped after applying the selected wargear/options and model composition. Omit unselected options entirely: no headings, empty rows, or profile rows for unequipped Bolt Pistols, Plasma Pistols, Blight Launchers, Meltaguns, Plague Belchers, etc.
 - Preserve full profile columns and weapon abilities for every selected weapon. A weapon option that has no profile for the current unit must not create an empty profile heading.
 
+
+### Mixed firing-mode regression case
+
+A source WeaponSet can contain profiles with different Range types. The pinned Chaos Cerastus Knight Atrapos datasheet has one **Atrapos lascutter** set containing both a Melee low-intensity profile and a 24" high-intensity profile. The client must classify individual weapon profiles by each profile's actual Range value, not assign the whole WeaponSet to one visual section. The ranged high-intensity profile belongs under **Ranged Weapons** and the low-intensity profile under **Melee Weapons**. Keep this as a client regression case.
+
 ### Unit stat layout
 
 - Main stat line order is **M, T, SV, W, LD, OC** (W immediately follows SV).
