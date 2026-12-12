@@ -95,7 +95,7 @@ foreach (var (file, root) in db.Roots.Where(kv => BsdDatabase.Str(kv.Value, "typ
         var warnings = new List<string>();
         var roster = RosterExtractor.Extract(db, file, warnings);
         var armyRules = roster.ArmyRules;
-        Console.WriteLine($"  army rules: {string.Join(", ", armyRules.Select(id => db.Name(id)))}");
+        Console.WriteLine($"  army rules: {string.Join(", ", armyRules.Select(id => db.Name(id, file)))}");
         var extracted = roster.Units;
         Console.WriteLine($"  keywords {extracted.Sum(u => u.Keywords.Count)}, faction keywords {extracted.Sum(u => u.FactionKeywords.Count)}, core abilities {extracted.Sum(u => u.CoreAbilities.Count)}, unit abilities {extracted.Sum(u => u.UnitAbilities.Count)}");
         Console.WriteLine($"  core abilities used: {string.Join("; ", extracted.SelectMany(u => u.CoreAbilities).Distinct().Order())}");
