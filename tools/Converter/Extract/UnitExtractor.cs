@@ -114,7 +114,7 @@ public sealed class UnitExtractor(BsdDatabase db)
         foreach (var l in BsdDatabase.Arr(entry, "infoLinks"))
         {
             var tid = BsdDatabase.Str(l, "targetId");
-            if (tid is null || !db.Resolve(tid, entry) is { } t) continue;
+            if (tid is null || db.Resolve(tid, entry) is not { } t) continue;
             var type = BsdDatabase.Str(l, "type");
             if (IsHiddenByDefault(l) || IsHiddenByDefault(t.Node)) continue;
             if (type == "rule")
