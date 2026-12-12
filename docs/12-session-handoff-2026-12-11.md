@@ -120,3 +120,20 @@ See `docs/14-official-mfm-v1.7-live-capture-audit-2026-12-10.md`.
 4. Continue implementing the typed MFM reconciliation and transactional applier against current main, not by merging the 494-commit experimental branch wholesale.
 5. Keep official-only stratagem policy intact; the current main overlay has nine official v1.4 stratagem entries for the three new detachments, but core and older-detachment stratagem coverage remains incomplete.
 6. Build a candidate ZIP only after all official points, paid wargear, datasheets, detachment metadata and stratagem coverage are reconciled; perform a real WarOrgan 3.1 iOS import before release.
+
+
+## Verified follow-up — official MFM capture PR #5 (12 December 2026, 06:33 UTC)
+
+- Corrected the workflow URL assertion: the official MFM navigation resolves to `https://40k-rules.warhammer-community.com/en/death-guard`, not the initial `mfm.warhammer-community.com` host.
+- Branch commit: `00510ffa0e0a144d27a23784f664e8dcc19cd380`.
+- Capture workflow run `48942110730`: **success**. All seven capture/validation/upload steps completed successfully.
+- PR build/test CI run `48942115649` (#1279): **success**.
+- Evidence artifact: `death-guard-official-mfm-v1.7-48942110730`, artifact ID `16602624687`, expires 19 December 2026. Artifact archive SHA-256: `2119b02c437449881b12809627d236d6a2799af016acf7cd43ebe2b587ad1650`.
+- Downloaded and inspected `death-guard.json`: official source URL is the rendered Games Workshop host above; displayed version v1.7; capture time `2026-12-12T06:33:19.478Z`; rendered-page SHA-256 `c2630458dd032e03b840d3f4386967dc1e6ce44ce519d45b718951dade507eca`; 63/63 point tiers parsed; zero unparsed; all 9 detachment cards captured.
+- The 63 rows cover 36 distinct names: 30 Death Guard entries and 6 Nurgle daemon allies (still outside the Death Guard-only deliverable). The JSON has no extracted wargear price entries; the presence of the source headings/samples is not a completed paid-wargear reconciliation.
+- This confirms a reusable current official MFM v1.7 evidence snapshot. It does **not** apply any prices to the dataset, resolve roster/catalogue mapping, verify paid wargear, produce a release ZIP, or verify WarOrgan 3.1 iOS import.
+- PR #5 remains draft and unmerged. Its branch is one commit behind main; review/rebase is required before merge. Do not merge the 494-commit `wahapedia-integration` branch wholesale (it is 40 commits behind and 494 ahead of the common base).
+
+## Exact next step after capture validation
+
+Review the old MFM reconciliation/applier implementation file-by-file and port only the required, tested parts onto a branch based on current main. Strengthen it before use: fail closed on unknown/ambiguous in-scope unit mappings and missing model tiers; do not silently delete unmatched detachments; do not apply any candidate until the entire in-scope Death Guard reconciliation passes. Keep paid wargear as a separate unresolved official-source task because the captured JSON contains no wargear price rows.
