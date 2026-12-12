@@ -1,0 +1,68 @@
+# WarOrgan iOS rendering contract — 12 December 2026
+
+This document translates the user's three imported-app screenshots into an implementation contract for the WarOrgan iOS roster view. It is intentionally separate from converter correctness: passing dataset tests does not satisfy the visual acceptance checks below.
+
+## Source model facts
+
+The shared `WarOrgan.Data` model exposes the data required by the client:
+
+- `Unit.Weapons` contains weapon sets and their profiles.
+- `UnitComposition.ModelCompositions[].Wargear[].InitialWargear` and `Options` describe allowed starting equipment and choices.
+- A saved `UnitRef.UnitCompositionRef[]` contains each model name, model count and the selected `Wargear` strings.
+- `WargearDefinition.Key`, `GrantsWeapons`, and `GrantsAbilities` describe datasheet effects of selected wargear.
+- `Weapon.Flags` includes `NeverFilter` for weapons granted by abilities that must not be hidden by normal equipped-wargear filtering.
+- `Unit.Keywords` contains the exact `Dedicated Transport` keyword where applicable.
+- An ally roster is represented separately when its `FactionAlly.IsIncludedInPrimaryRoster` is false. Do not infer the owning roster category from the unit's `Character` keyword.
+
+## Required rendering rules
+
+### 1. Finished-roster weapon filtering
+
+For a saved roster card, derive equipped wargear from that unit instance's `UnitRef.UnitCompositionRef`, not from the full list of all legal datasheet options. Resolve selected wargear against the model composition's starting wargear and options, then against `WargearDefinition.Key` and `GrantsWeapons` where applicable.
+
+Render a weapon profile only when at least one of these is true:
+- it is granted by the selected/equipped wargear;
+- it is a normal weapon inherent to the selected model composition;
+- it has `WeaponFlags.NeverFilter` and is granted by a datasheet ability.
+
+Do not render a weapon-set heading if it has no visible profiles after filtering. Do not render headings for unselected options. Preserve multiple copies/attacks where the weapon profile requires them; do not collapse distinct weapon profiles with different modes.
+
+### 2. Weapon section order
+
+Render two distinct groups:
+1. **Ranged Weapons** — all profiles whose Range is not `Melee`.
+2. **Melee Weapons** — profiles whose Range is `Melee`.
+
+The Ranged Weapons group must be above the Melee Weapons group. Do not interleave the two groups. Within each group, preserve the source weapon-set order unless the user selects another sort.
+
+Never display a literal `#` marker as a heading, prefix or placeholder in the roster UI.
+
+### 3. Stat card order and secondary saves
+
+The main stat row order is:
+`M, T, Sv, W, LD, OC`.
+
+Place `InSv` (invulnerable save) and `FNP` (Feel No Pain), when present, directly below the ordinary Save value on a separate secondary line. They must not occupy the main stat row or displace the ordinary Save value.
+
+### 4. Dedicated Transport
+
+If a unit has the exact `Dedicated Transport` keyword, show it in the **Dedicated Transport** roster section, not in the ordinary unit/character sections. The Chaos Rhino screenshot is the regression example.
+
+### 5. Allies: Chaos Knights
+
+Units originating from the separate Chaos Knights ally roster must appear in **Allies: Chaos Knights**. This categorisation takes precedence over the `Character` keyword. A Chaos Knights Character datasheet must not also appear in the Death Guard Characters section. The faction/roster source is authoritative for the ally grouping.
+
+## Screenshot-based acceptance cases
+
+- [ ] Defiler: only Excruciator Cannon, Hades Battle Cannon, 2 Heavy Reaper Autocannons and Shearing Claws appear for the shown equipped loadout; all unselected weapon headings disappear.
+- [ ] Plague Marines: only selected weapon profiles appear; no empty headings.
+- [ ] Lord of Contagion: ordinary Save remains on the main stat row; InSv and FNP, if present, appear below Save on a separate line.
+- [ ] Ranged Weapons is a distinct section above Melee Weapons.
+- [ ] No literal `#` markers appear anywhere in the finished-roster weapon UI.
+- [ ] Chaos Rhino appears only in Dedicated Transport.
+- [ ] Chaos Knights units, including datasheets with Character keyword, appear only in Allies: Chaos Knights.
+- [ ] Existing roster editing still offers all legal weapon choices; filtering applies to the finished roster view, not to the editing option picker.
+
+## Verification boundary
+
+The connected repositories contain the converter and shared data model, but not the WarOrgan iOS application source. The converter can preserve the fields and provide ordering/tests; only the iOS client can implement the visual grouping, selected-wargear filtering, removal of `#`, stat-cell placement and roster category routing. These cases must remain open until an updated app is imported and the same screenshots are rechecked.
