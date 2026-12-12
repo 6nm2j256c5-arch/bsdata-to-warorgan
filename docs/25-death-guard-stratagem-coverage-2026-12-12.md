@@ -4,7 +4,7 @@
 
 This document covers the Death Guard dataset only: 10 Core Stratagems plus 45 Death Guard detachment Stratagems across the nine current detachments.
 
-The overlay applier now validates the complete replacement before mutating the dataset: exactly 10 Core Stratagems, all 9 named Death Guard detachments, and the expected 6/6/6/6/6/6/3/3/3 detachment Stratagem counts (45 total), with unique names. An incomplete or malformed overlay is rejected without clearing existing data. An incomplete overlay must never be treated as a release dataset.
+The overlay applier now validates the complete replacement before mutating the dataset: the exact 10 Core Stratagem names, all 9 named Death Guard detachments, and the exact 45 detachment Stratagem names in the 6/6/6/6/6/6/3/3/3 distribution. Duplicate, missing or unexpected names are rejected, and an incomplete or malformed overlay is rejected without clearing existing data. An incomplete overlay must never be treated as a release dataset.
 
 ## Full-text source inventory
 
