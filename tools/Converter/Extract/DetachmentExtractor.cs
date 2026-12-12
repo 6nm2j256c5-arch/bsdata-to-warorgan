@@ -23,6 +23,22 @@ public sealed class DetachmentExtractor(BsdDatabase db)
 
     private static readonly string[] Dispositions = ["Disruption", "Priority Assets", "Purge the Foe", "Take and Hold", "Reconnaissance"];
 
+    // Project UI accents, not official Games Workshop faction colours. Stable per detachment
+    // so the roster viewer can use the same accent for its detachment label and Stratagems.
+    private static readonly IReadOnlyDictionary<string, string> DetachmentAccentColors =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Virulent Vectorium"] = "#6B8E23",
+            ["Mortarion's Hammer"] = "#556B2F",
+            ["Contagion Engines"] = "#708090",
+            ["Flyblown Host"] = "#8B6F47",
+            ["Champions of Contagion"] = "#7A3E48",
+            ["Paragons of Putrescence"] = "#6A5ACD",
+            ["Tallyband Summoners"] = "#2E8B57",
+            ["Shamblerot Vectorium"] = "#A0522D",
+            ["Death Lord's Chosen"] = "#483D8B",
+        };
+
     private sealed record Eligibility(List<string> Required, List<string> OneOf, List<string> Excluded)
     {
         public Eligibility() : this([], [], []) { }
@@ -128,6 +144,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
         {
             Name = name,
             Cost = cost,
+            Color = DetachmentAccentColors.TryGetValue(name, out var accentColor) ? accentColor : null,
             ForceDispositions = categories.Where(c => Dispositions.Contains(c)).ToList() is { Count: > 0 } d ? d : null,
         };
         model.Rule = BuildRule(entry, name, warnings);
