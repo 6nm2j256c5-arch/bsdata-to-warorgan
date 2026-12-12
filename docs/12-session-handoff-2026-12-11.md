@@ -83,8 +83,19 @@ Inventory recorded in the audit:
 - Import the ZIP into the actual WarOrgan app and record the result. If client access is unavailable, state that explicitly; do not claim import verified.
 - Only then publish the dated final ZIP and a final validation report.
 
+## New evidence — official MFM v1.7 capture (10 December 2026)
+
+See `docs/14-official-mfm-v1.7-live-capture-audit-2026-12-10.md`.
+
+- Main HEAD at next review: `d9e5d0f9ba9f76a359bc9ffdfed61bf40e8dd073`; CI run 1274 / Actions workflow run associated with this commit: success.
+- Separate branch `wahapedia-integration`, commit `2c6a84ec6bf0e0f78faf333e811933fd4ac1d233`, captured official MFM v1.7 from the rendered Games Workshop page: HTTP 200, 63/63 Death Guard point rows parsed, zero unparsed, all 9 detachment cards captured.
+- The transactional MFM apply-check and candidate ZIP build succeeded in Actions run `48465324817`; candidate ZIP SHA-256: `00dcc615ab4765f67bfc641e4f47fbc5b711fcad28e9ff41df57fef74c843488`.
+- Candidate is **not release-ready**: that branch's build still imported 10 Core and 45 detachment Stratagems from Wahapedia, and the two new detachments did not map into the old catalogue. No iOS WarOrgan import was tested.
+- Official MFM values verified in that capture include Mortarion 390, Typhus 105, Poxwalkers 10/20 = 65/140, Myphitic Blight-haulers 105/190 for first–second unit tiers and 115/200 for third-plus tiers, Daemon Prince of Nurgle 170, Defiler 300 first / 350 second-plus, Hades Lascannon 10 per option, Heavy Reaper Autocannon 15 per option.
+
 ## Exact next action on resume
 
-1. Fetch latest commit/CI for HEAD `ffb8d49c3c1eef291785dd5b504754f3210a0212`.
-2. Continue from P0: retrieve the official MFM Death Guard points and wargear table; do not repeat already completed overlay-loader work.
-3. Update this handoff file with the new HEAD, CI result, verified official values and next blocker.
+1. Continue from current `main` HEAD `d9e5d0f9ba9f76a359bc9ffdfed61bf40e8dd073`; do not repeat the successful overlay-loader work.
+2. Port/rebase the official browser capture and transactional MFM applier from `wahapedia-integration` after reviewing dependencies and source policy; do not merge the four-faction branch wholesale.
+3. Keep the final Death Guard deliverable official-only for Stratagems; remove any Wahapedia-sourced stratagem leakage.
+4. Reconcile all in-scope units and nine detachment DP/dispositions, then rebuild and validate ZIP. Actual WarOrgan 3.1 iOS import remains a separate release gate.
