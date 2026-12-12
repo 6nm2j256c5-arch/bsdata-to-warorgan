@@ -1,0 +1,66 @@
+name: Chaos Knights official MFM capture
+
+on:
+  pull_request:
+    paths:
+      - "scripts/probe-official-mfm.mjs"
+      - ".github/workflows/capture-chaos-knights-mfm.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout converter
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install browser tooling
+        run: |
+          npm install --no-save playwright robots-parser
+          npx playwright install --with-deps chromium
+
+      - name: Capture official Chaos Knights MFM
+        env:
+          MFM_FACTIONS: "Chaos Knights"
+        run: |
+          node scripts/probe-official-mfm.mjs > chaos-knights-mfm-capture-log.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("mfm-captures/chaos-knights.json")
+          if not path.exists():
+              raise SystemExit("Official Chaos Knights MFM capture was not produced.")
+          data = json.loads(path.read_text(encoding="utf-8"))
+          if data.get("SourceVersion") != "v1.7":
+              raise SystemExit(f"Unexpected Chaos Knights MFM version: {data.get('SourceVersion')}")
+          if data.get("UnparsedPointRows"):
+              raise SystemExit(f"Unparsed official point rows: {len(data['UnparsedPointRows'])}")
+          if data.get("UnparsedWargearOptionRows"):
+              raise SystemExit(f"Unparsed official paid-wargear rows: {len(data['UnparsedWargearOptionRows'])}")
+          if data.get("UnparsedEnhancementPriceRows"):
+              raise SystemExit(f"Unparsed official enhancement rows: {len(data['UnparsedEnhancementPriceRows'])}")
+          print(json.dumps({
+              "source": data.get("SourceFile"),
+              "source_url": data.get("SourceUrl"),
+              "units": len(data.get("UnitTiers", [])),
+              "detachments": len(data.get("Detachments", [])),
+              "enhancements": len(data.get("EnhancementPriceRows", [])),
+              "paid_wargear_options": sum(len(x.get("PriceRows", [])) for x in data.get("WargearOptionCards", []))
+          }, indent=2))
+          PY
+
+      - name: Upload official-source capture
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaos-knights-official-mfm-v1.7
+          path: |
+            mfm-captures/chaos-knights.json
+            chaos-knights-mfm-capture-log.json
