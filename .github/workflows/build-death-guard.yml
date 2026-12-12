@@ -20,8 +20,9 @@ on:
         default: "https://github.com/Guil-Lima/wh40k-11e.git"
         type: string
       bsdata_ref:
-        description: Branch, tag or commit to use
-        required: false
+        description: Pinned BSData 11th-edition commit (override only after source review)
+        required: true
+        default: "d43373f3f9440c809a992a25d48f80d0f4a1946b"
         type: string
       dataset_version:
         description: WarOrgan dataset version (a.b.c.d)
@@ -50,7 +51,7 @@ jobs:
         shell: bash
         env:
           BSDATA_REPOSITORY: ${{ inputs.bsdata_repository || 'https://github.com/Guil-Lima/wh40k-11e.git' }}
-          BSDATA_REF: ${{ inputs.bsdata_ref || '' }}
+          BSDATA_REF: ${{ inputs.bsdata_ref || 'd43373f3f9440c809a992a25d48f80d0f4a1946b' }}
         run: |
           set -euo pipefail
           mkdir -p output
@@ -72,6 +73,13 @@ jobs:
 
       - name: Run converter tests
         run: dotnet test bsdata-to-warorgan.slnx --configuration Release
+
+      - name: Run in-scope pinned BSData integration tests
+        env:
+          BSDATA_SRC: ./bsdata
+        run: >
+          dotnet test bsdata-to-warorgan.slnx --configuration Release
+          --filter "FullyQualifiedName~DeathGuardWargearScopeTests|FullyQualifiedName~MfmRosterImportIntegrationTests|FullyQualifiedName~IntegrationTests.Every_catalogue_loads_and_resolves_a_roster"
 
       - name: Test MFM audit scripts
         run: python -m unittest discover -s tools -p 'test_*.py' -v
@@ -100,7 +108,11 @@ jobs:
           path = Path("tools/Converter/Overrides/MFM-2026-12-09-v1.7.json")
           data = json.loads(path.read_text(encoding="utf-8"))
           if data.get("PointsValidation") != "verified-official-mfm":
-              raise SystemExit("Release blocked: all Death Guard points, detachment costs, enhancements and paid wargear must be reconciled against the official GW MFM before release.")
+              raise SystemExit("Release blocked: all Death Guard points and detachment costs must be reconciled against the official GW MFM before release.")
+          if data.get("PricingValidation") != "verified-official-mfm":
+              raise SystemExit("Release blocked: Enhancement and paid-wargear prices must be reconciled against the official GW MFM.")
+          if len(data.get("DataSha256", "")) != 64 or len(data.get("SourceSha256", "")) != 64:
+              raise SystemExit("Release blocked: the official MFM capture hashes are missing.")
           faction = next((f for f in data.get("Factions", []) if f.get("Name") == "Death Guard"), {})
           if len(faction.get("UnitPoints", [])) != 36:
               raise SystemExit("Release blocked: expected 30 Death Guard datasheets plus all six Plague Legions allied datasheets.")
@@ -121,8 +133,8 @@ jobs:
               raise SystemExit("Release blocked: expected all 30 Death Guard enhancement prices.")
           wargear = faction.get("Wargear", [])
           required = ("Unit", "Slot", "Weapon", "Cost")
-          if not wargear:
-              raise SystemExit("Release blocked: no official paid-wargear mappings were reconciled.")
+          if len(wargear) != 4:
+              raise SystemExit("Release blocked: expected four slot-specific mappings for the two official Defiler paid options.")
           missing = [i for i, row in enumerate(wargear) if any(not str(row.get(key, "")).strip() for key in required)]
           if missing:
               raise SystemExit(f"Release blocked: paid-wargear mappings are missing required fields at rows {missing}.")
