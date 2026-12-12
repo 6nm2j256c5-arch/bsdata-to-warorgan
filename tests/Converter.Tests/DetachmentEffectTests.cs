@@ -237,7 +237,7 @@ public class DetachmentEffectTests
         var effect = Effect(roster, "Alpha");
         var info = Assert.Single(effect.AddedInfoSections!);
         Assert.Equal("Army composition limit", info.Title);
-        Assert.Contains("up to 6 Poxwalkers units instead of 3", info.Text);
+        Assert.Contains("up to 6 Alpha units instead of 3", info.Text);
         Assert.Contains("Crusade Force", info.Text);
         Assert.Contains(warnings, warning => warning.Contains("cannot enforce unit-count limits", StringComparison.OrdinalIgnoreCase));
     }
