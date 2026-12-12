@@ -65,8 +65,8 @@ The overlay accepts two explicit provenance statuses:
 
 ## Remaining work
 
-1. Transcribe and individually verify the remaining 30 detachment records for Mortarion's Hammer, Champions of Contagion, Tallyband Summoners, Shamblerot Vectorium and Death Lord's Chosen against the current Wahapedia page, preserving all Phase/When/Target/Effect/Restrictions and CP values; apply the official Stinking Mire erratum.
-2. Merge the 10 Core records, 9 official detachment records and 36 secondary-verified records into one complete overlay.
+1. Transcribe and individually verify the remaining 30 detachment records for Mortarion's Hammer, Champions of Contagion, Tallyband Summoners, Shamblerot Vectorium and Death Lord's Chosen against the current Wahapedia page, preserving all Phase/When/Target/Effect/Restrictions and CP values; apply the official v1.4 corrections to Stinking Mire and Shambling Wall.
+2. Merge the 10 Core records and all 45 detachment records (9 official-verified + 36 secondary-verified, subject to source audit) into one complete overlay.
 3. Run the existing strict overlay tests and the Death Guard dataset build; confirm the report counts 10 Core + 45 detachment Stratagems with provenance.
 4. Only then produce a non-preview ZIP.
 
@@ -121,3 +121,15 @@ The current official Faction Pack v1.4 (legal for matched play from 9 December 2
 These are not new Stratagem records and do not alter the 45-record inventory. They are mandatory text corrections to the two records when those records are transcribed into the remaining overlay. The source version/effective date for those corrected fields must cite Death Guard Faction Pack v1.4, effective 2026-12-09. The current preview remains blocked until both corrected records and all other 28 missing records are structured and the full 10+45 overlay passes validation.
 
 Official source: https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf (Rules Updates, page 7).
+
+
+## Official v1.4 FAQ implications — 12 December 2026
+
+The official v1.4 PDF contains two Shambling Wall FAQ clarifications in addition to the updated Stratagem Effect text:
+
+- An attack that scores a **Critical Wound** and triggers **Devastating Wounds** ends its attack sequence immediately. Its resulting mortal wounds are still suffered by the original target; they are not included in the pool that can be redirected to Poxwalkers.
+- If an attack with Damage greater than 1 destroys the final Poxwalker model while resolving Shambling Wall, remaining damage is lost; it does not spill over to the protected Death Guard unit.
+
+These FAQ answers are not additional Stratagem records. They must be retained as linked rules clarification metadata/help text wherever the WarOrgan client supports FAQ display, and at minimum included in the source/provenance audit for Shambling Wall. The official v1.4 source is authoritative and takes precedence over any older secondary wording.
+
+Official source: https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf (Rules Updates and FAQs, pages 7–8).
