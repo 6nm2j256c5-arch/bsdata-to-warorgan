@@ -137,3 +137,15 @@ See `docs/14-official-mfm-v1.7-live-capture-audit-2026-12-10.md`.
 ## Exact next step after capture validation
 
 Review the old MFM reconciliation/applier implementation file-by-file and port only the required, tested parts onto a branch based on current main. Strengthen it before use: fail closed on unknown/ambiguous in-scope unit mappings and missing model tiers; do not silently delete unmatched detachments; do not apply any candidate until the entire in-scope Death Guard reconciliation passes. Keep paid wargear as a separate unresolved official-source task because the captured JSON contains no wargear price rows.
+
+
+## MFM reuse audit added (12 December 2026)
+
+- Added `docs/16-mfm-implementation-reuse-audit-2026-12-12.md` (commit `034cc2957772f2a096ce02acdf12f94f51482806`).
+- Inspected PR #2 head `c6517840f0a3abe46ff36f52bca51b4ef5bf1a69`: it already contains a tested MFM override applier, a v1.7 override JSON, point-tier extraction, paid-wargear extraction and Defiler two-slot regression tests. Do not duplicate these components.
+- Important limitation: PR #2's applier mutates points as it iterates and merely warns/skips when units or detachments are missing. Its manual `PointsValidation` string is not cryptographically bound to the official capture artifact or a complete reconciliation report. It is not safe for direct use as a fail-closed transactional importer.
+- PR #2's Defiler slot-specific paid-wargear implementation is valuable and should be retained for later review; the current official browser capture JSON itself does not contain paid-wargear prices.
+- PR #4 is a separate four-faction candidate reconciliation branch with unresolved mappings; do not merge wholesale.
+- Older `wahapedia-integration` applier is also unsafe to port unchanged because it can skip unmatched detachments and remove catalogue-only detachments.
+- Next technical task: design/add a Death Guard-only preflight/reconciliation layer that validates every required unit tier, all nine detachments and paid wargear independently, ties approval to the capture provenance, and proves no roster mutation occurs on any failed preflight. Reuse tested PR #2 code only behind that safety layer.
+- No dataset points were changed and no release ZIP was created by this audit.
