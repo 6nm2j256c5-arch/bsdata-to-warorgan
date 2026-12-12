@@ -218,6 +218,22 @@ public class OfficialStratagemOverlayTests
     }
 
     [Fact]
+    public void Rejects_wrong_stratagem_name_even_when_record_count_is_complete()
+    {
+        var path = WriteOverlay();
+        try
+        {
+            var root = JsonNode.Parse(File.ReadAllText(path))!;
+            root["coreStratagems"]![0]!["data"]!["Name"] = "Not a Core Stratagem";
+            File.WriteAllText(path, root.ToJsonString());
+            var model = Model();
+            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, model.Definition, model.Rosters, model.Report));
+            AssertLegacyEntriesRemain(model);
+        }
+        finally { File.Delete(path); }
+    }
+
+    [Fact]
     public void Rejects_incomplete_core_stratagem_list_without_clearing_existing_data()
     {
         var path = WriteOverlay();
