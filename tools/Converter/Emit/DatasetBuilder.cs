@@ -61,6 +61,7 @@ public static class DatasetBuilder
     {
         var rules = SourceRules(db);
         var rosters = new List<FactionRoster>();
+        // Keep Legends datasheets in the dedicated app-recognised file, not in the normal roster.
         var legendsRosters = new List<FactionRoster>();
         var allyUnits = new List<(string Roster, Dictionary<string, List<string>> ByFaction, string? Parent)>();
         var factions = new List<FactionInfo>();
