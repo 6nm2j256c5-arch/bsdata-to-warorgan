@@ -1067,13 +1067,27 @@
           "Detachment": "Virulent Vectorium",
           "Cost": 3
         }
+      ],
+      "StatlineValues": [
+        {
+          "Unit": "Mortarion",
+          "StatLine": "Mortarion",
+          "Stat": "FNP",
+          "Value": "5+"
+        },
+        {
+          "Unit": "Poxwalkers",
+          "StatLine": "Poxwalkers",
+          "Stat": "FNP",
+          "Value": "5+"
+        }
       ]
     }
   ],
   "OfficialUrl": "https://mfm.warhammer-community.com/en",
-  "RulesSource": "Games Workshop Death Guard Faction Pack v1.4 (December 2026) and Games Workshop Warhammer 40,000 11th-edition Core Rules (June 2026); stratagem text is not included in this repository and is supplied separately from the external local cache.",
-  "RulesUpdated": "2026-12-11",
-  "RulesOfficialUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
+  "RulesSource": "Games Workshop / Warhammer Community — Death Guard Faction Pack v1.4; datasheet abilities cross-checked against the pinned 11th-edition BSData catalogue",
+  "RulesUpdated": "2026-12-09",
+  "RulesOfficialUrl": "https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "PointsValidation": "verified-official-mfm",
   "CrossCheck": "Verified 2026-12-12 against the official Warhammer Community MFM v1.7 capture. Normalized data SHA256 f5fcb532031e01b4709ea05240b62550e5c3fa220214e136756a42550025616c (raw rendered-page SHA256 03a7564ae347951b9731d04672cb3c2ffeb72bf52b3d9c23418186453254ff45; raw page hash can vary with page markup). The official MFM plural label MYphitic Blight-Haulers is intentionally mapped to the singular BSData/WarOrgan datasheet Myphitic Blight-Hauler. 36 datasheets including six Nurgle Daemon allies, 63 pricing tiers, 9 detachment costs, 30 Enhancement prices, and two paid Defiler wargear options expanded to four independent slot mappings. Capture run 48963888263, artifact 16612009858.",
