@@ -604,4 +604,36 @@ public class MfmOverrideApplierTests
         }
     }
 
+    [Fact]
+    public void Pending_paid_pricing_is_rejected_before_any_roster_mutation()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                {
+                  "PointsValidation": "verified-official-mfm",
+                  "PricingValidation": "pending-official-capture",
+                  "Factions": [{
+                    "Name": "Death Guard",
+                    "Wargear": [
+                      { "Unit": "Defiler", "Slot": "heavy missile launcher", "Weapon": "Hades Lascannon", "Cost": 10 }
+                    ]
+                  }]
+                }
+                """);
+
+            var defiler = new Unit { DisplayName = "Defiler" };
+            var roster = new FactionRoster { Name = "Death Guard", Units = [defiler] };
+            var report = new BuildReport();
+
+            Assert.Throws<InvalidDataException>(() => MfmOverrideApplier.Apply([roster], path, report));
+            Assert.Empty(defiler.UnitComposition.WargearDefinitions);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
 }
