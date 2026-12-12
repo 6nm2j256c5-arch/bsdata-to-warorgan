@@ -333,7 +333,7 @@ jobs:
       - name: Upload Death Guard dataset artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.stratagem_overlay_url != '' && format('40K-11th-Death-Guard-build-{0}', inputs.dataset_version || '1.7.0.0') || format('40K-11th-Death-Guard-preview-no-stratagems-{0}', inputs.dataset_version || '1.7.0.0') }}
+          name: ${{ format('40K-11th-Death-Guard-build-{0}', inputs.dataset_version || '1.7.0.0') }}
           path: |
             output/40K 11th Death Guard.zip
             output/40K-11th-Death-Guard.zip
