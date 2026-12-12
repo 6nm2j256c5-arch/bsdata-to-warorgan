@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - "scripts/probe-official-mfm.mjs"
+      - "tools/validate_mfm_capture.py"
+      - "tools/Converter/Overrides/MFM-2026-12-09-v1.7.json"
       - ".github/workflows/death-guard-official-mfm-capture.yml"
   push:
     branches: [work/bsdata-source-integration-2026-12-12]
@@ -84,3 +86,5 @@ jobs:
           assert {x["DetachmentName"] for x in enhancements} == expected
           print(f"PASS: {len(d['UnitTiers'])} unit tiers; {len(d['Detachments'])} detachments; {len(wargear_rows)} paid wargear rows; {len(enhancements)} enhancement prices; SHA256 {d['SourceSha256']}")
           PY
+      - name: Reconcile live capture against checked-in manifest
+        run: python tools/validate_mfm_capture.py mfm-captures/death-guard.json tools/Converter/Overrides/MFM-2026-12-09-v1.7.json
