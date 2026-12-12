@@ -9,7 +9,7 @@ The recovered four-faction candidate contains the Death Guard roster JSON and al
 - Official source: https://40k-rules.warhammer-community.com/en/death-guard
 - Official version: **v1.7**
 - Capture time: `2026-12-12T06:33:19.478Z`
-- Rendered page SHA-256: `c2630458dd032e03b8400ef67ad507eca`
+- Rendered page SHA-256: `c2630458dd032e03b8400ef67ad507eca1e6ce44ce519d45b718951dade507eca`
 - Official capture archive SHA-256: `2119b02c437449881b12809627d236d6a2799af016acf7cd43ebe2b587ad1650`
 - BSData source commit: `ad3ad6ca2a664455e8380ef67aa708089a47adc9`
 - Recovered candidate archive SHA-256: `1b1379b8ee139c742dc6a141d8ae847af06dc57c11d0df0cd7c261be2e0515b8`
