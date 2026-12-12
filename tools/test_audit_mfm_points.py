@@ -116,7 +116,7 @@ class MfmPointsAuditTests(unittest.TestCase):
     def test_missing_faction_sections_and_empty_tables_fail_closed(self):
         errors = []
         partial = {"Factions": [{"Name": "Death Guard", "UnitPoints": [], "DetachmentPoints": []}]}
-        audit_mfm_points(self.rosters, partial, errors)
+        audit_mfm_points(self.rosters, partial, errors, expected_factions=FACTIONS)
         self.assertTrue(any("Chaos Knights: no official MFM override section" in error for error in errors))
         self.assertTrue(any("Death Guard: official MFM unit price table is empty" in error for error in errors))
         self.assertTrue(any("Death Guard: official MFM detachment price table is empty" in error for error in errors))
