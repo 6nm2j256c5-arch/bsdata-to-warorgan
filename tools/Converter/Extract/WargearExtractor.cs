@@ -73,6 +73,9 @@ public sealed class WargearExtractor(BsdDatabase db)
         foreach (var node in Children(container, skipModels))
         {
             var e = node.Entry;
+            // Datasheet-embedded Enhancement groups are extracted by DetachmentExtractor.
+            // They are not selectable wargear and must never leak into a unit's WargearDefinitions.
+            if (IsEnhancementGroup(e)) continue;
             if (IsGroup(e) || (IsGear(e) && !HasOwnGear(e) && HasChildren(e)))
             {
                 var items = Children(e, true).ToList();
@@ -184,6 +187,8 @@ public sealed class WargearExtractor(BsdDatabase db)
         BsdDatabase.Str(e, "type") is "upgrade" or "selectionEntry" or null && !IsGroup(e) && BsdDatabase.Str(e, "type") != "model";
 
     private static bool IsGroup(JsonObject e) => BsdDatabase.Str(e, "type") is null && (e["selectionEntries"] is not null || e["entryLinks"] is not null || e["selectionEntryGroups"] is not null);
+    private static bool IsEnhancementGroup(JsonObject e) =>
+        string.Equals(BsdDatabase.Str(e, "name")?.Trim(), "Enhancements", StringComparison.OrdinalIgnoreCase);
 
     private IEnumerable<Node> Children(JsonObject container, bool skipModels)
     {
