@@ -42,8 +42,8 @@ public class ExplicitAlliedRosterTests
 
         var allyEntries = DatasetBuilder.MaterializeExplicitAlliedRosters(factions, rosters, new BuildReport());
 
-        Assert.Equal(2, deathGuardRoster.Units.Count);
-        Assert.Contains(daemon, deathGuardRoster.Units);
+        Assert.Single(deathGuardRoster.Units);
+        Assert.DoesNotContain(daemon, deathGuardRoster.Units);
         var allyEntry = Assert.Single(allyEntries);
         Assert.Equal("Legiones Daemonica.json", allyEntry.NameOverride!(allyEntry.Roster));
         Assert.Equal("Death Guard", allyEntry.Roster.Name);
