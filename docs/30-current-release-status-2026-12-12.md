@@ -158,3 +158,13 @@ The downloaded artifact was also inspected at the profile level:
 - The Chaos Knights ally roster contains 19 units; the Plague Legions ally roster contains 6.
 - Important mixed-profile edge case: Chaos Cerastus Knight Atrapos' single Atrapos lascutter WeaponSet contains both a Melee and a 24" profile. The iOS renderer must split at individual profile level, not just move entire WeaponSets between sections.
 
+
+
+## Latest build verification — 12 December 2026, 18:52 UTC
+
+- Exact branch head `ef1aa4e1f207dca29e4bbb01601ba7e11a69591e` passed all four workflows: CI, BSData source integration, Death Guard focused integration, and Death Guard dataset build.
+- CI, BSData integration and Death Guard focused integration all completed successfully; dataset build completed successfully and uploaded artifact `16633456810` (160,947 bytes).
+- Build log confirms zero warnings and zero errors, structural audit passed, and artifact upload succeeded.
+- The artifact was downloaded and independently inspected at `/mnt/data/WarOrgan-DeathGuard-2026-12-12.zip`. SHA-256: `9db58489cfd165aa41ac79367b68d00c5f899435cfc41c0231d2ddba52c22e89`.
+- Both inner dataset ZIP copies contain 18 Secondary Missions; the three roster files contain 55 Death Guard roster entries, 19 Chaos Knights ally entries and 6 Legiones Daemonica ally entries; the Legends file contains 11 entries. The Nginx deployment bundle is present.
+- The downloaded ZIP is a verified dataset artifact. It is not an iOS application update. All screenshot-driven iOS renderer acceptance cases remain open until the client source is available and the archive is imported and tested on-device.
