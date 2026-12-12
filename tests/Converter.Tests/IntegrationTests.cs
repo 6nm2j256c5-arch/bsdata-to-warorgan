@@ -54,24 +54,22 @@ public class IntegrationTests
     }
 
     [IntegrationFact]
-    public void Death_Guard_Chaos_Knights_ally_candidates_are_stored_as_resolvable_BSData_ids()
+    public void Death_Guard_Chaos_Knights_ally_candidates_match_WarOrgan_unit_ids()
     {
         var db = Database.Value;
-        var extracted = RosterExtractor.Extract(db, "Chaos - Death Guard.json", []);
-        Assert.NotNull(extracted.ImportedByFaction);
-        Assert.True(extracted.ImportedByFaction!.TryGetValue("Chaos Knights", out var ids));
-        Assert.NotEmpty(ids!);
-        Assert.Equal(ids!.Count, ids.Distinct(StringComparer.Ordinal).Count());
-        var candidateNames = new List<string>();
-        foreach (var id in ids)
-        {
-            var resolved = db.Resolve(id, "Chaos - Death Guard.json");
-            Assert.NotNull(resolved);
-            candidateNames.Add(BsdDatabase.Str(resolved!.Value.Node, "name")!);
-        }
-        // Knight Ruinator is present in the full Chaos Knights library but hidden from
+        var deathGuard = RosterExtractor.Extract(db, "Chaos - Death Guard.json", []);
+        Assert.NotNull(deathGuard.ImportedByFaction);
+        Assert.True(deathGuard.ImportedByFaction!.TryGetValue("Chaos Knights", out var ids));
+        Assert.Equal(19, ids!.Count);
+        Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
+
+        var chaosKnights = RosterExtractor.Extract(db, "Chaos - Chaos Knights.json", []);
+        var chaosKnightUnitIds = chaosKnights.Units.Select(unit => unit.Id).ToHashSet(StringComparer.Ordinal);
+        Assert.All(ids, id => Assert.Contains(id, chaosKnightUnitIds));
+
+        // Knight Ruinator is present in the full Chaos Knights roster but hidden from
         // the Death Guard primary catalogue by its primary-catalogue visibility rule.
-        Assert.DoesNotContain("Knight Ruinator", candidateNames);
+        Assert.DoesNotContain("KNIGHT RUINATOR", ids);
     }
 
     [IntegrationTheory]
