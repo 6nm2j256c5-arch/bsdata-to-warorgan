@@ -42,10 +42,12 @@ public static class RosterExtractor
             if (FactionKeywords(db, r.Entry).FirstOrDefault() is { } keyword)
             {
                 if (!imported.TryGetValue(keyword, out var ids)) imported[keyword] = ids = [];
-                var importedId = BsdDatabase.Str(r.Entry, "id");
-                if (string.IsNullOrWhiteSpace(importedId))
-                    throw new InvalidDataException($"Imported allied entry '{BsdDatabase.Str(r.Entry, "name") ?? "UNKNOWN"}' in '{r.OwnerFile}' has no stable BSData id.");
-                ids.Add(importedId);
+                // WarOrgan's Unit.Id is the uppercase datasheet name (see UnitExtractor),
+                // so imported ally references must use that same identifier, not the BSData entry GUID.
+                var importedName = BsdDatabase.Str(r.Entry, "name");
+                if (string.IsNullOrWhiteSpace(importedName))
+                    throw new InvalidDataException($"Imported allied entry in '{r.OwnerFile}' has no datasheet name.");
+                ids.Add(importedName.ToUpperInvariant());
             }
         var armyRules = UnitExtractor.FindArmyRules(resolved);
         var extractor = new UnitExtractor(db);
