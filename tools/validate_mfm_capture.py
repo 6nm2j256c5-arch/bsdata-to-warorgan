@@ -22,6 +22,12 @@ def norm(value: str | None) -> str:
     return " ".join(value.split())
 
 
+def norm_unit(value: str | None) -> str:
+    value = norm(value)
+    # Official MFM labels this datasheet in plural; BSData and WarOrgan use the singular datasheet name.
+    return {"myphitic blight-haulers": "myphitic blight-hauler"}.get(value, value)
+
+
 def norm_enhancement(value: str | None) -> str:
     value = norm(value)
     return re.sub(r"\s*\(upgrade\)$", "", value).strip()
@@ -51,7 +57,7 @@ def main(capture_path: str, manifest_path: str) -> None:
         "Faction": capture["Faction"],
         "SourceVersion": capture["SourceVersion"],
         "UnitTiers": sorted(
-            [{"Name": norm(row.get("Name")), "UnitCount": row.get("UnitCount"),
+            [{"Name": norm_unit(row.get("Name")), "UnitCount": row.get("UnitCount"),
               "Models": row.get("Models"), "Points": row.get("Points"),
               "CostCondition": row.get("CostCondition")} for row in capture.get("UnitTiers", [])],
             key=lambda row: (row["Name"], row["UnitCount"] or 0, row["Models"], row["Points"], row["CostCondition"]),
@@ -85,11 +91,11 @@ def main(capture_path: str, manifest_path: str) -> None:
             "paid wargear/Enhancement prices are not marked verified")
 
     captured_tiers = Counter(
-        (norm(row.get("Name")), row.get("UnitCount"), row.get("Models"), row.get("Points"))
+        (norm_unit(row.get("Name")), row.get("UnitCount"), row.get("Models"), row.get("Points"))
         for row in capture.get("UnitTiers", [])
     )
     manifest_tiers = Counter(
-        (norm(row.get("Unit")), point.get("UnitCount"), point.get("ModelCount"), point.get("Cost"))
+        (norm_unit(row.get("Unit")), point.get("UnitCount"), point.get("ModelCount"), point.get("Cost"))
         for row in faction.get("UnitPoints", [])
         for point in row.get("Points", [])
     )
