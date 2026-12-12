@@ -82,6 +82,21 @@ class MfmPointsAuditTests(unittest.TestCase):
         self.assertEqual([], errors)
         self.assertEqual(1, report["Death Guard"]["matched_units"])
 
+    def test_multiple_official_capture_sections_for_one_roster_are_merged(self):
+        combined = self.complete_overrides()
+        combined["Factions"].append({
+            "Name": "Death Guard",
+            "UnitPoints": [{
+                "Unit": "Defiler",
+                "Points": [{"ModelCount": 1, "Cost": 300}],
+            }],
+        })
+        self.rosters["Death Guard"]["Units"][1]["Points"] = [{"ModelCount": 1, "Cost": 300}]
+        errors = []
+        report = audit_mfm_points(self.rosters, combined, errors)
+        self.assertEqual([], errors)
+        self.assertEqual(2, report["Death Guard"]["matched_units"])
+
     def test_unmapped_official_rows_fail_closed(self):
         errors = []
         report = audit_mfm_points(
