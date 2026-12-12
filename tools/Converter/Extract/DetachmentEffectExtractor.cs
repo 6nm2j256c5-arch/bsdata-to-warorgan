@@ -36,6 +36,7 @@ public sealed class DetachmentEffectExtractor
         public List<WeaponStatAdjustment> Weapons { get; } = [];
         public List<StatAdjustment> Stats { get; } = [];
         public List<UnitInfoSection> Abilities { get; } = [];
+        public List<UnitInfoSection> InfoSections { get; } = [];
         public List<string> Keywords { get; } = [];
         public int PointsDelta { get; set; }
     }
@@ -56,6 +57,7 @@ public sealed class DetachmentEffectExtractor
             if (weapons.Count > 0) effect.WeaponStatAdjustments = weapons;
             if (e.Stats.Count > 0) effect.StatAdjustments = e.Stats;
             if (e.Abilities.Count > 0) effect.AddedAbilities = e.Abilities;
+            if (e.InfoSections.Count > 0) effect.AddedInfoSections = e.InfoSections;
             if (e.PointsDelta > 0)
                 effect.PointsOverride = units[unitIndex].Points.Select(p => new PointsDefinition { UnitCount = p.UnitCount, ModelCount = p.ModelCount, Cost = p.Cost + e.PointsDelta }).ToList();
             if (e.Keywords.Count > 0)
@@ -184,6 +186,40 @@ public sealed class DetachmentEffectExtractor
             }
             if (conditions.Any(c => BsdDatabase.Str(c, "childId") is { } cid && unlocked.Contains(cid)) && !_characteristics.ContainsKey(field)
                 && field is not ("add-info" or "category" or "hidden")) continue;       // min/max limits of an unlocked option
+            // BSData models the Poxwalkers army cap as an OR: Shamblerot Vectorium is selected,
+            // or the roster is a Crusade Force. WarOrgan's current model cannot enforce unit-count
+            // limits, but AddedInfoSections can surface the exact rule for the selected detachment.
+            var limit = BsdDatabase.Arr(scope, "constraints").FirstOrDefault(c => BsdDatabase.Str(c, "id") == field);
+            var otherConditions = conditions.Where(c => !detachmentConditions.Contains(c)).ToList();
+            var isCrusadeForceAlternative = otherConditions.Count == 1
+                && BsdDatabase.Str(otherConditions[0], "type") == "instanceOf"
+                && BsdDatabase.Str(otherConditions[0], "field") == "selections"
+                && BsdDatabase.Str(otherConditions[0], "scope") == "force"
+                && _db.Name(BsdDatabase.Str(otherConditions[0], "childId"), _db.OwnerOf(scope)) == "Crusade Force";
+            var isDetachmentOrCrusade = BsdDatabase.Arr(m, "conditionGroups").Any(g => BsdDatabase.Str(g, "type") == "or");
+            if (type == "set" && limit is not null
+                && BsdDatabase.Str(limit, "type") == "max"
+                && BsdDatabase.Str(limit, "field") == "selections"
+                && BsdDatabase.Str(limit, "scope") == "force"
+                && int.TryParse(limit["value"]?.ToString(), out var oldLimit)
+                && int.TryParse(m["value"]?.ToString(), out var newLimit)
+                && newLimit > oldLimit
+                && detachmentConditions.Count == 1
+                && isCrusadeForceAlternative && isDetachmentOrCrusade)
+            {
+                foreach (var detId in detachmentConditions.Select(c => BsdDatabase.Str(c, "childId")!).Distinct())
+                {
+                    if (!effects.TryGetValue((detId, unitIndex), out var limitEffect)) effects[(detId, unitIndex)] = limitEffect = new Effect();
+                    var detachmentName = byId[detId].Name;
+                    const string title = "Army composition limit";
+                    var text = $"When using {detachmentName}, your army can include up to {newLimit} {unit.DisplayName ?? unit.Id} units instead of {oldLimit}. The same limit increase also applies to Crusade Force armies.";
+                    if (!limitEffect.InfoSections.Any(section => section.Title == title && section.Text == text))
+                        limitEffect.InfoSections.Add(new UnitInfoSection { Title = title, Text = text });
+                }
+                Report($"list-building limit {oldLimit}->{newLimit} is displayed as information only; current WarOrgan model cannot enforce unit-count limits");
+                continue;
+            }
+
             var simple = conditions.Count == detachmentConditions.Count
                          && detachmentConditions.All(c => BsdDatabase.Str(c, "type") is "atLeast" or "instanceOf" or "greaterThan");
             if (!simple) { Report($"{FieldLabel(field)} {type} only under extra conditions or when the detachment is not selected"); continue; }
