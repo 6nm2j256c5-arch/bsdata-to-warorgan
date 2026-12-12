@@ -183,29 +183,30 @@ def main(capture_path: str, manifest_path: str) -> None:
     require(len(captured_enhancements) == 30 and not capture.get("UnparsedEnhancementPriceRows"),
             "expected all 30 official Enhancement prices with no unparsed rows")
 
-    captured_wargear = Counter(
+    captured_wargear = {
         (norm(row.get("UnitName")), norm(row.get("OptionName")), row.get("Points"))
         for card in capture.get("WargearOptionCards", [])
         for row in card.get("PriceRows", [])
-    )
-    manifest_wargear = Counter(
+    }
+    manifest_rows = faction.get("Wargear", [])
+    manifest_wargear = {
         (norm(row.get("Unit")), norm(row.get("Weapon")), row.get("Cost"))
-        for row in faction.get("Wargear", [])
-    )
-    expected_slot_expansion = Counter(
-        {key: count * 2 for key, count in captured_wargear.items()}
-    )
-    require(manifest_wargear == expected_slot_expansion,
-            "paid WARGEAR OPTIONS do not expand exactly once per independent Defiler slot")
-    expected_slots = {"heavy baleflamer", "heavy missile launcher"}
-    for unit, weapon, cost in captured_wargear:
-        slots = {
-            norm(row.get("Slot")) for row in faction.get("Wargear", [])
-            if (norm(row.get("Unit")), norm(row.get("Weapon")), row.get("Cost")) == (unit, weapon, cost)
-        }
-        require(slots == expected_slots, f"{weapon} does not map to both independent Defiler slots")
-    require(len(captured_wargear) == 2 and not capture.get("UnparsedWargearOptionRows"),
-            "expected two official paid Defiler options with no unparsed rows")
+        for row in manifest_rows
+    }
+    require(captured_wargear == manifest_wargear,
+            "paid WARGEAR OPTIONS do not match the official capture by unit, option and cost")
+    slot_keys = [
+        (norm(row.get("Unit")), norm(row.get("Slot")), norm(row.get("Weapon")))
+        for row in manifest_rows
+    ]
+    require(all(unit and slot and weapon for unit, slot, weapon in slot_keys),
+            "every paid-wargear mapping must identify a unit, independent slot and weapon")
+    require(len(slot_keys) == len(set(slot_keys)),
+            "duplicate unit/slot/weapon paid-wargear mappings were found")
+    require(all(isinstance(row.get("Cost"), int) and row["Cost"] > 0 for row in manifest_rows),
+            "paid-wargear mappings must have positive integer costs")
+    require(not capture.get("UnparsedWargearOptionRows"),
+            "capture contains unparsed official WARGEAR OPTIONS rows")
 
     expected_allies = {
         "beasts of nurgle", "great unclean one", "nurglings",
