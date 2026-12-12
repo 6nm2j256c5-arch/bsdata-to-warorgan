@@ -678,6 +678,86 @@ public class MfmOverrideApplierTests
     }
 
     [Fact]
+    public void Chaos_Knights_Despoiler_charges_paid_weapons_per_independent_replacement_slot()
+    {
+        var path = Path.GetTempFileName();
+        try
+        {
+            File.WriteAllText(path, """
+                {
+                  "PointsValidation": "verified-official-mfm",
+                  "PricingValidation": "verified-official-mfm",
+                  "Factions": [{
+                    "Name": "Chaos Knights",
+                    "UnitPoints": [
+                      { "Unit": "Knight Despoiler", "Points": [{ "ModelCount": 1, "Cost": 360, "UnitCount": 1 }] }
+                    ],
+                    "Wargear": [
+                      { "Unit": "Knight Despoiler", "Slot": "reaper chainsword", "Weapon": "Despoiler gatling cannon", "Cost": 25 },
+                      { "Unit": "Knight Despoiler", "Slot": "warpstrike claw", "Weapon": "Despoiler gatling cannon", "Cost": 25 },
+                      { "Unit": "Knight Despoiler", "Slot": "reaper chainsword", "Weapon": "Despoiler battle cannon", "Cost": 10 },
+                      { "Unit": "Knight Despoiler", "Slot": "warpstrike claw", "Weapon": "Despoiler battle cannon", "Cost": 10 }
+                    ]
+                  }]
+                }
+                """);
+
+            var despoiler = new Unit { DisplayName = "Knight Despoiler" };
+            despoiler.Points.Add(new PointsDefinition { ModelCount = 1, Cost = 365 });
+            despoiler.UnitComposition.ModelCompositions.Add(new ModelComposition
+            {
+                ModelName = "Knight Despoiler",
+                Wargear =
+                [
+                    new ModelWargear
+                    {
+                        Options =
+                        [
+                            new WargearOption
+                            {
+                                Replaces = ["reaper chainsword"],
+                                Options = [new WargearChoice { Items = ["despoiler gatling cannon"] }]
+                            },
+                            new WargearOption
+                            {
+                                Replaces = ["warpstrike claw"],
+                                Options = [new WargearChoice { Items = ["despoiler gatling cannon"] }]
+                            }
+                        ]
+                    }
+                ]
+            });
+
+            var roster = new FactionRoster { Name = "Chaos Knights", Units = [despoiler] };
+            var report = new BuildReport();
+
+            MfmOverrideApplier.Apply([roster], path, report);
+
+            Assert.Empty(report.Warnings);
+            Assert.Equal(360, Assert.Single(despoiler.Points).Cost);
+            var definitions = despoiler.UnitComposition.WargearDefinitions;
+            Assert.Equal(4, definitions.Count);
+            Assert.Equal(2, definitions.Count(d => d.Cost == 25));
+            Assert.Equal(2, definitions.Count(d => d.Cost == 10));
+
+            var modelGear = Assert.Single(despoiler.UnitComposition.ModelCompositions).Wargear;
+            var options = Assert.Single(modelGear).Options;
+            var selected = options.SelectMany(o => o.Options).SelectMany(choice => choice.Items).ToList();
+            Assert.Equal(2, selected.Count);
+            Assert.Equal(2, selected.Distinct().Count());
+            Assert.Equal(50, selected.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
+
+            options[1].Options = [new WargearChoice { Items = ["despoiler battle cannon"] }];
+            selected = options.SelectMany(o => o.Options).SelectMany(choice => choice.Items).ToList();
+            Assert.Equal(35, selected.Sum(key => definitions.Single(d => d.Key == key).Cost!.Value));
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Fact]
     public void Pending_paid_pricing_is_rejected_before_any_roster_mutation()
     {
         var path = Path.GetTempFileName();
