@@ -67,9 +67,12 @@ public class IntegrationTests
         var chaosKnightUnitIds = chaosKnights.Units.Select(unit => unit.Id).ToHashSet(StringComparer.Ordinal);
         Assert.All(ids, id => Assert.Contains(id, chaosKnightUnitIds));
 
-        // Knight Ruinator is present in the full Chaos Knights roster but hidden from
-        // the Death Guard primary catalogue by its primary-catalogue visibility rule.
-        Assert.DoesNotContain("KNIGHT RUINATOR", ids);
+        var candidateNames = ids.Select(id => chaosKnights.Units.Single(unit => unit.Id == id).DisplayName)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Magaera has no "Faction: Chaos Knights" category link in this BSData revision;
+        // Knight Ruinator does and is one of the 19 candidates exposed to Death Guard.
+        Assert.Contains("Knight Ruinator", candidateNames);
+        Assert.DoesNotContain("Chaos Questoris Knight Magaera", candidateNames);
     }
 
     [IntegrationTheory]
