@@ -16,7 +16,7 @@ public sealed record BuildSettings(
     Version Version,
     string OutputPath,
     IReadOnlyList<string> Catalogues,
-    string? OfficialStratagemOverlayPath = null, string? MfmOverridesPath = null, string? MfmAllyOverridesPath = null);
+    string? OfficialStratagemOverlayPath = null, string? MfmOverridesPath = null, string? MfmAllyOverridesPath = null, string? SecondaryMissionsPath = null);
 
 public sealed class BuildReport
 {
@@ -90,6 +90,7 @@ public static class DatasetBuilder
                 roster.Units.Add(unit);
             }
             roster.Detachments.AddRange(extracted.Detachments);
+            ApplyDeathGuardArmyListLimits(roster);
             foreach (var id in army.Order())
                 if (db.Resolve(id, file) is { } r && BsdDatabase.Str(r.Node, "description") is { } text && !string.IsNullOrWhiteSpace(text))
                     roster.ArmyRules.Add(new UnitInfoSection { Title = BsdDatabase.Str(r.Node, "name")!.Trim(), Text = text.Trim() });
@@ -142,8 +143,12 @@ public static class DatasetBuilder
         {
             Features = DataSetFeatures.ArmyRules
                        | (rosters.Any(r => r.Detachments.Count > 0) ? DataSetFeatures.Detachments | DataSetFeatures.Dispositions : 0)
-                       | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0),
+                       | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0)
+                       | (rosters.Any(r => r.ArmyListLimits.Count > 0 || r.Detachments.Any(d => d.ArmyListLimits.Count > 0)) ? DataSetFeatures.ArmyListLimits : 0)
+                       | (!string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath) ? DataSetFeatures.SecondaryMissions : 0),
             Factions = factions,
+            SecondaryMissions = string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath)
+                ? [] : SecondaryMissionDeckLoader.Load(settings.SecondaryMissionsPath),
             BattleSizeDefinitions = BattleSizes(),
             CoreAbilities = AbilityDefinitions.Build(allRosters.SelectMany(r => r.Units).SelectMany(u => u.CoreAbilities), rules, unmatched),
             WeaponAbilities = AbilityDefinitions.Build(
@@ -152,6 +157,7 @@ public static class DatasetBuilder
                         .Where(a => a.TargetStatId == "Keywords").SelectMany(a => AbilityDefinitions.SplitKeywords(a.Value))),
                 rules, unmatched),
         };
+        foreach (var roster in rosters) DetachmentAccentPalette.Apply(roster.Detachments);
         if (!string.IsNullOrWhiteSpace(settings.OfficialStratagemOverlayPath))
         {
             OfficialStratagemOverlay.Apply(settings.OfficialStratagemOverlayPath, definition, rosters, report);
@@ -300,6 +306,40 @@ public static class DatasetBuilder
                 (faction.Allies ??= []).Add(ally);
             }
         }
+    }
+
+
+    /// <summary>
+    /// Encodes the Death Guard Poxwalkers unit-count rule in the shared dataset model.
+    /// The app must still enforce these limits when editing an army list.
+    /// </summary>
+    public static void ApplyDeathGuardArmyListLimits(FactionRoster roster)
+    {
+        if (!string.Equals(roster.Name, "Death Guard", StringComparison.OrdinalIgnoreCase)) return;
+        const string poxwalkersId = "POXWALKERS";
+        if (!roster.Units.Any(u => string.Equals(u.Id, poxwalkersId, StringComparison.Ordinal)))
+            throw new InvalidDataException("Death Guard roster is missing the POXWALKERS unit required by the army-list limit.");
+
+        roster.ArmyListLimits.RemoveAll(x => x.UnitId == poxwalkersId);
+        roster.ArmyListLimits.Add(new ArmyListLimit
+        {
+            UnitId = poxwalkersId,
+            MaxUnits = 3,
+            Description = "Death Guard armies may include no more than three Poxwalkers units."
+        });
+
+        var shamblerot = roster.Detachments.SingleOrDefault(d =>
+            string.Equals(d.Name, "Shamblerot Vectorium", StringComparison.OrdinalIgnoreCase));
+        if (shamblerot is null)
+            throw new InvalidDataException("Death Guard roster is missing the Shamblerot Vectorium detachment required for the Poxwalkers limit override.");
+
+        shamblerot.ArmyListLimits.RemoveAll(x => x.UnitId == poxwalkersId);
+        shamblerot.ArmyListLimits.Add(new ArmyListLimit
+        {
+            UnitId = poxwalkersId,
+            MaxUnits = 6,
+            Description = "Shamblerot Vectorium increases the Poxwalkers limit to six units."
+        });
     }
 
     /// <summary>Runs the builder's validation; throws when the dataset is not valid.</summary>
