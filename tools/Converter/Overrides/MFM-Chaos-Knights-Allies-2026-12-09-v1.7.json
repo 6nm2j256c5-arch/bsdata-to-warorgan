@@ -9,7 +9,7 @@
   "PricingValidation": "verified-official-mfm",
   "Factions": [
     {
-      "Name": "Chaos Knights",
+      "Name": "Death Guard",
       "UnitPoints": [
         {
           "Unit": "Chaos Acastus Knight Asterius",
@@ -292,6 +292,170 @@
           "Weapon": "Despoiler battle cannon",
           "Cost": 10
         }
+      ]
+    }
+  ],
+  "UnitImports": [
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Chaos Acastus Knight Asterius",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Chaos Acastus Knight Porphyrion",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Chaos Cerastus Knight Acheron",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Chaos Cerastus Knight Atrapos",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Chaos Cerastus Knight Castigator",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Chaos Cerastus Knight Lancer",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Chaos Questoris Knight Magaera",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Chaos Questoris Knight Styrix",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Knight Abominant",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Knight Desecrator",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Knight Despoiler",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Knight Rampager",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "Knight Tyrant",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "War Dog Brigand",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "War Dog Executioner",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "War Dog Huntsman",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "War Dog Karnivore",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "War Dog Moirax",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    },
+    {
+      "Faction": "Death Guard",
+      "SourceFile": "Chaos - Chaos Knights Library.json",
+      "UnitName": "War Dog Stalker",
+      "PreserveFactionKeywords": true,
+      "AdditionalKeywords": []
+    }
+  ],
+  "FactionAllies": [
+    {
+      "Faction": "Death Guard",
+      "FactionKeyword": "Chaos Knights",
+      "IsIncludedInPrimaryRoster": false,
+      "AllowedDetachments": [],
+      "UnitNames": [
+        "Chaos Acastus Knight Asterius",
+        "Chaos Acastus Knight Porphyrion",
+        "Chaos Cerastus Knight Acheron",
+        "Chaos Cerastus Knight Atrapos",
+        "Chaos Cerastus Knight Castigator",
+        "Chaos Cerastus Knight Lancer",
+        "Chaos Questoris Knight Magaera",
+        "Chaos Questoris Knight Styrix",
+        "Knight Abominant",
+        "Knight Desecrator",
+        "Knight Despoiler",
+        "Knight Rampager",
+        "Knight Tyrant",
+        "War Dog Brigand",
+        "War Dog Executioner",
+        "War Dog Huntsman",
+        "War Dog Karnivore",
+        "War Dog Moirax",
+        "War Dog Stalker"
       ]
     }
   ]
