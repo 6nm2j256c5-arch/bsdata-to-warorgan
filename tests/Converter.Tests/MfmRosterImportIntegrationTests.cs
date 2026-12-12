@@ -38,12 +38,12 @@ public class MfmRosterImportIntegrationTests
         {
             var daemon = Assert.Single(deathGuard.Units, u => string.Equals(u.DisplayName, name, StringComparison.OrdinalIgnoreCase));
             Assert.Contains("Plague Legions", daemon.Keywords);
-            Assert.Contains("Legiones Daemonica", daemon.FactionKeywords);
+            Assert.Contains("Legiones Daemonica", daemon.FactionKeywords ?? []);
             Assert.NotEmpty(daemon.Points);
         }
 
         var tallyband = Assert.Single(deathGuard.Detachments, d => d.Name == "Tallyband Summoners");
-        Assert.Contains("Legiones Daemonica", tallyband.AdditionalFactionKeywords);
+        Assert.Contains("Legiones Daemonica", tallyband.AdditionalFactionKeywords ?? []);
         Assert.All(deathGuard.Detachments.Where(d => d.Name != "Tallyband Summoners"),
             d => Assert.DoesNotContain("Legiones Daemonica", d.AdditionalFactionKeywords ?? []));
 
