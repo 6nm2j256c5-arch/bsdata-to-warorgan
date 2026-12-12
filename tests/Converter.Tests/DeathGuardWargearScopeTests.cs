@@ -53,7 +53,7 @@ public class DeathGuardWargearScopeTests
     }
 
     [IntegrationFact]
-    public void Chaos_Knights_Atrapos_lascutter_preserves_both_melee_and_ranged_profiles_in_one_weapon_set()
+    public void Chaos_Knights_Atrapos_lascutter_splits_profiles_by_their_own_range()
     {
         var warnings = new List<string>();
         var units = RosterExtractor.Extract(
