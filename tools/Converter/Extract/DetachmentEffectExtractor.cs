@@ -88,14 +88,16 @@ public sealed class DetachmentEffectExtractor
         Dictionary<(string, int), Effect> effects, Dictionary<string, HashSet<string>> unsupported, HashSet<JsonObject> seen, bool isRoot)
     {
         if (!seen.Add(node)) return;
-        if (!isRoot && Scope.IsSkippedEntry(BsdDatabase.Str(node, "name"))) return;
+        var nodeName = BsdDatabase.Str(node, "name");
+        if (!isRoot && (Scope.IsSkippedEntry(nodeName) || IsEnhancementContainer(nodeName))) return;
         Modifiers(node, node, unitIndex, unit, byId, effects, unsupported);
         foreach (var key in new[] { "selectionEntries", "selectionEntryGroups" })
             foreach (var child in BsdDatabase.Arr(node, key))
                 Walk(child, root, unitIndex, unit, byId, effects, unsupported, seen, isRoot: false);
         foreach (var l in BsdDatabase.Arr(node, "entryLinks"))
         {
-            if (BsdDatabase.Str(l, "targetId") is not { } id || _db.Resolve(id, node) is not { } t || Scope.IsSkippedEntry(BsdDatabase.Str(t.Node, "name"))) continue;
+            if (BsdDatabase.Str(l, "targetId") is not { } id || _db.Resolve(id, node) is not { } t
+                || Scope.IsSkippedEntry(BsdDatabase.Str(t.Node, "name")) || IsEnhancementContainer(BsdDatabase.Str(t.Node, "name"))) continue;
             Modifiers(l, t.Node, unitIndex, unit, byId, effects, unsupported);   // a modifier on a weapon link affects that weapon
             Walk(t.Node, root, unitIndex, unit, byId, effects, unsupported, seen, isRoot: false);
         }
@@ -108,6 +110,11 @@ public sealed class DetachmentEffectExtractor
         foreach (var p in BsdDatabase.Arr(node, "profiles").Where(p => BsdDatabase.Str(p, "typeName") == "Abilities"))
             AbilityOfDetachment(p, null, unitIndex, byId, effects);
     }
+
+    // Enhancement eligibility and visibility are emitted through Detachment.Enhancements. Their
+    // hidden modifiers are selection UI filters, not conditional changes to the datasheet itself.
+    private static bool IsEnhancementContainer(string? name) =>
+        string.Equals(name?.Trim(), "Enhancements", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// An ability that is hidden unless a detachment is selected ("fewer than 1 of this detachment" hides it) is an ability that
