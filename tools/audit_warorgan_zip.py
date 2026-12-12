@@ -287,7 +287,7 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expecte
         for name in sorted(set(weapon_profile_mismatches)):
             errors.append(f"{faction_name}/{name}: official weapon profile override was not applied")
 
-        report[faction_name] = {
+        section_report = {
             "official_unit_rows": len(faction_override.get("UnitPoints", [])),
             "matched_units": len(matched_units),
             "unmatched_units": missing_units,
@@ -306,6 +306,10 @@ def audit_mfm_points(rosters, overrides, errors, allow_incomplete=False, expecte
             "official_army_rule_mismatches": official_army_rule_mismatches,
             "weapon_profile_mismatches": sorted(set(weapon_profile_mismatches)),
         }
+        if faction_name not in report:
+            report[faction_name] = section_report
+        else:
+            report[faction_name].setdefault("additional_override_sections", []).append(section_report)
     return report
 
 def audit_paid_wargear(rosters, overrides, errors):
