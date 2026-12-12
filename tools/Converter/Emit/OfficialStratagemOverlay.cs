@@ -1,6 +1,5 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using System.Text;
 using WarOrgan.Model.DataSet;
 using WarOrgan.Model.Faction;
 
@@ -109,13 +108,13 @@ public static class OfficialStratagemOverlay
 
     private static void ValidateExpectedNames(IReadOnlyCollection<Stratagem> stratagems, IReadOnlyCollection<string> expectedNames, string category)
     {
-        var actualNames = stratagems.Select(s => NormalizeName(s.Name)).ToList();
+        var actualNames = stratagems.Select(s => DeathGuardStratagemCatalog.NormalizeName(s.Name)).ToList();
         var duplicates = actualNames.GroupBy(x => x, StringComparer.Ordinal)
             .Where(g => g.Count() > 1).Select(g => g.Key).ToList();
         if (duplicates.Count > 0)
             throw new InvalidDataException($"{category} overlay contains duplicate Stratagem names: {string.Join(", ", duplicates)}.");
 
-        var expected = expectedNames.Select(NormalizeName).ToHashSet(StringComparer.Ordinal);
+        var expected = expectedNames.Select(DeathGuardStratagemCatalog.NormalizeName).ToHashSet(StringComparer.Ordinal);
         var actual = actualNames.ToHashSet(StringComparer.Ordinal);
         if (!actual.SetEquals(expected))
         {
@@ -124,12 +123,6 @@ public static class OfficialStratagemOverlay
             throw new InvalidDataException($"{category} overlay Stratagem names do not match the verified index. Missing: [{string.Join(", ", missing)}]. Unexpected: [{string.Join(", ", unexpected)}].");
         }
     }
-
-    private static string NormalizeName(string value) =>
-        value.Normalize(NormalizationForm.FormKC).Trim()
-            .Replace('’', '\'').Replace('‘', '\'')
-            .Replace('–', '-').Replace('—', '-')
-            .ToUpperInvariant();
 
     private static Stratagem ReadRecord(JsonNode? node, HashSet<string> sourceIds, string category, Dictionary<string, int> verificationCounts)
     {
@@ -152,6 +145,10 @@ public static class OfficialStratagemOverlay
             || string.IsNullOrWhiteSpace(stratagem.Effect) || stratagem.Effect == "Unknown")
             throw new InvalidDataException($"Stratagem '{stratagem.Name}' is missing Phase, When, Target or Effect.");
         if (stratagem.CPCost < 0) throw new InvalidDataException($"Stratagem '{stratagem.Name}' has a negative CP cost.");
+        if (!DeathGuardStratagemCatalog.TryGetExpectedCPCost(category, stratagem.Name, out var expectedCpCost))
+            throw new InvalidDataException($"Stratagem '{stratagem.Name}' is not in the verified Death Guard index for '{category}'.");
+        if (stratagem.CPCost != expectedCpCost)
+            throw new InvalidDataException($"Stratagem '{stratagem.Name}' in '{category}' must cost {expectedCpCost} CP; found {stratagem.CPCost}.");
         stratagem.Category = category;
         if (stratagem.Options is not null && stratagem.Options.Any(o => string.IsNullOrWhiteSpace(o.Title) || string.IsNullOrWhiteSpace(o.Text) || o.CPCost < 0))
             throw new InvalidDataException($"Stratagem '{stratagem.Name}' has an invalid option.");
