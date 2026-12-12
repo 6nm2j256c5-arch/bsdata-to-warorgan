@@ -37,7 +37,7 @@ public static class DeathGuardStratagemCatalog
             ["Death Lord's Chosen"] = BuildCosts(("Blooming Pestilence", 1), ("Grim Reapers", 1), ("Undying Spite", 1), ("Signal Pox", 1), ("Mortarion’s Teachings", 1), ("Sickening Impact", 1)),
             ["Contagion Engines"] = BuildCosts(("Fresh Vectors", 1), ("Bloodrust Deluge", 1), ("Soulrot Flux", 1)),
             ["Flyblown Host"] = BuildCosts(("Nauseating Paroxysms", 1), ("Droning Horror", 1), ("Eye of the Swarm", 1)),
-            ["Paragons of Putrescence"] = BuildCosts(("Territorial Infection", 1), ("Aggravus Spasms", 1), ("Simultaneous Contamination", 1)),
+            ["Paragons of Putrescence"] = BuildCosts(("Territorial Infection", 1), ("Agravus Spasms", 1), ("Simultaneous Contamination", 1)),
         };
 
     public static string NormalizeName(string value) =>
@@ -131,7 +131,7 @@ public static class DeathGuardStratagemCatalog
             ["Paragons of Putrescence"] =
             [
                 "Territorial Infection",
-                "Aggravus Spasms",
+                "Agravus Spasms",
                 "Simultaneous Contamination",
             ],
         };
