@@ -200,7 +200,7 @@ public class DetachmentEffectTests
                     { "type": "atLeast", "childId": "d-a", "field": "selections", "scope": "force", "value": 1 },
                     { "type": "atLeast", "childId": "other-selection", "field": "selections", "scope": "force", "value": 1 }
                   ] } ] }
-            ] }
+            ] },
             """;
         var (roster, warnings) = Run(Catalogue("", "", enhancementContainer));
 
