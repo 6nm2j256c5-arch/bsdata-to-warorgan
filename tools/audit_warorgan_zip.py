@@ -470,7 +470,12 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         errors.append("Death Guard: missing separate Chaos Knights ally roster JSON alias")
                 if "Chaos Knights" not in faction_info.get("AdditionalFactionKeywords", []):
                     errors.append("Death Guard: Chaos Knights faction keyword must remain globally available for the Dreadblades ally")
-                if len(units) != 55:
+                category_order = ["Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"]
+        actual_categories = [item.get("Keyword") for item in definition.get("CategoryKeywords", [])]
+        expected_present_order = [category for category in category_order if category in actual_categories]
+        if actual_categories != expected_present_order:
+            errors.append(f"Death Guard: roster category order must follow {category_order}, got {actual_categories}")
+        if len(units) != 55:
                     errors.append(f"Death Guard: expected 30 primary datasheets plus 6 Plague Legions and 19 Chaos Knights allies (55 total), got {len(units)}")
                 if "Legiones Daemonica" in faction_info.get("AdditionalFactionKeywords", []):
                     errors.append("Death Guard: Legiones Daemonica must not be a global faction keyword; it is restricted to Tallyband Summoners")
