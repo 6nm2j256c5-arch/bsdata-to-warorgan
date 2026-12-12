@@ -113,6 +113,36 @@ public class EmitTests
         Assert.Equal(DataSetFeatures.ArmyRules, d.Features);
     }
 
+
+    [Fact]
+    public void The_2026_27_secondary_mission_deck_is_embedded_in_the_dataset_definition()
+    {
+        var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Orks.json", Fixtures.Orks));
+        var deckPath = Path.Combine(AppContext.BaseDirectory, "mission-deck-2026-27.json");
+        Assert.True(File.Exists(deckPath), $"Expected copied secondary mission deck at {deckPath}");
+
+        var settings = new BuildSettings(
+            "Test Dataset",
+            new Version(1, 2, 3, 4),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Orks"],
+            SecondaryMissionsPath: deckPath);
+        var model = DatasetBuilder.Build(db, settings, new BuildReport());
+
+        Assert.True(model.Definition.Features.HasFlag(DataSetFeatures.SecondaryMissions));
+        Assert.Equal(18, model.Definition.SecondaryMissions.Count);
+        Assert.All(model.Definition.SecondaryMissions, mission =>
+        {
+            Assert.True(mission.AttackerEligible);
+            Assert.True(mission.DefenderEligible);
+            Assert.False(string.IsNullOrWhiteSpace(mission.Description));
+            Assert.False(string.IsNullOrWhiteSpace(mission.Scoring));
+        });
+        Assert.Equal(
+            new[] { "A Grievous Blow", "Assassination", "Bring It Down", "Engage on All Fronts" }.Order(),
+            model.Definition.SecondaryMissions.Where(m => m.FixedEligible).Select(m => m.Name).Order());
+    }
+
     [Fact]
     public void Ability_lists_cover_every_ability_the_units_use()
     {
