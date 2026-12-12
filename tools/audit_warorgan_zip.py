@@ -10,6 +10,15 @@ EXPECTED_FACTIONS = {"Death Guard", "Chaos Knights", "Adeptus Custodes", "Orks"}
 DEATH_GUARD_ONLY = {"Death Guard"}
 REQUIRED_STATS = {"M", "T", "W", "Sv", "LD", "OC"}
 OPTIONAL_STATS = {"InSv", "FNP"}
+# Death Guard Warhammer Legends datasheets listed in the official GW Faction Pack v1.4
+# (legal for matched play from 9 December 2026). They must not enter the normal roster dataset.
+DEATH_GUARD_LEGENDS = {
+    "death guard possessed",
+    "death guard chaos lord",
+    "death guard chaos lord in terminator armour",
+    "death guard cultists",
+    "death guard sorcerer in terminator armour",
+}
 REQUIRED_WEAPON_STATS = {"Range", "A", "S", "AP", "D"}
 EXPECTED_DG_STRATAGEM_COUNTS = {
     "Champions of Contagion": 6,
@@ -351,6 +360,10 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
 
             for unit in units:
                 unit_name = unit.get("DisplayName", unit.get("Id", "<unnamed>"))
+                if faction == "Death Guard" and norm(unit_name) in DEATH_GUARD_LEGENDS:
+                    errors.append(
+                        f"Death Guard/{unit_name}: official Warhammer Legends datasheet must be excluded from the standard dataset"
+                    )
                 if faction == "Death Guard":
                     # Guard against cross-catalogue BSData ID collisions that can attach another faction's
                     # shared upgrades/profiles to every unit while still passing the structural schema audit.
