@@ -2,6 +2,7 @@
 """Reconcile the live official Death Guard MFM capture against the checked-in WarOrgan manifest."""
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import sys
@@ -41,8 +42,42 @@ def main(capture_path: str, manifest_path: str) -> None:
     require(capture.get("Faction") == "Death Guard", "capture faction is not Death Guard")
     require(capture.get("SourceVersion") == manifest.get("SourceVersion") == "v1.7",
             "source version differs from the checked-in manifest")
-    require(capture.get("SourceSha256") == manifest.get("SourceSha256"),
-            "official source SHA256 differs from the checked-in manifest")
+    require(len(capture.get("SourceSha256", "")) == 64 and len(manifest.get("SourceSha256", "")) == 64,
+            "raw official source SHA256 is missing")
+    require(capture.get("SourceUrl") == manifest.get("SourceUrl"),
+            "official source URL differs from the checked-in manifest")
+    canonical = {
+        "Faction": capture["Faction"],
+        "SourceVersion": capture["SourceVersion"],
+        "UnitTiers": sorted(
+            [{"Name": norm(row.get("Name")), "UnitCount": row.get("UnitCount"),
+              "Models": row.get("Models"), "Points": row.get("Points"),
+              "CostCondition": row.get("CostCondition")} for row in capture.get("UnitTiers", [])],
+            key=lambda row: (row["Name"], row["UnitCount"] or 0, row["Models"], row["Points"], row["CostCondition"]),
+        ),
+        "Detachments": sorted(
+            [{"Name": norm(row.get("Name")), "DetachmentPoints": row.get("DetachmentPoints"),
+              "ForceDispositions": sorted(norm(value) for value in row.get("ForceDispositions", []))}
+             for row in capture.get("Detachments", [])],
+            key=lambda row: row["Name"],
+        ),
+        "Enhancements": sorted(
+            [{"Detachment": norm(row.get("DetachmentName")),
+              "Name": norm_enhancement(row.get("EnhancementName")), "Points": row.get("Points")}
+             for row in capture.get("EnhancementPriceRows", [])],
+            key=lambda row: (row["Detachment"], row["Name"], row["Points"]),
+        ),
+        "Wargear": sorted(
+            [{"Unit": norm(row.get("UnitName")), "Weapon": norm(row.get("OptionName")), "Points": row.get("Points")}
+             for card in capture.get("WargearOptionCards", []) for row in card.get("PriceRows", [])],
+            key=lambda row: (row["Unit"], row["Weapon"], row["Points"]),
+        ),
+    }
+    data_sha256 = hashlib.sha256(
+        json.dumps(canonical, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
+    require(data_sha256 == manifest.get("DataSha256"),
+            f"normalized official MFM data SHA256 differs (capture={data_sha256}, manifest={manifest.get('DataSha256')})")
     require(manifest.get("PointsValidation") == "verified-official-mfm",
             "unit/detachment points are not marked verified")
     require(manifest.get("PricingValidation") == "verified-official-mfm",
@@ -140,7 +175,7 @@ def main(capture_path: str, manifest_path: str) -> None:
         f"{len(captured_detachments)} detachments; "
         f"{len(captured_enhancements)} Enhancements; "
         f"{sum(captured_wargear.values())} paid-wargear slot mappings; "
-        f"{len(imports)} Plague Legions allies; SHA256 {capture['SourceSha256']}"
+        f"{len(imports)} Plague Legions allies; data SHA256 {data_sha256}; raw source SHA256 {capture['SourceSha256']}"
     )
 
 
