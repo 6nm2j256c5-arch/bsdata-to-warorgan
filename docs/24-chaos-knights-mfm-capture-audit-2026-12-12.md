@@ -29,6 +29,33 @@ Paid Wargear options captured for Knight Despoiler:
 
 The BSData model exposes two independent replacement slots (`Reaper chainsword` and `Warpstrike claw`), each with both paid alternatives. The generic MFM applier therefore needs four slot-specific mappings, not two unit-wide prices. PR #8 adds a regression test that checks both alternatives in both slots and the official first/second unit price tiers (360/390 points).
 
+## Official prices for the 19 Death Guard-eligible candidates
+
+The captured MFM has 35 point rows for 20 unique datasheets. Removing the two Knight Ruinator rows leaves 33 point tiers for the 19 datasheets exposed to Death Guard:
+
+| Datasheet | Official MFM price tiers |
+|---|---:|
+| Chaos Acastus Knight Asterius | 785 first; 860 second+ |
+| Chaos Acastus Knight Porphyrion | 725 first; 800 second+ |
+| Chaos Cerastus Knight Acheron | 370 first; 385 second+ |
+| Chaos Cerastus Knight Atrapos | 385 first; 415 second+ |
+| Chaos Cerastus Knight Castigator | 370 first; 385 second+ |
+| Chaos Cerastus Knight Lancer | 385 first; 415 second+ |
+| Chaos Questoris Knight Magaera | 375 first; 390 second+ |
+| Chaos Questoris Knight Styrix | 365 first; 380 second+ |
+| Knight Abominant | 350 first–second; 370 third+ |
+| Knight Desecrator | 350 first–second; 370 third+ |
+| Knight Despoiler | 360 first; 390 second+ |
+| Knight Rampager | 350 first–second; 370 third+ |
+| Knight Tyrant | 400 first; 420 second+ |
+| War Dog Brigand | 135 |
+| War Dog Executioner | 130 |
+| War Dog Huntsman | 135 |
+| War Dog Karnivore | 145 |
+| War Dog Moirax | 150 first–second; 160 third+ |
+| War Dog Stalker | 135 |
+
+All prices are points per one-model unit. The `first`, `second+`, `first–second`, and `third+` labels must be mapped to WarOrgan's `UnitCount` tiers, not treated as model-count tiers.
 ## Death Guard ally integration status
 
 The Death Guard BSData catalogue imports 19 Chaos Knights ally candidates. The official Chaos Knights MFM capture contains 20 unique datasheets; Knight Ruinator is the one not exposed as a Death Guard ally because its BSData primary-catalogue visibility rule hides it when Death Guard is the primary catalogue. PR #8 pins the 19-candidate expectation in an integration test. The `RosterExtractor` implementation was also found to store uppercased display names in `ImportedByFaction`, although downstream `DatasetBuilder.AddAllies` compares those values with stable `Unit.Id` values. PR #8 changes the extractor to retain the BSData entry IDs and verifies that all 19 IDs resolve.
