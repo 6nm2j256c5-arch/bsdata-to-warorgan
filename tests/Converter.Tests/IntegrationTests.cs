@@ -60,10 +60,18 @@ public class IntegrationTests
         var extracted = RosterExtractor.Extract(db, "Chaos - Death Guard.json", []);
         Assert.NotNull(extracted.ImportedByFaction);
         Assert.True(extracted.ImportedByFaction!.TryGetValue("Chaos Knights", out var ids));
-        Assert.NotEmpty(ids!);
-        Assert.Equal(ids!.Count, ids.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(19, ids!.Count);
+        Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
+        var candidateNames = new List<string>();
         foreach (var id in ids)
-            Assert.NotNull(db.Resolve(id, "Chaos - Death Guard.json"));
+        {
+            var resolved = db.Resolve(id, "Chaos - Death Guard.json");
+            Assert.NotNull(resolved);
+            candidateNames.Add(BsdDatabase.Str(resolved!.Value.Node, "name")!);
+        }
+        // Knight Ruinator is present in the full Chaos Knights library but hidden from
+        // the Death Guard primary catalogue by its primary-catalogue visibility rule.
+        Assert.DoesNotContain("Knight Ruinator", candidateNames);
     }
 
     [IntegrationTheory]
