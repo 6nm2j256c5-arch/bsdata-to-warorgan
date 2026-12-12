@@ -123,7 +123,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
             warnings.Add($"detachment '{name}': no detachment point cost, using 1");
             cost = 1;
         }
-        var categories = BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(BsdDatabase.Str(l, "targetId"))?.Trim()).OfType<string>().ToList();
+        var categories = BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(BsdDatabase.Str(l, "targetId"), db.OwnerOf(entry))?.Trim()).OfType<string>().ToList();
         var model = new Detachment
         {
             Name = name,
@@ -141,7 +141,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
             if (BsdDatabase.Str(r, "name") is { } n && BsdDatabase.Str(r, "description") is { } t && !string.IsNullOrWhiteSpace(t))
                 parts.Add((n.Trim(), t.Trim()));
         foreach (var l in BsdDatabase.Arr(entry, "infoLinks"))
-            if (BsdDatabase.Str(l, "type") == "rule" && BsdDatabase.Str(l, "targetId") is { } id && db.ById.TryGetValue(id, out var t)
+            if (BsdDatabase.Str(l, "type") == "rule" && BsdDatabase.Str(l, "targetId") is { } id && db.Resolve(id, entry) is { } t
                 && BsdDatabase.Str(t.Node, "description") is { } text && !string.IsNullOrWhiteSpace(text))
                 parts.Add(((BsdDatabase.Str(l, "name") ?? BsdDatabase.Str(t.Node, "name"))!.Trim(), text.Trim()));
         if (parts.Count == 0)
@@ -158,7 +158,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
     /// <summary>Detachments that exist only in Boarding Actions are hidden by "not in Boarding Actions" (docs/08 section 12).</summary>
     private bool IsBoardingOnly(JsonObject entry) =>
         HideModifiers(entry).Any(m => AllConditions(m).Any(c => BsdDatabase.Str(c, "type") == "notInstanceOf"
-                                                                && db.Name(BsdDatabase.Str(c, "childId")) is { } n && n.Contains("Boarding Actions", StringComparison.OrdinalIgnoreCase)));
+                                                                && db.Name(BsdDatabase.Str(c, "childId"), db.OwnerOf(entry)) is { } n && n.Contains("Boarding Actions", StringComparison.OrdinalIgnoreCase)));
 
     // ---- enhancements ----
 
