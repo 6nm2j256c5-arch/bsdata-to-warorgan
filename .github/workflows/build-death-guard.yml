@@ -94,7 +94,7 @@ jobs:
           set -euo pipefail
           dotnet run --project tools/Converter --configuration Release -- extract \
             --bsdata ./bsdata \
-            --faction "Death Guard" \
+            --faction "Chaos - Death Guard" \
             --json > output/death-guard-roster.json
           python tools/validate_mfm_roster.py \
             tools/Converter/Overrides/MFM-2026-12-09-v1.7.json \
