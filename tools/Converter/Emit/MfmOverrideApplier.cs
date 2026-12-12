@@ -17,6 +17,7 @@ public static class MfmOverrideApplier
         public string? Source { get; set; }
         public string? Updated { get; set; }
         public string? PointsValidation { get; set; }
+        public string? PricingValidation { get; set; }
         public string? OfficialUrl { get; set; }
         public string? DownloadsPageUrl { get; set; }
         public string? CrossCheck { get; set; }
@@ -226,6 +227,16 @@ public static class MfmOverrideApplier
 
         var pointsVerified = string.Equals(
             overrides.PointsValidation, "verified-official-mfm", StringComparison.OrdinalIgnoreCase);
+        var hasPointOverrides = overrides.Factions.Any(f => f.UnitPoints.Count > 0 || f.DetachmentPoints.Count > 0);
+        if (hasPointOverrides && !pointsVerified)
+            throw new InvalidDataException($"MFM point pricing is pending ('{overrides.PointsValidation ?? "missing"}'); no point overrides were applied.");
+
+        var pricingVerified = string.Equals(
+            overrides.PricingValidation, "verified-official-mfm", StringComparison.OrdinalIgnoreCase);
+        var hasPaidPricing = overrides.Factions.Any(f =>
+            f.Wargear.Count > 0 || f.Enhancements.Any(e => e.Cost.HasValue));
+        if (hasPaidPricing && !pricingVerified)
+            throw new InvalidDataException($"MFM paid pricing is pending ('{overrides.PricingValidation ?? "missing"}'); no enhancement or wargear costs were applied.");
         ImportLibraryUnits(db, rosters, overrides.UnitImports, report);
         ApplyDetachmentFactionKeywords(rosters, overrides.DetachmentAdditionalFactionKeywords, report);
         ImportModelUpgrades(db, rosters, overrides.ModelImports, report, pointsVerified);
