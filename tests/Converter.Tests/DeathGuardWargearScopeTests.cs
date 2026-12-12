@@ -65,6 +65,18 @@ public class DeathGuardWargearScopeTests
             statline.Stats.Select(stat => stat.Id));
     }
 
+
+    [IntegrationFact]
+    public void Chaos_rhino_keeps_the_exact_dedicated_transport_keyword_for_client_categorisation()
+    {
+        var warnings = new List<string>();
+        var units = RosterExtractor.Extract(BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Death Guard.json", warnings).Units;
+        var rhino = Assert.Single(units, unit => unit.DisplayName == "Chaos Rhino");
+
+        Assert.Contains("Dedicated Transport", rhino.Keywords);
+        Assert.Contains("Vehicle", rhino.Keywords);
+    }
+
     [IntegrationFact]
     public void Death_guard_leader_associations_resolve_direct_unit_ids()
     {
