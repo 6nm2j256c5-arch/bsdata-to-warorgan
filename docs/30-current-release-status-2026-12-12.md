@@ -95,3 +95,10 @@ A safe converter-side improvement was made on this branch:
 - Added source-integration tests for non-empty weapon sets, ranged-before-melee ordering and the Lord of Contagion stat order.
 
 This does NOT fix the literal # marker, selected-wargear filtering, separate visual section headings, Invulnerable/FNP placement, Rhino category rendering or Chaos Knights ally category rendering. Those are app presentation behaviours and remain blocked because the installed GitHub repositories include only bsdata-to-warorgan and WarOrgan.Data, not the WarOrgan iOS application source. The three supplied screenshots are now recorded as failing acceptance evidence in docs/25-warorgan-roster-ui-acceptance.md. Do not issue another release ZIP as if these UI defects were resolved.
+
+
+### Follow-up regression guard
+
+A further integration test asserts that Chaos Rhino retains both the exact `Dedicated Transport` and `Vehicle` keywords in the Death Guard source model. This protects the data needed for client categorisation; it does not claim the iOS client actually places Rhino in the Dedicated Transport group.
+
+Latest code/test head: 72798742f8520f0e69aba975c103a78a9624443a. GitHub Actions has not yet reported a run for this latest head, so the new regression tests are pending CI verification.
