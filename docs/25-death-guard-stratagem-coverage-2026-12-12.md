@@ -11,7 +11,7 @@ The overlay applier validates the complete replacement before mutating the datas
 | Detachment | Stratagems | Full-text source and status |
 |---|---:|---|
 | Virulent Vectorium | 6 | Full text in the user's `Снимок экрана 2026—12—08 в 22.18.07.pdf` and current Wahapedia 11e Death Guard page. Six records are now structured as `secondary-verified` in `data/secondary/wahapedia-virulent-vectorium-2026-12-08.json`. |
-| Mortarion's Hammer | 6 | Full text in the current Wahapedia 11e Death Guard page. Eligible for `secondary-verified`; apply the official Stinking Mire erratum. |
+| Mortarion's Hammer | 6 | Six entries individually transcribed from the current Wahapedia 11e Death Guard page into `data/secondary/wahapedia-mortarions-hammer-2026-12-12.json`; each record has a source test. Stinking Mire uses official v1.4 Target/Effect correction. |
 | Champions of Contagion | 6 | Full text in the current Wahapedia 11e Death Guard page. Eligible for `secondary-verified`. |
 | Tallyband Summoners | 6 | Full text in the current Wahapedia 11e Death Guard page. Eligible for `secondary-verified`. |
 | Shamblerot Vectorium | 6 | Full text in the current Wahapedia 11e Death Guard page. Eligible for `secondary-verified`. |
@@ -20,9 +20,9 @@ The overlay applier validates the complete replacement before mutating the datas
 | Flyblown Host | 3 | Official Death Guard Faction Pack v1.4 PDF; `official-verified`. |
 | Paragons of Putrescence | 3 | Official Death Guard Faction Pack v1.4 PDF; `official-verified`. |
 
-**Full-text source availability: 45/45.** The previous audit's statement that 30 full texts were unavailable is superseded: the current live Wahapedia 11e Death Guard page exposes the full text for all nine detachments. The remaining **30 unstructured records** (five older detachments at six records each) can be assigned `secondary-verified` only after each record is individually checked and transcribed with its complete Phase/When/Target/Effect/CP fields and any restrictions. The six Virulent Vectorium records are already structured and are not part of this remaining count. Do not treat source availability as proof that records have already been structured.
+**Full-text source availability: 45/45.** The previous audit's statement that 30 full texts were unavailable is superseded: the current live Wahapedia 11e Death Guard page exposes the full text for all nine detachments. The remaining **24 unstructured records** (four older detachments at six records each: Champions of Contagion, Tallyband Summoners, Shamblerot Vectorium and Death Lord's Chosen) can be assigned `secondary-verified` only after each record is individually checked and transcribed with its complete Phase/When/Target/Effect/CP fields and any restrictions. The six Virulent Vectorium and six Mortarion's Hammer records are already structured and are not part of this remaining count. Do not treat source availability as proof that records have already been structured.
 
-**Structured detachment records: 15/45.** Nine official-verified records for Contagion Engines, Flyblown Host and Paragons of Putrescence are structured in `data/official/death-guard-faction-pack-v1.4-stratagems.json`. Six secondary-verified Virulent Vectorium records are structured separately in `data/secondary/wahapedia-virulent-vectorium-2026-12-08.json`. The other 30 records are not yet structured in the complete overlay.
+**Structured detachment records: 21/45.** Nine official-verified records for Contagion Engines, Flyblown Host and Paragons of Putrescence are structured in `data/official/death-guard-faction-pack-v1.4-stratagems.json`. Six secondary-verified Virulent Vectorium records and six secondary-verified Mortarion's Hammer records are structured separately in their respective JSON files under `data/secondary/`. The other 24 records are not yet structured in the complete overlay.
 
 A separate name-and-CP catalog records all 10 Core and 45 Death Guard detachment Stratagems. Its names and CP costs are cross-checked against the user's workbook inventory. The workbook itself explicitly says its descriptions are shortened; it is not used as a full-text source.
 
@@ -65,7 +65,7 @@ The overlay accepts two explicit provenance statuses:
 
 ## Remaining work
 
-1. Transcribe and individually verify the remaining 30 detachment records for Mortarion's Hammer, Champions of Contagion, Tallyband Summoners, Shamblerot Vectorium and Death Lord's Chosen against the current Wahapedia page, preserving all Phase/When/Target/Effect/Restrictions and CP values; apply the official v1.4 corrections to Stinking Mire and Shambling Wall.
+1. Transcribe and individually verify the remaining 24 detachment records for Champions of Contagion, Tallyband Summoners, Shamblerot Vectorium and Death Lord's Chosen against the current Wahapedia page, preserving all Phase/When/Target/Effect/Restrictions and CP values; apply the official v1.4 Shambling Wall correction.
 2. Merge the 10 Core records and all 45 detachment records (9 official-verified + 36 secondary-verified, subject to source audit) into one complete overlay.
 3. Run the existing strict overlay tests and the Death Guard dataset build; confirm the report counts 10 Core + 45 detachment Stratagems with provenance.
 4. Only then produce a non-preview ZIP.
@@ -142,3 +142,10 @@ A fresh retrieval of the current Wahapedia Death Guard page confirms all six Mor
 Before adding any of the remaining 30 records, each entry must be checked against its own detachment heading, CP, Phase/When, Target, Effect and Restrictions; anomalous records must be independently cross-checked against the correct faction-pack version or another reliable capture. Do not copy a neighboring section's stratagem into the wrong detachment merely because the search extraction concatenates them. This is a source-quality gate, not a change to the 45-record target.
 
 The v1.4 official PDF explicitly corrects Shambling Wall and Stinking Mire and provides FAQ answers for Shambling Wall. The corrected rules and FAQ must be treated as authoritative over older page text.
+
+
+## Mortarion's Hammer transcription audit — 12 December 2026
+
+Six Mortarion's Hammer Stratagems have now been transcribed into `data/secondary/wahapedia-mortarions-hammer-2026-12-12.json`: Blighted Land (2CP), Relentless Grind (1CP), Drawn to Despair (1CP), Font of Filth (1CP), Eyestinger Storm (1CP) and Stinking Mire (1CP). The source test `tools/test_mortarions_hammer_source.py` checks the exact six-name/CP inventory, full required fields, detachment identity and provenance. Stinking Mire's Target and Effect are taken from the official v1.4 correction (effective 2026-12-09), not the older secondary wording. This raises structured detachment coverage from 15/45 to **21/45**; the complete overlay is still blocked with 24 records outstanding.
+
+The current CI, Death Guard focused integration, BSData integration and dataset-build workflows have been triggered for the new branch head and are pending at the time of this update. Do not treat them as passed until their results are complete.
