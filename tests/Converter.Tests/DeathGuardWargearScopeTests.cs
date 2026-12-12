@@ -8,7 +8,7 @@ public class DeathGuardWargearScopeTests
     [IntegrationFact]
     public void Death_guard_does_not_receive_Aeldari_only_upgrade_options()
     {
-        var db = BsdDatabase.Load(IntegrationTests.Source!);
+        var db = IntegrationTests.Database.Value;
         var warnings = new List<string>();
         var units = RosterExtractor.Extract(db, "Chaos - Death Guard.json", warnings).Units;
 
@@ -34,7 +34,7 @@ public class DeathGuardWargearScopeTests
         var warnings = new List<string>();
         var roster = RosterExtractor.Extract(BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Death Guard.json", warnings);
         var units = roster.Units;
-        var typhus = Assert.Single(units.Where(unit => unit.DisplayName == "Typhus"));
+        var typhus = Assert.Single(units, unit => unit.DisplayName == "Typhus");
 
         Assert.NotNull(typhus.LeaderInfo);
         var targets = units.Where(unit => typhus.LeaderInfo!.UnitNames.Contains(unit.Id))
