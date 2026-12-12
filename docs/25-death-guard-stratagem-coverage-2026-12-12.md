@@ -109,3 +109,15 @@ The current indexed 11th-edition Death Guard faction page was opened and its Str
 - Paragons of Putrescence: lines 998–1032 (three entries).
 
 This independently confirms the nine-section / 45-entry coverage inventory and that all nine detachments have Stratagem sections in the secondary source. It does **not** change the structured-project count: only 15/45 detachment records are presently represented in the source JSON files. The full-text source must still be individually reconciled against the correct current official Faction Pack revision and errata before release; the live secondary page is a verification aid, not a substitute for official sources where available.
+
+
+## Official v1.4 errata cross-check — 12 December 2026
+
+The current official Faction Pack v1.4 (legal for matched play from 9 December 2026) was checked against the Stratagem source inventory. Two existing/legacy detachment Stratagems require their v1.4 wording to supersede older page text before a complete overlay is accepted:
+
+- **Shambling Wall** (Shamblerot Vectorium): replace the Effect section with the v1.4 sequence that resolves at the end of the Wound Rolls step, cancels wounds one at a time, destroys the corresponding number of Poxwalkers, and resumes remaining attack sequences when that unit is destroyed.
+- **Stinking Mire** (Mortarion's Hammer): replace Target and Effect with v1.4 wording. Target is one friendly unengaged DEATH GUARD VEHICLE unit; select one visible enemy unit within 12"; when that enemy declares a charge, it has -1 to charge rolls.
+
+These are not new Stratagem records and do not alter the 45-record inventory. They are mandatory text corrections to the two records when those records are transcribed into the remaining overlay. The source version/effective date for those corrected fields must cite Death Guard Faction Pack v1.4, effective 2026-12-09. The current preview remains blocked until both corrected records and all other 28 missing records are structured and the full 10+45 overlay passes validation.
+
+Official source: https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf (Rules Updates, page 7).
