@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using WarOrgan.Model.Unit;
+using WarOrganConverter.Emit;
 using WarOrganConverter.Load;
 using WarOrganConverter.Resolve;
 
@@ -190,6 +191,7 @@ public sealed class UnitExtractor(BsdDatabase db)
             var chars = Characteristics(f.Profile).ToList();
             var keywords = chars.FirstOrDefault(c => c.Id == "Keywords")?.Value;
             chars.RemoveAll(c => c.Id == "Keywords");
+            var normalisedKeywords = AbilityDefinitions.NormaliseKeywords(keywords);
             if (!sets.TryGetValue(ownerName, out var set))
                 sets[ownerName] = set = new WeaponSet { Id = ownerName.ToUpperInvariant(), DisplayName = ownerName };
             if (set.Weapons.Any(w => w.DisplayName == profileName)) continue; // same weapon on several models
@@ -197,7 +199,7 @@ public sealed class UnitExtractor(BsdDatabase db)
             {
                 Id = ownerName.ToLowerInvariant(),
                 DisplayName = profileName,
-                Keywords = string.IsNullOrWhiteSpace(keywords) ? null : keywords,
+                Keywords = normalisedKeywords.Length == 0 ? null : normalisedKeywords,
                 Stats = chars,
             });
         }
