@@ -58,3 +58,33 @@ Therefore, the expandable UI cannot honestly be marked implemented from this con
 ## User-provided source confirmation (12 December 2026)
 
 The user explicitly supplied the Wahapedia 2026–27 Mission Deck URL above and confirmed that all Secondary Missions are available there. This supersedes the earlier statement that the mission texts had not been located. Use this page as the working source for the complete 18-card set. Do not wait for card photographs unless the page fails to expose a specific card's full text. Preserve a single mission record per card, with deck availability (Attacker/Defender), Fixed eligibility, Tactical eligibility, When Drawn rules, action procedure (if any), scoring timing, conditions, VP values and source URL captured as structured fields where supported.
+
+
+## Screenshot inventory received from the user (12 December 2026)
+
+The user supplied screenshot captures from the Wahapedia page. The following card names are legible in the supplied images and are recorded as an inventory check, not as a claim that every card's complete text has been transcribed:
+
+- No Prisoners
+- Overwhelming Force
+- Plunder
+- Defend Stronghold
+- Engage on All Fronts
+- Secure No Man's Land
+- Display of Might
+- Forward Position
+- Outflank
+- Centre Ground
+- Assassination
+- Beacon
+- A Tempting Target
+- Cleanse
+- Behind Enemy Lines
+- A Grievous Blow
+- Bring It Down
+- Burden of Trust
+
+The screenshots expose complete text for several cards and partial/cropped text for others. A direct automated open of the supplied Wahapedia URL was attempted during this continuation but the page was not accessible through the browser retrieval service. The source URL remains valid as the user's designated reference; do not treat retrieval failure as evidence that the page lacks content. Continue from the screenshots and source page, and mark any field not fully visible or independently inspectable as pending rather than reconstructing it.
+
+## Shared-model contract status
+
+Draft PR #1 in `WarOrgan.Data` already proposes a dataset-level `SecondaryMissions` collection and a `SecondaryMission` model with eligibility and source metadata. It remains Draft/open and is not yet integrated into the converter's pinned submodule. The contract is a proposed extension, not proof that WarOrgan 3.1 currently renders the section. The client source is still required for the saved-roster expandable UI.
