@@ -9,7 +9,7 @@ using WarOrganConverter.Resolve;
 // Usage:
 //   warorgan-converter survey  --bsdata <folder> [--faction <catalogue name>]...
 //   warorgan-converter extract --bsdata <folder> [--faction <catalogue name>]... [--brief] [--unit <name>] [--json]
-//   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--official-stratagem-overlay <json>] [--mfm-overrides <json>]
+//   warorgan-converter convert --bsdata <folder> --output <folder> --dataset-id <id> [--dataset-version 1.0.0.0] [--faction <name>]... [--official-stratagem-overlay <json>] [--mfm-overrides <json>] [--mfm-ally-overrides <json>]
 // (cache commands follow in later phases, see docs/05-plan.md)
 var argsList = args.ToList();
 string? Opt(string name)
@@ -63,7 +63,7 @@ if (command == "convert")
         Console.Error.WriteLine("--dataset-version must look like 1.0.0.0");
         return 2;
     }
-    var settings = new BuildSettings(id, version, output, Opts("--faction").ToList(), Opt("--official-stratagem-overlay"), Opt("--mfm-overrides"));
+    var settings = new BuildSettings(id, version, output, Opts("--faction").ToList(), Opt("--official-stratagem-overlay"), Opt("--mfm-overrides"), Opt("--mfm-ally-overrides"));
     var report = new BuildReport();
     try
     {
