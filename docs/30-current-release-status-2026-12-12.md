@@ -342,3 +342,12 @@ Inspected the generated `DataSetDefinition.json` and all three roster JSON files
 - Separate roster members confirmed: Chaos Knights 19, Legiones Daemonica 6; Death Guard primary roster contains 30. Both ZIPs have the same valid payload.
 - Important correction to the earlier “Stratagem provenance and app-source recheck” paragraph above: its statement that no Poxwalkers ArmyListLimits records were found is obsolete and contradicted by the subsequent implementation/build verification below it. The verified records are now present and serialized as specified (3 default / 6 Shamblerot). The in-game Numberless Horde effect remains outside this list-building cap.
 - No PR merge, release publication, or deployment performed. Client-side iOS behavior remains unverified because no iOS app source repository has been found.
+
+
+## Chaos Rhino duplicate-slot regression test — 13 December 2026
+
+- Added a pinned-BSData integration regression test in `tests/Converter.Tests/DeathGuardWargearScopeTests.cs` for the Chaos Rhino's three independent option groups: slot 1 offers Combi-bolter or Combi-weapon; slot 2 offers Combi-bolter only; slot 3 offers Havoc launcher only. The test asserts the three groups independently, so identical Combi-bolter choices are not collapsed by the converter.
+- Regression commit: `4479a722d4d24ddc61a770602e5ace0a1e39e98c`. CI run 49029702925, Death Guard focused integration run 49029702921, BSData source integration run 49029702882, and full dataset build run 49029702883 all completed successfully.
+- Latest build artifact ID `16640636069`, digest `sha256:1118af8b02e9427731bf02740c1a0cf1378b4cc30470d1f90f2c82d557276249`. Outer ZIP and both inner dataset ZIPs pass integrity checks. Build reports 55 units across 3 roster files, 0 warnings and 0 errors; structural audit says `AUDIT PASSED` and MFM reconciliation is 55/55 with no mismatches.
+- Direct JSON inspection reconfirmed 18 Secondary Missions; Plunder/Beacon Event Companion v1.4 notes with event-only flags; Poxwalkers list cap 3 and Shamblerot override 6; primary Death Guard 30 units, Chaos Knights ally 19 and Legiones Daemonica ally 6.
+- This test establishes converter-side preservation of separate source option groups. It does not prove that the iOS app lets the player select and retain both Combi-bolters; that remains a client acceptance test pending app source.
