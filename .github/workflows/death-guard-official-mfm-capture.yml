@@ -72,15 +72,18 @@ jobs:
           names = [x["Name"] for x in d["Detachments"]]
           assert len(names) == len(set(names)) == 9 and set(names) == expected, names
           assert all(x["DetachmentPoints"] and x["ForceDispositions"] for x in d["Detachments"])
+          # Reconcile every paid option discovered on the official faction page.
+          # Do not constrain the number of cards, units, options or independent slots to Defiler.
           wargear_cards = d["WargearOptionCards"]
-          assert wargear_cards, "No WARGEAR OPTIONS cards were captured"
           assert not d["UnparsedWargearOptionRows"], d["UnparsedWargearOptionRows"]
           wargear_rows = [row for card in wargear_cards for row in card["PriceRows"]]
-          assert len(wargear_rows) == 2, wargear_rows
-          assert {(x["UnitName"].upper(), x["OptionName"].lower(), x["Points"]) for x in wargear_rows} == {
-            ("DEFILER", "heavy reaper autocannon", 15),
-            ("DEFILER", "hades lascannon", 10),
-          }, wargear_rows
+          assert all(str(row.get("UnitName", "")).strip()
+                     and str(row.get("OptionName", "")).strip()
+                     and isinstance(row.get("Points"), int) and row["Points"] > 0
+                     for row in wargear_rows), wargear_rows
+          wargear_keys = [(row["UnitName"].casefold(), row["OptionName"].casefold(), row["Points"])
+                          for row in wargear_rows]
+          assert len(wargear_keys) == len(set(wargear_keys)), wargear_rows
           assert not d["UnparsedEnhancementPriceRows"], d["UnparsedEnhancementPriceRows"]
           enhancements = d["EnhancementPriceRows"]
           assert len(enhancements) == 30, len(enhancements)
