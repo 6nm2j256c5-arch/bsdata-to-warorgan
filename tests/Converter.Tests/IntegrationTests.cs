@@ -99,14 +99,15 @@ public class IntegrationTests
             "Sorcerer on Palanquin of Nurgle [Legends]",
             "Death Guard Possessed [Legends]"
         };
-        Assert.Equal(expectedLegends, sourceLegends);
+        Assert.True(expectedLegends.SetEquals(sourceLegends));
 
         var extracted = RosterExtractor.Extract(db, catalogue, []);
         Assert.DoesNotContain(extracted.Units, unit => sourceLegends.Contains(unit.DisplayName ?? string.Empty));
 
         var legends = RosterExtractor.ExtractLegends(db, catalogue, [], extracted.ArmyRules);
-        Assert.Equal(expectedLegends, legends.Units.Select(unit => unit.DisplayName)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase));
+        var extractedLegendNames = legends.Units.Select(unit => unit.DisplayName)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Assert.True(expectedLegends.SetEquals(extractedLegendNames));
     }
 
     [IntegrationTheory]
