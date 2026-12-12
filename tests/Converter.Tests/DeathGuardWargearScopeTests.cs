@@ -29,6 +29,42 @@ public class DeathGuardWargearScopeTests
         Assert.Empty(leaked);
     }
 
+
+    [IntegrationFact]
+    public void Death_guard_weapon_sets_are_nonempty_and_ranged_sets_precede_melee_sets()
+    {
+        var warnings = new List<string>();
+        var units = RosterExtractor.Extract(BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Death Guard.json", warnings).Units;
+
+        foreach (var unit in units)
+        {
+            Assert.All(unit.Weapons, set => Assert.NotEmpty(set.Weapons));
+            var priorities = unit.Weapons.Select(set =>
+            {
+                var ranges = set.Weapons.Select(w => w.Stats.FirstOrDefault(s => s.Id == "Range")?.Value)
+                    .Where(value => !string.IsNullOrWhiteSpace(value))
+                    .ToList();
+                if (ranges.Count == 0) return 2;
+                return ranges.Any(value => !string.Equals(value, "Melee", StringComparison.OrdinalIgnoreCase)) ? 0 : 1;
+            }).ToList();
+
+            Assert.Equal(priorities.OrderBy(priority => priority), priorities);
+        }
+    }
+
+    [IntegrationFact]
+    public void Death_guard_main_statline_order_is_move_toughness_save_wounds_leadership_objective_control()
+    {
+        var warnings = new List<string>();
+        var units = RosterExtractor.Extract(BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Death Guard.json", warnings).Units;
+        var lord = Assert.Single(units, unit => unit.DisplayName == "Lord of Contagion");
+        var statline = Assert.Single(lord.StatLines);
+
+        Assert.Equal(
+            new[] { "M", "T", "Sv", "W", "LD", "OC", "InSv" },
+            statline.Stats.Select(stat => stat.Id));
+    }
+
     [IntegrationFact]
     public void Death_guard_leader_associations_resolve_direct_unit_ids()
     {
