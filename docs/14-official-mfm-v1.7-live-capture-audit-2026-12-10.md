@@ -138,3 +138,13 @@ The broad all-catalogue test run had failures in unrelated factions. The source-
 - Legends filtering, complete Secondary Missions UI, final client/card review, dataset update/history checks, full release audit, Nginx packaging and actual WarOrgan 3.1 iOS import remain outstanding.
 
 **Decision:** the latest official MFM v1.7 snapshot is verified and its points, enhancement, detachment and paid Defiler option data are represented in the current branch. This is not a release certification. No final ZIP has been published and no iOS import has been confirmed.
+
+### Normalized-data pin — 12 December 2026, 10:22 UTC
+
+A subsequent capture (run **48962639763**, artifact **16611698607**) produced the same structured MFM counts and values, but a different raw rendered-page SHA-256: `91143d390abf08c7cd599e321079893f445ea9f01cbc21d9893cf8cad5261c90`. The raw hash includes page markup/cookie/UI content and is therefore not a stable pin for the actual point data.
+
+A canonical hash over the structured unit tiers, detachment DP/dispositions, Enhancement prices and WARGEAR OPTIONS prices was computed as:
+
+`e86cba8b97f83344f26296188e8cbe9c3678330bdc1536ab614c6e27d999a91f`
+
+The manifest now stores both hashes. The reconciliation script compares the normalized data hash and every price row, rather than rejecting a capture solely because the rendered page markup changed. The capture's inline source checks passed; the normalized-data workflow rerun is pending.
