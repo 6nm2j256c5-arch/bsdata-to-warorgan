@@ -129,3 +129,9 @@ The roster import pass performs a preflight for all requested library imports be
 - Chaos Knights are not imported as a separate roster; any allowed allied Knight datasheets still require official rule/source reconciliation.
 
 **Decision:** keep PR #2 and PR #7 as drafts. Do not merge either wholesale. Continue from the current source branch, complete the transactional price preflight and remaining product checks, then prepare a dated release candidate only after all gates pass.
+
+### Normalized MFM source pin
+
+The first automated comparison correctly exposed that raw rendered-page SHA-256 can change while the extracted MFM data remains identical. Capture run 48962639763 passed the inline checks (63 tiers, nine detachments, 30 Enhancements, two paid wargear rows) but failed the first reconciliation attempt only because its raw page hash differed from the prior capture.
+
+The validator now computes a canonical SHA-256 over the actual structured data (unit tiers, detachment DP/dispositions, Enhancement prices and WARGEAR OPTIONS prices). The latest canonical data hash is `e86cba8b97f83344f26296188e8cbe9c3678330bdc1536ab614c6e27d999a91f`; the manifest stores this separately from the raw source hash. The rerun must pass before this reconciliation is considered complete.
