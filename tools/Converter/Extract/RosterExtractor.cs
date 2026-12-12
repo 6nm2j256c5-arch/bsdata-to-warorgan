@@ -13,7 +13,8 @@ public static class RosterExtractor
     /// <summary>
     /// A unit imported from another catalogue is part of this faction's own roster when it carries the faction's own keyword (a
     /// library that belongs to the faction); otherwise it is an allied unit. Allied units are left out of the roster and reported
-    /// per faction keyword, as unit ids, in <see cref="RosterResult.ImportedByFaction"/>. <paramref name="includeImported"/> keeps
+    /// per faction keyword, as WarOrgan unit ids, in <see cref="RosterResult.ImportedByFaction"/>. These identifiers are the
+    /// uppercase datasheet names used by <see cref="Unit.Id"/>, not BSData entry GUIDs. <paramref name="includeImported"/> keeps
     /// every imported unit in the roster.
     /// </summary>
     public static RosterResult Extract(BsdDatabase db, string catalogueFile, List<string> warnings, bool includeImported = false)
