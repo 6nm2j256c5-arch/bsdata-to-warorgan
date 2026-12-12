@@ -19,6 +19,7 @@ public static class RosterExtractor
     /// </summary>
     public static RosterResult Extract(BsdDatabase db, string catalogueFile, List<string> warnings, bool includeImported = false)
     {
+        var primaryCatalogueId = BsdDatabase.Str(db.Roots[catalogueFile], "id");
         var all = new RosterResolver(db).Resolve(catalogueFile);
         // The faction's own keyword is the one named like the catalogue ("Xenos - Orks" and "Faction: Orks"); failing that, the most common one.
         var catalogueName = BsdDatabase.Str(db.Roots[catalogueFile], "name") ?? "";
@@ -52,7 +53,7 @@ public static class RosterExtractor
             }
         var armyRules = UnitExtractor.FindArmyRules(resolved);
         var extractor = new UnitExtractor(db);
-        var units = resolved.Select(r => extractor.Extract(r, armyRules, warnings)).ToList();
+        var units = resolved.Select(r => extractor.Extract(r, armyRules, warnings, primaryCatalogueId)).ToList();
         var gated = new LeaderExtractor(db).Apply(resolved, units, warnings);
         new LeaderGrantExtractor(db).Apply(resolved, units, warnings);
         var detachments = new DetachmentExtractor(db).Extract(catalogueFile, resolved, units, warnings, gated,
@@ -66,6 +67,7 @@ public static class RosterExtractor
     /// </summary>
     public static RosterResult ExtractLegends(BsdDatabase db, string catalogueFile, List<string> warnings, RosterResult? primaryRoster = null)
     {
+        var primaryCatalogueId = BsdDatabase.Str(db.Roots[catalogueFile], "id");
         var catalogueName = BsdDatabase.Str(db.Roots[catalogueFile], "name") ?? "";
         var shortName = (catalogueName.LastIndexOf(" - ", StringComparison.Ordinal) is var i and >= 0 ? catalogueName[(i + 3)..] : catalogueName).Trim();
         var resolved = new RosterResolver(db).Resolve(catalogueFile, includeLegends: true)
@@ -75,7 +77,7 @@ public static class RosterExtractor
 
         var rules = primaryRoster?.ArmyRules ?? UnitExtractor.FindArmyRules(resolved);
         var extractor = new UnitExtractor(db);
-        var units = resolved.Select(r => extractor.Extract(r, rules, warnings)).ToList();
+        var units = resolved.Select(r => extractor.Extract(r, rules, warnings, primaryCatalogueId)).ToList();
 
         if (primaryRoster is not null)
         {
