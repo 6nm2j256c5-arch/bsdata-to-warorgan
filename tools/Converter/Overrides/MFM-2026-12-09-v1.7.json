@@ -1067,14 +1067,6 @@
           "Detachment": "Virulent Vectorium",
           "Cost": 3
         }
-      ],
-      "ExcludedAlliedUnits": [
-        "Beasts Of Nurgle",
-        "Great Unclean One",
-        "Nurglings",
-        "Plague Drones",
-        "Plaguebearers",
-        "Rotigus"
       ]
     }
   ],
@@ -1084,8 +1076,8 @@
   "RulesOfficialUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "DownloadsPageUrl": "https://www.warhammer-community.com/en-gb/downloads/warhammer-40000/",
   "PointsValidation": "verified-official-mfm",
-  "CrossCheck": "Verified 2026-12-12 against the official Warhammer Community MFM v1.7 capture (SHA256 81aed801e99d02cfb2a0372477635099390f3eac432e4dcd265c392941d664bd): 36 datasheets including six Nurgle Daemon allies, 63 unit pricing rows, 9 detachment costs, 30 enhancement costs, and two official paid-wargear prices expanded to four independent Defiler slot mappings.",
-  "CrossCheckUrl": "https://wahapedia.ru/wh40k11ed/factions/death-guard/",
+  "CrossCheck": "Verified 2026-12-12 against the official Warhammer Community MFM v1.7 capture (SHA256 298d8940a65aed90d45e4f26d6fd239b0411f7d0a9d83db1db52d2c1011bbb9a): 36 datasheets including six Nurgle Daemon allies, 63 unit pricing tiers, 9 detachment costs, 30 enhancement prices, and two official paid-wargear prices expanded to four independent Defiler slot mappings.",
+  "CrossCheckUrl": "https://40k-rules.warhammer-community.com/en/death-guard",
   "UnitImports": [
     {
       "Faction": "Chaos Knights",
@@ -1158,7 +1150,7 @@
   ],
   "SourceVersion": "v1.7",
   "SourceUrl": "https://40k-rules.warhammer-community.com/en/death-guard",
-  "SourceSha256": "81aed801e99d02cfb2a0372477635099390f3eac432e4dcd265c392941d664bd",
-  "CapturedAt": "2026-12-12",
+  "SourceSha256": "298d8940a65aed90d45e4f26d6fd239b0411f7d0a9d83db1db52d2c1011bbb9a",
+  "CapturedAt": "2026-12-12T09:58:09.864Z",
   "PricingValidation": "verified-official-mfm"
 }
