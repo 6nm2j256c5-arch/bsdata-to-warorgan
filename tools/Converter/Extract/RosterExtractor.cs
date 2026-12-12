@@ -42,7 +42,10 @@ public static class RosterExtractor
             if (FactionKeywords(db, r.Entry).FirstOrDefault() is { } keyword)
             {
                 if (!imported.TryGetValue(keyword, out var ids)) imported[keyword] = ids = [];
-                ids.Add((BsdDatabase.Str(r.Entry, "name") ?? "UNKNOWN").ToUpperInvariant());
+                var importedId = BsdDatabase.Str(r.Entry, "id");
+                if (string.IsNullOrWhiteSpace(importedId))
+                    throw new InvalidDataException($"Imported allied entry '{BsdDatabase.Str(r.Entry, "name") ?? "UNKNOWN"}' in '{r.OwnerFile}' has no stable BSData id.");
+                ids.Add(importedId);
             }
         var armyRules = UnitExtractor.FindArmyRules(resolved);
         var extractor = new UnitExtractor(db);
