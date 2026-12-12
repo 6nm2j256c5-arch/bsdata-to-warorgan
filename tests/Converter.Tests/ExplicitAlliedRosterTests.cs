@@ -40,15 +40,16 @@ public class ExplicitAlliedRosterTests
         var factions = new List<FactionInfo> { deathGuardFaction };
         var rosters = new List<FactionRoster> { deathGuardRoster };
 
-        DatasetBuilder.MaterializeExplicitAlliedRosters(factions, rosters, new BuildReport());
+        var allyEntries = DatasetBuilder.MaterializeExplicitAlliedRosters(factions, rosters, new BuildReport());
 
-        Assert.Single(deathGuardRoster.Units);
-        Assert.Equal("dg-id", deathGuardRoster.Units[0].Id);
-        var allyRoster = Assert.Single(rosters, roster => roster.Name == "Legiones Daemonica");
-        Assert.Same(daemon, Assert.Single(allyRoster.Units));
-        var allyFaction = Assert.Single(factions, faction => faction.FactionKeyword == "Legiones Daemonica");
-        Assert.Equal("Legiones Daemonica", allyFaction.Name);
-        Assert.Equal("Chaos", allyFaction.Category);
+        Assert.Equal(2, deathGuardRoster.Units.Count);
+        Assert.Contains(daemon, deathGuardRoster.Units);
+        var allyEntry = Assert.Single(allyEntries);
+        Assert.Equal("Legiones Daemonica.json", allyEntry.NameOverride!(allyEntry.Roster));
+        Assert.Equal("Death Guard", allyEntry.Roster.Name);
+        Assert.Same(daemon, Assert.Single(allyEntry.Roster.Units));
+        Assert.Single(factions);
+        Assert.Same(deathGuardFaction, Assert.Single(factions));
         Assert.Null(deathGuardFaction.AdditionalFactionKeywords);
         Assert.Equal(new[] { "Tallyband Summoners" }, deathGuardFaction.Allies![0].AllowedDetachments);
         Assert.Equal(new[] { "beast-id" }, deathGuardFaction.Allies[0].UnitIncludeRules![0].AffectedUnitsFilter);
