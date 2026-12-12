@@ -64,19 +64,15 @@ Beast is a distinct section. Character is not a hard-coded 0/1 section: it conta
 - The release deliverables are a dated, validated ZIP containing the complete Death Guard dataset and a matching Nginx deployment file.
 - A successful CI run or structural ZIP audit is not proof of product readiness. Before declaring completion, verify the ZIP contents and import it into WarOrgan 3.1 on iPhone/iPad.
 
-## Legends filtering
+## Legends exclusion
 
-All 11 Death Guard datasheets marked `[Legends]` in the pinned 11th-edition BSData source are emitted to the separate `Death Guard Legends.json` roster. WarOrgan's `FactionManager.LoadRoster` loads that filename and marks those units `IsLegend`; this keeps them out of the ordinary roster while allowing the app's Legends setting to control availability.
+Every datasheet marked `[Legends]` in the upstream catalogue is excluded completely from generated WarOrgan data. Do not emit a separate Legends roster, JSON file, category, toggle, or selectable entry. Do not include Legends units in counts, ally lists, army composition, or validation totals. Preserve the upstream source records unchanged; filtering applies only to generated WarOrgan data.
 
-When Legends are disabled, the client must hide them from every normal surface:
-
-- general unit list;
-- search results;
-- category filters;
-- roster editor;
-- cached available-unit lists.
-
-Do not put them in `Death Guard.json`. Do not delete the source records. Keep the 11-name inventory pinned in the integration test and refresh it against official Legends updates. The app-side filtering of `IsLegend` must still be verified in WarOrgan 3.1 on iOS.
+Acceptance:
+- No generated roster filename contains `Legends`.
+- No generated roster contains a unit whose datasheet name ends with `[Legends]`.
+- Build reports and validation counts exclude those records.
+- There is no Legends enable/disable control or Legends-specific roster surface.
 
 ## Dataset and client validation boundary
 
@@ -94,7 +90,7 @@ The converter currently emits the separate ally roster files and the correct fac
 - [ ] Dreadblades allow one Titanic Knight OR up to three War Dogs, never both.
 - [ ] Dreadblades cannot be Warlord and cannot receive Enhancements.
 - [ ] Roster view has a separate expandable Secondary Missions section containing the full list and complete descriptions.
-- [ ] Legends disabled hides all 11 IsLegend units from list, search, filters, editor and cached available units; enabling Legends exposes them only through the Legends setting.
+- [ ] No Legends datasheets, output files, categories, selectable entries or Legends-specific controls are present.
 - [ ] App entry checks for a newer database version and exposes version history.
 - [ ] Final dated ZIP and matching Nginx file are generated only after all official data gates pass.
 - [ ] ZIP imports successfully into WarOrgan 3.1 on iPhone/iPad.
@@ -147,18 +143,18 @@ A source WeaponSet can contain profiles with different Range types. The pinned C
 These screenshot-driven changes are client UI behaviour, not converter-only data transformations. The installed repositories available for this project are bsdata-to-warorgan (dataset converter) and WarOrgan.Data (shared model); neither contains the WarOrgan iOS client UI source. Therefore this document records the exact implementation contract and test cases, but a converter commit cannot honestly claim these visual changes are implemented. The client repository/source must be made available before modifying the actual screens. Dataset-side ally and keyword data can be audited independently, but must not be used to fake completion of the UI requirements.
 
 
-### Finished roster: Secondary Missions entry
+### Finished roster: informational Secondary Missions reference
 
 - The finished/saved roster view must contain a distinct, visible row or menu entry named **Secondary Missions**. It must not be hidden only inside roster editing, the main menu, or an external reference.
-- Selecting/expanding **Secondary Missions** opens an in-app section listing all Secondary Missions available for the active mission deck, with each mission's complete description and any relevant conditions/instructions.
+- Opening **Secondary Missions** displays an informational list of available Secondary Missions. Selecting a mission reveals its complete description, what the player must do, and its scoring conditions.
 - The section must be usable on iPhone/iPad: long content scrolls within the page, and individual mission descriptions can be expanded/collapsed without losing the roster.
-- The entry must remain visible when viewing an already completed/saved roster, including when the roster has no currently selected secondary mission.
+- This is a read-only reference: no completion checkboxes, status indicators, progress tracking, mission assignment to the roster, or saved game-state changes. The entry remains visible when viewing any saved roster.
 - Do not populate the section with guessed, abbreviated, or outdated card text. Only display verified text for the active deck; if the full current deck text is unavailable, preserve the UI entry and show a clear unavailable-data state rather than silently omitting the section.
 
 Additional acceptance cases:
 - [ ] Opening a saved/finished roster shows a separate **Secondary Missions** entry.
 - [ ] Tapping it opens the mission list in the same app; the list and full descriptions are scrollable on iPhone/iPad.
-- [ ] The entry is present even when no secondary mission is selected for the roster.
+- [ ] The section is read-only and has no completion, status, progress, assignment, or game-state controls.
 - [ ] Mission text is tied to the active deck/version and is not fabricated or silently taken from an older deck.
 
 
