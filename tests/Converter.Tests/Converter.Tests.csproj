@@ -25,6 +25,7 @@
   <ItemGroup>
     <Content Include="../../tools/Converter/Overrides/MFM-2026-12-09-v1.7.json" Link="MFM-2026-12-09-v1.7.json" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="../../tools/Converter/Overrides/MFM-Chaos-Knights-Allies-2026-12-09-v1.7.json" Link="MFM-Chaos-Knights-Allies-2026-12-09-v1.7.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="../../data/secondary/mission-deck-2026-27.json" Link="mission-deck-2026-27.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
