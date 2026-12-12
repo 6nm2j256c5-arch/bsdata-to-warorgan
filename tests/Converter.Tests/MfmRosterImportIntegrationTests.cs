@@ -11,18 +11,20 @@ public class MfmRosterImportIntegrationTests
     private static readonly Lazy<BsdDatabase> SourceDatabase = new(() => BsdDatabase.Load(IntegrationTests.Source!));
 
     [IntegrationFact]
-    public void Full_Death_Guard_dataset_registers_and_validates_the_separate_Plague_Legions_ally_roster()
+    public void Full_Death_Guard_dataset_registers_and_validates_both_approved_ally_rosters()
     {
         var db = SourceDatabase.Value;
         var report = new BuildReport();
         var manifest = Path.Combine(AppContext.BaseDirectory, "MFM-2026-12-09-v1.7.json");
+        var allyManifest = Path.Combine(AppContext.BaseDirectory, "MFM-Chaos-Knights-Allies-2026-12-09-v1.7.json");
         var settings = new BuildSettings(
             "Death Guard Ally Integration",
             new Version(1, 7, 0, 0),
             Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
             ["Death Guard"],
             null,
-            manifest);
+            manifest,
+            allyManifest);
 
         var model = DatasetBuilder.Build(db, settings, report);
         DatasetBuilder.Validate(model);
@@ -30,22 +32,45 @@ public class MfmRosterImportIntegrationTests
         var deathGuard = Assert.Single(model.Rosters, entry => entry.NameOverride is null).Roster;
         var daemonEntry = Assert.Single(model.Rosters, entry =>
             entry.NameOverride?.Invoke(entry.Roster) == "Legiones Daemonica.json");
+        var knightEntry = Assert.Single(model.Rosters, entry =>
+            entry.NameOverride?.Invoke(entry.Roster) == "Chaos Knights.json");
         var daemons = daemonEntry.Roster;
+        var chaosKnights = knightEntry.Roster;
         var deathGuardFaction = Assert.Single(model.Definition.Factions, faction => faction.Name == "Death Guard");
         Assert.Single(model.Definition.Factions);
         Assert.Equal("Death Guard", daemons.Name);
-        var ally = Assert.Single(deathGuardFaction.Allies, item => item.FactionKeyword == "Legiones Daemonica");
+        Assert.Equal("Death Guard", chaosKnights.Name);
 
-        Assert.Equal(36, deathGuard.Units.Count);
-        Assert.Equal(6, daemons.Units.Count(unit => deathGuard.Units.Any(primary => primary.Id == unit.Id)));
-        Assert.Equal(2, report.Rosters);
+        var daemonAlly = Assert.Single(deathGuardFaction.Allies, item => item.FactionKeyword == "Legiones Daemonica");
+        var knightAlly = Assert.Single(deathGuardFaction.Allies, item => item.FactionKeyword == "Chaos Knights");
+
+        Assert.Equal(55, deathGuard.Units.Count);
         Assert.Equal(6, daemons.Units.Count);
-        Assert.False(ally.IsIncludedInPrimaryRoster);
-        Assert.Equal(new[] { "Tallyband Summoners" }, ally.AllowedDetachments);
-        Assert.Equal(6, Assert.Single(ally.UnitIncludeRules!).AffectedUnitsFilter!.Count);
+        Assert.Equal(19, chaosKnights.Units.Count);
+        Assert.All(daemons.Units, unit => Assert.Contains(unit.Id, deathGuard.Units.Select(primary => primary.Id)));
+        Assert.All(chaosKnights.Units, unit => Assert.Contains(unit.Id, deathGuard.Units.Select(primary => primary.Id)));
+        Assert.DoesNotContain("KNIGHT RUINATOR", chaosKnights.Units.Select(unit => unit.Id));
+
+        Assert.False(daemonAlly.IsIncludedInPrimaryRoster);
+        Assert.Equal(new[] { "Tallyband Summoners" }, daemonAlly.AllowedDetachments);
+        Assert.Equal(6, Assert.Single(daemonAlly.UnitIncludeRules!).AffectedUnitsFilter!.Count);
+        Assert.False(knightAlly.IsIncludedInPrimaryRoster);
+        Assert.Null(knightAlly.AllowedDetachments);
+        Assert.Equal(19, Assert.Single(knightAlly.UnitIncludeRules!).AffectedUnitsFilter!.Count);
+
         Assert.DoesNotContain("Legiones Daemonica", deathGuardFaction.AdditionalFactionKeywords ?? []);
+        Assert.Contains("Chaos Knights", deathGuardFaction.AdditionalFactionKeywords ?? []);
         Assert.Contains("Legiones Daemonica",
             Assert.Single(deathGuard.Detachments, detachment => detachment.Name == "Tallyband Summoners").AdditionalFactionKeywords ?? []);
+
+        var despoiler = Assert.Single(deathGuard.Units, unit => unit.DisplayName == "Knight Despoiler");
+        Assert.Equal(360, despoiler.Points.Single(point => point.UnitCount == 1).Cost);
+        Assert.Equal(390, despoiler.Points.Single(point => point.UnitCount == 2).Cost);
+        Assert.Equal(4, despoiler.UnitComposition.WargearDefinitions.Count);
+        Assert.Equal(2, despoiler.UnitComposition.WargearDefinitions.Count(definition => definition.Cost == 25));
+        Assert.Equal(2, despoiler.UnitComposition.WargearDefinitions.Count(definition => definition.Cost == 10));
+        Assert.Empty(chaosKnights.Detachments);
+        Assert.Equal(3, report.Rosters);
     }
 
     [IntegrationFact]
