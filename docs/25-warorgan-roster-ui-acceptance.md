@@ -274,3 +274,22 @@ Repeat the exact same screens after the client is updated:
 - Open a saved roster and confirm a separate read-only **Secondary Missions** entry with all 18 missions and complete descriptions; no tracking controls.
 
 These issues remain client-side acceptance blockers. The converter repository and shared-model repository do not contain the WarOrgan iOS UI source, so no client fix is claimed here.
+
+
+## Converter-side regression correction — 13 December 2026
+
+The next dataset build now addresses two issues that can be corrected without changing the iOS app:
+
+1. **Non-primary ally isolation:** explicitly imported allies with `IsIncludedInPrimaryRoster: false` are moved out of the primary faction roster after MFM pricing is applied and are emitted only through their dedicated ally roster JSON alias. The Death Guard primary roster therefore no longer contains the 19 Chaos Knights or the six Legiones Daemonica units. Their faction keywords and rules are preserved in the ally roster. This removes the source of the observed Knight/Daemon leakage into Death Guard Character/Vehicle categories, provided the app resolves the ally roster alias correctly.
+2. **Dedicated Transport category precedence:** `Dedicated Transport` now precedes `Vehicle` in the serialized category keyword order. This gives category-first clients the chance to route Rhino to the dedicated-transport section before its broader Vehicle keyword.
+
+Regression test `Explicit_non_primary_ally_units_are_moved_to_registered_ally_roster` now asserts the ally datasheet is absent from the primary roster and present exactly once in the separate ally roster.
+
+These are converter/data-shape fixes, not a claim that the iOS rendering defects are all solved. The next on-device import must verify:
+- [ ] None of the 19 Chaos Knights appear under Death Guard Character/Vehicle.
+- [ ] All 19 appear under Allied Chaos Knights.
+- [ ] Chaos Rhino appears under Dedicated Transport, not Vehicle.
+- [ ] No allowed ally unit was lost from its ally selection.
+- [ ] Existing roster editing and point totals still work.
+
+Weapon heading cleanup, selected-wargear filtering, Ranged/Melee grouping and stat-cell placement still require iOS client code.
