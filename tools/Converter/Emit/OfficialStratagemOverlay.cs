@@ -8,6 +8,22 @@ namespace WarOrganConverter.Emit;
 /// <summary>Applies manually curated, official-source stratagem records to the WarOrgan model.</summary>
 public static class OfficialStratagemOverlay
 {
+    private const int ExpectedCoreStratagemCount = 10;
+
+    private static readonly IReadOnlyDictionary<string, int> ExpectedDetachmentCounts =
+        new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            ["Virulent Vectorium"] = 6,
+            ["Mortarion's Hammer"] = 6,
+            ["Champions of Contagion"] = 6,
+            ["Tallyband Summoners"] = 6,
+            ["Shamblerot Vectorium"] = 6,
+            ["Death Lord's Chosen"] = 6,
+            ["Contagion Engines"] = 3,
+            ["Flyblown Host"] = 3,
+            ["Paragons of Putrescence"] = 3,
+        };
+
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
@@ -36,36 +52,77 @@ public static class OfficialStratagemOverlay
         }
 
         var sourceIdList = sources.Select(s => Require(s!.AsObject(), "id")).ToList();
-        if (sourceIdList.Distinct(StringComparer.Ordinal).Count() != sourceIdList.Count) throw new InvalidDataException("Overlay source IDs must be unique.");
+        if (sourceIdList.Distinct(StringComparer.Ordinal).Count() != sourceIdList.Count)
+            throw new InvalidDataException("Overlay source IDs must be unique.");
         var sourceIds = sourceIdList.ToHashSet(StringComparer.Ordinal);
         var verificationCounts = new Dictionary<string, int>(StringComparer.Ordinal);
-        // A verified overlay is an authoritative replacement, not a partial append.
-        // Clear legacy entries first so third-party stratagems cannot leak into a release.
-        definition.CoreStratagems = [];
-        foreach (var detachment in rosters.SelectMany(r => r.Detachments))
-            detachment.Stratagems = [];
-        var core = root["coreStratagems"]?.AsArray() ?? throw new InvalidDataException("Overlay 'coreStratagems' array is required.");
-        var loadedCore = core.Select(n => ReadRecord(n, sourceIds, "Core", verificationCounts)).ToList();
-        if (loadedCore.Count > 0) definition.CoreStratagems = loadedCore;
 
-        var detachmentRecords = root["detachments"]?.AsArray() ?? throw new InvalidDataException("Overlay 'detachments' array is required.");
-        var seenDetachments = new HashSet<string>(StringComparer.Ordinal);
+        // Parse and validate the entire replacement before mutating the dataset.
+        // A partial overlay must never erase the legacy Core or detachment Stratagems.
+        var core = root["coreStratagems"]?.AsArray()
+            ?? throw new InvalidDataException("Overlay 'coreStratagems' array is required.");
+        var loadedCore = core.Select(n => ReadRecord(n, sourceIds, "Core", verificationCounts)).ToList();
+        if (loadedCore.Count != ExpectedCoreStratagemCount)
+            throw new InvalidDataException($"Death Guard overlay must contain exactly {ExpectedCoreStratagemCount} Core Stratagems; found {loadedCore.Count}.");
+        ValidateUniqueNames(loadedCore, "Core");
+
+        var datasetDetachments = rosters.SelectMany(r => r.Detachments).ToList();
+        var duplicateDatasetNames = datasetDetachments.GroupBy(d => d.Name, StringComparer.Ordinal)
+            .Where(g => g.Count() != 1).Select(g => g.Key).ToList();
+        if (duplicateDatasetNames.Count > 0)
+            throw new InvalidDataException("Dataset contains duplicate detachment names: " + string.Join(", ", duplicateDatasetNames));
+
+        var datasetNames = datasetDetachments.Select(d => d.Name).ToHashSet(StringComparer.Ordinal);
+        var expectedNames = ExpectedDetachmentCounts.Keys.ToHashSet(StringComparer.Ordinal);
+        if (!datasetNames.SetEquals(expectedNames))
+        {
+            var missing = expectedNames.Except(datasetNames).OrderBy(x => x, StringComparer.Ordinal);
+            var unexpected = datasetNames.Except(expectedNames).OrderBy(x => x, StringComparer.Ordinal);
+            throw new InvalidDataException($"Death Guard dataset detachment set is incomplete or unexpected. Missing: [{string.Join(", ", missing)}]. Unexpected: [{string.Join(", ", unexpected)}].");
+        }
+
+        var detachmentRecords = root["detachments"]?.AsArray()
+            ?? throw new InvalidDataException("Overlay 'detachments' array is required.");
+        var parsedDetachments = new Dictionary<string, List<Stratagem>>(StringComparer.Ordinal);
         foreach (var node in detachmentRecords)
         {
             var item = node?.AsObject() ?? throw new InvalidDataException("Each detachment overlay entry must be an object.");
             var name = Require(item, "name");
-            if (!seenDetachments.Add(name)) throw new InvalidDataException("Duplicate detachment entry in official overlay: " + name);
-            var matches = rosters.SelectMany(r => r.Detachments).Where(d => d.Name == name).ToList();
-            if (matches.Count != 1)
-                throw new InvalidDataException($"Overlay detachment '{name}' matched {matches.Count} dataset detachments; exactly one is required.");
-            var records = item["stratagems"]?.AsArray() ?? throw new InvalidDataException($"Detachment '{name}' needs a stratagems array.");
+            if (!ExpectedDetachmentCounts.TryGetValue(name, out var expectedCount))
+                throw new InvalidDataException($"Unknown Death Guard detachment in stratagem overlay: '{name}'.");
+            if (parsedDetachments.ContainsKey(name))
+                throw new InvalidDataException("Duplicate detachment entry in official overlay: " + name);
+
+            var records = item["stratagems"]?.AsArray()
+                ?? throw new InvalidDataException($"Detachment '{name}' needs a stratagems array.");
+            if (records.Count != expectedCount)
+                throw new InvalidDataException($"Detachment '{name}' must contain exactly {expectedCount} Stratagems; found {records.Count}.");
+
             var loaded = records.Select(n => ReadRecord(n, sourceIds, name, verificationCounts)).ToList();
-            matches[0].Stratagems = loaded;
+            ValidateUniqueNames(loaded, name);
+            parsedDetachments.Add(name, loaded);
         }
+
+        var missingDetachments = expectedNames.Except(parsedDetachments.Keys, StringComparer.Ordinal).ToList();
+        if (missingDetachments.Count > 0)
+            throw new InvalidDataException("Stratagem overlay is missing detachments: " + string.Join(", ", missingDetachments));
+
+        // Commit the validated replacement atomically.
+        definition.CoreStratagems = loadedCore;
+        foreach (var detachment in datasetDetachments)
+            detachment.Stratagems = parsedDetachments[detachment.Name];
 
         var officialCount = verificationCounts.GetValueOrDefault("official-verified");
         var secondaryCount = verificationCounts.GetValueOrDefault("secondary-verified");
-        report.Notes.Add($"Source-verified stratagem overlay applied: {loadedCore.Count} Core Stratagem(s), {detachmentRecords.Count} detachment record(s); {officialCount} official-verified and {secondaryCount} secondary-verified record(s); source provenance recorded in overlay.");
+        report.Notes.Add($"Source-verified stratagem overlay applied: {loadedCore.Count} Core Stratagem(s), {parsedDetachments.Count} detachment(s), {parsedDetachments.Values.Sum(x => x.Count)} detachment Stratagem(s); {officialCount} official-verified and {secondaryCount} secondary-verified record(s); source provenance recorded in overlay.");
+    }
+
+    private static void ValidateUniqueNames(IReadOnlyCollection<Stratagem> stratagems, string category)
+    {
+        var duplicates = stratagems.GroupBy(s => s.Name, StringComparer.OrdinalIgnoreCase)
+            .Where(g => g.Count() > 1).Select(g => g.Key).ToList();
+        if (duplicates.Count > 0)
+            throw new InvalidDataException($"{category} overlay contains duplicate Stratagem names: {string.Join(", ", duplicates)}.");
     }
 
     private static Stratagem ReadRecord(JsonNode? node, HashSet<string> sourceIds, string category, Dictionary<string, int> verificationCounts)
