@@ -35,6 +35,8 @@ The current preview adds an informational note to Shamblerot Vectorium. That not
 
 A separate shared-model change is now proposed in [WarOrgan.Data PR #1](https://github.com/6nm2j256c5-arch/WarOrgan.Data/pull/1). It adds optional `FactionRoster.ArmyListLimits` defaults and `Detachment.ArmyListLimits` overrides, with builder validation. The converter has not yet been switched to that model contract, and the WarOrgan application must still enforce the effective limit when building/editing a roster. Do not mark the rule enforced until the app-side validator is implemented and tested.
 
+The same shared-model PR also adds optional `Detachment.Color` metadata. The converter must assign a stable colour to each of the nine Death Guard detachments, and WarOrgan 3.1 must use the parent detachment's colour when displaying its Stratagems. The Stratagem `Category` field must continue to include the detachment name. Neither the colour values nor the iOS display have been integrated/tested yet.
+
 ## Stratagems
 
 The latest preview still imports **0 Core Stratagems and 0 Death Guard detachment Stratagems**.
