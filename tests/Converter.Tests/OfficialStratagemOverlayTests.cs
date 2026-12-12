@@ -22,10 +22,10 @@ public class OfficialStratagemOverlayTests
             {
                 Name = name,
                 CPCost = cpCost,
-            Phase = "Shooting",
-            When = "When a unit is selected.",
-            Target = "One unit.",
-            Effect = "Resolve the effect.",
+                Phase = "Shooting",
+                When = "When a unit is selected.",
+                Target = "One unit.",
+                Effect = "Resolve the effect.",
                 Restrictions = ""
             }
         };
