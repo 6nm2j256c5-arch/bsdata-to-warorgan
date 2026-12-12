@@ -63,12 +63,12 @@ public sealed class DetachmentExtractor(BsdDatabase db)
 
         var detachmentIds = detachments.Select(d => BsdDatabase.Str(d.Entry, "id")!).ToHashSet();
         var containerIds = new HashSet<string>();
-        foreach (var container in NamedEnhancementContainers(sources))
+        foreach (var (container, chain) in NamedEnhancementContainers(sources))
         {
             if (BsdDatabase.Str(container, "id") is { } cid) containerIds.Add(cid);
             var containerName = BsdDatabase.Str(container, "name") ?? "";
             var isUpgrade = containerName.EndsWith(" Upgrades", StringComparison.OrdinalIgnoreCase);
-            foreach (var entry in UpgradeEntries(container, []))
+            foreach (var entry in UpgradeEntries(container, chain))
             {
                 var e = BuildEnhancement(entry, isUpgrade, detachmentIds, carriers, resolved, units, warnings, out var owners);
                 if (e is null) continue;
@@ -367,10 +367,26 @@ public sealed class DetachmentExtractor(BsdDatabase db)
         roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
             .Where(e => BsdDatabase.Str(e, "name") == name);
 
-    private static IEnumerable<JsonObject> NamedEnhancementContainers(IEnumerable<JsonObject> roots) =>
-        roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
-            .Where(e => BsdDatabase.Str(e, "name") == "Enhancements"
-                || BsdDatabase.Str(e, "name")?.EndsWith(" Upgrades", StringComparison.OrdinalIgnoreCase) == true);
+    private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedEnhancementContainers(IEnumerable<JsonObject> roots)
+    {
+        foreach (var root in roots)
+            foreach (var node in BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
+                foreach (var found in Find(node, []))
+                    yield return found;
+
+        static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> Find(JsonObject node, List<JsonObject> chain)
+        {
+            var name = BsdDatabase.Str(node, "name");
+            if (name == "Enhancements" || name?.EndsWith(" Upgrades", StringComparison.OrdinalIgnoreCase) == true)
+                yield return (node, chain);
+
+            // Detachment-specific upgrade containers are nested below a shared "Upgrades" group.
+            // Do not descend into selectionEntries: unit-embedded enhancements are handled separately.
+            foreach (var child in BsdDatabase.Arr(node, "selectionEntryGroups"))
+                foreach (var nested in Find(child, [.. chain, node]))
+                    yield return nested;
+        }
+    }
 
     /// <summary>
     /// A library entry hidden by "the primary catalogue is (not) X": hidden when that is the case for this catalogue.
