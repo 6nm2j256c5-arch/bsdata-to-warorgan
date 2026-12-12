@@ -281,7 +281,7 @@ These issues remain client-side acceptance blockers. The converter repository an
 The next dataset build now addresses two issues that can be corrected without changing the iOS app:
 
 1. **Non-primary ally isolation:** explicitly imported allies with `IsIncludedInPrimaryRoster: false` are moved out of the primary faction roster after MFM pricing is applied and are emitted only through their dedicated ally roster JSON alias. The Death Guard primary roster therefore no longer contains the 19 Chaos Knights or the six Legiones Daemonica units. Their faction keywords and rules are preserved in the ally roster. This removes the source of the observed Knight/Daemon leakage into Death Guard Character/Vehicle categories, provided the app resolves the ally roster alias correctly.
-2. **Dedicated Transport category precedence:** `Dedicated Transport` now precedes `Vehicle` in the serialized category keyword order. This gives category-first clients the chance to route Rhino to the dedicated-transport section before its broader Vehicle keyword.
+2. **Dedicated Transport display routing:** the serialized top-level category order remains exactly as confirmed by the user (`Vehicle` before `Dedicated Transport`). The client must explicitly prioritize the exact `Dedicated Transport` keyword over the broader `Vehicle` keyword for the Rhino; relying on category-array order is insufficient.
 
 Regression test `Explicit_non_primary_ally_units_are_moved_to_registered_ally_roster` now asserts the ally datasheet is absent from the primary roster and present exactly once in the separate ally roster.
 
