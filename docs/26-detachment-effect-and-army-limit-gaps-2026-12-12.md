@@ -29,3 +29,18 @@ No connected repository contains the iOS app source. Actual iPhone/iPad import, 
 
 ## Scope
 Death Guard is the only primary faction deliverable. Plague Legions and eligible Chaos Knights appear only as permitted allies. Orks and Adeptus Custodes are out of scope.
+
+
+## Correction — Poxwalkers limit is now emitted by the converter (13 December 2026)
+
+The earlier "Remaining work / Poxwalkers unit-count limits" paragraph above is superseded by the implementation already present in the current converter branch. `DatasetBuilder.ApplyDeathGuardArmyListLimits` is called while constructing the Death Guard roster and emits:
+
+- Roster default: `UnitId = POXWALKERS`, `MaxUnits = 3`.
+- Shamblerot Vectorium override: `UnitId = POXWALKERS`, `MaxUnits = 6`.
+- The dataset feature flag `ArmyListLimits` is enabled when roster-level or detachment-level limits are present.
+
+This is a roster-construction limit only. It does not encode or simulate Numberless Horde and does not add in-game reinforcement/game-state behavior. The shared model comments describe roster defaults and selected-detachment overrides.
+
+New regression tests were added in `tests/Converter.Tests/DeathGuardArmyListLimitTests.cs` for the 3/6 values, idempotent application, missing Poxwalkers datasheet and missing Shamblerot detachment. These tests are awaiting the next CI run. The generated JSON still needs an artifact-level assertion that both values serialize correctly; app-side enforcement still requires the WarOrgan client to consume `DataSetFeatures.ArmyListLimits` and validate selections when editing a roster.
+
+The earlier statement that converter emission was outstanding is no longer current. The remaining gap is test/build verification and client enforcement, not the data-model mapping itself.
