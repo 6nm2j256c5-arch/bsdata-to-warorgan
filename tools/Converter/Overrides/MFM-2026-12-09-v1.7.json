@@ -1080,11 +1080,6 @@
   "CrossCheckUrl": "https://40k-rules.warhammer-community.com/en/death-guard",
   "UnitImports": [
     {
-      "Faction": "Chaos Knights",
-      "SourceFile": "Chaos - Chaos Knights Library.json",
-      "UnitName": "Chaos Questoris Knight Magaera"
-    },
-    {
       "Faction": "Death Guard",
       "SourceFile": "Chaos - Chaos Daemons Library.json",
       "UnitName": "Beasts of Nurgle",
