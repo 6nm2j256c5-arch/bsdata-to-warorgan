@@ -92,8 +92,13 @@ def main(capture_path: str, manifest_path: str) -> None:
         for row in faction.get("UnitPoints", [])
         for point in row.get("Points", [])
     )
-    require(captured_tiers == manifest_tiers,
-            f"unit price tiers differ (capture={sum(captured_tiers.values())}, manifest={sum(manifest_tiers.values())})")
+    if captured_tiers != manifest_tiers:
+        missing = list((captured_tiers - manifest_tiers).items())
+        extra = list((manifest_tiers - captured_tiers).items())
+        raise SystemExit(
+            "MFM capture reconciliation failed: unit price tiers differ. "
+            f"Missing from manifest: {missing[:20]}; extra in manifest: {extra[:20]}"
+        )
     require(len(capture.get("UnitTiers", [])) == 63 and len(faction.get("UnitPoints", [])) == 36,
             "expected 63 tiers across 36 Death Guard/Plague Legions datasheets")
     require(not capture.get("UnparsedPointRows"), "capture contains unparsed unit price rows")
