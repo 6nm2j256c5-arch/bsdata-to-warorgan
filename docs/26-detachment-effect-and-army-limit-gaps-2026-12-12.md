@@ -58,11 +58,11 @@ A shared-model contract is now proposed in [WarOrgan.Data PR #1](https://github.
 
 Do not populate the production list from summaries or older mission decks. Add entries only after the actual current deck cards and applicable errata are verified.
 
-## WarOrgan 3.1 validation identity limitation
+## Client validation identity limitation (Windows evidence; iOS 3.1 unverified)
 
-The app-behaviour audit in `docs/07-app-behaviour.md` records that army-validation rules are enabled only for the two built-in dataset IDs. A custom dataset ID receives no army validation beyond the points cap. Reusing the built-in 11th-edition ID would activate hard-coded generic and faction-specific rules keyed to unit/detachment names, so it is not a safe shortcut for a custom Death Guard dataset.
+The app-behaviour audit in `docs/07-app-behaviour.md` is based on a decompiled installed **Windows** client (file version 1.3.0). That client enables army-validation rules only for its two built-in dataset IDs; a custom dataset ID receives no army validation beyond the points cap. Reusing the built-in 11th-edition ID is not a safe workaround because it also activates hard-coded faction-specific rules keyed to unit and detachment names.
 
-Therefore, adding `ArmyListLimits` to the shared data model is necessary but not sufficient: WarOrgan itself must be updated to consume the new fields for this custom dataset ID. The same applies to the new Secondary Missions feature flag and list.
+This finding is not yet verified against the user's **WarOrgan 3.1 iOS app**. The iOS app source and a runnable test environment are not present in the connected repositories. Do not assume the Windows behavior is identical on iOS: final iOS import and roster-validation testing must establish whether the new `ArmyListLimits` contract is consumed. If it is not, the iOS app must be updated to consume it for the custom Death Guard dataset ID.
 
 ## Application and final ZIP gates
 
