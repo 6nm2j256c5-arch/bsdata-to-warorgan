@@ -8,23 +8,28 @@ namespace Converter.Tests;
 
 public class OfficialStratagemOverlayTests
 {
-    private static object Record(string name, string status = "official-verified") => new
+    private static object Record(string name, string category, string status = "official-verified")
     {
-        sourceId = "dg-pack",
-        sourceVersion = "v1.4",
-        effectiveDate = "2026-12-09",
-        verificationStatus = status,
-        data = new
+        if (!DeathGuardStratagemCatalog.TryGetExpectedCPCost(category, name, out var cpCost))
+            throw new InvalidOperationException($"Missing test CP cost for {category}/{name}.");
+        return new
         {
-            Name = name,
-            CPCost = 1,
+            sourceId = "dg-pack",
+            sourceVersion = "v1.4",
+            effectiveDate = "2026-12-09",
+            verificationStatus = status,
+            data = new
+            {
+                Name = name,
+                CPCost = cpCost,
             Phase = "Shooting",
             When = "When a unit is selected.",
             Target = "One unit.",
             Effect = "Resolve the effect.",
-            Restrictions = ""
-        }
-    };
+                Restrictions = ""
+            }
+        };
+    }
 
     private static string WriteOverlay(string faction = "Death Guard", string status = "official-verified", string detachment = "Contagion Engines")
     {
@@ -40,12 +45,12 @@ public class OfficialStratagemOverlayTests
                 new { id = "dg-pack", title = "Death Guard Faction Pack", url = "https://example.com/death-guard-faction-pack.pdf", version = "v1.4", publicationDate = "2026-12-09" }
             },
             coreStratagems = DeathGuardStratagemCatalog.CoreNames
-                .Select((name, i) => Record(name, i == 0 ? status : "official-verified"))
+                .Select((name, i) => Record(name, "Core", i == 0 ? status : "official-verified"))
                 .ToArray(),
             detachments = DeathGuardStratagemCatalog.DetachmentNames.Select(pair =>
             {
                 var name = pair.Key == "Contagion Engines" ? detachment : pair.Key;
-                var stratagems = pair.Value.Select(stratagemName => Record(stratagemName)).ToArray();
+                var stratagems = pair.Value.Select(stratagemName => Record(stratagemName, name)).ToArray();
                 return new { name, stratagems };
             }).ToArray()
         };
