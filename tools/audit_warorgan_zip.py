@@ -723,7 +723,15 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 ]
                 if len(detachment_pox_limits) != 1 or detachment_pox_limits[0].get("MaxUnits") != 6:
                     errors.append("Death Guard/Shamblerot Vectorium: Poxwalkers limit override must be exactly 6 units")
-                if "ArmyListLimits" not in str(definition.get("Features", "")):
+                feature_value = definition.get("Features", "")
+                feature_names = {
+                    item.strip()
+                    for item in str(feature_value).replace("|", ",").split(",")
+                    if item.strip()
+                }
+                # DataSetFeatures is a string enum with [Flags]; "All" is a valid
+                # serialized value and includes ArmyListLimits (bit 64).
+                if "All" not in feature_names and "ArmyListLimits" not in feature_names:
                     errors.append("Death Guard: dataset feature flag ArmyListLimits is not enabled")
 
             detachments = roster.get("Detachments", [])
