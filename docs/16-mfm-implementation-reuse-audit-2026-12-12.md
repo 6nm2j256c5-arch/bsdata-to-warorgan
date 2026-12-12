@@ -145,3 +145,44 @@ Regression test: `Pricing_preflight_rejects_a_late_missing_paid_slot_before_any_
 Latest standard CI after this change: **success**, 143 passed, 20 skipped, zero failures. Death Guard focused integration and in-scope BSData integration also passed.
 
 The remaining release checks are no longer blocked by a partial price-apply design. They are blocked by the remaining data/UI/source tasks and actual WarOrgan 3.1 import verification. The live-capture-to-manifest normalized-data reconciliation has been added and is awaiting its latest workflow result.
+
+
+---
+
+## Update — ally roster validation and generalized paid-wargear capture — 12 December 2026
+
+### Official Death Guard MFM v1.7 recapture
+
+The latest live capture workflow now validates paid WARGEAR OPTIONS generically. It no longer hard-codes two rows or a Defiler-only card. The current official Death Guard page yields:
+- 63 unit-price tiers across 36 datasheets;
+- nine detachments;
+- 30 Enhancement prices;
+- two paid WARGEAR OPTIONS rows, both currently shown under Defiler;
+- zero unparsed price or WARGEAR OPTIONS rows.
+
+The manifest expands those two official options into four independent Defiler slot mappings. The converter also has a generic regression test using Plague Marines and Foetid Bloat-Drone, including repeated paid selections across distinct slots and multiple models. This establishes that the mechanism is not Defiler-only; the current official MFM capture simply has no other Death Guard paid-wargear rows.
+
+### Current build failure — Plague Legions ally roster
+
+The latest build workflow still fails before ZIP creation with:
+
+`Unknown allied faction: 'Legiones Daemonica'.`
+
+This is not a points mismatch. The shared WarOrgan.Data validator resolves each `FactionAlly.FactionKeyword` to a registered faction roster using `DataSetDefinition.GetRosterName`. The app-behaviour audit (section 3, Rosters and allies) confirms that every ally must have its own registered `FactionInfo` and roster file, loaded by faction keyword and filtered through `UnitIncludeRules`.
+
+The current import pass places the six daemon datasheets directly into the Death Guard roster, then declares `Legiones Daemonica` as an ally. That does not satisfy the WarOrgan model contract: no separate roster is registered for the `Legiones Daemonica` keyword. The correct next step is to create a dedicated, restricted allied roster containing only the six approved Nurgle daemon datasheets, register its matching `FactionInfo`, and point the Death Guard ally entry to that roster. Their official MFM points must be applied to that ally roster. Do not solve this by making the daemon datasheets ordinary Death Guard units or by removing the ally gate.
+
+### Chaos Knights ally scope
+
+A separate official Chaos Knights MFM v1.7 capture workflow now passes. The Death Guard build still reports 19 Chaos Knights ally candidates as excluded because the Chaos Knights roster is not yet integrated. The approved scope remains allied units only, not a full Chaos Knights primary-faction dataset. Before importing them, preserve the official Dreadblades restriction (either one TITANIC CHAOS KNIGHTS model or up to three WAR DOG models, not both) and establish how WarOrgan 3.1 can enforce it; the current custom-dataset validation audit says ordinary ally unit-count restrictions are not enforced for a non-built-in dataset ID.
+
+### Current verification snapshot
+
+- Standard CI: success.
+- Death Guard focused integration: success.
+- BSData source integration: success.
+- Death Guard official MFM capture: success.
+- Chaos Knights official MFM capture: success.
+- Death Guard dataset build: failed at ally roster validation; no ZIP or Nginx package was emitted.
+
+No branch was merged and no final dataset artifact was published.
