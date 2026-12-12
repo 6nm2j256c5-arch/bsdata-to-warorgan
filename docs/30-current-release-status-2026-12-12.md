@@ -82,3 +82,16 @@ Current verification:
 - Structural audit passed with zero errors; official MFM reconciliation remains 55/55 units, 9/9 detachments and 30/30 Enhancements. The previous Poxwalkers informational-only warning is no longer emitted. Build report has zero warnings and zero errors.
 - Matching Nginx deployment bundle is included in the downloaded workflow artifact.
 - WarOrgan 3.1 iOS UI remains unverified: the connected repositories do not include the iOS app source. The screenshot-driven saved-roster Secondary Missions view, selected-only wargear presentation, category/ally rendering and actual client enforcement remain acceptance gates.
+
+
+## User screenshot review and converter follow-up — 12 December 2026
+
+Three new iOS screenshots were reviewed (Defiler, Plague Marines, Lord of Contagion). They confirm that the previous ZIP passing CI and structural audit did not mean the requested roster UI was correct. Outstanding observed failures: literal # weapon headings, unselected/empty weapon groups, ranged/melee not separated, Invulnerable Save still in the main row, FNP placement unverified, Chaos Rhino not in Dedicated Transport, and Chaos Knights Character-keyword datasheets still in Character.
+
+A safe converter-side improvement was made on this branch:
+- Weapon sets are now ordered by their actual profile Range characteristic: all ranged sets before melee sets. Classification is not based on the display name of the wargear option.
+- A WeaponSet is no longer emitted when its profiles contain no characteristics, preventing genuinely empty data headings.
+- Main stat order now starts M, T, Sv, W, LD, OC; InSv and FNP follow as secondary stats. This fixes the source ordering only; the iOS client must still render InSv/FNP on a separate line beneath SV.
+- Added source-integration tests for non-empty weapon sets, ranged-before-melee ordering and the Lord of Contagion stat order.
+
+This does NOT fix the literal # marker, selected-wargear filtering, separate visual section headings, Invulnerable/FNP placement, Rhino category rendering or Chaos Knights ally category rendering. Those are app presentation behaviours and remain blocked because the installed GitHub repositories include only bsdata-to-warorgan and WarOrgan.Data, not the WarOrgan iOS application source. The three supplied screenshots are now recorded as failing acceptance evidence in docs/25-warorgan-roster-ui-acceptance.md. Do not issue another release ZIP as if these UI defects were resolved.
