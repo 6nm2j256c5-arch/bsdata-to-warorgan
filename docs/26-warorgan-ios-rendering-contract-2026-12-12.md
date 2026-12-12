@@ -53,9 +53,9 @@ Place `InSv` (invulnerable save) and `FNP` (Feel No Pain), when present, directl
 
 If a unit has the exact `Dedicated Transport` keyword, show it in the **Dedicated Transport** roster section, not in the ordinary unit/character sections. The Chaos Rhino screenshot is the regression example.
 
-### 5. Allies: Chaos Knights
+### 5. Allied Chaos Knights
 
-Units originating from the separate Chaos Knights ally roster must appear in **Allies: Chaos Knights**. This categorisation takes precedence over the `Character` keyword. A Chaos Knights Character datasheet must not also appear in the Death Guard Characters section. The faction/roster source is authoritative for the ally grouping.
+Units originating from the separate Chaos Knights ally roster must appear in **Allied Chaos Knights**. This categorisation takes precedence over the `Character` keyword. A Chaos Knights Character datasheet must not also appear in the Death Guard Characters section. The faction/roster source is authoritative for the ally grouping.
 
 ## Screenshot-based acceptance cases
 
@@ -65,7 +65,7 @@ Units originating from the separate Chaos Knights ally roster must appear in **A
 - [ ] Ranged Weapons is a distinct section above Melee Weapons.
 - [ ] No literal `#` markers appear anywhere in the finished-roster weapon UI.
 - [ ] Chaos Rhino appears only in Dedicated Transport.
-- [ ] Chaos Knights units, including datasheets with Character keyword, appear only in Allies: Chaos Knights.
+- [ ] Chaos Knights units, including datasheets with Character keyword, appear only in Allied Chaos Knights.
 - [ ] Existing roster editing still offers all legal weapon choices; filtering applies to the finished roster view, not to the editing option picker.
 
 ## Verification boundary
@@ -75,10 +75,10 @@ The connected repositories contain the converter and shared data model, but not 
 
 ### Category routing precedence: allied faction before datasheet role
 
-Resolve the owning roster/faction before applying category keywords. For a unit originating from the separate **Chaos Knights** ally roster, route it directly to **Allies: Chaos Knights** and stop ordinary Death Guard category classification. This rule applies to all 19 Chaos Knights allies, including any with the `Character` keyword. Do not show an allied Knight in Death Guard **Character**, do not duplicate it in another standard category, and do not strip or rewrite its `Character` keyword in the underlying data. The keyword remains available for rules; it simply does not determine the UI section when ally provenance identifies a different owning group.
+Resolve the owning roster/faction before applying category keywords. For a unit originating from the separate **Chaos Knights** ally roster, route it directly to **Allied Chaos Knights** and stop ordinary Death Guard category classification. This rule applies to all 19 Chaos Knights allies, including any with the `Character` keyword. Do not show an allied Knight in Death Guard **Character**, do not duplicate it in another standard category, and do not strip or rewrite its `Character` keyword in the underlying data. The keyword remains available for rules; it simply does not determine the UI section when ally provenance identifies a different owning group.
 
 Regression assertions for the client:
-- [ ] All 19 Chaos Knights ally datasheets appear exactly once in **Allies: Chaos Knights**.
+- [ ] All 19 Chaos Knights ally datasheets appear exactly once in **Allied Chaos Knights**.
 - [ ] No Chaos Knights ally datasheet appears in Death Guard **Character**.
 - [ ] Ally/faction provenance is evaluated before `Character`, `Vehicle` or other role keywords.
 
@@ -96,19 +96,19 @@ Render the main roster accordion in this exact top-to-bottom order:
 7. `Vehicle`
 8. `Dedicated Transport`
 9. `Fortification`
-10. `Allies: Chaos Knights`
+10. `Allied Chaos Knights`
 
 Resolve display ownership/category before rendering the accordion:
 - Route **Mortarion** and **Typhus** to `Epic Hero` only. Do not duplicate either in `Character`.
 - `Epic Hero` is an independent top-level category. Do not merge it into, nest it under, or rename it to `Character`.
 - Retain all original datasheet keywords; this is a display-routing rule, not a data mutation.
-- Route Chaos Knights by ally-roster provenance to `Allies: Chaos Knights` before applying Character/Vehicle/etc. categories. No Chaos Knights ally may appear in ordinary Death Guard categories.
+- Route Chaos Knights by ally-roster provenance to `Allied Chaos Knights` before applying Character/Vehicle/etc. categories. No Chaos Knights ally may appear in ordinary Death Guard categories.
 - Keep `Beast` as a separate category and `Dedicated Transport` as a separate category.
 
 Client regression checks:
 - [ ] Assert exact category order and labels as listed above.
 - [ ] Mortarion and Typhus each appear once under Epic Hero and never under Character.
-- [ ] All 19 Chaos Knights allies appear once under Allies: Chaos Knights, including Character-keyword units.
+- [ ] All 19 Chaos Knights allies appear once under Allied Chaos Knights, including Character-keyword units.
 - [ ] No changes to source keywords are made to achieve the display grouping.
 
 
