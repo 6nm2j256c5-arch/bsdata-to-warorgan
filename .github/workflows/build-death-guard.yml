@@ -240,6 +240,21 @@ jobs:
           cp tools/Converter/Overrides/MFM-Chaos-Knights-Allies-2026-12-09-v1.7.json output/CHAOS-KNIGHTS-ALLY-MFM.json
           python -m json.tool output/CHAOS-KNIGHTS-ALLY-MFM.json >/dev/null
 
+      - name: Prepare combined MFM audit manifest
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          death_guard = json.loads(Path("output/DEATH-GUARD-MFM.json").read_text(encoding="utf-8"))
+          chaos_knights = json.loads(Path("output/CHAOS-KNIGHTS-ALLY-MFM.json").read_text(encoding="utf-8"))
+          combined = dict(death_guard)
+          combined["Factions"] = death_guard.get("Factions", []) + chaos_knights.get("Factions", [])
+          Path("output/ALL-DEATH-GUARD-MFM.json").write_text(
+              json.dumps(combined, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+          )
+          PY
+
       - name: Download external stratagem overlay (optional)
         if: ${{ inputs.stratagem_overlay_url != '' }}
         shell: bash
@@ -306,10 +321,10 @@ jobs:
           test -s "output/40K 11th Death Guard.zip"
           if [[ -s output/DEATH-GUARD-stratagem-overlay.json ]]; then
             # Strict audit: the overlay must provide all 45 detachment and 10 Core Stratagems.
-            python tools/audit_warorgan_zip.py "output/40K 11th Death Guard.zip" ./output/DEATH-GUARD-MFM.json --death-guard-only 2>&1 | tee output/structural-audit.txt
+            python tools/audit_warorgan_zip.py "output/40K 11th Death Guard.zip" ./output/ALL-DEATH-GUARD-MFM.json --death-guard-only 2>&1 | tee output/structural-audit.txt
           else
             # Preview mode only; never treat this as a complete release.
-            python tools/audit_warorgan_zip.py "output/40K 11th Death Guard.zip" ./output/DEATH-GUARD-MFM.json --death-guard-only --allow-missing-stratagems 2>&1 | tee output/structural-audit.txt
+            python tools/audit_warorgan_zip.py "output/40K 11th Death Guard.zip" ./output/ALL-DEATH-GUARD-MFM.json --death-guard-only --allow-missing-stratagems 2>&1 | tee output/structural-audit.txt
           fi
           git rev-parse HEAD > output/Converter-source-commit.txt
 
