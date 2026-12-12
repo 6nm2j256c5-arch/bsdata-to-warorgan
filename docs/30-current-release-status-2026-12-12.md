@@ -29,7 +29,7 @@ All nine `Detachment.Color` values in the generated dataset are currently null. 
 The intended rule data is a default maximum of 3 Poxwalkers units, overridden to 6 in Shamblerot Vectorium. The shared-model PR proposes `FactionRoster.ArmyListLimits` and `Detachment.ArmyListLimits`, but the converter does not yet emit these fields and the iOS app has not been shown to enforce them. An informational note is not enforcement.
 
 ### Secondary Missions
-The shared-model PR proposes `DataSetDefinition.SecondaryMissions` with description, Fixed/Tactical eligibility and source provenance. The actual complete 2026–27 card descriptions have not been verified from a usable source in the project files. Do not invent text or populate from summaries/older decks. The app-side expandable Secondary Missions section, including saved-roster viewing and iPhone/iPad scrolling, remains unverified.
+The shared-model PR proposes `DataSetDefinition.SecondaryMissions` with description, Fixed/Tactical eligibility and source provenance. The user supplied the current Wahapedia 2026–27 Mission Deck page and screenshot captures. Search indexing now confirms the current Secondary Mission deck has 18 shared card definitions, labelled for Attacker and Defender availability; these must be stored once each, not duplicated into 36 records. The indexed current-page result exposes mission content, while older 2025–26 material is a separate deck and must not be mixed in. Some screenshot captures are cropped, and direct page opening remains unavailable in the browser retrieval service. Transcribe only text fully visible in the current 2026–27 source/screenshots; do not reconstruct cropped passages. The in-app expandable Secondary Missions section with card imagery, saved-roster viewing and iPhone/iPad scrolling remains unverified because the app UI source is not connected.
 
 ### WarOrgan 3.1 iOS
 The connected repositories contain the converter and a shared data-model fork, not the WarOrgan iOS application source. No actual import/roster-editing test on the user's iPhone/iPad has been performed. Windows client observations must not be assumed to prove iOS behavior.
@@ -42,7 +42,7 @@ The connected repositories contain the converter and a shared data-model fork, n
 ## Next work
 1. Integrate the shared-model branch into the converter's pinned model dependency on a dedicated branch; emit validated Poxwalker limits and stable detachment accent colours only after tests prove serialization.
 2. Run the complete build and structural audit again, confirming the 10+45 Stratagem coverage is preserved.
-3. Continue locating a legitimate complete source for the active Secondary Mission card text; otherwise keep this as an explicit blocker.
+3. Build the 18-card 2026–27 Secondary Missions data and image inventory from the user-designated Wahapedia source; mark any cropped/unverifiable card text or missing individual card image as pending rather than guessing.
 4. Prepare a concise iOS 3.1 import checklist and obtain actual on-device validation.
 5. Produce a new dated package only after the remaining data and client gates pass.
 
