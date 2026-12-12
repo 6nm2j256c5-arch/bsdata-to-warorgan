@@ -64,6 +64,7 @@ public static class DatasetBuilder
         var legendsRosters = new List<FactionRoster>();
         var allyUnits = new List<(string Roster, Dictionary<string, List<string>> ByFaction, string? Parent)>();
         var factions = new List<FactionInfo>();
+        var primaryCatalogueIds = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var (file, root) in SelectCatalogues(db, settings.Catalogues, report))
         {
@@ -79,6 +80,8 @@ public static class DatasetBuilder
                 }
             var army = extracted.ArmyRules;
             var roster = new FactionRoster { Name = DisplayName(catalogueName) };
+            if (BsdDatabase.Str(root, "id") is { } primaryCatalogueId)
+                primaryCatalogueIds[roster.Name] = primaryCatalogueId;
             foreach (var unit in extracted.Units)
             {
                 foreach (var set in unit.Weapons)
@@ -117,9 +120,9 @@ public static class DatasetBuilder
         var explicitAllyRosterEntries = new List<FactionRosterEntry>();
         if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
         {
-            MfmRosterImportApplier.Apply(db, factions, rosters, settings.MfmOverridesPath, report);
+            MfmRosterImportApplier.Apply(db, factions, rosters, settings.MfmOverridesPath, report, primaryCatalogueIds);
             if (!string.IsNullOrWhiteSpace(settings.MfmAllyOverridesPath))
-                MfmRosterImportApplier.Apply(db, factions, rosters, settings.MfmAllyOverridesPath, report);
+                MfmRosterImportApplier.Apply(db, factions, rosters, settings.MfmAllyOverridesPath, report, primaryCatalogueIds);
 
             MfmOverrideApplier.Apply(rosters, settings.MfmOverridesPath, report);
             if (!string.IsNullOrWhiteSpace(settings.MfmAllyOverridesPath))
