@@ -25,6 +25,7 @@ public class ExplicitAlliedRosterTests
         {
             Name = "Death Guard",
             FactionKeyword = "Death Guard",
+            AdditionalFactionKeywords = ["Legiones Daemonica"],
             Allies =
             [
                 new FactionAlly
@@ -48,6 +49,7 @@ public class ExplicitAlliedRosterTests
         var allyFaction = Assert.Single(factions, faction => faction.FactionKeyword == "Legiones Daemonica");
         Assert.Equal("Legiones Daemonica", allyFaction.Name);
         Assert.Equal("Chaos", allyFaction.Category);
+        Assert.Null(deathGuardFaction.AdditionalFactionKeywords);
         Assert.Equal(new[] { "Tallyband Summoners" }, deathGuardFaction.Allies![0].AllowedDetachments);
         Assert.Equal(new[] { "beast-id" }, deathGuardFaction.Allies[0].UnitIncludeRules![0].AffectedUnitsFilter);
     }
