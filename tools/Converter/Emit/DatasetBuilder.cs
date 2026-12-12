@@ -93,7 +93,7 @@ public static class DatasetBuilder
         report.Rosters = rosters.Count;
         if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
         {
-            MfmRosterImportApplier.Apply(db, rosters, settings.MfmOverridesPath, report);
+            MfmRosterImportApplier.Apply(db, factions, rosters, settings.MfmOverridesPath, report);
             MfmOverrideApplier.Apply(rosters, settings.MfmOverridesPath, report);
         }
         AddAllies(factions, rosters, allyUnits, report);
