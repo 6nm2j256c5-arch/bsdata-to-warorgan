@@ -185,7 +185,14 @@ public sealed class UnitExtractor(BsdDatabase db)
 
     private IEnumerable<WeaponSet> Weapons(JsonObject entry)
     {
-        var sets = new Dictionary<string, WeaponSet>(StringComparer.OrdinalIgnoreCase);
+        // A separate WeaponSet for every option creates an empty heading for every
+        // unselected option in the saved-roster viewer. Keep profiles in two stable
+        // presentation groups instead; WarOrgan filters the profiles within each
+        // group using the selected wargear IDs.
+        var ranged = new WeaponSet { Id = "RANGED WEAPONS", DisplayName = "Ranged Weapons" };
+        var melee = new WeaponSet { Id = "MELEE WEAPONS", DisplayName = "Melee Weapons" };
+        var other = new WeaponSet { Id = "OTHER WEAPONS", DisplayName = "Other Weapons" };
+
         foreach (var f in _walker.Profiles(entry, "Ranged Weapons", "Melee Weapons"))
         {
             var ownerName = (BsdDatabase.Str(f.Owner, "name") ?? BsdDatabase.Str(f.Profile, "name") ?? "UNKNOWN").Trim();
@@ -193,36 +200,30 @@ public sealed class UnitExtractor(BsdDatabase db)
             var chars = Characteristics(f.Profile).ToList();
             var keywords = chars.FirstOrDefault(c => c.Id == "Keywords")?.Value;
             chars.RemoveAll(c => c.Id == "Keywords");
-            // Do not emit a WeaponSet heading for a profile with no actual weapon characteristics.
             if (chars.Count == 0) continue;
+
             var normalisedKeywords = AbilityDefinitions.NormaliseKeywords(keywords);
-            if (!sets.TryGetValue(ownerName, out var set))
-                sets[ownerName] = set = new WeaponSet { Id = ownerName.ToUpperInvariant(), DisplayName = ownerName };
-            if (set.Weapons.Any(w => w.DisplayName == profileName)) continue; // same weapon on several models
+            var range = chars.FirstOrDefault(c => c.Id == "Range")?.Value;
+            var set = string.Equals(range, "Melee", StringComparison.OrdinalIgnoreCase)
+                ? melee
+                : string.IsNullOrWhiteSpace(range) ? other : ranged;
+            if (set.Weapons.Any(w => w.Id == ownerName.ToLowerInvariant() && w.DisplayName == profileName))
+                continue; // same weapon profile linked from several models
+
             set.Weapons.Add(new Weapon
             {
+                // Keep the option/profile key stable: WargearDefinition.GrantsWeapons
+                // and ModelWargear.InitialWargear/Options resolve against this ID.
                 Id = ownerName.ToLowerInvariant(),
                 DisplayName = profileName,
                 Keywords = normalisedKeywords.Length == 0 ? null : normalisedKeywords,
                 Stats = chars,
             });
         }
-        // Keep all ranged weapon sets before melee weapon sets. Classify from the actual
-        // profile Range characteristic, never from the wargear option's display name.
-        return sets.Values
-            .Select((set, index) => (Set: set, Index: index, Priority: WeaponSetRangePriority(set)))
-            .OrderBy(item => item.Priority)
-            .ThenBy(item => item.Index)
-            .Select(item => item.Set);
-    }
 
-    private static int WeaponSetRangePriority(WeaponSet set)
-    {
-        var ranges = set.Weapons.Select(w => w.Stats.FirstOrDefault(s => s.Id == "Range")?.Value)
-            .Where(value => !string.IsNullOrWhiteSpace(value))
-            .ToList();
-        if (ranges.Count == 0) return 2;
-        return ranges.Any(value => !string.Equals(value, "Melee", StringComparison.OrdinalIgnoreCase)) ? 0 : 1;
+        if (ranged.Weapons.Count > 0) yield return ranged;
+        if (melee.Weapons.Count > 0) yield return melee;
+        if (other.Weapons.Count > 0) yield return other;
     }
 
     private static IEnumerable<Characteristic> Characteristics(JsonObject profile)
