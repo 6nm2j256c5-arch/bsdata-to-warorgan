@@ -27,4 +27,20 @@ public class DeathGuardWargearScopeTests
 
         Assert.Empty(leaked);
     }
+
+    [IntegrationFact]
+    public void Death_guard_leader_associations_resolve_direct_unit_ids()
+    {
+        var warnings = new List<string>();
+        var roster = RosterExtractor.Extract(BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Death Guard.json", warnings);
+        var units = roster.Units;
+        var typhus = Assert.Single(units.Where(unit => unit.DisplayName == "Typhus"));
+
+        Assert.NotNull(typhus.LeaderInfo);
+        var targets = units.Where(unit => typhus.LeaderInfo!.UnitNames.Contains(unit.Id))
+            .Select(unit => unit.DisplayName).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        Assert.Contains("Blightlord Terminators", targets);
+        Assert.Contains("Deathshroud Terminators", targets);
+        Assert.Contains("Poxwalkers", targets);
+    }
 }
