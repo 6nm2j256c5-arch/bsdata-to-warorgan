@@ -71,3 +71,61 @@ The capture is an evidence snapshot only. It does not prove that the local overr
 - Do not run public artifact workflows that upload a dataset ZIP.
 - No WarOrgan 3.1 iOS import has yet been confirmed.
 - No MFM point changes are applied by this audit.
+
+
+---
+
+## Update — implementation review on 12 December 2026
+
+The latest working branch is `work/bsdata-source-integration-2026-12-12`. It must be reviewed independently of the older PR #2 branch; neither branch has been merged.
+
+### Latest verified MFM capture
+
+The official MFM v1.7 capture now includes:
+- 63 unit-price tiers across 36 datasheets;
+- nine detachment DP/disposition cards;
+- 30 Enhancement prices;
+- two paid Defiler WARGEAR OPTIONS price rows (15 pts Heavy Reaper Autocannon; 10 pts Hades Lascannon);
+- zero unparsed point, Enhancement or WARGEAR OPTIONS rows.
+
+Source SHA-256: `49fff431c1222500659a44ea1a4754c2815bb96b0a0bedada7c70a1f8ff5419c`. Capture run 48962206857, artifact 16611008429.
+
+The six Nurgle Daemon datasheets are included as PLAGUE LEGIONS allies. The current manifest imports them from the Chaos Daemons library, preserves LEGIONES DAEMONICA, adds PLAGUE LEGIONS, and grants LEGIONES DAEMONICA through Tallyband Summoners only.
+
+### Current branch implementation
+
+The current branch has a separate `MfmRosterImportApplier` for the six ally imports and detachment keyword gate, followed by `MfmOverrideApplier` for MFM points, detachment costs, enhancements and paid wargear. This separation avoids duplicating import work in the price applier.
+
+The `DetachmentExtractor` now scans the global Enhancements group and nested detachment-specific `... Upgrades` groups, while leaving datasheet-embedded enhancement groups to their existing unit-specific path. This fixed six previously unresolved upgrade mappings without regressing the unit-embedded enhancement test.
+
+The generic paid-wargear regression now covers:
+- Plague Marines with two independent paid slots;
+- the same paid weapon in both slots;
+- multiple models selecting the paid option;
+- a second non-Defiler unit, Foetid Bloat-Drone, with its own paid option and price;
+- Defiler's two official paid options mapped independently to both slots;
+- pending paid-pricing validation rejected before roster mutation.
+
+### Latest CI evidence
+
+On the latest tested source branch:
+- Standard CI: **success**, 142 passed, 20 skipped, 0 failed.
+- Death Guard focused integration: **success**.
+- In-scope BSData source integration: **success**.
+- Official MFM capture: **success**.
+
+The broad all-catalogue integration suite previously reported failures in unrelated factions. The current source-integration workflow is explicitly scoped to Death Guard and approved allies, plus a catalogue-load smoke test; it is not evidence that unrelated factions are ready.
+
+### Remaining safety gap
+
+The roster import pass performs a preflight for all requested library imports before mutation. The MFM price applier is fail-closed and rejects unverified point/paid-pricing snapshots or unresolved mappings, and the build stops before ZIP publication. However, the price applier still needs a full all-record preflight that proves every unit, detachment, Enhancement, paid option and slot mapping before changing any in-memory roster object. A thrown exception currently prevents publication, but this is not yet the same guarantee as a completely transactional price apply.
+
+### Release status
+
+- No final ZIP has been created or published.
+- No Nginx deployment package has been certified.
+- No import into WarOrgan 3.1 on iPhone/iPad has been confirmed.
+- Official Stratagem ingestion, Legends filtering, Secondary Missions, UI/card review, dataset update/history validation and the final integrity audit remain open.
+- Chaos Knights are not imported as a separate roster; any allowed allied Knight datasheets still require official rule/source reconciliation.
+
+**Decision:** keep PR #2 and PR #7 as drafts. Do not merge either wholesale. Continue from the current source branch, complete the transactional price preflight and remaining product checks, then prepare a dated release candidate only after all gates pass.
