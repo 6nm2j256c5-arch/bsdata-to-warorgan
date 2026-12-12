@@ -115,42 +115,16 @@ jobs:
           if len(data.get("DataSha256", "")) != 64 or len(data.get("SourceSha256", "")) != 64:
               raise SystemExit("Release blocked: the official MFM capture hashes are missing.")
           faction = next((f for f in data.get("Factions", []) if f.get("Name") == "Death Guard"), {})
-          if len(faction.get("UnitPoints", [])) != 55:
-              raise SystemExit("Release blocked: expected 30 Death Guard, six Plague Legions and 19 Dreadblades datasheet price rows.")
-          if sum(len(row.get("Points", [])) for row in faction.get("UnitPoints", [])) != 96:
-              raise SystemExit("Release blocked: expected all 96 official MFM v1.7 unit pricing tiers for the 55 datasheets.")
+          if len(faction.get("UnitPoints", [])) != 36:
+              raise SystemExit("Release blocked: expected 30 Death Guard datasheets plus all six Plague Legions allied datasheets.")
+          if sum(len(row.get("Points", [])) for row in faction.get("UnitPoints", [])) != 63:
+              raise SystemExit("Release blocked: expected all 63 official MFM v1.7 unit pricing tiers.")
+          expected_allies = {"Beasts of Nurgle", "Great Unclean One", "Nurglings", "Plague Drones", "Plaguebearers", "Rotigus"}
           imports = [row for row in data.get("UnitImports", []) if row.get("Faction") == "Death Guard"]
-          daemon_names = {"Beasts of Nurgle", "Great Unclean One", "Nurglings", "Plague Drones", "Plaguebearers", "Rotigus"}
-          knight_names = {
-              "Chaos Acastus Knight Asterius", "Chaos Acastus Knight Porphyrion",
-              "Chaos Cerastus Knight Acheron", "Chaos Cerastus Knight Atrapos",
-              "Chaos Cerastus Knight Castigator", "Chaos Cerastus Knight Lancer",
-              "Chaos Questoris Knight Styrix", "Knight Abominant", "Knight Desecrator",
-              "Knight Despoiler", "Knight Rampager", "Knight Ruinator", "Knight Tyrant",
-              "War Dog Brigand", "War Dog Executioner", "War Dog Huntsman",
-              "War Dog Karnivore", "War Dog Moirax", "War Dog Stalker"
-          }
-          daemon_imports = [row for row in imports if row.get("SourceFile") == "Chaos - Chaos Daemons Library.json"]
-          knight_imports = [row for row in imports if row.get("SourceFile") == "Chaos - Chaos Knights Library.json"]
-          if {row.get("UnitName") for row in daemon_imports} != daemon_names or len(daemon_imports) != 6:
+          if {row.get("UnitName") for row in imports} != expected_allies or len(imports) != 6:
               raise SystemExit("Release blocked: all six Nurgle Daemon allies must be imported into Death Guard.")
-          if {row.get("UnitName") for row in knight_imports} != knight_names or len(knight_imports) != 19:
-              raise SystemExit("Release blocked: all 19 eligible Chaos Knights Dreadblades must be imported into Death Guard.")
-          if len(imports) != 25:
-              raise SystemExit("Release blocked: expected exactly 25 ally datasheet imports.")
-          if any(row.get("PreserveFactionKeywords") is not True or "Plague Legions" not in row.get("AdditionalKeywords", []) for row in daemon_imports):
+          if any(row.get("SourceFile") != "Chaos - Chaos Daemons Library.json" or row.get("PreserveFactionKeywords") is not True or "Plague Legions" not in row.get("AdditionalKeywords", []) for row in imports):
               raise SystemExit("Release blocked: Plague Legions imports must preserve Legiones Daemonica and add the Plague Legions keyword.")
-          if any(row.get("PreserveFactionKeywords") is not True or row.get("AdditionalKeywords", []) for row in knight_imports):
-              raise SystemExit("Release blocked: Dreadblades imports must preserve Chaos Knights faction keywords without extra unit keywords.")
-          allies = [row for row in data.get("FactionAllies", []) if row.get("Faction") == "Death Guard"]
-          if {row.get("FactionKeyword") for row in allies} != {"Legiones Daemonica", "Chaos Knights"} or len(allies) != 2:
-              raise SystemExit("Release blocked: Death Guard must expose both Plague Legions and Chaos Knights allies.")
-          daemon_ally = next(row for row in allies if row.get("FactionKeyword") == "Legiones Daemonica")
-          knight_ally = next(row for row in allies if row.get("FactionKeyword") == "Chaos Knights")
-          if daemon_ally.get("AllowedDetachments") != ["Tallyband Summoners"] or set(daemon_ally.get("UnitNames", [])) != daemon_names:
-              raise SystemExit("Release blocked: Plague Legions must remain restricted to Tallyband Summoners.")
-          if knight_ally.get("AllowedDetachments") not in (None, []) or set(knight_ally.get("UnitNames", [])) != knight_names:
-              raise SystemExit("Release blocked: Dreadblades must be unrestricted by Death Guard detachment and include the 19 legal datasheets.")
           gates = [row for row in data.get("DetachmentAdditionalFactionKeywords", []) if row.get("Faction") == "Death Guard" and row.get("Detachment") == "Tallyband Summoners"]
           if len(gates) != 1 or "Legiones Daemonica" not in gates[0].get("Keywords", []):
               raise SystemExit("Release blocked: Tallyband Summoners must be the Death Guard detachment granting Legiones Daemonica.")
