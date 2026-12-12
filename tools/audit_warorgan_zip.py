@@ -397,6 +397,27 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
     overrides = json.loads(Path(overrides_path).read_text(encoding="utf-8"))
     with zipfile.ZipFile(zip_path) as archive:
         definition = find_member(archive, "DataSetDefinition.json")
+        legends_output_files = [
+            name for name in archive.namelist()
+            if "legends" in name.rsplit("/", 1)[-1].lower()
+        ]
+        if legends_output_files:
+            errors.append(f"Legends output files are forbidden: {legends_output_files}")
+        for member_name in archive.namelist():
+            if not member_name.lower().endswith(".json"):
+                continue
+            try:
+                payload = json.loads(archive.read(member_name))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                continue
+            if isinstance(payload, dict) and isinstance(payload.get("Units"), list):
+                legends_units = [
+                    unit.get("DisplayName", unit.get("Id", "<unnamed>"))
+                    for unit in payload["Units"]
+                    if "[legends]" in norm(unit.get("DisplayName", ""))
+                ]
+                if legends_units:
+                    errors.append(f"{member_name}: [Legends] units are forbidden in every generated roster: {legends_units}")
         actual_factions = {item["Name"] for item in definition.get("Factions", [])}
         if actual_factions != expected_factions:
             errors.append(
@@ -476,14 +497,6 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         errors.append("Death Guard: missing separate Chaos Knights ally roster JSON alias")
                 if "Chaos Knights" not in faction_info.get("AdditionalFactionKeywords", []):
                     errors.append("Death Guard: Chaos Knights faction keyword must remain globally available for the Dreadblades ally")
-                legends_files = [
-                    name for name in archive.namelist()
-                    if name.rsplit("/", 1)[-1].lower().endswith("legends.json")
-                ]
-                if legends_files:
-                    errors.append(f"Death Guard: Legends output files are forbidden, found {legends_files}")
-                if any("[legends]" in norm(unit.get("DisplayName", "")) for unit in units):
-                    errors.append("Death Guard: [Legends] datasheets must be excluded from all generated rosters")
                 category_order = ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"]
                 actual_categories = [item.get("Keyword") for item in definition.get("CategoryKeywords", [])]
                 expected_present_order = [category for category in category_order if category in actual_categories]
