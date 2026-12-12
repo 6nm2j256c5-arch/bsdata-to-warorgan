@@ -107,3 +107,8 @@ Latest code/test head: 72798742f8520f0e69aba975c103a78a9624443a. GitHub Actions 
 ### iOS rendering contract added
 
 Added docs/26-warorgan-ios-rendering-contract-2026-12-12.md. The contract is grounded in the shared model types: saved selection is available through UnitRef.UnitCompositionRef; legal options and initial wargear through UnitComposition; effect-granted weapons through WargearDefinition; NeverFilter protects ability-granted weapons; Dedicated Transport is an exact unit keyword; ally grouping must use separate ally-roster provenance rather than Character keyword. It specifies the finished-roster filtering and presentation rules, including the three screenshots' Defiler loadout as a regression case. No iOS implementation is claimed; the connected repositories still do not contain the client.
+
+
+### Audit correction after CI log review
+
+The prior ZIP build failure was traced to the independent Python ZIP auditor still enforcing the old statline sequence `M,T,W,(InSv),Sv,LD,OC,(FNP)`. Updated `tools/audit_warorgan_zip.py` to enforce the requested card contract: `M,T,Sv,W,LD,OC`, followed by `InSv` and `FNP` when present. This aligns the audit with `UnitExtractor` and the iOS rendering contract. The latest commit is fe0c3bdbe950f2001f61343a986451ca4305ea71; four workflows have started for that exact head and are currently in progress. No success is claimed until they finish.
