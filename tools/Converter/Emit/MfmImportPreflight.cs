@@ -38,13 +38,39 @@ public static class MfmImportPreflight
         ValidateKeys("paid wargear", plan.RequiredWargearKeys, plan.WargearCosts.Select(x => x.Key), errors);
 
         foreach (var tier in plan.UnitPointTiers)
+        {
             if (tier.Cost <= 0) errors.Add($"Unit point tier '{tier.Key}' must have a positive cost.");
+            ValidateOfficialCost("Unit point tier", tier.Key, tier.Cost, tier.OfficialCost, errors);
+        }
         foreach (var detachment in plan.DetachmentCosts)
+        {
             if (detachment.Cost < 0) errors.Add($"Detachment '{detachment.Key}' cannot have a negative cost.");
+            ValidateOfficialCost("Detachment", detachment.Key, detachment.Cost, detachment.OfficialCost, errors);
+        }
         foreach (var wargear in plan.WargearCosts)
+        {
             if (wargear.Cost < 0) errors.Add($"Paid wargear '{wargear.Key}' cannot have a negative cost.");
+            ValidateOfficialCost("Paid wargear", wargear.Key, wargear.Cost, wargear.OfficialCost, errors);
+        }
 
         return new MfmPreflightResult(errors.Count == 0, errors);
+    }
+
+    private static void ValidateOfficialCost(
+        string category,
+        string key,
+        int candidateCost,
+        int? officialCost,
+        ICollection<string> errors)
+    {
+        if (officialCost is null)
+        {
+            errors.Add($"{category} '{key}' has no reconciled official cost.");
+            return;
+        }
+
+        if (candidateCost != officialCost.Value)
+            errors.Add($"{category} '{key}' candidate cost {candidateCost} does not match official cost {officialCost.Value}.");
     }
 
     private static void ValidateKeys(
@@ -88,9 +114,9 @@ public sealed record MfmCaptureProvenance(
     DateTimeOffset CapturedAtUtc,
     string RenderedPageSha256);
 
-public sealed record MfmUnitPointTier(string Key, int Cost);
-public sealed record MfmDetachmentCost(string Key, int Cost);
-public sealed record MfmWargearCost(string Key, int Cost);
+public sealed record MfmUnitPointTier(string Key, int Cost, int? OfficialCost = null);
+public sealed record MfmDetachmentCost(string Key, int Cost, int? OfficialCost = null);
+public sealed record MfmWargearCost(string Key, int Cost, int? OfficialCost = null);
 
 public sealed record MfmImportPlan(
     IReadOnlyCollection<string> RequiredUnitTierKeys,
