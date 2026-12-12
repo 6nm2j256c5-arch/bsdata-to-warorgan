@@ -17,13 +17,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: death-guard-official-mfm-capture
-  cancel-in-progress: true
+  group: death-guard-official-mfm-capture-v2
+  cancel-in-progress: false
 
 jobs:
   capture:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
