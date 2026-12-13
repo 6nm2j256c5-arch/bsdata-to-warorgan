@@ -16,7 +16,7 @@ public sealed record BuildSettings(
     Version Version,
     string OutputPath,
     IReadOnlyList<string> Catalogues,
-    string? OfficialStratagemOverlayPath = null, string? MfmOverridesPath = null, string? MfmAllyOverridesPath = null, string? SecondaryMissionsPath = null, bool IncludeArmyRulesFeature = true);
+    string? OfficialStratagemOverlayPath = null, string? MfmOverridesPath = null, string? MfmAllyOverridesPath = null, string? SecondaryMissionsPath = null, bool IncludeArmyRulesFeature = true, bool IncludeExtendedFeatureFlags = false);
 
 public sealed class BuildReport
 {
@@ -139,8 +139,8 @@ public static class DatasetBuilder
             Features = (settings.IncludeArmyRulesFeature ? DataSetFeatures.ArmyRules : 0)
                        | (rosters.Any(r => r.Detachments.Count > 0) ? DataSetFeatures.Detachments | DataSetFeatures.Dispositions : 0)
                        | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0)
-                       | (rosters.Any(r => r.ArmyListLimits.Count > 0 || r.Detachments.Any(d => d.ArmyListLimits.Count > 0)) ? DataSetFeatures.ArmyListLimits : 0)
-                       | (!string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath) ? DataSetFeatures.SecondaryMissions : 0),
+                       | (settings.IncludeExtendedFeatureFlags && rosters.Any(r => r.ArmyListLimits.Count > 0 || r.Detachments.Any(d => d.ArmyListLimits.Count > 0)) ? DataSetFeatures.ArmyListLimits : 0)
+                       | (settings.IncludeExtendedFeatureFlags && !string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath) ? DataSetFeatures.SecondaryMissions : 0),
             Factions = factions,
             SecondaryMissions = string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath)
                 ? [] : SecondaryMissionDeckLoader.Load(settings.SecondaryMissionsPath),
@@ -154,6 +154,10 @@ public static class DatasetBuilder
         };
         if (!settings.IncludeArmyRulesFeature && allRosters.Any(r => r.ArmyRules.Count > 0))
             report.Notes.Add("Army Rule records and full text are preserved in roster JSON; the optional ArmyRules dataset feature flag is disabled for viewer presentation.");
+        if (!settings.IncludeExtendedFeatureFlags
+            && (allRosters.Any(r => r.ArmyListLimits.Count > 0 || r.Detachments.Any(d => d.ArmyListLimits.Count > 0))
+                || !string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath)))
+            report.Notes.Add("Secondary mission and army-list limit data are preserved in JSON, but their extended feature flags are omitted by default for compatibility with the released WarOrgan feature enum. Enable --enable-extended-feature-flags only for a client build that supports those flags.");
         foreach (var roster in rosters.Where(r => string.Equals(r.Name, "Death Guard", StringComparison.OrdinalIgnoreCase)))
             DetachmentAccentPalette.Apply(roster.Detachments);
         if (!string.IsNullOrWhiteSpace(settings.OfficialStratagemOverlayPath))
