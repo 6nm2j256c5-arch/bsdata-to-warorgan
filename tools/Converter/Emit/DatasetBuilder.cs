@@ -36,7 +36,7 @@ public static class DatasetBuilder
     // preserving their source Character keyword for rules. Ally-roster provenance takes
     // precedence over these ordinary unit categories in the client.
     private static readonly string[] CategoryOrder =
-        ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"];
+        ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification", "Allied Chaos Knights"];
 
     private static readonly Dictionary<string, (string Main, string Dark)> FactionColors = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -133,6 +133,15 @@ public static class DatasetBuilder
             .ToList();
         report.Units = allRosters.Sum(r => r.Units.Count);
 
+        // These are display-only routes for clients that support the extended shared
+        // model. Game keywords remain untouched so rules targeting Character/Vehicle
+        // continue to work. Legacy packages omit the new fields at Publish time.
+        if (settings.IncludeExtendedFeatureFlags)
+            ApplyDeathGuardCategoryOverrides(rosters, explicitAllyRosterEntries);
+
+        var hasUnitCategoryOverrides = allRosters.SelectMany(r => r.Units)
+            .Any(unit => !string.IsNullOrWhiteSpace(unit.CategoryOverride));
+
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
         {
@@ -140,7 +149,8 @@ public static class DatasetBuilder
                        | (rosters.Any(r => r.Detachments.Count > 0) ? DataSetFeatures.Detachments | DataSetFeatures.Dispositions : 0)
                        | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0)
                        | (settings.IncludeExtendedFeatureFlags && rosters.Any(r => r.ArmyListLimits.Count > 0 || r.Detachments.Any(d => d.ArmyListLimits.Count > 0)) ? DataSetFeatures.ArmyListLimits : 0)
-                       | (settings.IncludeExtendedFeatureFlags && !string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath) ? DataSetFeatures.SecondaryMissions : 0),
+                       | (settings.IncludeExtendedFeatureFlags && !string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath) ? DataSetFeatures.SecondaryMissions : 0)
+                       | (settings.IncludeExtendedFeatureFlags && hasUnitCategoryOverrides ? DataSetFeatures.UnitCategoryOverrides : 0),
             Factions = factions,
             SecondaryMissions = string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath)
                 ? [] : SecondaryMissionDeckLoader.Load(settings.SecondaryMissionsPath),
@@ -167,7 +177,12 @@ public static class DatasetBuilder
             if (definition.CoreStratagems.Count > 0 || rosters.Any(r => r.Detachments.Any(d => d.Stratagems.Count > 0)))
                 definition.Features |= DataSetFeatures.Stratagems;
         }
-        var present = allRosters.SelectMany(r => r.Units).SelectMany(u => u.Keywords).ToHashSet(StringComparer.Ordinal);
+        var present = allRosters.SelectMany(r => r.Units)
+            .SelectMany(unit => unit.Keywords
+                .Append(unit.CategoryOverride)
+                .Where(keyword => !string.IsNullOrWhiteSpace(keyword))
+                .Select(keyword => keyword!))
+            .ToHashSet(StringComparer.Ordinal);
         definition.CategoryKeywords = CategoryOrder.Where(present.Contains).Select(k => new CategoryKeyword(k)).ToList();
         foreach (var t in unmatched.Distinct()) report.Warnings.Add($"no rule text found for ability or keyword '{t}'");
 
@@ -314,6 +329,50 @@ public static class DatasetBuilder
         }
     }
 
+
+    /// <summary>
+    /// Applies presentation-only category routes for the Death Guard roster and its
+    /// separate Chaos Knights ally roster. This never changes the underlying game keywords.
+    /// </summary>
+    public static void ApplyDeathGuardCategoryOverrides(
+        List<FactionRoster> deathGuardRosters,
+        List<FactionRosterEntry> explicitAllyRosterEntries)
+    {
+        var deathGuard = deathGuardRosters.SingleOrDefault(roster =>
+            string.Equals(roster.Name, "Death Guard", StringComparison.OrdinalIgnoreCase));
+        if (deathGuard is not null)
+        {
+            SetCategoryOverride(deathGuard, "Mortarion", "Epic Hero");
+            SetCategoryOverride(deathGuard, "Typhus", "Epic Hero");
+            SetCategoryOverride(deathGuard, "Chaos Spawn", "Beast");
+            SetCategoryOverride(deathGuard, "Chaos Rhino", "Dedicated Transport");
+        }
+
+        foreach (var entry in explicitAllyRosterEntries.Where(entry =>
+                     string.Equals(
+                         entry.NameOverride?.Invoke(entry.Roster) ?? $"{entry.Roster.Name}.json",
+                         "Chaos Knights.json",
+                         StringComparison.OrdinalIgnoreCase)))
+        {
+            foreach (var unit in entry.Roster.Units)
+            {
+                if (!unit.FactionKeywords.Contains("Chaos Knights", StringComparer.Ordinal))
+                    throw new InvalidDataException(
+                        $"Chaos Knights ally roster unit '{unit.DisplayName ?? unit.Id}' is missing the Chaos Knights faction keyword.");
+                unit.CategoryOverride = "Allied Chaos Knights";
+            }
+        }
+    }
+
+    private static void SetCategoryOverride(FactionRoster roster, string displayName, string category)
+    {
+        var matches = roster.Units.Where(unit =>
+            string.Equals(unit.DisplayName ?? unit.Id, displayName, StringComparison.OrdinalIgnoreCase)).ToList();
+        if (matches.Count != 1)
+            throw new InvalidDataException(
+                $"Death Guard category override expects exactly one '{displayName}' datasheet, found {matches.Count}.");
+        matches[0].CategoryOverride = category;
+    }
 
     /// <summary>
     /// Encodes the Death Guard Poxwalkers unit-count rule in the shared dataset model.
