@@ -389,7 +389,7 @@ def audit_paid_wargear(rosters, overrides, errors):
                 errors.append(f"{label}: paid key '{key}' is not selectable in slot '{slot}'")
 
 
-def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=False, allow_missing_stratagems=False):
+def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=False, allow_missing_stratagems=False, legacy_client=False):
     expected_factions = DEATH_GUARD_ONLY if death_guard_only else EXPECTED_FACTIONS
     errors = []
     summary = {"zip": str(zip_path), "factions": {}, "paid_wargear_overrides": 0, "errors": errors}
@@ -518,14 +518,18 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                     if not {"Vehicle", "Transport", "Dedicated Transport"}.issubset(rhino_keywords):
                         errors.append("Death Guard: Chaos Rhino must retain Vehicle, Transport and Dedicated Transport keywords")
                 missions = definition.get("SecondaryMissions", [])
-                if len(missions) != 18:
-                    errors.append(f"Death Guard: expected 18 informational Secondary Missions, got {len(missions)}")
+                if legacy_client:
+                    if "SecondaryMissions" in definition or missions:
+                        errors.append("Legacy WarOrgan package must omit the unsupported SecondaryMissions JSON member")
                 else:
-                    mission_names = [mission.get("Name") for mission in missions]
-                    if len(set(mission_names)) != 18 or any(
-                        not mission.get("Description") or not mission.get("Scoring") for mission in missions
-                    ):
-                        errors.append("Death Guard: Secondary Missions must have 18 unique cards with full descriptions and scoring text")
+                    if len(missions) != 18:
+                        errors.append(f"Death Guard: expected 18 informational Secondary Missions, got {len(missions)}")
+                    else:
+                        mission_names = [mission.get("Name") for mission in missions]
+                        if len(set(mission_names)) != 18 or any(
+                            not mission.get("Description") or not mission.get("Scoring") for mission in missions
+                        ):
+                            errors.append("Death Guard: Secondary Missions must have 18 unique cards with full descriptions and scoring text")
                 if len(units) != 30:
                     errors.append(f"Death Guard: expected exactly 30 primary datasheets (allies belong in separate roster files), got {len(units)}")
                 if "Legiones Daemonica" in faction_info.get("AdditionalFactionKeywords", []):
@@ -724,28 +728,40 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 )
                 if not pox_battleline:
                     errors.append("Death Guard/Shamblerot Vectorium: Poxwalkers Battleline effect is missing")
-                roster_pox_limits = [
-                    limit for limit in roster.get("ArmyListLimits", [])
-                    if limit.get("UnitId") == "POXWALKERS"
-                ]
-                if len(roster_pox_limits) != 1 or roster_pox_limits[0].get("MaxUnits") != 3:
-                    errors.append("Death Guard: Poxwalkers roster limit must be exactly 3 units")
-                detachment_pox_limits = [
-                    limit for limit in (shamblerot or {}).get("ArmyListLimits", [])
-                    if limit.get("UnitId") == "POXWALKERS"
-                ]
-                if len(detachment_pox_limits) != 1 or detachment_pox_limits[0].get("MaxUnits") != 6:
-                    errors.append("Death Guard/Shamblerot Vectorium: Poxwalkers limit override must be exactly 6 units")
                 feature_value = definition.get("Features", "")
                 feature_names = {
                     item.strip()
                     for item in str(feature_value).replace("|", ",").split(",")
                     if item.strip()
                 }
-                # DataSetFeatures is a string enum with [Flags]; "All" is a valid
-                # serialized value and includes ArmyListLimits (bit 64).
-                if "All" not in feature_names and "ArmyListLimits" not in feature_names:
-                    errors.append("Death Guard: dataset feature flag ArmyListLimits is not enabled")
+                if legacy_client:
+                    # The released WarOrgan schema has strict unmapped-member handling.
+                    # Prove the legacy ZIP contains none of the fields/flags introduced by
+                    # the draft extended model; the full-model tests cover those separately.
+                    if {"SecondaryMissions", "ArmyListLimits"} & feature_names or "All" in feature_names:
+                        errors.append("Legacy WarOrgan package contains an unsupported extended DataSetFeatures flag")
+                    if "ArmyListLimits" in roster:
+                        errors.append("Legacy WarOrgan package must omit FactionRoster.ArmyListLimits")
+                    for detachment in roster.get("Detachments", []):
+                        if "ArmyListLimits" in detachment or "Color" in detachment:
+                            errors.append(f"Legacy WarOrgan package must omit extended fields from detachment '{detachment.get('Name')}'")
+                else:
+                    roster_pox_limits = [
+                        limit for limit in roster.get("ArmyListLimits", [])
+                        if limit.get("UnitId") == "POXWALKERS"
+                    ]
+                    if len(roster_pox_limits) != 1 or roster_pox_limits[0].get("MaxUnits") != 3:
+                        errors.append("Death Guard: Poxwalkers roster limit must be exactly 3 units")
+                    detachment_pox_limits = [
+                        limit for limit in (shamblerot or {}).get("ArmyListLimits", [])
+                        if limit.get("UnitId") == "POXWALKERS"
+                    ]
+                    if len(detachment_pox_limits) != 1 or detachment_pox_limits[0].get("MaxUnits") != 6:
+                        errors.append("Death Guard/Shamblerot Vectorium: Poxwalkers limit override must be exactly 6 units")
+                    # DataSetFeatures is a string enum with [Flags]; "All" is a valid
+                    # serialized value and includes ArmyListLimits (bit 64).
+                    if "All" not in feature_names and "ArmyListLimits" not in feature_names:
+                        errors.append("Death Guard: dataset feature flag ArmyListLimits is not enabled")
 
             detachments = roster.get("Detachments", [])
             summary["factions"][faction] = {
@@ -888,8 +904,9 @@ if __name__ == "__main__":
     allow_incomplete = "--allow-incomplete-mfm" in args
     death_guard_only = "--death-guard-only" in args
     allow_missing_stratagems = "--allow-missing-stratagems" in args
-    args = [arg for arg in args if arg not in ("--allow-incomplete-mfm", "--death-guard-only", "--allow-missing-stratagems")]
+    legacy_client = "--legacy-client" in args
+    args = [arg for arg in args if arg not in ("--allow-incomplete-mfm", "--death-guard-only", "--allow-missing-stratagems", "--legacy-client")]
     if len(args) != 2:
-        print("Usage: audit_warorgan_zip.py <dataset.zip> <mfm-overrides.json> [--death-guard-only] [--allow-incomplete-mfm] [--allow-missing-stratagems]", file=sys.stderr)
+        print("Usage: audit_warorgan_zip.py <dataset.zip> <mfm-overrides.json> [--death-guard-only] [--allow-incomplete-mfm] [--allow-missing-stratagems] [--legacy-client]", file=sys.stderr)
         raise SystemExit(2)
-    raise SystemExit(main(Path(args[0]), Path(args[1]), allow_incomplete, death_guard_only, allow_missing_stratagems))
+    raise SystemExit(main(Path(args[0]), Path(args[1]), allow_incomplete, death_guard_only, allow_missing_stratagems, legacy_client))
