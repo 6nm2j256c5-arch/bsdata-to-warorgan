@@ -27,13 +27,21 @@ The ZIP was reopened and its JSON inspected; no new archive was generated.
 
 This means the observed category behavior is not explained by Chaos Knights datasheets being copied into the Death Guard roster JSON: the exact ZIP has them in a separate `Chaos Knights.json` roster. The iOS client still presents those datasheets within a Character group in the ally selection flow. The current converter cannot change the client's category precedence while preserving the rules-critical `Character` keyword.
 
-## Why the two Army Rule rows cannot be hidden safely by the current dataset contract
+## Army Rules — corrected finding: dataset feature gate is available
 
-The exact ZIP's `Death Guard.json` has two top-level `FactionRoster.ArmyRules` entries. The app displays this collection in the saved-roster viewer.
+The earlier analysis considered only the global `ShowArmyRulesInViewer` preference and was incomplete. The shared model also exposes `DataSetDefinition.Features`; its documented purpose is to hide optional app sections for features the dataset does not declare as supported. `DataSetFeatures.ArmyRules` is a distinct feature bit.
 
-The inspected client behavior exposes a global `ShowArmyRulesInViewer` preference, not per-entry visibility. Disabling it would hide every Army Rule, not just the two requested entries.
+For this Death Guard dataset, the top-level Army Rules collection contains exactly two entries, and the Chaos Knights and Legiones Daemonica ally rosters contain none. Omitting the optional `ArmyRules` feature bit therefore hides the Army Rules section for this dataset without needing per-entry flags, while preserving the complete rule records and text.
 
-Removing the two entries from `FactionRoster.ArmyRules` would stop the rows from appearing, but would also remove their full rule text from the roster data. No verified per-entry hidden/display flag exists in the shared model or dataset format. Therefore this is a client-side rendering requirement, not a safe converter-only transformation.
+A converter implementation now supports `--hide-army-rules-section`. The updated build:
+- omits only `DataSetFeatures.ArmyRules`;
+- retains all other applicable feature flags;
+- preserves `Deadly Demise` (767 characters) and `Nurgle's Gift (Aura)` (1,399 characters) in `Death Guard.json`;
+- does not change the global `ShowArmyRulesInViewer` preference.
+
+This is a plausible data-side solution and has been built and structurally audited. The remaining confirmation is on the user's iOS 3.1 device: verify both accordions disappear and Detachments, Stratagems, Enhancements, Dispositions and Secondary Missions remain available. Do not mark the visual requirement accepted until that import test is complete.
+
+Important distinction: there is still no verified per-entry visibility property in `UnitInfoSection`; the current workaround is to omit the dataset-level ArmyRules feature section. That is sufficient for the present Death Guard dataset because those are its only top-level Army Rules.
 
 ## Category audit of the exact ZIP
 
@@ -50,13 +58,14 @@ The screenshot proves the client does not present the requested special ally cat
 - Do not change the global Army Rules viewer preference.
 - Do not strip the `Character` keyword from Chaos Knights.
 - Keep the dataset PR draft and `main` unchanged.
-- The next ZIP must be gated on a concrete dataset-side correction with a regression test; UI-only requirements remain blocked until the WarOrgan iOS client supports per-entry Army Rule visibility and ally category precedence.
+- A dataset-level ArmyRules feature-gate candidate is now built and structurally verified; device confirmation remains outstanding.
+- Ally-category routing, statline secondary placement and weapon group headings remain client-side acceptance failures; do not strip rules keywords as a workaround.
 - User visual acceptance remains required after any genuinely changed build.
 
 ## Next technical work
 
-1. Locate and document the app's actual iOS category grouping and saved-roster Army Rule rendering contract if an inspectable iOS binary or source becomes available.
-2. Keep the converter's exact-archive regression audit for roster separation, keywords and Army Rule preservation.
+1. Have the user import the feature-gate candidate version 1.7.0.1 and verify the Army Rules rows disappear while all other sections remain.
+2. Keep category routing, statline layout and weapon presentation as separate client-side acceptance items.
 3. Do not treat successful converter CI or JSON structural validation as proof of iOS UI acceptance.
 
 
