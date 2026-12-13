@@ -369,3 +369,13 @@ Inspected the generated `DataSetDefinition.json` and all three roster JSON files
 - Defiler's serialized weapon sets are exactly `Ranged Weapons` (9 profiles) and `Melee Weapons` (3 profiles). The artifact does not and cannot filter to a player's selected loadout because saved-roster selection is client data; the iOS app must filter profiles by the selected unit/model/slot-aware wargear references.
 - Build report: 55 converted units in 3 rosters, zero warnings and zero errors. Structural audit: 30 Death Guard units, 131 Death Guard weapon profiles, 9 detachments, 30 Enhancements, 8 paid-wargear override mappings, 10 Core and 45 detachment Stratagems; audit passed. Official MFM reconciliation matched 55/55 rows, 9/9 detachments and 30/30 Enhancements with no reported mismatch.
 - This is an internally inspected CI artifact, not a final user ZIP. No app import or screenshot acceptance was performed in this step.
+
+
+## Finished-roster Army Rule visibility request — 13 December 2026
+
+- User supplied a screenshot and requested removal from the finished-roster viewer of exactly two rows: `Army Rule: Deadly Demise` and `Army Rule: Nurgle's Gift (aura)`.
+- Added the requirement and explicit acceptance checks to `docs/25-warorgan-roster-ui-acceptance.md` and the detailed rendering contract `docs/26-warorgan-ios-rendering-contract-2026-12-12.md`.
+- This is a presentation-only exclusion. The Army Rule definitions and rules text must remain in the dataset. The viewer must omit both rows without blank accordions and must retain detachment, disposition and Stratagem sections.
+- Inspected the shared model's `WarOrgan.Model.Settings.Settings`: it exposes `ShowArmyRulesInViewer`, currently defaulting to `true`. The iOS client's implementation of this setting is not available in the connected source repositories. Do not globally change its default without checking impact on all factions/datasets; prefer the existing viewer preference only if it achieves the requested result, otherwise implement a targeted saved-roster display exclusion.
+- Documentation commits: acceptance checklist `099e3d8f8cc9cc2b7477d9cdf94dff59be08d23f`; rendering contract `ad0de3c63ae053ecb89a2d2bdc8c0d6ae25c3b49`. PR #7 remains Draft/open; no merge or deployment.
+- Client implementation and screenshot verification remain open because the WarOrgan iOS UI source is not present in the connected repositories. This new requirement is recorded, not falsely marked implemented.
