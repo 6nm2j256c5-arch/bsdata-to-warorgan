@@ -143,7 +143,7 @@ public class EmitTests
     }
 
     [Fact]
-    public void The_2026_27_secondary_mission_deck_is_embedded_in_the_dataset_definition()
+    public void The_2026_27_secondary_mission_deck_is_embedded_without_unknown_feature_flags_by_default()
     {
         var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Orks.json", Fixtures.Orks));
         var deckPath = Path.Combine(AppContext.BaseDirectory, "mission-deck-2026-27.json");
@@ -157,7 +157,7 @@ public class EmitTests
             SecondaryMissionsPath: deckPath);
         var model = DatasetBuilder.Build(db, settings, new BuildReport());
 
-        Assert.True(model.Definition.Features.HasFlag(DataSetFeatures.SecondaryMissions));
+        Assert.False(model.Definition.Features.HasFlag(DataSetFeatures.SecondaryMissions));
         Assert.Equal(18, model.Definition.SecondaryMissions.Count);
         Assert.All(model.Definition.SecondaryMissions, mission =>
         {
@@ -174,7 +174,7 @@ public class EmitTests
         // boundary so a populated dataset property cannot silently disappear on load.
         var json = JsonSerializer.Serialize(model.Definition);
         var reloaded = JsonSerializer.Deserialize<DataSetDefinition>(json)!;
-        Assert.True(reloaded.Features.HasFlag(DataSetFeatures.SecondaryMissions));
+        Assert.False(reloaded.Features.HasFlag(DataSetFeatures.SecondaryMissions));
         Assert.Equal(18, reloaded.SecondaryMissions.Count);
         Assert.Equal(model.Definition.SecondaryMissions.Select(m => m.Name),
             reloaded.SecondaryMissions.Select(m => m.Name));
@@ -184,6 +184,24 @@ public class EmitTests
             Assert.False(string.IsNullOrWhiteSpace(mission.Scoring));
             Assert.False(string.IsNullOrWhiteSpace(mission.SourceUrl));
         });
+    }
+
+    [Fact]
+    public void Extended_feature_flags_are_available_only_when_explicitly_enabled_for_a_newer_client()
+    {
+        var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Orks.json", Fixtures.Orks));
+        var deckPath = Path.Combine(AppContext.BaseDirectory, "mission-deck-2026-27.json");
+        var settings = new BuildSettings(
+            "Test Dataset",
+            new Version(1, 2, 3, 4),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Orks"],
+            SecondaryMissionsPath: deckPath,
+            IncludeExtendedFeatureFlags: true);
+        var model = DatasetBuilder.Build(db, settings, new BuildReport());
+
+        Assert.True(model.Definition.Features.HasFlag(DataSetFeatures.SecondaryMissions));
+        Assert.Equal(18, model.Definition.SecondaryMissions.Count);
     }
 
     [Fact]
