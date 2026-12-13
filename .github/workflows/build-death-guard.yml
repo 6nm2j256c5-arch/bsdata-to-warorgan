@@ -311,6 +311,7 @@ jobs:
             --mfm-overrides ./output/DEATH-GUARD-MFM.json
             --mfm-ally-overrides ./output/CHAOS-KNIGHTS-ALLY-MFM.json
             --secondary-missions ./data/secondary/mission-deck-2026-27.json
+            --hide-army-rules-section
           )
           if [[ -s output/DEATH-GUARD-stratagem-overlay.json ]]; then
             args+=(--official-stratagem-overlay ./output/DEATH-GUARD-stratagem-overlay.json)
@@ -318,6 +319,34 @@ jobs:
           dotnet run --project tools/Converter --configuration Release -- convert "${args[@]}" 2>&1 | tee output/build-report.txt
 
           test -s "output/40K 11th Death Guard.zip"
+
+          # The app-level feature gate hides the Army Rules viewer section. Keep the two
+          # complete Death Guard rules in the roster JSON so no source rule text is lost.
+          python - <<'PY'
+          import json
+          import zipfile
+          from pathlib import Path
+          archive = Path("output/40K 11th Death Guard.zip")
+          with zipfile.ZipFile(archive) as z:
+              definition = json.loads(z.read("DataSetDefinition.json"))
+              features = {part.strip() for part in str(definition.get("Features", "")).replace("|", ",").split(",") if part.strip()}
+              if "All" in features or "ArmyRules" in features:
+                  raise SystemExit(f"ArmyRules UI feature must be disabled, got {sorted(features)}")
+              roster = json.loads(z.read("Death Guard.json"))
+              rules = roster.get("ArmyRules", [])
+              titles = {str(rule.get("Title", "")).strip().casefold() for rule in rules}
+              expected = {"deadly demise", "nurgle's gift (aura)"}
+              if titles != expected:
+                  raise SystemExit(f"Expected both preserved Death Guard Army Rule records {sorted(expected)}, got {sorted(titles)}")
+              if any(not str(rule.get("Text", "")).strip() for rule in rules):
+                  raise SystemExit("Army Rule text must remain populated when the viewer feature is disabled")
+              for name in ("Chaos Knights.json", "Legiones Daemonica.json"):
+                  ally = json.loads(z.read(name))
+                  if ally.get("ArmyRules"):
+                      raise SystemExit(f"{name} unexpectedly contains faction Army Rules")
+          print("ArmyRules viewer feature disabled; both complete faction Army Rule records preserved.")
+          PY
+
           if [[ -s output/DEATH-GUARD-stratagem-overlay.json ]]; then
             # Strict audit: the overlay must provide all 45 detachment and 10 Core Stratagems.
             python tools/audit_warorgan_zip.py "output/40K 11th Death Guard.zip" ./output/ALL-DEATH-GUARD-MFM.json --death-guard-only 2>&1 | tee output/structural-audit.txt
