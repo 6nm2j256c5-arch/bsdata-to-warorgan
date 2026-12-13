@@ -369,16 +369,17 @@ Implementation note: the shared `WarOrgan.Model.Settings.Settings` model current
 
 The user reviewed the current wargear presentation and approved it. Keep the existing wargear layout and profile display unchanged except for the single marker correction below.
 
-### Roster builder: remove the `#` marker only on units with selectable wargear
+### Roster builder: remove the `#` weapon-count column heading only on units with selectable wargear
 
-- In the roster-building screen where the player chooses wargear, remove the visible `#` marker from unit entries that expose selectable/configurable wargear.
-- This is a marker-only correction. Preserve the current selectable options, their order, weapon profiles, costs and all other approved wargear presentation.
+- In the roster-builder weapon table, hide the visible `#` header/marker for units that expose selectable/configurable wargear.
+- This is a header-only correction: preserve the numeric weapon counts in the rows (for example, model/weapon quantities), all weapon profiles, options, costs, ordering and the approved wargear presentation.
 - Units whose wargear is fixed/inherent and which do not offer a wargear choice already display correctly; do not change their appearance.
-- Do not remove or rewrite legitimate characters in datasheet names, weapon names, stable IDs or game data to hide this marker.
-- Keep this requirement separate from the finished-roster weapon grouping/filtering acceptance cases above: it concerns the marker shown alongside units in the roster-builder wargear-selection flow.
+- Do not remove or rewrite legitimate characters in datasheet names, weapon names, stable IDs or game data to hide this UI header.
+- Keep this requirement separate from the finished-roster weapon grouping/filtering acceptance cases above: it concerns the `#` count-column heading in the roster-builder selection flow, not the finished-roster Ranged/Melee headings.
 
 Acceptance:
-- [ ] A unit with selectable wargear has no visible `#` marker in the roster-builder selection flow.
+- [ ] A unit with selectable wargear has no visible `#` weapon-count column heading in the roster-builder.
+- [ ] Numeric weapon counts remain visible and correct.
 - [ ] A unit with fixed/inherent wargear retains its already-correct appearance.
 - [ ] All wargear choices, ordering, costs and approved weapon presentation remain unchanged.
 
