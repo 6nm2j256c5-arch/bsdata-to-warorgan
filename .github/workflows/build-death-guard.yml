@@ -378,6 +378,7 @@ jobs:
           if [[ -s output/DEATH-GUARD-stratagem-overlay.json ]]; then
             args+=(--official-stratagem-overlay ./output/DEATH-GUARD-stratagem-overlay.json)
           fi
+          mkdir -p output/extended
           dotnet run --project tools/Converter --configuration Release -- convert "${args[@]}" 2>&1 | tee output/extended/build-report.txt
 
           archive="output/extended/40K 11th DG Extended.zip"
