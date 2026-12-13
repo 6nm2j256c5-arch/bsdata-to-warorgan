@@ -349,9 +349,9 @@ public static class DatasetBuilder
             SetCategoryOverride(deathGuard, "Chaos Rhino", "Dedicated Transport");
         }
 
-        // In the current Death Guard build, Chaos Knights is a registered source
-        // roster named Chaos Knights (not an alias roster with Death Guard as its
-        // internal roster name). Route every datasheet from that source roster.
+        // Route Chaos Knights by the output roster's identity, not by Character or
+        // Vehicle keywords. Depending on the import manifest, the ally can be represented
+        // as a registered source roster or as a separately materialised alias file.
         foreach (var roster in rosters.Where(roster =>
                      string.Equals(roster.Name, "Chaos Knights", StringComparison.OrdinalIgnoreCase)))
             SetAlliedChaosKnightCategories(roster.Units);
