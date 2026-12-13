@@ -54,6 +54,47 @@ public class IntegrationTests
     }
 
     [IntegrationFact]
+    public void Extended_Death_Guard_dataset_emits_all_category_routes_and_the_feature_flag()
+    {
+        var root = Directory.GetCurrentDirectory();
+        var primaryOverrides = Path.Combine(root, "tools/Converter/Overrides/MFM-2026-12-09-v1.7.json");
+        var allyOverrides = Path.Combine(root, "tools/Converter/Overrides/MFM-Chaos-Knights-Allies-2026-12-09-v1.7.json");
+        var missionDeck = Path.Combine(root, "data/secondary/mission-deck-2026-27.json");
+        Assert.True(File.Exists(primaryOverrides));
+        Assert.True(File.Exists(allyOverrides));
+        Assert.True(File.Exists(missionDeck));
+
+        var settings = new WarOrganConverter.Emit.BuildSettings(
+            "Death Guard extended-category integration",
+            new Version(1, 7, 2, 0),
+            Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")),
+            ["Death Guard"],
+            MfmOverridesPath: primaryOverrides,
+            MfmAllyOverridesPath: allyOverrides,
+            SecondaryMissionsPath: missionDeck,
+            IncludeArmyRulesFeature: false,
+            IncludeExtendedFeatureFlags: true);
+        var model = WarOrganConverter.Emit.DatasetBuilder.Build(Database.Value, settings, new WarOrganConverter.Emit.BuildReport());
+        WarOrganConverter.Emit.DatasetBuilder.Validate(model);
+
+        Assert.True(model.Definition.Features.HasFlag(WarOrgan.Model.DataSet.DataSetFeatures.UnitCategoryOverrides));
+        Assert.True(model.Definition.Features.HasFlag(WarOrgan.Model.DataSet.DataSetFeatures.SecondaryMissions));
+        Assert.Equal(18, model.Definition.SecondaryMissions.Count);
+        Assert.Equal("Allied Chaos Knights", model.Definition.CategoryKeywords.Last().Keyword);
+
+        var primary = model.Rosters.Single(entry =>
+            (entry.NameOverride?.Invoke(entry.Roster) ?? $"{entry.Roster.Name}.json") == "Death Guard.json").Roster;
+        var knights = model.Rosters.Single(entry =>
+            (entry.NameOverride?.Invoke(entry.Roster) ?? $"{entry.Roster.Name}.json") == "Chaos Knights.json").Roster;
+        Assert.Equal(19, knights.Units.Count);
+        Assert.All(knights.Units, unit => Assert.Equal("Allied Chaos Knights", unit.CategoryOverride));
+        Assert.Equal("Epic Hero", primary.Units.Single(unit => unit.DisplayName == "Mortarion").CategoryOverride);
+        Assert.Equal("Epic Hero", primary.Units.Single(unit => unit.DisplayName == "Typhus").CategoryOverride);
+        Assert.Equal("Beast", primary.Units.Single(unit => unit.DisplayName == "Chaos Spawn").CategoryOverride);
+        Assert.Equal("Dedicated Transport", primary.Units.Single(unit => unit.DisplayName == "Chaos Rhino").CategoryOverride);
+    }
+
+    [IntegrationFact]
     public void Extended_Death_Guard_category_overrides_route_all_19_allies_without_mutating_rules_keywords()
     {
         var extracted = RosterExtractor.Extract(Database.Value, "Chaos - Death Guard.json", []);
