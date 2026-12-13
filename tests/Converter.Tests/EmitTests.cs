@@ -300,7 +300,8 @@ public class EmitTests
         Assert.Contains("UnitCategoryOverrides", definition);
         Assert.Contains("CategoryOverride", rosterJson);
         Assert.Contains("\"Color\"", rosterJson);
-        Assert.Contains("Allied Chaos Knights", JsonSerializer.Serialize(new CategoryKeyword("Allied Chaos Knights")) == "unused" ? "" : definition);
+        Assert.Contains("\"CategoryOverride\": \"Character\"", rosterJson);
+        Assert.Contains("\"Keyword\": \"Character\"", definition);
     }
 
     [Fact]
