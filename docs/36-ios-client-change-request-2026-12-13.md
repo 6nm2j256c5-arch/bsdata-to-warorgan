@@ -156,3 +156,19 @@ The exact 1.7.1.0 ZIP was inspected again after the user supplied the four scree
 - Mortarion's serialized characteristic IDs are M, T, Sv, W, LD, OC, InSv, FNP. The stored data values and IDs are present; the defect is that the client places all eight in one horizontal row instead of rendering the defensive pair on a separate line.
 - Chaos Rhino's stored Wargear.Options array has exactly three groups, with the second group being a separate Combi-bolter-only choice. The screenshot confirms the second group is rendered, but unselected.
 - The legacy package has no SecondaryMissions property in DataSetDefinition. This is deliberate for released-client strict-schema compatibility, not an omitted conversion oversight.
+
+
+### Proposed compatible category-routing field — shared-model PR #1 update
+
+A presentation-only contract has now been added to the extended shared-model branch:
+- `Unit.CategoryOverride`: optional key selecting the one visible category for a unit.
+- `DataSetFeatures.UnitCategoryOverrides`: explicit signal that the client should consume this property.
+- `DataSetDefinition.CategoryKeywords`: still defines the visible category keys and their display order.
+
+The compatible renderer must apply CategoryOverride before ordinary keyword grouping, display the unit exactly once, and retain every source game keyword. The extended Death Guard build will use:
+- Mortarion, Typhus → Epic Hero.
+- Chaos Spawn → Beast.
+- Chaos Rhino → Dedicated Transport.
+- All datasheets from the separate Chaos Knights ally roster → Allied Chaos Knights.
+
+This is a future model/client integration contract, not an accepted fix in the installed iOS app. The 1.7.1.0 legacy package intentionally strips the new CategoryOverride member and feature flag. The installed app must adopt the extended shared model and implement the category router before a new package containing these values can be used. Do not remove Character or Vehicle keywords as a substitute.
