@@ -32,13 +32,13 @@ The build workflow has an additional ZIP-level assertion requiring both expected
 
 ## CI/build result
 
-Source head: `f95296d8012497512de45d390f2d3e900be7932e`.
+Latest source head used for the versioned candidate: `d14239fdffbaf6a4955c35b69d29d3bbc4964b9d`.
 
 All four workflows passed:
-- CI: `49080340551`
-- Death Guard focused integration: `49080340548`
-- BSData source integration: `49080340569`
-- Build Death Guard WarOrgan dataset: `49080340631`
+- CI: `49080568950`
+- Death Guard focused integration: `49080568949`
+- BSData source integration: `49080569006`
+- Build Death Guard WarOrgan dataset: `49080568978`
 
 The completed build reported 55 units across 3 rosters, zero warnings and zero errors. The structural audit passed. Official MFM reconciliation reported 55/55 unit rows, 9/9 detachments and 30/30 enhancements matched.
 
@@ -46,9 +46,10 @@ The completed build reported 55 units across 3 rosters, zero warnings and zero e
 
 The inner WarOrgan import ZIP produced by the successful build is:
 
-- File: `WarOrgan-3.1-ArmyRulesFeatureGate-test-2026-12-13.zip`
+- Dataset version: `1.7.0.1` (build component incremented to avoid collision with the previous test dataset)
+- File: `WarOrgan-3.1-ArmyRulesFeatureGate-test-1.7.0.1-2026-12-13.zip`
 - Size: 47,666 bytes
-- SHA-256: `e2dc646818f9963d3955c2bc11f35a75ea2aa1458779cc402d983e1140e94dfa`
+- SHA-256: `092221aa4ecd33fabea3ca772a51ab79c2f6474cf93fd6f828b533e78b79f9f5`
 - ZIP integrity: passed
 - `DataSetDefinition.Features`: `Detachments, Stratagems, Enhancements, Dispositions, SecondaryMissions, ArmyListLimits` (ArmyRules deliberately absent)
 - Both Army Rule records remain in `Death Guard.json`, with text lengths 767 and 1,399 characters.
