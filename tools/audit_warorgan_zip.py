@@ -499,8 +499,9 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         else:
                             if any(unit.get("CategoryOverride") != "Allied Chaos Knights" for unit in ally_roster.get("Units", [])):
                                 errors.append("Extended Death Guard dataset must route every Chaos Knights ally exactly once to Allied Chaos Knights")
-                            if any("Character" not in unit.get("Keywords", []) for unit in ally_roster.get("Units", [])):
-                                errors.append("Chaos Knights category routing must preserve rules keywords; Character must remain present where supplied")
+                            if any("Allied Chaos Knights" in unit.get("Keywords", []) or "Allied Chaos Knights" in unit.get("FactionKeywords", [])
+                                   for unit in ally_roster.get("Units", [])):
+                                errors.append("Allied Chaos Knights is presentation metadata and must not be inserted as a game keyword")
                         if ally_roster.get("Detachments", []):
                             errors.append("Death Guard/Chaos Knights: allied roster must not include Chaos Knights Detachments or Enhancements")
                     except ValueError:
