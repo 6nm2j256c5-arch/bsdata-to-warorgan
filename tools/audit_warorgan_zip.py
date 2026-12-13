@@ -658,6 +658,10 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                     # Main row follows the iOS card contract. Invulnerable Save and
                     # Feel No Pain are secondary values shown beneath ordinary Save.
                     expected_order = ["M", "T", "Sv", "W", "LD", "OC"]
+                    if "InSv" not in ids or "FNP" not in ids:
+                        errors.append(
+                            f"{faction}/{unit_name}/{line.get('StatName')}: missing normalized InSv/FNP secondary-row fields"
+                        )
                     if "InSv" in ids:
                         expected_order.append("InSv")
                     if "FNP" in ids:
