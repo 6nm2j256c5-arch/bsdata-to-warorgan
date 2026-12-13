@@ -362,3 +362,5 @@ Acceptance:
 - [ ] Detachment, disposition and Stratagem sections remain visible and unchanged.
 
 Implementation note: the shared `WarOrgan.Model.Settings.Settings` model currently exposes `ShowArmyRulesInViewer` (default `true`). Verify how the installed client applies this preference. If disabling that existing viewer setting hides exactly these rows without affecting other required content, use the existing mechanism; otherwise implement a roster-view-specific exclusion. Do not change the default for all factions/datasets without confirming the app-wide impact.
+
+- [ ] On current WarOrgan 3.1 / 1.3.1.0, verify that custom dataset ID `40K 11th Death Guard` still activates the generic army-validation rules and `ArmyListLimits`: copy limits, Epic Hero uniqueness, enhancement limits/uniqueness, Warlord/leader legality and ally restrictions. Do not rely solely on the older Windows 1.3.0 reverse-engineering notes; do not switch to a built-in dataset ID without checking unrelated faction-specific validation side effects.
