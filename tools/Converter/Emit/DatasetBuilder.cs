@@ -169,7 +169,7 @@ public static class DatasetBuilder
                 || !string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath)
                 || rosters.Any(r => r.Detachments.Any(d => !string.IsNullOrWhiteSpace(d.Color)))
                 || allRosters.SelectMany(r => r.Units).Any(unit => !string.IsNullOrWhiteSpace(unit.CategoryOverride))))
-            report.Notes.Add("Legacy WarOrgan package mode is active: extended SecondaryMissions, ArmyListLimits and Detachment.Color fields are omitted from the ZIP because the released client schema may reject unknown JSON members. Use --enable-extended-feature-flags only with a client build that supports the extended schema.");
+            report.Notes.Add("Legacy WarOrgan package mode is active: extended SecondaryMissions, ArmyListLimits, Detachment.Color and Unit.CategoryOverride fields are omitted from the ZIP because the released client schema may reject unknown JSON members. Use --enable-extended-feature-flags only with a client build that supports the extended schema.");
         foreach (var roster in rosters.Where(r => string.Equals(r.Name, "Death Guard", StringComparison.OrdinalIgnoreCase)))
             DetachmentAccentPalette.Apply(roster.Detachments);
         if (!string.IsNullOrWhiteSpace(settings.OfficialStratagemOverlayPath))
@@ -461,6 +461,15 @@ public static class DatasetBuilder
                 detachment.ArmyListLimits = null!;
             }
         }
+
+        // CategoryKeywords is an existing legacy property. Remove display-only keys
+        // that are no longer backed by ordinary game keywords after stripping overrides.
+        var rulesKeywords = model.Rosters
+            .SelectMany(entry => entry.Roster.Units)
+            .SelectMany(unit => unit.Keywords.Concat(
+                unit.UnitComposition.ModelCompositions.SelectMany(modelComposition => modelComposition.Keywords)))
+            .ToHashSet(StringComparer.Ordinal);
+        model.Definition.CategoryKeywords.RemoveAll(category => !rulesKeywords.Contains(category.Keyword));
     }
 
     private static string ReadmeText(DatasetBuildModel model, string source)
