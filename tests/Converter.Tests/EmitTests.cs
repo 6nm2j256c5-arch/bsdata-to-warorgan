@@ -205,6 +205,96 @@ public class EmitTests
     }
 
     [Fact]
+    public void Legacy_publish_omits_extended_json_members_from_every_dataset_file()
+    {
+        var (model, _, settings, _) = BuildFixture();
+        var roster = model.Rosters.Single().Roster;
+        var unitId = roster.Units.First().Id;
+        model.Definition.Features |= DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits;
+        model.Definition.SecondaryMissions =
+        [
+            new SecondaryMission
+            {
+                Name = "Example mission",
+                TacticalEligible = true,
+                Description = "Example description",
+                SourceId = "example",
+                SourceUrl = "https://example.com/",
+                SourceVersion = "1.0",
+                EffectiveDate = "2026-12-13"
+            }
+        ];
+        roster.ArmyListLimits.Add(new ArmyListLimit { UnitId = unitId, MaxUnits = 1 });
+        roster.Detachments.Add(new Detachment
+        {
+            Name = "Example Detachment",
+            Color = "#123456",
+            ArmyListLimits = [new ArmyListLimit { UnitId = unitId, MaxUnits = 1 }]
+        });
+
+        DatasetBuilder.Publish(model, settings, "test fixtures");
+
+        using var zip = ZipFile.OpenRead(Path.Combine(settings.OutputPath, $"{settings.DataSetId}.zip"));
+        string Read(string name)
+        {
+            using var stream = new StreamReader(zip.GetEntry(name)!.Open());
+            return stream.ReadToEnd();
+        }
+
+        var definition = Read(DataSetDefinition.FileName);
+        var rosterJson = Read("Orks.json");
+        Assert.DoesNotContain("SecondaryMissions", definition);
+        Assert.DoesNotContain("ArmyListLimits", definition);
+        Assert.DoesNotContain("ArmyListLimits", rosterJson);
+        Assert.DoesNotContain("\"Color\"", rosterJson);
+        Assert.DoesNotContain("ArmyListLimits", rosterJson);
+        Assert.DoesNotContain("SecondaryMissions", rosterJson);
+    }
+
+    [Fact]
+    public void Extended_publish_retains_new_data_contract_members_only_when_opted_in()
+    {
+        var (model, _, settings, _) = BuildFixture();
+        var roster = model.Rosters.Single().Roster;
+        var unitId = roster.Units.First().Id;
+        model.Definition.SecondaryMissions =
+        [
+            new SecondaryMission
+            {
+                Name = "Example mission",
+                TacticalEligible = true,
+                Description = "Example description",
+                SourceId = "example",
+                SourceUrl = "https://example.com/",
+                SourceVersion = "1.0",
+                EffectiveDate = "2026-12-13"
+            }
+        ];
+        roster.ArmyListLimits.Add(new ArmyListLimit { UnitId = unitId, MaxUnits = 1 });
+        roster.Detachments.Add(new Detachment
+        {
+            Name = "Example Detachment",
+            Color = "#123456",
+            ArmyListLimits = [new ArmyListLimit { UnitId = unitId, MaxUnits = 1 }]
+        });
+        var extendedSettings = settings with { IncludeExtendedFeatureFlags = true };
+
+        DatasetBuilder.Publish(model, extendedSettings, "test fixtures");
+
+        using var zip = ZipFile.OpenRead(Path.Combine(extendedSettings.OutputPath, $"{extendedSettings.DataSetId}.zip"));
+        string Read(string name)
+        {
+            using var stream = new StreamReader(zip.GetEntry(name)!.Open());
+            return stream.ReadToEnd();
+        }
+        var definition = Read(DataSetDefinition.FileName);
+        var rosterJson = Read("Orks.json");
+        Assert.Contains("SecondaryMissions", definition);
+        Assert.Contains("ArmyListLimits", rosterJson);
+        Assert.Contains("\"Color\"", rosterJson);
+    }
+
+    [Fact]
     public void Ability_lists_cover_every_ability_the_units_use()
     {
         var (model, _, _, _) = BuildFixture();
