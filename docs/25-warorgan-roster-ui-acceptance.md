@@ -364,3 +364,36 @@ Acceptance:
 Implementation note: the shared `WarOrgan.Model.Settings.Settings` model currently exposes `ShowArmyRulesInViewer` (default `true`). Verify how the installed client applies this preference. If disabling that existing viewer setting hides exactly these rows without affecting other required content, use the existing mechanism; otherwise implement a roster-view-specific exclusion. Do not change the default for all factions/datasets without confirming the app-wide impact.
 
 - [ ] On current WarOrgan 3.1 / 1.3.1.0, verify that custom dataset ID `40K 11th Death Guard` still activates the generic army-validation rules and `ArmyListLimits`: copy limits, Epic Hero uniqueness, enhancement limits/uniqueness, Warlord/leader legality and ally restrictions. Do not rely solely on the older Windows 1.3.0 reverse-engineering notes; do not switch to a built-in dataset ID without checking unrelated faction-specific validation side effects.
+
+## Latest iOS screenshot confirmation — selectable-wargear marker and stat sub-row, 13 December 2026
+
+The user reviewed the current wargear presentation and approved it. Keep the existing wargear layout and profile display unchanged except for the single marker correction below.
+
+### Roster builder: remove the `#` marker only on units with selectable wargear
+
+- In the roster-building screen where the player chooses wargear, remove the visible `#` marker from unit entries that expose selectable/configurable wargear.
+- This is a marker-only correction. Preserve the current selectable options, their order, weapon profiles, costs and all other approved wargear presentation.
+- Units whose wargear is fixed/inherent and which do not offer a wargear choice already display correctly; do not change their appearance.
+- Do not remove or rewrite legitimate characters in datasheet names, weapon names, stable IDs or game data to hide this marker.
+- Keep this requirement separate from the finished-roster weapon grouping/filtering acceptance cases above: it concerns the marker shown alongside units in the roster-builder wargear-selection flow.
+
+Acceptance:
+- [ ] A unit with selectable wargear has no visible `#` marker in the roster-builder selection flow.
+- [ ] A unit with fixed/inherent wargear retains its already-correct appearance.
+- [ ] All wargear choices, ordering, costs and approved weapon presentation remain unchanged.
+
+### Unit card: confirm Invulnerable Save and Feel No Pain placement
+
+- Main stat row remains `M, T, Sv, W, LD, OC`.
+- `InSv` and `FNP`, when present, appear on the secondary line directly beneath the ordinary `Sv` value.
+- Do not place either defensive value after `OC`, in the primary row, or in a separate abilities section. Do not invent missing values.
+- Preserve the existing prominent FNP callout at the top of the card where that established layout supports it.
+
+Acceptance:
+- [ ] Lord of Contagion (Invulnerable Save, no FNP) shows InSv below Sv.
+- [ ] Poxwalkers (FNP, no Invulnerable Save) show FNP below Sv.
+- [ ] Mortarion (both values) shows InSv and FNP on the defensive sub-row beneath Sv.
+- [ ] The primary row remains `M, T, Sv, W, LD, OC`.
+
+Implementation boundary:
+The converter already serializes the primary characteristics followed by `InSv` and `FNP`; the 13 December static audit checked all 55 datasheets and found no primary-order failures. The shared model stores characteristics as generic ID/value pairs and does not define the visual marker or stat-cell layout. Therefore these remaining changes must be implemented and visually verified in the iOS client; do not claim them complete from a converter build or ZIP audit.
