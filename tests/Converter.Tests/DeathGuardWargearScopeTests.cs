@@ -87,6 +87,11 @@ public class DeathGuardWargearScopeTests
                     wargear.Options.SelectMany(option => option.Options).SelectMany(choice => choice.Items)))
                 .ToHashSet(StringComparer.Ordinal);
 
+            // Paid/slot-specific wargear uses a distinct selection key; its GrantsWeapons
+            // mapping is the bridge from the saved selection to the displayed weapon profile ID.
+            selectableWargear.UnionWith(unit.UnitComposition.WargearDefinitions
+                .SelectMany(definition => definition.GrantsWeapons ?? []));
+
             var weaponIds = unit.Weapons.SelectMany(set => set.Weapons)
                 .Select(weapon => weapon.Id)
                 .OfType<string>()
