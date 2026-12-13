@@ -106,7 +106,6 @@ public static class DatasetBuilder
             report.Units += roster.Units.Count;
         }
         if (rosters.Count == 0) throw new InvalidOperationException("No catalogues matched; nothing to convert.");
-        // Normalize card stats: M, T, Sv, W, LD, OC, then InSv and FNP.\n        StatlineNormalizer.Normalize(rosters.SelectMany(r => r.Units));\n        report.Rosters = rosters.Count;
         var explicitAllyRosterEntries = new List<FactionRosterEntry>();
         if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
         {
@@ -132,6 +131,9 @@ public static class DatasetBuilder
             .Concat(explicitAllyRosterEntries.Select(entry => entry.Roster))
             .ToList();
         report.Units = allRosters.Sum(r => r.Units.Count);
+
+        // Keep the accepted card order: M, T, Sv, W, LD, OC, then InSv and FNP.
+        StatlineNormalizer.Normalize(allRosters.SelectMany(r => r.Units));
 
         // These are display-only routes for clients that support the extended shared
         // model. Game keywords remain untouched so rules targeting Character/Vehicle
