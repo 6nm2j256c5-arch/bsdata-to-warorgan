@@ -115,6 +115,35 @@ public class EmitTests
 
 
     [Fact]
+    public void Army_rule_records_and_text_are_preserved_when_the_optional_viewer_feature_is_disabled()
+    {
+        var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Orks.json", Fixtures.Orks));
+        var settings = new BuildSettings(
+            "Test Dataset",
+            new Version(1, 2, 3, 4),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Orks"],
+            IncludeArmyRulesFeature: false);
+        var model = DatasetBuilder.Build(db, settings, new BuildReport());
+
+        Assert.False(model.Definition.Features.HasFlag(DataSetFeatures.ArmyRules));
+        var roster = Assert.Single(model.Rosters).Roster;
+        var armyRule = Assert.Single(roster.ArmyRules);
+        Assert.Equal("Waaagh!", armyRule.Title);
+        Assert.Equal("Army rule.", armyRule.Text);
+
+        // Verify the exact JSON boundary: feature gate off, full source record still present.
+        var definitionJson = JsonSerializer.Serialize(model.Definition);
+        var rosterJson = JsonSerializer.Serialize(roster);
+        var reloadedDefinition = JsonSerializer.Deserialize<DataSetDefinition>(definitionJson)!;
+        var reloadedRoster = JsonSerializer.Deserialize<FactionRoster>(rosterJson)!;
+        Assert.False(reloadedDefinition.Features.HasFlag(DataSetFeatures.ArmyRules));
+        Assert.Equal(("Waaagh!", "Army rule."),
+            (Assert.Single(reloadedRoster.ArmyRules).Title, reloadedRoster.ArmyRules[0].Text));
+        DatasetBuilder.Validate(model);
+    }
+
+    [Fact]
     public void The_2026_27_secondary_mission_deck_is_embedded_in_the_dataset_definition()
     {
         var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Orks.json", Fixtures.Orks));
