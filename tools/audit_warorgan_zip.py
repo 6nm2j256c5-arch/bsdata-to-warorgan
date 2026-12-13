@@ -517,6 +517,35 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                     rhino_keywords = set(rhino.get("Keywords", []))
                     if not {"Vehicle", "Transport", "Dedicated Transport"}.issubset(rhino_keywords):
                         errors.append("Death Guard: Chaos Rhino must retain Vehicle, Transport and Dedicated Transport keywords")
+                    compositions = (rhino.get("UnitComposition") or {}).get("ModelCompositions", [])
+                    if len(compositions) != 1:
+                        errors.append(f"Death Guard/Chaos Rhino: expected one model composition, got {len(compositions)}")
+                    else:
+                        gear_sets = compositions[0].get("Wargear", [])
+                        if len(gear_sets) != 1:
+                            errors.append(f"Death Guard/Chaos Rhino: expected one model wargear set, got {len(gear_sets)}")
+                        else:
+                            # Slot order is significant: the two Combi-bolter choices belong to
+                            # different independent option groups and must not be deduplicated.
+                            option_groups = gear_sets[0].get("Options", [])
+                            actual_slots = [
+                                {
+                                    tuple(sorted(norm(item) for item in choice.get("Items", [])))
+                                    for choice in option.get("Options", [])
+                                }
+                                for option in option_groups
+                            ]
+                            expected_slots = [
+                                {("combi-bolter",), ("combi-weapon",)},
+                                {("combi-bolter",)},
+                                {("havoc launcher",)},
+                            ]
+                            if actual_slots != expected_slots:
+                                errors.append(
+                                    "Death Guard/Chaos Rhino: expected three independent wargear slots "
+                                    "(Combi-bolter OR Combi-weapon; additional Combi-bolter; Havoc launcher), "
+                                    f"got {actual_slots}"
+                                )
                 missions = definition.get("SecondaryMissions", [])
                 if legacy_client:
                     if "SecondaryMissions" in definition or missions:
