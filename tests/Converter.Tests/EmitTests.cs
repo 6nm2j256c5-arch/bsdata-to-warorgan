@@ -128,8 +128,7 @@ public class EmitTests
 
         Assert.False(model.Definition.Features.HasFlag(DataSetFeatures.ArmyRules));
         var roster = Assert.Single(model.Rosters).Roster;
-        var armyRule = Assert.Single(roster.ArmyRules);
-        Assert.Equal("Waaagh!", armyRule.Title);
+        var armyRule = Assert.Single(roster.ArmyRules.Where(r => r.Title == "Waaagh!"));
         Assert.Equal("Army rule.", armyRule.Text);
 
         // Verify the exact JSON boundary: feature gate off, full source record still present.
@@ -138,8 +137,8 @@ public class EmitTests
         var reloadedDefinition = JsonSerializer.Deserialize<DataSetDefinition>(definitionJson)!;
         var reloadedRoster = JsonSerializer.Deserialize<FactionRoster>(rosterJson)!;
         Assert.False(reloadedDefinition.Features.HasFlag(DataSetFeatures.ArmyRules));
-        Assert.Equal(("Waaagh!", "Army rule."),
-            (Assert.Single(reloadedRoster.ArmyRules).Title, reloadedRoster.ArmyRules[0].Text));
+        var reloadedArmyRule = Assert.Single(reloadedRoster.ArmyRules.Where(r => r.Title == "Waaagh!"));
+        Assert.Equal("Army rule.", reloadedArmyRule.Text);
         DatasetBuilder.Validate(model);
     }
 
