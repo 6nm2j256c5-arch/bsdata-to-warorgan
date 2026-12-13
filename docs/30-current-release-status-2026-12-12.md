@@ -407,3 +407,11 @@ Release gate added:
 - The current app binary/source is not present in the connected repositories; current-version validation behavior remains unverified.
 
 The official Google Play listing currently identifies version 1.3.1.0 and describes the generic-data-format transition. The release gate is therefore a compatibility verification item, not a confirmed defect in the current client.
+
+
+## Additional weapon-selection regression coverage — 13 December 2026
+
+- Added two real-BSData integration regressions in `tests/Converter.Tests/DeathGuardWargearScopeTests.cs` (commit `976f7036e3083c86235319b91b1f51e55c2f2d58`): every emitted Death Guard weapon profile ID must be reachable through a model's initial wargear or an available wargear option; and all emitted weapon sets must be non-empty and named only `Ranged Weapons` or `Melee Weapons`.
+- These checks target the data contract required for the app to filter saved-roster weapons to selected wargear. They do not prove that the iOS viewer actually applies the filter; on-device visual acceptance remains separate.
+- The new commit is on PR #7. The GitHub connection currently reports no workflow run or commit status for this commit, so these new tests are **not yet CI-verified**. Earlier four-workflow success applies to code head `60377035bf782da4dc3e3f4888be00a155811d24`, not this new test commit. Do not mark the new regression checks passed until a workflow executes successfully.
+- Current official store listings identify iOS version 3.1 and Android/Windows version 1.3.1.0, with the generic-data-format transition dated 21 November 2026 / 20 November 2026 respectively. The older app-behaviour note is from Windows 1.3.0 and cannot establish current-client behavior. Current source for the app itself is still not among the two repositories accessible to this GitHub connection.
