@@ -156,8 +156,9 @@ public static class DatasetBuilder
             report.Notes.Add("Army Rule records and full text are preserved in roster JSON; the optional ArmyRules dataset feature flag is disabled for viewer presentation.");
         if (!settings.IncludeExtendedFeatureFlags
             && (allRosters.Any(r => r.ArmyListLimits.Count > 0 || r.Detachments.Any(d => d.ArmyListLimits.Count > 0))
-                || !string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath)))
-            report.Notes.Add("Secondary mission and army-list limit data are preserved in JSON, but their extended feature flags are omitted by default for compatibility with the released WarOrgan feature enum. Enable --enable-extended-feature-flags only for a client build that supports those flags.");
+                || !string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath)
+                || rosters.Any(r => r.Detachments.Any(d => !string.IsNullOrWhiteSpace(d.Color)))))
+            report.Notes.Add("Legacy WarOrgan package mode is active: extended SecondaryMissions, ArmyListLimits and Detachment.Color fields are omitted from the ZIP because the released client schema may reject unknown JSON members. Use --enable-extended-feature-flags only with a client build that supports the extended schema.");
         foreach (var roster in rosters.Where(r => string.Equals(r.Name, "Death Guard", StringComparison.OrdinalIgnoreCase)))
             DetachmentAccentPalette.Apply(roster.Detachments);
         if (!string.IsNullOrWhiteSpace(settings.OfficialStratagemOverlayPath))
@@ -353,11 +354,35 @@ public static class DatasetBuilder
     /// <summary>Writes the zip (and a README with the provenance notice) into the output folder.</summary>
     public static string Publish(DatasetBuildModel model, BuildSettings settings, string sourceDescription)
     {
+        if (!settings.IncludeExtendedFeatureFlags)
+            RemoveExtendedFieldsForLegacyClient(model);
+
         var output = settings.OutputPath.EnsureDirectoryExists();
         var readme = Path.Combine(output, "README.md");
         File.WriteAllText(readme, ReadmeText(model, sourceDescription), new UTF8Encoding(false));
         model.WithAdditionalFiles(readme).PublishToZipArchive(output);
         return Path.Combine(output, $"{model.Info.Id}.zip");
+    }
+
+    /// <summary>
+    /// The released WarOrgan client may use strict JSON member validation and the original
+    /// DataSetFeatures enum. Remove fields introduced only by the extended shared-model PR
+    /// unless the caller explicitly targets a client that has adopted that schema.
+    /// </summary>
+    private static void RemoveExtendedFieldsForLegacyClient(DatasetBuildModel model)
+    {
+        // The records were validated before Publish; nulls are omitted by the shared serializer.
+        model.Definition.SecondaryMissions = null!;
+        foreach (var entry in model.Rosters)
+        {
+            var roster = entry.Roster;
+            roster.ArmyListLimits = null!;
+            foreach (var detachment in roster.Detachments)
+            {
+                detachment.Color = null;
+                detachment.ArmyListLimits = null!;
+            }
+        }
     }
 
     private static string ReadmeText(DatasetBuildModel model, string source)
