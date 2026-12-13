@@ -606,6 +606,11 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         errors.append(f"{faction}/{unit_name}/{line.get('StatName')}: missing stats {sorted(missing)}")
 
                 for weapon_set in unit.get("Weapons", []):
+                    weapon_set_name = weapon_set.get("DisplayName")
+                    if weapon_set_name not in {"Ranged Weapons", "Melee Weapons"}:
+                        errors.append(f"{faction}/{unit_name}: unexpected weapon group '{weapon_set_name}'")
+                    if not weapon_set.get("Weapons"):
+                        errors.append(f"{faction}/{unit_name}: empty weapon group '{weapon_set_name}'")
                     for weapon in weapon_set.get("Weapons", []):
                         weapons += 1
                         stats = weapon.get("Stats", [])
@@ -631,10 +636,12 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                     for weapon in weapon_set.get("Weapons", [])
                 }
                 valid_gear_keys = definition_keys | weapon_ids
+                selected_keys = set()
                 for model in composition.get("ModelCompositions", []):
                     model_name = model.get("ModelName", "<unnamed model>")
                     for gear in model.get("Wargear", []):
                         for item in gear.get("InitialWargear", []):
+                            selected_keys.add(item)
                             if item not in valid_gear_keys:
                                 errors.append(f"{faction}/{unit_name}/{model_name}: initial wargear '{item}' has no definition or weapon profile")
                         for option in gear.get("Options", []):
@@ -647,12 +654,18 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                                 if not choice.get("Items"):
                                     errors.append(f"{faction}/{unit_name}/{model_name}: empty wargear choice")
                                 for item in choice.get("Items", []):
+                                    selected_keys.add(item)
                                     if item not in valid_gear_keys:
                                         errors.append(f"{faction}/{unit_name}/{model_name}: selectable item '{item}' has no definition or weapon profile")
+                reachable_weapon_ids = selected_keys & weapon_ids
                 for wargear_definition in definitions:
                     for weapon_id in wargear_definition.get("GrantsWeapons") or []:
                         if weapon_id not in weapon_ids:
                             errors.append(f"{faction}/{unit_name}/{wargear_definition.get('Key')}: grants missing weapon profile '{weapon_id}'")
+                        if wargear_definition.get("Key") in selected_keys:
+                            reachable_weapon_ids.add(weapon_id)
+                for weapon_id in sorted(weapon_ids - reachable_weapon_ids):
+                    errors.append(f"{faction}/{unit_name}: weapon profile '{weapon_id}' is not reachable from any selected or selectable wargear key")
 
             if faction == "Death Guard":
                 for required_unit, expected_fnp in (("Mortarion", "5+"), ("Poxwalkers", "5+")):
