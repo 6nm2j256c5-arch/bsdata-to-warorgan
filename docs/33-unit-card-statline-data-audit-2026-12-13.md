@@ -37,8 +37,27 @@ The agreed UI remains:
 - Secondary defensive row directly beneath: InSv and FNP, omitting absent values.
 - Preserve the prominent FNP callout at the top of the card where that established card layout supports it; the defensive-row value remains present as well.
 
+## Latest CI verification
+
+The latest converter PR head at this checkpoint is `fd4186a2b56bd4e5149a0cefb2b436aa6deb4fd8`. All four GitHub Actions workflows completed successfully for that exact commit:
+
+- CI: run `49077341064`.
+- Death Guard focused integration: run `49077341065`.
+- BSData source integration: run `49077341066`.
+- Build Death Guard WarOrgan dataset: run `49077341045`.
+
+The dataset build job completed all listed steps successfully, including converter tests, pinned BSData integration tests, MFM audit scripts, Nginx deployment-package tests, official MFM reconciliation, dataset build, and artifact upload. The optional external stratagem-overlay download was skipped; the committed complete overlay path succeeded.
+
+The shared-model PR head `7f533db48764cac0a31d5a8852ec769ae6765651` also has a successful model build workflow run `49030163944`.
+
+These CI results validate the converter and shared-model repository builds. They do not execute or validate the installed WarOrgan iOS client.
+
+## Client source availability check
+
+A fresh listing of repositories visible to the linked GitHub account returned only the converter repository and the shared data-model repository. No WarOrgan iOS application repository was visible in that account listing. The app-side rendering and device acceptance gate therefore remains blocked on access to the actual iOS client source.
+
 ## Verification boundary
 
-This is a static audit of the internal dataset artifact, not a test of the installed WarOrgan iOS renderer. It does not prove that the app maps IDs correctly, positions the rows correctly, or displays the FNP callout. Those checks remain open until the iOS client source is available and the updated app is imported and visually checked on device.
+This is a static audit of the internal dataset artifact plus CI evidence, not a test of the installed WarOrgan iOS renderer. It does not prove that the app maps IDs correctly, positions the rows correctly, or displays the FNP callout. Those checks remain open until the iOS client source is available and the updated app is imported and visually checked on device.
 
 The artifact remains an internal validation build, not the final user ZIP.
