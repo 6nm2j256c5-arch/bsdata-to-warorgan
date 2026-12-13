@@ -147,3 +147,12 @@ The user tested the legacy-compatible 1.7.1.0 dataset and supplied four addition
 - The current connector's installed GitHub repositories still contain only bsdata-to-warorgan and WarOrgan.Data; no WarOrgan iOS application repository/source is available to implement native renderer/editor changes here.
 - These screenshots are unit-card/editor views. They do not show the dataset status label, the complete saved-roster Army Rules area, or the new Secondary Missions section. Do not claim those results passed based on these screenshots.
 - Keep the existing correct selected-wargear display unchanged. Do not issue another ZIP as a claim to fix client-only rendering. Keep the final release blocked on the remaining app acceptance items.
+
+
+### Static archive cross-check against the new screenshots
+
+The exact 1.7.1.0 ZIP was inspected again after the user supplied the four screenshots:
+- Plague Marines weapon set names in JSON are exactly Ranged Weapons and Melee Weapons; neither name contains a # prefix. The visible # is therefore a client-rendered table/count-column label, not a string emitted by the converter.
+- Mortarion's serialized characteristic IDs are M, T, Sv, W, LD, OC, InSv, FNP. The stored data values and IDs are present; the defect is that the client places all eight in one horizontal row instead of rendering the defensive pair on a separate line.
+- Chaos Rhino's stored Wargear.Options array has exactly three groups, with the second group being a separate Combi-bolter-only choice. The screenshot confirms the second group is rendered, but unselected.
+- The legacy package has no SecondaryMissions property in DataSetDefinition. This is deliberate for released-client strict-schema compatibility, not an omitted conversion oversight.
