@@ -181,4 +181,34 @@ public class DeathGuardWargearScopeTests
         Assert.Contains("Deathshroud Terminators", targets);
         Assert.Contains("Poxwalkers", targets);
     }
+
+    [IntegrationFact]
+    public void Helbrute_preserves_both_independent_weapon_replacement_slots_and_all_choices()
+    {
+        var warnings = new List<string>();
+        var units = RosterExtractor.Extract(
+            BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Death Guard.json", warnings).Units;
+        var helbrute = Assert.Single(units, unit => unit.DisplayName == "Helbrute");
+        var model = Assert.Single(helbrute.UnitComposition.ModelCompositions);
+        var wargear = Assert.Single(model.Wargear);
+
+        // BSData defines two independent replacement groups: replace the fist,
+        // and replace the multi-melta. The close-combat weapon remains separate.
+        Assert.Equal(2, wargear.Options.Count);
+        Assert.Equal(5, wargear.Options[0].Options.Count);
+        Assert.Equal(10, wargear.Options[1].Options.Count);
+
+        var selectedKeys = wargear.InitialWargear.Concat(
+            wargear.Options.SelectMany(option => option.Options).SelectMany(choice => choice.Items))
+            .ToHashSet(StringComparer.Ordinal);
+        var weaponIds = helbrute.Weapons.SelectMany(set => set.Weapons)
+            .Select(weapon => weapon.Id).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var reachable = selectedKeys.Where(weaponIds.Contains).ToHashSet(StringComparer.Ordinal);
+        foreach (var definition in helbrute.UnitComposition.WargearDefinitions
+                     .Where(definition => selectedKeys.Contains(definition.Key)))
+            reachable.UnionWith(definition.GrantsWeapons ?? []);
+
+        Assert.Subset(reachable, weaponIds);
+        Assert.All(weaponIds, id => Assert.Contains(id, reachable));
+    }
 }
