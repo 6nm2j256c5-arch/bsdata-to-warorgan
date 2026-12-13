@@ -193,10 +193,32 @@ public class DeathGuardWargearScopeTests
         var wargear = Assert.Single(model.Wargear);
 
         // BSData defines two independent replacement groups: replace the fist,
-        // and replace the multi-melta. The close-combat weapon remains separate.
+        // and replace the multi-melta. Each group's default selection is represented
+        // in InitialWargear, so Options contains only the remaining alternatives.
         Assert.Equal(2, wargear.Options.Count);
-        Assert.Equal(5, wargear.Options[0].Options.Count);
-        Assert.Equal(10, wargear.Options[1].Options.Count);
+        Assert.Equal(4, wargear.Options[0].Options.Count);
+        Assert.Equal(9, wargear.Options[1].Options.Count);
+
+        Assert.Contains("combi-bolter", wargear.InitialWargear);
+        Assert.Contains("helbrute fist", wargear.InitialWargear);
+        Assert.Contains("multi-melta", wargear.InitialWargear);
+
+        var fistSlotKeys = wargear.Options[0].Options.SelectMany(choice => choice.Items)
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("heavy flamer", fistSlotKeys);
+        Assert.Contains("power scourge", fistSlotKeys);
+        Assert.Contains("missile launcher", fistSlotKeys);
+        Assert.Contains("helbrute hammer", fistSlotKeys);
+
+        var multiMeltaSlotKeys = wargear.Options[1].Options.SelectMany(choice => choice.Items)
+            .ToHashSet(StringComparer.Ordinal);
+        Assert.Contains("twin autocannon", multiMeltaSlotKeys);
+        Assert.Contains("plasma cannon", multiMeltaSlotKeys);
+        Assert.Contains("twin heavy bolter", multiMeltaSlotKeys);
+        Assert.Contains("twin lascannon", multiMeltaSlotKeys);
+        Assert.Contains("power scourge", multiMeltaSlotKeys);
+        Assert.Contains("helbrute hammer", multiMeltaSlotKeys);
+        Assert.Contains("missile launcher", multiMeltaSlotKeys);
 
         var selectedKeys = wargear.InitialWargear.Concat(
             wargear.Options.SelectMany(option => option.Options).SelectMany(choice => choice.Items))
