@@ -1,3 +1,5 @@
+> **Update 13 December 2026 — Army Rules:** A converter-level candidate now omits the dataset's optional `DataSetFeatures.ArmyRules` flag while retaining the two full Death Guard Army Rule records. Because these are the only top-level Army Rules in the current Death Guard dataset, this may satisfy the current hide-two-rows requirement without a client change. It remains pending iOS 3.1 device confirmation. The per-entry visibility request below is still a possible future model enhancement, not a blocker for this specific dataset if the feature-gate test succeeds.
+
 # WarOrgan iOS client change request — 13 December 2026
 
 This document is a client-developer handoff based on direct import tests in WarOrgan 3.1 on iOS. It does not claim that any client change has been implemented.
