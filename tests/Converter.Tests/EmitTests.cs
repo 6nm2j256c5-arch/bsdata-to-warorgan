@@ -211,6 +211,7 @@ public class EmitTests
         var roster = model.Rosters.Single().Roster;
         var unitId = roster.Units.First().Id;
         model.Definition.Features |= DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits;
+        model.Definition.Features |= DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits;
         model.Definition.SecondaryMissions =
         [
             new SecondaryMission
@@ -245,6 +246,7 @@ public class EmitTests
         var rosterJson = Read("Orks.json");
         Assert.DoesNotContain("SecondaryMissions", definition);
         Assert.DoesNotContain("ArmyListLimits", definition);
+        Assert.DoesNotContain("SecondaryMissions", definition);
         Assert.DoesNotContain("ArmyListLimits", rosterJson);
         Assert.DoesNotContain("\"Color\"", rosterJson);
         Assert.DoesNotContain("ArmyListLimits", rosterJson);
@@ -257,6 +259,7 @@ public class EmitTests
         var (model, _, settings, _) = BuildFixture();
         var roster = model.Rosters.Single().Roster;
         var unitId = roster.Units.First().Id;
+        model.Definition.Features |= DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits;
         model.Definition.SecondaryMissions =
         [
             new SecondaryMission
@@ -290,6 +293,7 @@ public class EmitTests
         var definition = Read(DataSetDefinition.FileName);
         var rosterJson = Read("Orks.json");
         Assert.Contains("SecondaryMissions", definition);
+        Assert.Contains("ArmyListLimits", definition);
         Assert.Contains("ArmyListLimits", rosterJson);
         Assert.Contains("\"Color\"", rosterJson);
     }
