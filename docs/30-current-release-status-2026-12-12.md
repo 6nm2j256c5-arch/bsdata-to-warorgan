@@ -415,3 +415,15 @@ The official Google Play listing currently identifies version 1.3.1.0 and descri
 - These checks target the data contract required for the app to filter saved-roster weapons to selected wargear. They do not prove that the iOS viewer actually applies the filter; on-device visual acceptance remains separate.
 - The new commit is on PR #7. The GitHub connection currently reports no workflow run or commit status for this commit, so these new tests are **not yet CI-verified**. Earlier four-workflow success applies to code head `60377035bf782da4dc3e3f4888be00a155811d24`, not this new test commit. Do not mark the new regression checks passed until a workflow executes successfully.
 - Current official store listings identify iOS version 3.1 and Android/Windows version 1.3.1.0, with the generic-data-format transition dated 21 November 2026 / 20 November 2026 respectively. The older app-behaviour note is from Windows 1.3.0 and cannot establish current-client behavior. Current source for the app itself is still not among the two repositories accessible to this GitHub connection.
+
+
+## Independent archive audit: weapon/profile selection references — 13 December 2026
+
+The previously downloaded internal artifact `WarOrgan-DeathGuard-1.7.0.0-verified.zip` was re-opened and audited directly from its embedded dataset JSON. The audit checks each profile ID against (a) every model's `InitialWargear`, (b) every selectable `WargearOption` choice, and (c) `WargearDefinition.GrantsWeapons` for paid or slot-specific selections. The last mapping is essential: for example, Defiler and Knight Despoiler paid weapon choices use slot-specific selection keys, while the actual weapon profile IDs are exposed through `GrantsWeapons`.
+
+Results across all three emitted roster files:
+- `Death Guard.json`: 30 datasheets; only the two allowed non-empty groups (`Ranged Weapons`, `Melee Weapons`); zero empty sets; zero unreachable weapon profile IDs.
+- `Chaos Knights.json`: 19 datasheets; same two allowed groups; zero empty sets; zero unreachable profile IDs.
+- `Legiones Daemonica.json`: 6 datasheets; same two allowed groups; zero empty sets; zero unreachable profile IDs.
+
+Total: 55 datasheets checked, zero empty weapon groups and zero weapon profile IDs without a saved-wargear selection path. This validates the dataset references and paid-slot grant mappings. It does **not** prove that the installed WarOrgan client actually filters weapon profiles in the saved-roster UI. The C# regression test in `DeathGuardWargearScopeTests` now includes the `GrantsWeapons` bridge. It remains pending execution in CI because the GitHub connection currently reports no Actions run for the new test commit.
