@@ -427,3 +427,10 @@ Results across all three emitted roster files:
 - `Legiones Daemonica.json`: 6 datasheets; same two allowed groups; zero empty sets; zero unreachable profile IDs.
 
 Total: 55 datasheets checked, zero empty weapon groups and zero weapon profile IDs without a saved-wargear selection path. This validates the dataset references and paid-slot grant mappings. It does **not** prove that the installed WarOrgan client actually filters weapon profiles in the saved-roster UI. The C# regression test in `DeathGuardWargearScopeTests` now includes the `GrantsWeapons` bridge. It remains pending execution in CI because the GitHub connection currently reports no Actions run for the new test commit.
+
+
+## Stronger weapon-profile reachability gate — 13 December 2026
+
+Refined the new integration regression so it does not treat every `GrantsWeapons` definition as reachable by default. A weapon profile is now considered reachable only if its direct profile ID is selected in initial/option wargear, or if a selected wargear key resolves to a `WargearDefinition` whose `GrantsWeapons` contains that profile. This specifically models the slot-specific paid-wargear mapping used by Defilers and Knight Despoilers.
+
+The ZIP auditor `tools/audit_warorgan_zip.py` now enforces the same relationship for every emitted roster unit and additionally rejects any empty weapon group or group name other than `Ranged Weapons` / `Melee Weapons`. An independent execution of the same strict logic against the verified archive found: 55/55 datasheets checked, 251 weapon profiles, zero invalid group names, zero empty groups, zero unreachable weapon profiles. This is a local inspection of the existing artifact; the newly modified C# integration test and Python auditor commit have not yet been run in GitHub Actions, and must remain marked pending CI.
