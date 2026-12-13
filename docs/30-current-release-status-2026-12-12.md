@@ -379,3 +379,16 @@ Inspected the generated `DataSetDefinition.json` and all three roster JSON files
 - Inspected the shared model's `WarOrgan.Model.Settings.Settings`: it exposes `ShowArmyRulesInViewer`, currently defaulting to `true`. The iOS client's implementation of this setting is not available in the connected source repositories. Do not globally change its default without checking impact on all factions/datasets; prefer the existing viewer preference only if it achieves the requested result, otherwise implement a targeted saved-roster display exclusion.
 - Documentation commits: acceptance checklist `099e3d8f8cc9cc2b7477d9cdf94dff59be08d23f`; rendering contract `ad0de3c63ae053ecb89a2d2bdc8c0d6ae25c3b49`. PR #7 remains Draft/open; no merge or deployment.
 - Client implementation and screenshot verification remain open because the WarOrgan iOS UI source is not present in the connected repositories. This new requirement is recorded, not falsely marked implemented.
+
+
+## Follow-up technical finding: Army Rule visibility is an app-wide preference
+
+Further inspection of the exact shared-model revision pinned by this converter (`WarOrgan.Data.Model/Settings/Settings.cs`, commit `45f934b8efcf4c988cd2cfd124458d78f09920c7`, blob `e7f0f49fb89613c7b42522563914602ae7592b60`) confirms:
+
+- `Settings.ShowArmyRulesInViewer` is a user/application setting, default `true`, alongside `ShowDetachmentsInViewer` and `ShowStratagemsInViewer`.
+- It is not a field in `DataSetDefinition` or `FactionRoster`; the dataset cannot set this preference for one faction or one roster.
+- The converter currently stores the two faction rules as `FactionRoster.ArmyRules` entries, with title and full description. Those records are present in the generated dataset.
+- Consequently, setting `ShowArmyRulesInViewer=false` in the installed app is the existing supported mechanism to hide Army Rule rows, but it is app-wide (not Death Guard-only). The connected app source is not available, so the exact Settings-page navigation and any per-roster behavior cannot be confirmed here.
+- Do not remove the two records from the dataset as a workaround: that would violate the user's explicit requirement to preserve the rule data. Do not change the shared model default: the installed client embeds its own compiled model, and a model-only change would not update the installed app.
+
+This confirms the boundary: the dataset is correct to retain the rules; hiding them requires the client preference or a client code change. The user asked for the two Death Guard Army Rule rows to disappear from the saved-roster viewer. The existing preference can hide all Army Rule rows globally, while a faction-specific exclusion requires client source or a developer change. This remains an app-side acceptance item, not a dataset defect.
