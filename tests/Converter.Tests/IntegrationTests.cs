@@ -100,6 +100,40 @@ public class IntegrationTests
         Assert.Equal("Epic Hero", primary.Units.Single(unit => unit.DisplayName == "Typhus").CategoryOverride);
         Assert.Equal("Beast", primary.Units.Single(unit => unit.DisplayName == "Chaos Spawn").CategoryOverride);
         Assert.Equal("Dedicated Transport", primary.Units.Single(unit => unit.DisplayName == "Chaos Rhino").CategoryOverride);
+
+        // Validate the actual extended ZIP serialization as well as the in-memory model.
+        var publishedZip = WarOrganConverter.Emit.DatasetBuilder.Publish(
+            model, settings, "Pinned BSData extended category integration");
+        using var archive = System.IO.Compression.ZipFile.OpenRead(publishedZip);
+        using var definitionStream = archive.GetEntry("DataSetDefinition.json")!.Open();
+        using var definitionJson = System.Text.Json.JsonDocument.Parse(definitionStream);
+        var definition = definitionJson.RootElement;
+        var features = definition.GetProperty("Features").GetString()!;
+        Assert.Contains("UnitCategoryOverrides", features);
+        Assert.Contains("SecondaryMissions", features);
+        Assert.Equal(18, definition.GetProperty("SecondaryMissions").GetArrayLength());
+        Assert.Contains(
+            "Allied Chaos Knights",
+            definition.GetProperty("CategoryKeywords").EnumerateArray()
+                .Select(category => category.GetProperty("Keyword").GetString()));
+
+        using var serializedKnightsStream = archive.GetEntry("Chaos Knights.json")!.Open();
+        using var serializedKnights = System.Text.Json.JsonDocument.Parse(serializedKnightsStream);
+        var serializedKnightUnits = serializedKnights.RootElement.GetProperty("Units").EnumerateArray().ToList();
+        Assert.Equal(19, serializedKnightUnits.Count);
+        Assert.All(serializedKnightUnits, unit =>
+            Assert.Equal("Allied Chaos Knights", unit.GetProperty("CategoryOverride").GetString()));
+
+        using var serializedPrimaryStream = archive.GetEntry("Death Guard.json")!.Open();
+        using var serializedPrimary = System.Text.Json.JsonDocument.Parse(serializedPrimaryStream);
+        var serializedPrimaryUnits = serializedPrimary.RootElement.GetProperty("Units").EnumerateArray().ToList();
+        string? Route(string unitName) => serializedPrimaryUnits
+            .Single(unit => unit.GetProperty("DisplayName").GetString() == unitName)
+            .GetProperty("CategoryOverride").GetString();
+        Assert.Equal("Epic Hero", Route("Mortarion"));
+        Assert.Equal("Epic Hero", Route("Typhus"));
+        Assert.Equal("Beast", Route("Chaos Spawn"));
+        Assert.Equal("Dedicated Transport", Route("Chaos Rhino"));
     }
 
     [IntegrationFact]
