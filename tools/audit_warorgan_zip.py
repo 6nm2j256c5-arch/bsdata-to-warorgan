@@ -515,6 +515,8 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 expected_present_order = [category for category in category_order if category in actual_categories]
                 if actual_categories != expected_present_order:
                     errors.append(f"Death Guard: roster category order must follow {category_order}, got {actual_categories}")
+                if legacy_client and "Allied Chaos Knights" in actual_categories:
+                    errors.append("Legacy WarOrgan package must not retain an orphaned Allied Chaos Knights display category")
                 if not legacy_client and "Allied Chaos Knights" not in actual_categories:
                     errors.append("Extended Death Guard dataset must declare the Allied Chaos Knights display category")
                 required_categories = {"Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"}
