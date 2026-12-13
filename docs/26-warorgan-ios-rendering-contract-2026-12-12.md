@@ -184,3 +184,21 @@ The dataset-level `Factions[].Allies` descriptors and separate roster aliases ar
 ### Duplicate option-slot selection remains a client-only blocker
 
 The Chaos Rhino option structure has two independent slots: slot 1 allows Combi-bolter or Combi-weapon; slot 2 is Combi-bolter. The valid two-Combi-bolter loadout must remain selectable and be preserved in the saved roster. Selection identity must be slot/option-instance based, not globally deduplicated by display name or weapon profile. Combi-weapon is not a slot-2 choice. The same rule applies to other datasheets with repeated choices across independent groups. See the exact regression cases in `docs/25-warorgan-roster-ui-acceptance.md`; these remain unaccepted until tested in the iOS app.
+
+
+## 6. Hide faction Army Rule rows in the finished-roster viewer — user screenshot, 13 December 2026
+
+The saved/finished roster viewer must suppress the two faction Army Rule accordions visible at the top of the supplied screenshot:
+- `Army Rule: Deadly Demise`
+- `Army Rule: Nurgle's Gift (aura)`
+
+This is a client presentation rule only. Preserve the Army Rule records and their full text in the dataset; do not strip them from source data or rewrite their effects. The viewer should omit these two rows without leaving empty accordion space, while keeping the detachment/disposition and Stratagem sections intact.
+
+The shared settings model has a `ShowArmyRulesInViewer` boolean, defaulting to `true`. Inspect the client's use of this setting before deciding whether it is sufficient. Do not globally change its default for every faction or dataset unless the side effects are understood. If it is a global toggle, a targeted finished-roster display exclusion is preferable to deleting the rules from the data.
+
+Client acceptance checks:
+- [ ] `Army Rule: Deadly Demise` is absent from the finished roster.
+- [ ] `Army Rule: Nurgle's Gift (aura)` is absent from the finished roster.
+- [ ] Army Rule data remains present in the dataset and is not modified.
+- [ ] Detachment, disposition and Stratagem rows remain visible and correctly ordered.
+- [ ] No blank spacer/empty accordion remains where the hidden Army Rule rows were.
