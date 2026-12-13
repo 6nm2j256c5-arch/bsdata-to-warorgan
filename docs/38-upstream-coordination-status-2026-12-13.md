@@ -1,30 +1,35 @@
-# Upstream coordination status — 13 December 2026
+# Technical-only continuation status — 13 December 2026
 
-## Why coordination is required
+## User direction
 
-The official upstream shared-model repository is `zenchovey/WarOrgan.Data`. Its README explicitly says the model is tied to the WarOrgan app, changes can affect whether the app can read a dataset, and model changes should be discussed via an upstream issue or `warorgan@gmail.com` before submitting a model change.
+The user explicitly prefers to continue without emails or correspondence. Do not prepare, send, or suggest letters, support requests, or upstream messages. Keep work within the available repositories and local dataset validation.
 
-The current working repository `6nm2j256c5-arch/WarOrgan.Data` is a fork of `zenchovey/WarOrgan.Data`. Its `master` branch is still exactly the upstream initial commit `45f934b8efcf4c988cd2cfd124458d78f09920c7`. The prototype work is isolated in the fork feature branch / Draft PR #1; no commit was made to upstream master.
+## Current repository boundary
 
-## What has been proposed in the fork
+The connected GitHub installation exposes the dataset converter and shared WarOrgan data model, but no WarOrgan iOS application source. The upstream shared-model repository is `zenchovey/WarOrgan.Data`; the working model repository is a downstream fork. Its `master` branch remains at upstream initial commit `45f934b8efcf4c988cd2cfd124458d78f09920c7`. Prototype changes remain isolated in Draft PR #1.
 
-- Optional `Unit.CategoryOverride`, validated against `DataSetDefinition.CategoryKeywords`.
-- `DataSetFeatures.UnitCategoryOverrides` to gate client consumption.
-- Presentation-only precedence: one display category per unit, without modifying `Keywords` or `FactionKeywords`.
-- Death Guard routing examples: Mortarion/Typhus → Epic Hero; Chaos Spawn → Beast; Chaos Rhino → Dedicated Transport; all 19 roster-provenance Chaos Knights → Allied Chaos Knights.
-- A separate optional Secondary Missions section with 18 read-only mission entries. The UI behavior remains a client responsibility.
+## Completed technical checks
 
-The converter's pinned-source extended-mode test has passed, including a ZIP round-trip that verifies the category overrides and mission records survive serialization. This validates the prototype data contract; it does not mean the installed WarOrgan client supports it.
+- Pinned-source converter integration: 18/18 passed, 0 failed, 0 skipped.
+- Extended-mode temporary ZIP round-trip confirms 18 Secondary Mission records, feature flags, the ordered Allied Chaos Knights category, all 19 Chaos Knights category routes, and Death Guard routes for Epic Hero, Beast and Dedicated Transport.
+- Original `Keywords` and `FactionKeywords` remain unchanged.
+- Legacy WarOrgan 3.1 package 1.7.1.0 remains free of extended-only fields and flags; structural ZIP/schema audit passed.
+- Legacy package retains the two complete Army Rule records.
+- Rhino source data has three independent option groups, including the additional Combi-bolter-only slot.
+- Saved-roster wargear compatibility test preserves duplicate Combi-bolter applications by option slot through JSON round-trip.
 
-## Upstream contact attempt
+## Remaining client acceptance items
 
-A GitHub Issue was prepared for `zenchovey/WarOrgan.Data`, but the connected GitHub integration returned HTTP 403 `Resource not accessible by integration` when creating an issue in the upstream repository. Therefore:
-- No upstream issue has been filed.
-- No email has been sent.
-- The model PR in the fork remains Draft and must not be merged as though the app developer had accepted the contract.
+These are native app rendering/editor behaviors and cannot be changed in the converter-only repositories:
+1. Hide the two specified Death Guard Army Rule rows only in saved-roster viewer.
+2. Exclusive category display: Allied Chaos Knights, Epic Hero, Beast and Dedicated Transport, without modifying rules keywords.
+3. Move InSv and FNP to a second statline row.
+4. Hide the # heading only for selectable-wargear units while preserving counts.
+5. Verify the Rhino second Combi-bolter can be selected independently and persists after save/reopen.
+6. Add the read-only Secondary Missions section below Stratagems.
 
-The published War Organ support email is `warorgan@gmail.com`. A copy-ready request is available at `docs/37-war-organ-ios-support-request-2026-12-13.md`; it should be reviewed and sent by the user or submitted by someone with the appropriate upstream GitHub permissions.
+The selected-wargear Ranged/Melee display is already accepted by the user and must not be changed.
 
 ## Release gate
 
-Do not produce an extended dataset ZIP for import into released WarOrgan 3.1 until the app/model maintainer confirms compatibility and the app implements the corresponding reader/UI. Continue to keep the legacy 1.7.1.0 package free of extended-only fields. Keep the final release blocked on device acceptance of the remaining UI requirements.
+Do not produce an extended ZIP for released WarOrgan 3.1 while its strict schema does not support the extended fields. Do not claim converter tests implement native UI changes. Keep the final release blocked on device acceptance of the remaining client items. Continue only with useful converter/data validation, regression tests and legacy-package integrity checks.
