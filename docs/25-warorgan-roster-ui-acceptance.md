@@ -530,3 +530,25 @@ The exact downloaded artifact was independently inspected:
 - Converter reports zero warnings and zero errors.
 
 This latest Legacy ZIP is the correct candidate for the released WarOrgan 3.1 **import/validation diagnostic only**. The device must still establish whether 1.7.1.0 imports without `Failed validation` and whether the two Army Rule rows remain hidden while Detachments, Dispositions and Stratagems remain available. No result can be claimed before the installed app is tested.
+
+
+## Restored InSv/FNP card-stat normalization — 13 December 2026
+
+The December 10 implementation from `defiler-paid-wargear-regression` was restored into the current Legacy build branch after it was found missing from the newer branch. The normalizer is invoked after all primary and allied rosters have been materialized and after MFM overrides have been applied, so the final export retains the normalized statline sequence.
+
+- Primary stats: `M, T, Sv, W, LD, OC`.
+- Secondary card row: `InSv, FNP`, side by side as the 7th and 8th statline entries.
+- Missing save values are represented as `—`, preserving a stable second row across unit cards.
+- Conditional leader-only FNP is not copied to the whole unit.
+- Five regression tests from the December 10 implementation were restored.
+- The ZIP audit now requires both `InSv` and `FNP` fields and the exact statline ordering in every exported statline.
+
+Verification on PR #16 head `fefeca6a924d3a0904bf16aeb4eb3a5ee08d96ed`:
+- CI: 179 passed, 39 skipped, 0 failed.
+- Pinned-BSData integration: 18 passed, 0 skipped, 0 failed.
+- MFM reconciliation and both Legacy and extended archive audits passed.
+- Converter: 0 warnings, 0 errors.
+- Latest Legacy artifact: `16683226227`; extracted dataset ZIP SHA-256 `5a4d5493f525645b101ddf0047c162228f8e30be197c8f5739bcb4a80a7ea075`.
+- Independent post-download check: all 55 statlines across Death Guard (30), Chaos Knights (19) and Legiones Daemonica (6) contain exactly `M,T,Sv,W,LD,OC,InSv,FNP`.
+
+The archive data order and field presence are verified. Final visual confirmation of the card wrap on the user's installed app remains a device-side acceptance check; do not mark it as visually confirmed until checked there.
