@@ -172,3 +172,18 @@ The compatible renderer must apply CategoryOverride before ordinary keyword grou
 - All datasheets from the separate Chaos Knights ally roster → Allied Chaos Knights.
 
 This is a future model/client integration contract, not an accepted fix in the installed iOS app. The 1.7.1.0 legacy package intentionally strips the new CategoryOverride member and feature flag. The installed app must adopt the extended shared model and implement the category router before a new package containing these values can be used. Do not remove Character or Vehicle keywords as a substitute.
+
+
+## Latest automated verification of the extended model contract — 13 December 2026
+
+Converter branch PR #16 now pins the extended WarOrgan.Data submodule and its full pinned-BSData integration workflow includes the new category-routing tests. On converter commit `a44250f62ba6d21912af54b7f598f977d88b753b`:
+- CI run 49087446326: success.
+- Full Death Guard build run 49087446315: success.
+- Pinned-BSData test stage: 18 passed, 0 failed, 0 skipped.
+- Full legacy build: 55 units across 3 rosters, 0 warnings, 0 errors; 55/55 MFM unit rows, 9/9 detachments, 30/30 Enhancements; structural ZIP audit passed.
+- The true extended-mode integration test passed. It builds with `IncludeExtendedFeatureFlags=true`, verifies 18 Secondary Missions and the UnitCategoryOverrides feature flag, and checks all 19 Chaos Knights route to Allied Chaos Knights while Mortarion/Typhus, Spawn and Rhino route to the agreed categories.
+- The companion routing test verifies the original game `Keywords` and `FactionKeywords` are unchanged.
+
+The exact legacy-compatible output from artifact 16664873441 was independently inspected: inner ZIP 44,565 bytes, SHA-256 `27bf3be4b6ff8ba46a67e6bc775da80ab6681270060f6b03f477d775c7923d61`. It has DataSetInfo version 1.7.1.0, only the legacy feature flags, no CategoryOverride/UnitCategoryOverrides/SecondaryMissions/ArmyListLimits/Detachment.Color fields, and no orphaned Allied Chaos Knights category. Both complete Army Rule records are retained. The Rhino has exactly the three independent option groups described above.
+
+These are converter/data contract and archive checks. They do not prove the installed iOS client has implemented category routing, secondary stats layout, the selectable-wargear # heading suppression, or the Secondary Missions viewer. Those remain native-client acceptance items. The second Rhino Combi-bolter group is present; device acceptance still requires selecting it independently and verifying the two identical selections persist after save/reopen.
