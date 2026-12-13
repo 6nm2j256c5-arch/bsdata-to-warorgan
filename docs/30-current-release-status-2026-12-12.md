@@ -392,3 +392,18 @@ Further inspection of the exact shared-model revision pinned by this converter (
 - Do not remove the two records from the dataset as a workaround: that would violate the user's explicit requirement to preserve the rule data. Do not change the shared model default: the installed client embeds its own compiled model, and a model-only change would not update the installed app.
 
 This confirms the boundary: the dataset is correct to retain the rules; hiding them requires the client preference or a client code change. The user asked for the two Death Guard Army Rule rows to disappear from the saved-roster viewer. The existing preference can hide all Army Rule rows globally, while a faction-specific exclusion requires client source or a developer change. This remains an app-side acceptance item, not a dataset defect.
+
+
+## New release gate: verify army validation with the custom dataset ID — 13 December 2026
+
+The build workflow emits dataset ID `40K 11th Death Guard` (see `.github/workflows/build-death-guard.yml`, build step). The repository's installed-app reverse-engineering note `docs/07-app-behaviour.md` was produced from Windows War Organ executable file version 1.3.0 and states that, for dataset IDs other than the two hard-coded built-in IDs, `ArmyValidationService.GetValidationRules` returned an empty rule list and only the points cap remained. It lists disabled checks including duplicate datasheet limits, max one Epic Hero, unique enhancements, Warlord rules, required/solo leaders, allies points limit, Damned units and faction-specific rules.
+
+This is a material compatibility risk because the Death Guard dataset uses a custom ID. However, the current Google Play listing advertises War Organ 1.3.1.0 and says it switched to a generic data format and added generic-format UI updates. The 1.3.0 reverse-engineering result must therefore **not** be assumed to describe 1.3.1.0 or iOS 3.1 without verification.
+
+Release gate added:
+- Determine whether current WarOrgan 3.1 / 1.3.1.0 applies `DataSetDefinition` / `ArmyListLimits` and generic army validation for custom dataset IDs.
+- Verify copy limits, Epic Hero uniqueness, enhancement limits/uniqueness, Warlord/leader legality and ally restrictions using the current client, not the older 1.3.0 notes alone.
+- If custom-ID validation is still bypassed, do not silently substitute a built-in ID: that may activate unrelated faction-specific validation rules keyed to hard-coded IDs/names. Obtain a compatible client-side solution or clearly document the limitation before release.
+- The current app binary/source is not present in the connected repositories; current-version validation behavior remains unverified.
+
+The official Google Play listing currently identifies version 1.3.1.0 and describes the generic-data-format transition. The release gate is therefore a compatibility verification item, not a confirmed defect in the current client.
