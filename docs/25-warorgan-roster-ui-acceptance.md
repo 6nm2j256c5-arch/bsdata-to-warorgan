@@ -469,3 +469,14 @@ Release decision:
 - Keep the extended model PR and the converter's extended-mode tests as candidate work only.
 - Do not switch the user's deliverable to extended mode until the app's dependency version is established or the user performs the explicit import/visual test on the installed client.
 - Do not merge the shared-model PR or converter PR merely to make the extended fields appear in a generated ZIP; app-side deserialization and rendering are separate requirements.
+
+### Weapon-profile reachability and paid-slot grant recheck on 1.7.1.0 — 13 December 2026
+
+A fresh independent JSON audit of the exact 1.7.1.0 legacy archive applied the same selection reachability rule across all three roster files:
+- Candidate selections include each model's `InitialWargear` and every selectable `WargearOption` choice.
+- For paid/slot-specific selections, each `WargearDefinition.GrantsWeapons` profile is considered reachable through its own keyed definition; definitions are not collapsed by display name.
+- Every serialized weapon profile must be reachable through one of those paths.
+
+Result: 55/55 datasheets checked, 102 weapon groups (48 Ranged, 54 Melee), zero empty groups, zero profile IDs without a selection path, and eight paid slot-specific definitions (four Knight Despoiler, four Defiler). The two independent slot keys remain distinct even when they grant the same weapon profile name. The audit also confirms the exact group labels are only `Ranged Weapons` and `Melee Weapons`.
+
+This verifies that the dataset exposes weapon profiles and paid-slot mappings to a client capable of filtering by saved selections. It does not verify the installed iOS viewer's selected-only rendering or persistence of the player's choices.
