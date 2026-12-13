@@ -137,7 +137,7 @@ public static class DatasetBuilder
         // model. Game keywords remain untouched so rules targeting Character/Vehicle
         // continue to work. Legacy packages omit the new fields at Publish time.
         if (settings.IncludeExtendedFeatureFlags)
-            ApplyDeathGuardCategoryOverrides(rosters, explicitAllyRosterEntries);
+            ApplyDeathGuardCategoryOverrides(allRosters, explicitAllyRosterEntries);
 
         var hasUnitCategoryOverrides = allRosters.SelectMany(r => r.Units)
             .Any(unit => !string.IsNullOrWhiteSpace(unit.CategoryOverride));
@@ -336,10 +336,10 @@ public static class DatasetBuilder
     /// separate Chaos Knights ally roster. This never changes the underlying game keywords.
     /// </summary>
     public static void ApplyDeathGuardCategoryOverrides(
-        List<FactionRoster> deathGuardRosters,
+        List<FactionRoster> rosters,
         List<FactionRosterEntry> explicitAllyRosterEntries)
     {
-        var deathGuard = deathGuardRosters.SingleOrDefault(roster =>
+        var deathGuard = rosters.SingleOrDefault(roster =>
             string.Equals(roster.Name, "Death Guard", StringComparison.OrdinalIgnoreCase));
         if (deathGuard is not null)
         {
@@ -349,19 +349,31 @@ public static class DatasetBuilder
             SetCategoryOverride(deathGuard, "Chaos Rhino", "Dedicated Transport");
         }
 
+        // In the current Death Guard build, Chaos Knights is a registered source
+        // roster named Chaos Knights (not an alias roster with Death Guard as its
+        // internal roster name). Route every datasheet from that source roster.
+        foreach (var roster in rosters.Where(roster =>
+                     string.Equals(roster.Name, "Chaos Knights", StringComparison.OrdinalIgnoreCase)))
+            SetAlliedChaosKnightCategories(roster.Units);
+
+        // Retain support for a separately materialised alias roster if the source
+        // configuration changes in the future.
         foreach (var entry in explicitAllyRosterEntries.Where(entry =>
                      string.Equals(
                          entry.NameOverride?.Invoke(entry.Roster) ?? $"{entry.Roster.Name}.json",
                          "Chaos Knights.json",
                          StringComparison.OrdinalIgnoreCase)))
+            SetAlliedChaosKnightCategories(entry.Roster.Units);
+    }
+
+    private static void SetAlliedChaosKnightCategories(IEnumerable<Unit> units)
+    {
+        foreach (var unit in units)
         {
-            foreach (var unit in entry.Roster.Units)
-            {
-                if (!unit.FactionKeywords.Contains("Chaos Knights", StringComparer.Ordinal))
-                    throw new InvalidDataException(
-                        $"Chaos Knights ally roster unit '{unit.DisplayName ?? unit.Id}' is missing the Chaos Knights faction keyword.");
-                unit.CategoryOverride = "Allied Chaos Knights";
-            }
+            if (!unit.FactionKeywords.Contains("Chaos Knights", StringComparer.Ordinal))
+                throw new InvalidDataException(
+                    $"Chaos Knights ally roster unit '{unit.DisplayName ?? unit.Id}' is missing the Chaos Knights faction keyword.");
+            unit.CategoryOverride = "Allied Chaos Knights";
         }
     }
 
