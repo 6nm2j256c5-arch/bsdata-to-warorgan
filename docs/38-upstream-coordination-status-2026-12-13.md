@@ -33,3 +33,10 @@ The selected-wargear Ranged/Melee display is already accepted by the user and mu
 ## Release gate
 
 Do not produce an extended ZIP for released WarOrgan 3.1 while its strict schema does not support the extended fields. Do not claim converter tests implement native UI changes. Keep the final release blocked on device acceptance of the remaining client items. Continue only with useful converter/data validation, regression tests and legacy-package integrity checks.
+
+
+## Rhino saved-selection test correction — 13 December 2026
+
+A code review found the slot-aware saved-wargear compatibility test had used `ChoiceIndex = 1` for both Rhino selections. That is inconsistent with the actual extracted option groups: group 0 offers Combi-bolter as choice index 0 and Combi-weapon as index 1; group 1 contains only Combi-bolter at choice index 0. The test data has been corrected to use `OptionIndex 0 / ChoiceIndex 0` and `OptionIndex 1 / ChoiceIndex 0`, and now asserts both choice indices after JSON round-trip. This is a test-fixture correction, not a change to the Rhino dataset options.
+
+No CI run has yet appeared for the new commit `0c8cf84023e14b493b798c050f05ba3e017c90bf`; the most recent passing CI remains on the prior head. Do not mark the corrected test as CI-verified until a workflow run for this exact commit completes.
