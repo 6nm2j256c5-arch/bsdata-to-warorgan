@@ -96,7 +96,7 @@ jobs:
           BSDATA_SRC: ${{ github.workspace }}/bsdata
         run: >
           dotnet test bsdata-to-warorgan.slnx --configuration Release
-          --filter "FullyQualifiedName~DeathGuardWargearScopeTests|FullyQualifiedName~MfmRosterImportIntegrationTests|FullyQualifiedName~IntegrationTests.Every_catalogue_loads_and_resolves_a_roster|FullyQualifiedName~IntegrationTests.Death_Guard_Chaos_Knights_ally_candidates_match_WarOrgan_unit_ids|FullyQualifiedName~IntegrationTests.Death_Guard_Legends_datasheets_are_excluded_from_the_playable_roster"
+          --filter "FullyQualifiedName~DeathGuardWargearScopeTests|FullyQualifiedName~MfmRosterImportIntegrationTests|FullyQualifiedName~IntegrationTests.Every_catalogue_loads_and_resolves_a_roster|FullyQualifiedName~IntegrationTests.Death_Guard_Chaos_Knights_ally_candidates_match_WarOrgan_unit_ids|FullyQualifiedName~IntegrationTests.Death_Guard_Legends_datasheets_are_excluded_from_the_playable_roster|FullyQualifiedName~IntegrationTests.Extended_Death_Guard_category_overrides_route_all_19_allies_without_mutating_rules_keywords|FullyQualifiedName~IntegrationTests.Extended_Death_Guard_dataset_emits_all_category_routes_and_the_feature_flag"
 
       - name: Test MFM audit scripts
         run: python -m unittest discover -s tools -p 'test_*.py' -v
