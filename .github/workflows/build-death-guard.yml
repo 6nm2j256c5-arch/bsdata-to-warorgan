@@ -44,7 +44,7 @@ on:
       dataset_version:
         description: WarOrgan dataset version (a.b.c.d)
         required: true
-        default: "1.7.0.1"
+        default: "1.7.0.2"
         type: string
       stratagem_overlay_url:
         description: Optional HTTPS URL to a complete external overlay with 10 Core and 45 Death Guard stratagems; summary-only entries are rejected. Leave blank for a no-stratagem preview.
@@ -301,7 +301,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dataset_version="${{ inputs.dataset_version || '1.7.0.1' }}"
+          dataset_version="${{ inputs.dataset_version || '1.7.0.2' }}"
           args=(
             --bsdata ./bsdata
             --output ./output
@@ -367,7 +367,7 @@ jobs:
       - name: Upload Death Guard dataset artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ format('40K-11th-Death-Guard-build-{0}', inputs.dataset_version || '1.7.0.0') }}
+          name: ${{ format('40K-11th-Death-Guard-build-{0}', inputs.dataset_version || '1.7.0.2') }}
           path: |
             output/40K 11th Death Guard.zip
             output/40K-11th-Death-Guard.zip
