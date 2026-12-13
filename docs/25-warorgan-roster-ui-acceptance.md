@@ -480,3 +480,11 @@ A fresh independent JSON audit of the exact 1.7.1.0 legacy archive applied the s
 Result: 55/55 datasheets checked, 102 weapon groups (48 Ranged, 54 Melee), zero empty groups, zero profile IDs without a selection path, and eight paid slot-specific definitions (four Knight Despoiler, four Defiler). The two independent slot keys remain distinct even when they grant the same weapon profile name. The audit also confirms the exact group labels are only `Ranged Weapons` and `Melee Weapons`.
 
 This verifies that the dataset exposes weapon profiles and paid-slot mappings to a client capable of filtering by saved selections. It does not verify the installed iOS viewer's selected-only rendering or persistence of the player's choices.
+
+### Public WarOrgan 3.1 release-note cross-check — 13 December 2026
+
+The public iOS App Store listing identifies War Organ version 3.1 (21 November) and describes a switch to a generic data format, dataset-management settings, UI updates for that format, and custom themes/faction colours. This is useful evidence that the released app moved beyond the old faction-specific import format.
+
+The public release notes do **not** document support for this converter's draft-only `Unit.CategoryOverride`, dataset-level `SecondaryMissions`, per-detachment `Color`, or `ArmyListLimits` members. They also do not document the requested roster-view rendering changes. Therefore the 3.1 generic-format release note cannot be used as proof that the current app accepts the extended model commit `b492cfe1e1902bd1af62e496d151c24e58a1099d` or implements the user's screenshot requirements.
+
+Reference checked: [War Organ — Apple App Store, version history](https://apps.apple.com/ru/app/war-organ/id6737458881).
