@@ -421,3 +421,30 @@ Source-quality decision:
 - No email or support request is part of this workstream.
 
 This is a provenance audit only; it does not change any Stratagem text, CP cost, detachment assignment or the already validated 10 Core / 45 Detachment record counts.
+
+## Independent re-audit of exact 1.7.1.0 legacy artifact — 13 December 2026
+
+Re-downloaded and inspected Actions artifact `16665153013` (`40K-11th-Death-Guard-build-1.7.1.0`, SHA-256 `8d7b87d9e5325510c56c0354190f4cf8c78f73d5d9f1f77287694562c987133c`). The outer archive and both byte-identical embedded dataset ZIPs pass CRC/integrity checks. Both embedded ZIPs have SHA-256 `4a8c64d7f2f1fd1da7d47669601540566fa7daff314d86b2210b5e8f1a4d2578`.
+
+Direct JSON inspection confirms:
+- Three separate roster files: Death Guard 30 units, Chaos Knights 19, Legiones Daemonica 6 (55 total).
+- No Legends unit records and no `[Legends]` names in the three roster files.
+- All weapon groups are named only `Ranged Weapons` or `Melee Weapons`; ranged precedes melee where both exist. No empty weapon groups were found.
+- The 30 Death Guard units contain 131 weapon profiles, consistent with the structural audit.
+- Statline records retain the data sequence `M, T, Sv, W, LD, OC`, followed by optional `InSv` and `FNP`. Across all three rosters, the current artifact contains 39 units with InSv values and two Death Guard units with FNP values.
+- No `#` character is present in any unit display name or unit ID. The visible `#` issue is therefore a client table-header/rendering issue, not a bad unit name in the dataset.
+
+Important exact legacy-mode omissions (verified from `DataSetDefinition.json` and all roster JSON files):
+- `Features` is `Detachments, Stratagems, Enhancements, Dispositions`.
+- `SecondaryMissions` is absent (zero missions serialized).
+- `ArmyListLimits`, `Detachment.Color`, `Unit.CategoryOverride` and the `UnitCategoryOverrides` feature are absent.
+- `CategoryKeywords` includes the nine ordinary categories in the requested order through `Fortification`, but does not include `Allied Chaos Knights`.
+- Army Rule records remain in roster data; the optional ArmyRules viewer feature flag is disabled.
+
+Interpretation:
+- The legacy ZIP is structurally valid and preserves the verified 3-roster / weapon-group / datasheet data, but it does not deliver the read-only Secondary Missions data, Poxwalker list limits, detachment accent colours or explicit category routing.
+- The absence of `Allied Chaos Knights` from the category list means the exact requested tenth category cannot be provided by this legacy package alone. Do not fake it by mutating the Knights' game keywords.
+- The absence of `CategoryOverride` means Mortarion/Typhus, Chaos Spawn and Chaos Rhino still depend on client-side category logic or an extended-schema client.
+- This is a more precise statement than the previous generic note that these features were merely "not confirmed": they are concretely absent from this exact legacy artifact. They must be generated in an extended-schema candidate and loaded only after confirming the installed iOS client accepts that schema.
+
+This audit does not change the ZIP, publish a release or mark any iOS screenshot acceptance item complete.
