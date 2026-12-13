@@ -81,24 +81,25 @@ public class DeathGuardWargearScopeTests
 
         foreach (var unit in units)
         {
-            var selectableWargear = unit.UnitComposition.ModelCompositions
+            var selectedKeys = unit.UnitComposition.ModelCompositions
                 .SelectMany(model => model.Wargear)
                 .SelectMany(wargear => wargear.InitialWargear.Concat(
                     wargear.Options.SelectMany(option => option.Options).SelectMany(choice => choice.Items)))
                 .ToHashSet(StringComparer.Ordinal);
 
-            // Paid/slot-specific wargear uses a distinct selection key; its GrantsWeapons
-            // mapping is the bridge from the saved selection to the displayed weapon profile ID.
-            selectableWargear.UnionWith(unit.UnitComposition.WargearDefinitions
-                .SelectMany(definition => definition.GrantsWeapons ?? []));
-
             var weaponIds = unit.Weapons.SelectMany(set => set.Weapons)
                 .Select(weapon => weapon.Id)
                 .OfType<string>()
-                .Distinct(StringComparer.Ordinal);
+                .ToHashSet(StringComparer.Ordinal);
+
+            // Paid/slot-specific wargear uses a distinct selected key; only a definition
+            // actually present in a model's loadout may grant the linked weapon profile.
+            var reachableWeaponIds = selectedKeys.Where(weaponIds.Contains).ToHashSet(StringComparer.Ordinal);
+            foreach (var definition in unit.UnitComposition.WargearDefinitions.Where(definition => selectedKeys.Contains(definition.Key)))
+                reachableWeaponIds.UnionWith(definition.GrantsWeapons ?? []);
 
             foreach (var weaponId in weaponIds)
-                Assert.Contains(weaponId, selectableWargear);
+                Assert.Contains(weaponId, reachableWeaponIds);
         }
     }
 
