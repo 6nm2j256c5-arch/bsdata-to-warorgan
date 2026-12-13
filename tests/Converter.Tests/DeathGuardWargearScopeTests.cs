@@ -74,6 +74,50 @@ public class DeathGuardWargearScopeTests
     }
 
     [IntegrationFact]
+    public void Death_guard_weapon_profiles_are_reachable_from_model_wargear_selections()
+    {
+        var warnings = new List<string>();
+        var units = RosterExtractor.Extract(BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Death Guard.json", warnings).Units;
+
+        foreach (var unit in units)
+        {
+            var selectableWargear = unit.UnitComposition.ModelCompositions
+                .SelectMany(model => model.Wargear)
+                .SelectMany(wargear => wargear.InitialWargear.Concat(
+                    wargear.Options.SelectMany(option => option.Options).SelectMany(choice => choice.Items)))
+                .ToHashSet(StringComparer.Ordinal);
+
+            var weaponIds = unit.Weapons.SelectMany(set => set.Weapons)
+                .Select(weapon => weapon.Id)
+                .OfType<string>()
+                .Distinct(StringComparer.Ordinal);
+
+            foreach (var weaponId in weaponIds)
+                Assert.Contains(weaponId, selectableWargear);
+        }
+    }
+
+    [IntegrationFact]
+    public void Death_guard_weapon_sets_use_only_nonempty_ranged_and_melee_groups()
+    {
+        var warnings = new List<string>();
+        var units = RosterExtractor.Extract(BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Death Guard.json", warnings).Units;
+        var allowedNames = new HashSet<string>(["Ranged Weapons", "Melee Weapons"], StringComparer.Ordinal);
+
+        foreach (var unit in units)
+        {
+            Assert.All(unit.Weapons, set =>
+            {
+                Assert.Contains(set.DisplayName, allowedNames);
+                Assert.NotEmpty(set.Weapons);
+            });
+            Assert.Equal(
+                unit.Weapons.Select(set => set.DisplayName).OrderBy(name => name == "Ranged Weapons" ? 0 : 1),
+                unit.Weapons.Select(set => set.DisplayName));
+        }
+    }
+
+    [IntegrationFact]
     public void Chaos_Knights_Atrapos_lascutter_splits_profiles_by_their_own_range()
     {
         var warnings = new List<string>();
