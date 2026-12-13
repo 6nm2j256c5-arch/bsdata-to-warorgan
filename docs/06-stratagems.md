@@ -1,6 +1,6 @@
 # Stratagems
 
-**Status: schema and integration target defined; faction data is not yet complete.**
+**Status: overlay loader, schema validation and roster integration are implemented; no complete verified stratagem overlay has been supplied. The current build preview therefore contains 0 Core and 0 detachment Stratagems.**
 
 ## Authoritative source
 
@@ -29,20 +29,44 @@ Enable `DataSetFeatures.Stratagems`. Preserve the complete rules text and all of
 
 ## Death Guard official baseline checked
 
-The official Death Guard Faction Pack v1.4 (matched-play legal from 9 December 2026) contains the three detachments Contagion Engines, Flyblown Host and Paragons of Putrescence, with three Stratagems per detachment. This establishes nine official Stratagem entries in that pack. Check later official updates before treating this as the complete current faction list.
+The official Death Guard Faction Pack v1.4 is matched-play legal from 9 December 2026. It adds three detachments: Contagion Engines, Flyblown Host and Paragons of Putrescence. It is an update pack, not a complete replacement for the Death Guard Codex; the six existing detachments remain relevant.
 
-The faction pack is not a substitute for Core Stratagems. Obtain those from the current official Core Rules and verify all current entries and costs there.
+The project's current structural audit expects **45 Death Guard detachment Stratagems across nine detachments** (the exact per-detachment counts are recorded in `EXPECTED_DG_STRATAGEM_COUNTS` in `tools/audit_warorgan_zip.py`) and **10 Core Stratagems**. These are build acceptance targets, not a claim that every rule has already been re-verified against the source PDFs.
+
+The Faction Pack v1.4 establishes the three new detachment rules and their updated text. The six Codex detachments still require verification against the current official Codex / Warhammer 40,000 app. Core Stratagems must be verified against the current official Core Rules and any later updates. The official Core Rules download announcement is [Warhammer Community, 1 June 2026](https://www.warhammer-community.com/en-gb/articles/nhqt9wx3/new40k-rules-download-the-free-core-rules-now/); the current Death Guard Faction Pack is [official PDF v1.4](https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf).
+
+## Source coverage inventory — 12 December 2026
+
+The prior Library files were re-opened rather than relying on earlier summaries:
+
+- The user-provided 11th Edition Core Rules PDF (June 2026), pages 56–57, contains all 10 Core Stratagems. Names and costs are verified: Command Re-roll (1CP), Epic Challenge (1CP), Insane Bravery (1CP), Explosives (1CP), Crushing Impact (1CP), Rapid Ingress (1CP), Fire Overwatch (1CP), Smokescreen (1CP), Heroic Intervention (1CP, with Into the Fray at +1CP), Counteroffensive (2CP).
+- The user-provided Warhammer 40,000 app capture (app version 2.8.1, October 2026) contains the full six-stratagem Virulent Vectorium section: Putrid Detonation (1CP), Disgustingly Resilient (2CP), Plaguesurge (2CP), Leechspore Eruption (1CP), Overwhelming Generosity (1CP), Creeping Blight (1CP).
+- The official Death Guard Faction Pack v1.4 (9 December 2026) contains the full nine new-detachment Stratagems: Fresh Vectors, Bloodrust Deluge, Soulrot Flux; Nauseating Paroxysms, Droning Horror, Eye of the Swarm; Territorial Infection, Aggravus Spasms, Simultaneous Contamination (all 1CP).
+
+That is 10 Core + 15 Death Guard Stratagems with full source text available. The Library workbook `Death_Guard_11th_Edition_Detachments.xlsx` lists all 45 Death Guard Stratagem names, CP costs and short summaries, but explicitly says its descriptions are shortened and points back to Wahapedia as its secondary source. It is an index/checklist only, not a substitute for the official full wording.
+
+**Still missing full official source text for 30 Codex Stratagems across five detachments:**
+
+- Mortarion’s Hammer: Blighted Land (2CP), Relentless Grind, Drawn to Despair, Font of Filth, Eyestinger Storm, Stinking Mire.
+- Champions of Contagion: Blessings of Filth, Malignance Magnified (2CP), Grotesque Fortitude, Rabid Infusion, Mobile Vector, Death’s Heads.
+- Tallyband Summoners: Persistent Pests, Clutching Corruption, All Is Rot, Fleshy Avalanche, Avatars of Decay, Mireslick.
+- Shamblerot Vectorium: Grip of the Walking Pox, Smeared with Filth, Gnawing Hunger, Hidden Amongst the Dead, Shock and Horror, Shambling Wall.
+- Death Lord’s Chosen: Blooming Pestilence, Grim Reapers, Undying Spite, Signal Pox, Mortarion’s Teachings, Sickening Impact.
+
+The 30 short summaries in the workbook are not promoted to official rules text. The overlay loader deliberately clears legacy stratagem entries and the release audit requires exactly 10 Core and 45 Death Guard entries, so a partial overlay is not published as a complete roster. Until the five Codex detachment sections are available from the official Codex / current official app, the build remains explicitly no-stratagems preview.
 
 ## Model compatibility findings
 
 The pinned model confirms `Stratagem` has `Name`, `Category`, `CPCost`, `Phase`, `When`, `Target`, `Effect`, `Restrictions` and optional `Options`. `StratagemOption` has `Title`, `Text` and `CPCost`. `DataSetDefinition.CoreStratagems` is a list of the same `Stratagem` type. `Detachment.Stratagems` is also a list of that type. There is no separate source/version field and no dedicated detachment-name property; source provenance therefore belongs in the build report/README, while `Category` must retain the owning detachment label.
 
-The current converter's `DatasetBuilder` does not populate `CoreStratagems` and its README still describes third-party stratagem download as a future optional feature. The official-source workflow must therefore be implemented as a separate curated input/overlay and integrated into the builder; it must not be presented as already supported by the generic BSData extraction pipeline.
+The converter now integrates `OfficialStratagemOverlay` as a separate curated input. The loader validates source provenance, verification status, required fields, CP costs, options and detachment ownership; the builder applies it after the MFM overrides. The build workflow accepts a complete external overlay and the structural audit rejects missing or unexpected Stratagems. The remaining blocker is the data itself: no complete overlay with all 10 Core and 45 Death Guard entries, verified against official sources, is currently supplied.
 
 ## Implementation and validation tasks
 
-- [ ] Extract the current official Core Stratagems and verify count, names, CP costs, timing, targets, effects and restrictions.
-- [ ] Extract every Stratagem from the current official Death Guard Faction Pack and later updates.
+- [x] Verify all 10 Core Stratagem names, costs and full text against the user-provided official Core Rules PDF (June 2026).
+- [x] Verify the six Virulent Vectorium Stratagems against the user-provided official Warhammer 40,000 app capture (2.8.1, October 2026).
+- [x] Verify the nine new-detachment Stratagems against the official Death Guard Faction Pack v1.4.
+- [ ] Obtain and verify the full official Codex/app text for the remaining 30 Stratagems across the five listed Codex detachments.
 - [ ] Implement/confirm the model mapping and Phase normalisation against official WHEN text.
 - [ ] Preserve official options and alternate modes without losing their CP surcharge.
 - [ ] Add tests for complete required fields, valid CP costs, detachment ownership and option costs.

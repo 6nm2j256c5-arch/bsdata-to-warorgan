@@ -13,11 +13,13 @@ public static class RosterExtractor
     /// <summary>
     /// A unit imported from another catalogue is part of this faction's own roster when it carries the faction's own keyword (a
     /// library that belongs to the faction); otherwise it is an allied unit. Allied units are left out of the roster and reported
-    /// per faction keyword, as unit ids, in <see cref="RosterResult.ImportedByFaction"/>. <paramref name="includeImported"/> keeps
+    /// per faction keyword, as WarOrgan unit ids, in <see cref="RosterResult.ImportedByFaction"/>. These identifiers are the
+    /// uppercase datasheet names used by <see cref="Unit.Id"/>, not BSData entry GUIDs. <paramref name="includeImported"/> keeps
     /// every imported unit in the roster.
     /// </summary>
     public static RosterResult Extract(BsdDatabase db, string catalogueFile, List<string> warnings, bool includeImported = false)
     {
+        var primaryCatalogueId = BsdDatabase.Str(db.Roots[catalogueFile], "id");
         var all = new RosterResolver(db).Resolve(catalogueFile);
         // The faction's own keyword is the one named like the catalogue ("Xenos - Orks" and "Faction: Orks"); failing that, the most common one.
         var catalogueName = BsdDatabase.Str(db.Roots[catalogueFile], "name") ?? "";
@@ -42,11 +44,16 @@ public static class RosterExtractor
             if (FactionKeywords(db, r.Entry).FirstOrDefault() is { } keyword)
             {
                 if (!imported.TryGetValue(keyword, out var ids)) imported[keyword] = ids = [];
-                ids.Add((BsdDatabase.Str(r.Entry, "name") ?? "UNKNOWN").ToUpperInvariant());
+                // WarOrgan's Unit.Id is the uppercase datasheet name (see UnitExtractor),
+                // so imported ally references must use that same identifier, not the BSData entry GUID.
+                var importedName = BsdDatabase.Str(r.Entry, "name");
+                if (string.IsNullOrWhiteSpace(importedName))
+                    throw new InvalidDataException($"Imported allied entry in '{r.OwnerFile}' has no datasheet name.");
+                ids.Add(importedName.ToUpperInvariant());
             }
         var armyRules = UnitExtractor.FindArmyRules(resolved);
         var extractor = new UnitExtractor(db);
-        var units = resolved.Select(r => extractor.Extract(r, armyRules, warnings)).ToList();
+        var units = resolved.Select(r => extractor.Extract(r, armyRules, warnings, primaryCatalogueId)).ToList();
         var gated = new LeaderExtractor(db).Apply(resolved, units, warnings);
         new LeaderGrantExtractor(db).Apply(resolved, units, warnings);
         var detachments = new DetachmentExtractor(db).Extract(catalogueFile, resolved, units, warnings, gated,
@@ -55,7 +62,7 @@ public static class RosterExtractor
     }
 
     private static List<string> FactionKeywords(BsdDatabase db, System.Text.Json.Nodes.JsonObject entry) =>
-        BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(BsdDatabase.Str(l, "targetId"))?.Trim())
+        BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(BsdDatabase.Str(l, "targetId"), db.OwnerOf(entry))?.Trim())
             .Where(n => n is not null && n.StartsWith("Faction: ", StringComparison.Ordinal)).Select(n => n!["Faction: ".Length..].Trim()).ToList();
 
     /// <summary>The keyword of the units of a library named after the catalogue ("Chaos Daemons" and "Chaos - Chaos Daemons Library").</summary>

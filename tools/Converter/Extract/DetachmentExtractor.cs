@@ -63,28 +63,28 @@ public sealed class DetachmentExtractor(BsdDatabase db)
 
         var detachmentIds = detachments.Select(d => BsdDatabase.Str(d.Entry, "id")!).ToHashSet();
         var containerIds = new HashSet<string>();
-        foreach (var name in new[] { "Enhancements", "Enhancements - Upgrades" })
-            foreach (var container in Named(sources, name))
+        foreach (var (container, chain) in NamedEnhancementContainers(sources))
+        {
+            if (BsdDatabase.Str(container, "id") is { } cid) containerIds.Add(cid);
+            var containerName = BsdDatabase.Str(container, "name") ?? "";
+            var isUpgrade = containerName.EndsWith(" Upgrades", StringComparison.OrdinalIgnoreCase);
+            foreach (var entry in UpgradeEntries(container, chain))
             {
-                if (BsdDatabase.Str(container, "id") is { } cid) containerIds.Add(cid);
-                var isUpgrade = name.EndsWith("Upgrades", StringComparison.Ordinal);
-                foreach (var entry in UpgradeEntries(container, []))
+                var e = BuildEnhancement(entry, isUpgrade, detachmentIds, carriers, resolved, units, warnings, out var owners);
+                if (e is null) continue;
+                if (owners.Count == 0)
                 {
-                    var e = BuildEnhancement(entry, isUpgrade, detachmentIds, carriers, resolved, units, warnings, out var owners);
-                    if (e is null) continue;
-                    if (owners.Count == 0)
-                    {
-                        if (MentionsKnownDetachment(entry, allDetachmentIds)) continue;     // belongs to a detachment of another catalogue
-                        warnings.Add($"enhancement '{e.Name}': no detachment found in its visibility conditions; left out");
-                        continue;
-                    }
-                    foreach (var o in owners)
-                    {
-                        var target = detachments.FirstOrDefault(d => BsdDatabase.Str(d.Entry, "id") == o).Model;
-                        if (target is not null && !target.Enhancements.Any(x => x.Name == e.Name)) target.Enhancements.Add(e);
-                    }
+                    if (MentionsKnownDetachment(entry, allDetachmentIds)) continue;     // belongs to a detachment of another catalogue
+                    warnings.Add($"enhancement '{e.Name}': no detachment found in its visibility conditions; left out");
+                    continue;
+                }
+                foreach (var o in owners)
+                {
+                    var target = detachments.FirstOrDefault(d => BsdDatabase.Str(d.Entry, "id") == o).Model;
+                    if (target is not null && !target.Enhancements.Any(x => x.Name == e.Name)) target.Enhancements.Add(e);
                 }
             }
+        }
 
         // Some enhancements sit inside one unit's own entry (an "Enhancements" group below the datasheet): they are Upgrade
         // enhancements tied to that unit.
@@ -123,7 +123,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
             warnings.Add($"detachment '{name}': no detachment point cost, using 1");
             cost = 1;
         }
-        var categories = BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(BsdDatabase.Str(l, "targetId"))?.Trim()).OfType<string>().ToList();
+        var categories = BsdDatabase.Arr(entry, "categoryLinks").Select(l => db.Name(BsdDatabase.Str(l, "targetId"), db.OwnerOf(entry))?.Trim()).OfType<string>().ToList();
         var model = new Detachment
         {
             Name = name,
@@ -141,7 +141,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
             if (BsdDatabase.Str(r, "name") is { } n && BsdDatabase.Str(r, "description") is { } t && !string.IsNullOrWhiteSpace(t))
                 parts.Add((n.Trim(), t.Trim()));
         foreach (var l in BsdDatabase.Arr(entry, "infoLinks"))
-            if (BsdDatabase.Str(l, "type") == "rule" && BsdDatabase.Str(l, "targetId") is { } id && db.ById.TryGetValue(id, out var t)
+            if (BsdDatabase.Str(l, "type") == "rule" && BsdDatabase.Str(l, "targetId") is { } id && db.Resolve(id, entry) is { } t
                 && BsdDatabase.Str(t.Node, "description") is { } text && !string.IsNullOrWhiteSpace(text))
                 parts.Add(((BsdDatabase.Str(l, "name") ?? BsdDatabase.Str(t.Node, "name"))!.Trim(), text.Trim()));
         if (parts.Count == 0)
@@ -158,7 +158,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
     /// <summary>Detachments that exist only in Boarding Actions are hidden by "not in Boarding Actions" (docs/08 section 12).</summary>
     private bool IsBoardingOnly(JsonObject entry) =>
         HideModifiers(entry).Any(m => AllConditions(m).Any(c => BsdDatabase.Str(c, "type") == "notInstanceOf"
-                                                                && db.Name(BsdDatabase.Str(c, "childId")) is { } n && n.Contains("Boarding Actions", StringComparison.OrdinalIgnoreCase)));
+                                                                && db.Name(BsdDatabase.Str(c, "childId"), db.OwnerOf(entry)) is { } n && n.Contains("Boarding Actions", StringComparison.OrdinalIgnoreCase)));
 
     // ---- enhancements ----
 
@@ -189,7 +189,7 @@ public sealed class DetachmentExtractor(BsdDatabase db)
                         owners.Add(id);
                 Analyse(m, carriers, elig, selfId, detachmentIds);
             }
-        ApplyEligibility(e, elig, carriers, units, warnings, name);
+        ApplyEligibility(e, elig, carriers, units, warnings, name, db.OwnerOf(node));
         if (forcedUnit is not null) AddUnique(e.RequiredUnitNames, forcedUnit);
 
         if (text is not null && (!isUpgrade || (e.RequiredUnitNames.Count == 0 && e.RequiredKeywords.Count == 0 && e.RequiredOneOfKeywords.Count == 0))
@@ -295,9 +295,9 @@ public sealed class DetachmentExtractor(BsdDatabase db)
         AnalyseGroup(BsdDatabase.Str(group, "type") ?? "and", BsdDatabase.Arr(group, "conditions").ToList(),
             BsdDatabase.Arr(group, "conditionGroups").Concat(BsdDatabase.Arr(group, "localConditionGroups")).ToList(), carriers, elig, selfId, detachmentIds);
 
-    private void ApplyEligibility(Enhancement e, Eligibility elig, Dictionary<string, List<int>> carriers, IReadOnlyList<Unit> units, List<string> warnings, string name)
+    private void ApplyEligibility(Enhancement e, Eligibility elig, Dictionary<string, List<int>> carriers, IReadOnlyList<Unit> units, List<string> warnings, string name, string? ownerFile)
     {
-        string Name(string cid) => db.Name(cid)!.Trim();
+        string Name(string cid) => db.Name(cid, ownerFile)!.Trim();
         foreach (var cid in elig.Required.Distinct())
         {
             if (carriers[cid].Count == 1) AddUnique(e.RequiredUnitNames, units[carriers[cid][0]].Id);
@@ -366,6 +366,27 @@ public sealed class DetachmentExtractor(BsdDatabase db)
     private static IEnumerable<JsonObject> Named(IEnumerable<JsonObject> roots, string name) =>
         roots.SelectMany(root => BsdDatabase.Arr(root, "sharedSelectionEntries").Concat(BsdDatabase.Arr(root, "sharedSelectionEntryGroups")))
             .Where(e => BsdDatabase.Str(e, "name") == name);
+
+    private static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> NamedEnhancementContainers(IEnumerable<JsonObject> roots)
+    {
+        foreach (var root in roots)
+            foreach (var node in BsdDatabase.Arr(root, "sharedSelectionEntryGroups"))
+                foreach (var found in Find(node, []))
+                    yield return found;
+
+        static IEnumerable<(JsonObject Node, List<JsonObject> Chain)> Find(JsonObject node, List<JsonObject> chain)
+        {
+            var name = BsdDatabase.Str(node, "name");
+            if (name == "Enhancements" || name?.EndsWith(" Upgrades", StringComparison.OrdinalIgnoreCase) == true)
+                yield return (node, chain);
+
+            // Detachment-specific upgrade containers are nested below a shared "Upgrades" group.
+            // Do not descend into selectionEntries: unit-embedded enhancements are handled separately.
+            foreach (var child in BsdDatabase.Arr(node, "selectionEntryGroups"))
+                foreach (var nested in Find(child, [.. chain, node]))
+                    yield return nested;
+        }
+    }
 
     /// <summary>
     /// A library entry hidden by "the primary catalogue is (not) X": hidden when that is the case for this catalogue.

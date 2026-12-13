@@ -73,6 +73,9 @@ public sealed class WargearExtractor(BsdDatabase db)
         foreach (var node in Children(container, skipModels))
         {
             var e = node.Entry;
+            // Datasheet-embedded Enhancement groups are extracted by DetachmentExtractor.
+            // They are not selectable wargear and must never leak into a unit's WargearDefinitions.
+            if (IsEnhancementGroup(e)) continue;
             if (IsGroup(e) || (IsGear(e) && !HasOwnGear(e) && HasChildren(e)))
             {
                 var items = Children(e, true).ToList();
@@ -156,7 +159,7 @@ public sealed class WargearExtractor(BsdDatabase db)
             .Select(c => c["value"] is JsonValue v && v.TryGetValue<double>(out var d) ? (int)d : 0).FirstOrDefault();
         var abilities = BsdDatabase.Arr(e, "profiles").Where(p => BsdDatabase.Str(p, "typeName") == "Abilities").ToList();
         var hasWeapon = BsdDatabase.Arr(e, "profiles").Any(p => BsdDatabase.Str(p, "typeName") is "Ranged Weapons" or "Melee Weapons")
-            || BsdDatabase.Arr(e, "infoLinks").Any(l => BsdDatabase.Str(l, "type") == "profile" && db.ById.TryGetValue(BsdDatabase.Str(l, "targetId") ?? "", out var t)
+            || BsdDatabase.Arr(e, "infoLinks").Any(l => BsdDatabase.Str(l, "type") == "profile" && db.Resolve(BsdDatabase.Str(l, "targetId"), e) is { } t
                                                         && BsdDatabase.Str(t.Node, "typeName") is "Ranged Weapons" or "Melee Weapons");
         if (cost <= 0 && abilities.Count == 0)
             return hasWeapon ? key : null; // plain weapon: its key is the weapon id, no definition needed
@@ -184,6 +187,8 @@ public sealed class WargearExtractor(BsdDatabase db)
         BsdDatabase.Str(e, "type") is "upgrade" or "selectionEntry" or null && !IsGroup(e) && BsdDatabase.Str(e, "type") != "model";
 
     private static bool IsGroup(JsonObject e) => BsdDatabase.Str(e, "type") is null && (e["selectionEntries"] is not null || e["entryLinks"] is not null || e["selectionEntryGroups"] is not null);
+    private static bool IsEnhancementGroup(JsonObject e) =>
+        string.Equals(BsdDatabase.Str(e, "name")?.Trim(), "Enhancements", StringComparison.OrdinalIgnoreCase);
 
     private IEnumerable<Node> Children(JsonObject container, bool skipModels)
     {
@@ -192,7 +197,7 @@ public sealed class WargearExtractor(BsdDatabase db)
                 if (Include(c, skipModels)) yield return new Node(c, Limits(c).Min, Limits(c).Max);
         foreach (var l in BsdDatabase.Arr(container, "entryLinks"))
         {
-            if (BsdDatabase.Str(l, "targetId") is not { } id || !db.ById.TryGetValue(id, out var t)) continue;
+            if (BsdDatabase.Str(l, "targetId") is not { } id || db.Resolve(id, container) is not { } t) continue;
             if (!Include(t.Node, skipModels) || IsHidden(l)) continue;
             var (tmin, tmax) = Limits(t.Node);
             var (lmin, lmax) = Limits(l);
@@ -207,7 +212,12 @@ public sealed class WargearExtractor(BsdDatabase db)
     {
         if (IsHidden(c)) return false;
         if (skipModels && BsdDatabase.Str(c, "type") == "model") return false;
-        return !Scope.IsSkippedEntry(BsdDatabase.Str(c, "name"));
+        var name = BsdDatabase.Str(c, "name")?.Trim() ?? "";
+        // Detachment and unit-specific Enhancements are handled by DetachmentExtractor, never as selectable wargear.
+        if (IsGroup(c) && (name.Equals("Enhancements", StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith(" Upgrades", StringComparison.OrdinalIgnoreCase)))
+            return false;
+        return !Scope.IsSkippedEntry(name);
     }
 
     private static bool IsHidden(JsonObject n) => n["hidden"] is JsonValue v && v.TryGetValue<bool>(out var h) && h;

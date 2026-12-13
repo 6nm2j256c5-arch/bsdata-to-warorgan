@@ -1,0 +1,123 @@
+{
+  "schemaVersion": "1.0",
+  "faction": "Death Guard",
+  "rulesetVersion": "11th edition",
+  "effectiveDate": "2026-12-12",
+  "sources": [
+    {
+      "id": "wahapedia-death-guard-11e-2026-12-12",
+      "title": "Wahapedia Death Guard 11th edition",
+      "url": "https://wahapedia.ru/wh40k11ed/factions/death-guard/",
+      "version": "Faction Pack 1.4; accessed 2026-12-12"
+    },
+    {
+      "id": "gw-death-guard-faction-pack-v1.4",
+      "title": "Warhammer Community Death Guard Faction Pack v1.4",
+      "url": "https://www.warhammer-community.com/",
+      "version": "v1.4; 2026-12-09"
+    }
+  ],
+  "detachments": [
+    {
+      "name": "Shamblerot Vectorium",
+      "stratagems": [
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current 11th-edition Death Guard page; Faction Pack v1.4 cross-check applied where relevant",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Grip of the Walking Pox",
+            "Category": "Shamblerot Vectorium",
+            "CPCost": 1,
+            "Phase": "Fight phase",
+            "When": "Just after an enemy unit has selected its targets.",
+            "Target": "One POXWALKERS unit from your army that was selected as the target of one or more of the attacking unit’s attacks.",
+            "Effect": "After the attacking unit has fought, roll one D6 for each model from your unit that was destroyed as a result of those attacks: on a 6, the attacking unit suffers 1 mortal wound. If your unit is not destroyed after the attacking unit has fought, enemy models destroyed as a result of this Stratagem count as enemy models destroyed by an attack made by a model in your unit for the purposes of the Curse of the Walking Pox ability.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current 11th-edition Death Guard page; Faction Pack v1.4 cross-check applied where relevant",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Smeared with Filth",
+            "Category": "Shamblerot Vectorium",
+            "CPCost": 1,
+            "Phase": "Fight phase",
+            "When": "Your Fight phase.",
+            "Target": "One POXWALKERS unit from your army that was just destroyed. You can target that unit even though it was just destroyed.",
+            "Effect": "Select one enemy unit that made one or more attacks that targeted your unit this phase. Until the end of the battle, that enemy unit is Afflicted.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current 11th-edition Death Guard page; Faction Pack v1.4 cross-check applied where relevant",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Gnawing Hunger",
+            "Category": "Shamblerot Vectorium",
+            "CPCost": 1,
+            "Phase": "Command phase",
+            "When": "Your Command phase.",
+            "Target": "One POXWALKERS unit from your army.",
+            "Effect": "Until the end of the turn, add 1 to the Move characteristic of models in your unit, and add 1 to the Attacks and Strength characteristics of melee weapons equipped by models in your unit.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current 11th-edition Death Guard page; Faction Pack v1.4 cross-check applied where relevant",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Hidden Amongst the Dead",
+            "Category": "Shamblerot Vectorium",
+            "CPCost": 1,
+            "Phase": "Movement phase",
+            "When": "The Reinforcements step of your Movement phase.",
+            "Target": "One POXWALKERS unit from your army that is in Strategic Reserves and that is not an Attached unit.",
+            "Effect": "Until the end of the phase, models in that unit have the Deep Strike ability.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current 11th-edition Death Guard page; Faction Pack v1.4 cross-check applied where relevant",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Shock and Horror",
+            "Category": "Shamblerot Vectorium",
+            "CPCost": 1,
+            "Phase": "Charge phase",
+            "When": "Your Charge phase, just after a DEATH GUARD unit from your army ends a Charge move.",
+            "Target": "That DEATH GUARD unit.",
+            "Effect": "Each enemy unit within Engagement Range of your unit must take a Battle-shock test, subtracting 1 from that test.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current 11th-edition Death Guard page; Faction Pack v1.4 cross-check applied where relevant",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Shambling Wall",
+            "Category": "Shamblerot Vectorium",
+            "CPCost": 1,
+            "Phase": "Opponent’s Shooting phase",
+            "When": "Just after an enemy unit has selected its targets.",
+            "Target": "One DEATH GUARD unit from your army selected as a target of one or more attacks, and one friendly POXWALKERS unit within 3 inches of your unit and visible to both your unit and the attacking unit.",
+            "Effect": "When an enemy unit is making attacks, at the end of the Wound Rolls step, if those attacks target that DEATH GUARD unit and if your POXWALKERS unit is visible to the attacking unit, your opponent does the following: Select one wound. End the attack sequence for that wound. A number of models in your POXWALKERS unit equal to that attack’s Damage characteristic are destroyed. Your opponent repeats these steps until there are no wounds to resolve, or until your POXWALKERS unit is destroyed (whichever happens first). When your POXWALKERS unit is destroyed, the attack sequence continues for any remaining attacks. FAQ: Devastating Wounds critical wounds end their attack sequence and the resulting mortal wounds are still suffered by the target; they are not absorbed by Poxwalkers. If an attack with Damage greater than 1 destroys the last Poxwalker, remaining damage is lost and does not spill over.",
+            "Restrictions": ""
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,366 @@
+# WarOrgan roster UI and legality acceptance requirements
+
+This is a hand-off checklist for the WarOrgan client. The converter repository supplies the dataset; it does not contain the iOS client source, so app-side behaviour below is not claimed as implemented by the converter.
+
+## Scope
+
+The current deliverable is the Death Guard database for WarOrgan 3.1. Chaos Knights are included only as allied units; do not develop separate Chaos Knights, Orks or Adeptus Custodes faction databases in this phase. Do not add Imperial Agents or Imperial Knights.
+
+The Death Guard build exposes two allied groups:
+
+- Chaos Knights as Dreadblades allies, with no Death Guard detachment restriction.
+- Legiones Daemonica Plague Legions (including Nurglings and the other approved Nurgle daemons) only through Tallyband Summoners.
+
+## Roster creation sections
+
+Use exactly this section order, with no duplicate or invented sections:
+
+1. Epic Hero
+2. Character
+3. Battleline
+4. Infantry
+5. Swarm
+6. Beast
+7. Vehicle
+8. Dedicated Transport
+9. Fortification
+10. Allied Chaos Knights (separate allied group after the standard categories)
+
+Beast is a distinct section. Character is not a hard-coded 0/1 section: it contains the Warlord and all other Character datasheets. Apply the actual army-building rules, datasheet copy limits and Warlord requirements to the army; do not cap the Character category itself.
+
+## Wargear and unit cards
+
+- In roster editing, show the legal wargear choices and let the user select the permitted options.
+- In the saved/finished roster view, show only the wargear actually selected for that unit. Never show unselected alternatives as if they were equipped.
+- Preserve the full selected weapon profiles: Range, Attacks, Strength, AP, Damage and all weapon abilities (including Lethal Hits, Sustained Hits and other special rules).
+- Main stat row order: Move, Toughness, Save, Wounds, Leadership, Objective Control.
+- Put Invulnerable Save and Feel No Pain together, side-by-side, on the line directly beneath Save. Do not put either at the end of the main stat row or in a separate abilities block.
+- When a unit has Feel No Pain, make it visible at the top of the unit card as requested.
+
+## Detachments, enhancements and stratagems
+
+- Only show detachment abilities and Enhancements belonging to detachments selected for the roster.
+- Show Core Stratagems plus Stratagems belonging to selected detachments only.
+- Label each detachment Stratagem with its detachment name and use the parent `Detachment.Color` (`#RRGGBB`) for highlighting; fall back to the faction theme colour only when the detachment has no colour.
+- Preserve complete Stratagem timing, target, effect, restrictions, CP cost and official alternative modes.
+- Add a separate **Secondary Missions** item in the saved-roster view as a read-only reference. It lists the available missions and lets the player open a full description of what to do and how scoring works; no assignment or progress tracking.
+
+## Ally legality
+
+### Plague Legions
+
+- The six approved Nurgle daemon datasheets are available only when Tallyband Summoners is selected.
+- Do not expose them as unrestricted Death Guard units in other detachments.
+
+### Chaos Knights — Dreadblades
+
+- The ally group contains the 19 Chaos Knights datasheets exposed by the pinned Death Guard BSData catalogue. Knight Ruinator is included; Chaos Questoris Knight Magaera is excluded.
+- If the army includes Dreadblades, allow either one TITANIC Chaos Knights model or up to three WAR DOG models. Do not allow a mixture of the two groups.
+- An allied Dreadblade cannot be the army's Warlord and cannot receive an Enhancement.
+- Classify the two groups using the datasheet keywords: TITANIC for the large Knights and WAR DOG for War Dogs.
+
+## Dataset update and release behaviour
+
+- Use Warhammer Community / Games Workshop as the primary authority for points, rules, datasheets and official updates. Use BSData for catalogue structure and Wahapedia only as a secondary cross-check.
+- Keep the dataset easy to update when official sources change. On app entry, check whether a newer dataset version is available and expose a version history; do not silently replace the user's current data.
+- The release deliverables are a dated, validated ZIP containing the complete Death Guard dataset and a matching Nginx deployment file.
+- A successful CI run or structural ZIP audit is not proof of product readiness. Before declaring completion, verify the ZIP contents and import it into WarOrgan 3.1 on iPhone/iPad.
+
+## Legends exclusion
+
+Every datasheet marked `[Legends]` in the upstream catalogue is excluded completely from generated WarOrgan data. Do not emit a separate Legends roster, JSON file, category, toggle, or selectable entry. Do not include Legends units in counts, ally lists, army composition, or validation totals. Preserve the upstream source records unchanged; filtering applies only to generated WarOrgan data.
+
+Acceptance:
+- No generated roster filename contains `Legends`.
+- No generated roster contains a unit whose datasheet name ends with `[Legends]`.
+- Build reports and validation counts exclude those records.
+- There is no Legends enable/disable control or Legends-specific roster surface.
+
+## Dataset and client validation boundary
+
+The converter currently emits the separate ally roster files and the correct faction/detachment keyword gating. However, the installed WarOrgan client analysis in [docs/07-app-behaviour.md](07-app-behaviour.md) found that custom dataset IDs do not receive the built-in army validation rules (apart from the points cap). The converter repository does not contain the iOS client source. Therefore the Dreadblades selection limits, Warlord/Enhancement prohibition, Character/Warlord legality and the other army-building checks still require client-side implementation and tests. Do not mark those legality checks complete merely because the dataset ZIP validates structurally.
+
+## Acceptance tests
+
+- [ ] Roster creation displays the eight sections in the exact order above; Beast remains separate.
+- [ ] Character section has no arbitrary 0/1 category cap; actual army rules govern Character and Warlord legality.
+- [ ] Editing shows legal wargear choices; roster view displays only selected wargear.
+- [ ] Unit cards show complete selected weapon profiles and the agreed stat order.
+- [ ] Unselected detachments' Enhancements, abilities and Stratagems are not visible.
+- [ ] Selected detachment Stratagems show the detachment name and detachment colour; Core Stratagems remain available.
+- [ ] Plague Legions are available only with Tallyband Summoners.
+- [ ] Dreadblades allow one Titanic Knight OR up to three War Dogs, never both.
+- [ ] Dreadblades cannot be Warlord and cannot receive Enhancements.
+- [ ] Saved-roster view has a read-only Secondary Missions reference with the mission list and complete descriptions; no completion, status, assignment or progress controls.
+- [ ] No Legends datasheets, output files, categories, selectable entries or Legends-specific controls are present.
+- [ ] App entry checks for a newer database version and exposes version history.
+- [ ] Final dated ZIP and matching Nginx file are generated only after all official data gates pass.
+- [ ] ZIP imports successfully into WarOrgan 3.1 on iPhone/iPad.
+
+
+## Screenshot-driven UI change request — 2026-12-12
+
+The following requirements were confirmed by the user from WarOrgan iOS screenshots. They are additive to the acceptance criteria above and take precedence where a layout detail is more specific.
+
+### Roster builder: dedicated ally and transport groups
+
+- Chaos Knights Dreadblades must not appear in the ordinary **Character** category, even though some Knight datasheets carry the Character keyword. Render them only in the dedicated **Allied Chaos Knights** group.
+- Rhino and every other datasheet with the exact **Dedicated Transport** keyword must render in the dedicated **Dedicated Transport** group, not in Vehicle or Character. This group is part of the main category order above.
+- Keep the separate **Allied Chaos Knights** group after the standard roster categories. Do not mix its units into Character, Vehicle, or other ordinary categories.
+- Nurgle daemon / Plague Legions units must be absent from the selectable roster list unless the selected detachment is **Tallyband Summoners**. Switching away from that detachment must remove those units from the available list; do not merely disable their add buttons.
+
+### Finished roster: weapon presentation
+
+- Remove the standalone weapon heading rows currently prefixed with **#**. Those are grouping artifacts and must not be visible in the finished roster.
+- Replace them with exactly two presentation groups: **Ranged Weapons** and **Melee Weapons**.
+- Classify each selected weapon by its actual profile type/range: ranged profiles (including pistols, rapid-fire, torrent, etc.) go under Ranged Weapons; melee profiles go under Melee Weapons. Do not classify by the name of the wargear option alone.
+- In finished roster view, render only the weapon profiles actually equipped after applying the selected wargear/options and model composition. Omit unselected options entirely: no headings, empty rows, or profile rows for unequipped Bolt Pistols, Plasma Pistols, Blight Launchers, Meltaguns, Plague Belchers, etc.
+- Preserve full profile columns and weapon abilities for every selected weapon. A weapon option that has no profile for the current unit must not create an empty profile heading.
+
+
+### Mixed firing-mode regression case
+
+A source WeaponSet can contain profiles with different Range types. The pinned Chaos Cerastus Knight Atrapos datasheet has one **Atrapos lascutter** set containing both a Melee low-intensity profile and a 24" high-intensity profile. The client must classify individual weapon profiles by each profile's actual Range value, not assign the whole WeaponSet to one visual section. The ranged high-intensity profile belongs under **Ranged Weapons** and the low-intensity profile under **Melee Weapons**. Keep this as a client regression case.
+
+### Unit stat layout
+
+- Main stat line order is **M, T, SV, W, LD, OC** (W immediately follows SV).
+- Place **Invulnerable Save** and **Feel No Pain** on the secondary line directly beneath the SV column, not in the main stat line and not after OC.
+- If either value is absent, do not invent a value; retain the compact alignment for the value that exists.
+- Preserve the existing requirement that FNP is prominent at the top of the unit card where that card layout uses a header callout.
+
+### Required screenshot acceptance cases
+
+- [ ] A Chaos Knight Character-keyword datasheet appears only in **Allied Chaos Knights**, never in Character.
+- [ ] Chaos Knights group is separate and visible below the standard categories.
+- [ ] Rhino appears under **Dedicated Transport**, not Vehicle.
+- [ ] Nurgle daemon allies are absent for every detachment except Tallyband Summoners and become available when it is selected.
+- [ ] Finished roster has only **Ranged Weapons** and **Melee Weapons** group headings; no # headings remain.
+- [ ] A selected pistol/ranged profile appears under Ranged Weapons; a selected melee profile appears under Melee Weapons.
+- [ ] Unequipped weapon options and their profile headings are completely absent from finished roster view.
+- [ ] Main stat row reads M, T, SV, W, LD, OC; Invulnerable Save and FNP sit on the line beneath SV.
+
+## Implementation boundary
+
+These screenshot-driven changes are client UI behaviour, not converter-only data transformations. The installed repositories available for this project are bsdata-to-warorgan (dataset converter) and WarOrgan.Data (shared model); neither contains the WarOrgan iOS client UI source. Therefore this document records the exact implementation contract and test cases, but a converter commit cannot honestly claim these visual changes are implemented. The client repository/source must be made available before modifying the actual screens. Dataset-side ally and keyword data can be audited independently, but must not be used to fake completion of the UI requirements.
+
+
+### Finished roster: informational Secondary Missions reference
+
+- The finished/saved roster view must contain a distinct, visible row or menu entry named **Secondary Missions**. It must not be hidden only inside roster editing, the main menu, or an external reference.
+- Opening **Secondary Missions** displays an informational list of available Secondary Missions. Selecting a mission reveals its complete description, what the player must do, and its scoring conditions.
+- The section must be usable on iPhone/iPad: long content scrolls within the page, and individual mission descriptions can be expanded/collapsed without losing the roster.
+- This is a read-only reference: no completion checkboxes, status indicators, progress tracking, mission assignment to the roster, or saved game-state changes. The entry remains visible when viewing any saved roster.
+- Do not populate the section with guessed, abbreviated, or outdated card text. Only display verified text for the active deck; if the full current deck text is unavailable, preserve the UI entry and show a clear unavailable-data state rather than silently omitting the section.
+
+Additional acceptance cases:
+- [ ] Opening a saved/finished roster shows a separate **Secondary Missions** entry.
+- [ ] Tapping it opens the mission list in the same app; the list and full descriptions are scrollable on iPhone/iPad.
+- [ ] The section is read-only and has no completion, status, progress, assignment, or game-state controls.
+- [ ] Mission text is tied to the active deck/version and is not fabricated or silently taken from an older deck.
+
+
+## On-device screenshot review — 2026-12-12 (still failing acceptance)
+
+The user imported the generated database into WarOrgan on iOS and supplied three screenshots (Defiler, Plague Marines, Lord of Contagion). The following failures are confirmed in the actual app output and must remain unchecked until fixed and re-tested:
+
+- Finished-roster weapon headings still render with a literal `#` prefix.
+- Unequipped weapon options remain visible as empty or misleading headings (for example Heavy missile launcher on the shown Defiler card); selected wargear is not being used to filter finished-roster weapon presentation.
+- Ranged and melee weapons are interleaved rather than presented in two distinct groups, with Ranged Weapons first.
+- Invulnerable Save remains in the main stat row and is ordered before ordinary Save; it is not shown beneath SV.
+- The requested FNP secondary-line placement is not demonstrated as correct in the supplied screenshots.
+- Chaos Rhino is still not rendered in the Dedicated Transport section.
+- Chaos Knights datasheets with Character keyword still appear under Character instead of only in Allied Chaos Knights.
+
+Do not mark these acceptance cases complete from a converter ZIP audit. The current repository does not include the WarOrgan iOS UI source, so the actual fixes for the literal heading marker, selected-wargear filtering, stat-cell layout and client category rendering require the iOS app repository/source.
+
+Converter-side follow-up can improve source ordering and prevent genuinely empty profile sets, but cannot by itself prove the saved-roster UI behaviour. The current acceptance checklist remains open.
+
+
+Implementation-level rendering contract: see docs/26-warorgan-ios-rendering-contract-2026-12-12.md. It records the verified shared-model fields and the exact client rules for selected-wargear filtering, ranged/melee grouping, stat placement, Dedicated Transport, and Allied Chaos Knights. All screenshot acceptance cases remain open until validated in an updated iOS app.
+
+
+### Explicit Chaos Knights category override — user reconfirmation, 2026-12-12
+
+- Every datasheet whose source is the **Chaos Knights allied roster** must be routed to **Allied Chaos Knights** before evaluating datasheet role keywords.
+- This override applies to **all 19 allied Chaos Knights datasheets**, including every datasheet carrying the `Character` keyword. None of those units may appear in the Death Guard **Character** category or be duplicated in any ordinary Death Guard category.
+- Do not use the `Character` keyword to decide the display section for an allied Chaos Knight. Determine ownership from the ally-roster/faction provenance first; only use role keywords to categorise units inside their owning faction/roster.
+- The dedicated **Allied Chaos Knights** section is the sole selectable/display location for these 19 units. Their Character keyword and datasheet rules remain intact for rules purposes; only the UI category is overridden.
+
+Additional acceptance cases:
+- [ ] Iterate all 19 Chaos Knights ally datasheets: every one appears exactly once in **Allied Chaos Knights**.
+- [ ] Zero Chaos Knights ally datasheets appear in Death Guard **Character**, including all Character-keyword Knight datasheets.
+- [ ] Category routing uses ally/faction provenance before `Character` keyword classification.
+
+
+### Final roster category order and Epic Hero placement — user screenshot, 2026-12-12
+
+The main roster category accordion must use this exact order and these labels:
+
+1. `Epic Hero`
+2. `Character`
+3. `Battleline`
+4. `Infantry`
+5. `Swarm`
+6. `Beast`
+7. `Vehicle`
+8. `Dedicated Transport`
+9. `Fortification`
+10. `Allied Chaos Knights`
+
+Category routing requirements:
+- **Mortarion** and **Typhus** must be listed under `Epic Hero`.
+- They must not also be listed under `Character`; `Epic Hero` is a distinct top-level category, not a subcategory or visual alias for `Character`.
+- Preserve the source datasheet keywords/rules. The UI category takes precedence for display and must avoid duplicate entries.
+- Keep `Allied Chaos Knights` as its own final top-level section. All 19 Chaos Knights ally datasheets, including those with the `Character` keyword, belong only there.
+- `Beast` remains a separate top-level category.
+
+Additional acceptance cases:
+- [ ] The roster screen displays all ten sections in the exact order above.
+- [ ] Mortarion appears exactly once in `Epic Hero` and zero times in `Character`.
+- [ ] Typhus appears exactly once in `Epic Hero` and zero times in `Character`.
+- [ ] Epic Hero classification is evaluated before ordinary Character grouping.
+- [ ] The existing Beast and Dedicated Transport sections remain distinct and in the specified positions.
+
+
+### User-confirmed unit category assignments — Beast and Dedicated Transport, 2026-12-12
+
+- **Chaos Spawn** belong in the top-level `Beast` category.
+- **Chaos Rhino** belongs in the top-level `Dedicated Transport` category.
+- These are display/category assignments; preserve the source datasheet keywords and rules. Each unit must appear once in the correct category and must not be duplicated in another category.
+
+Additional acceptance cases:
+- [ ] Chaos Spawn appears under `Beast` and nowhere else.
+- [ ] Chaos Rhino appears under `Dedicated Transport` and nowhere else.
+
+
+
+## On-device import verification — second screenshot set, 12 December 2026
+
+The user successfully imported dataset `1.7.0.0` into WarOrgan 3.1 on iOS and supplied a new screenshot set. These are direct observations from the installed app, not converter-side simulations.
+
+### Confirmed working
+
+- The dataset imports successfully; the app opens the roster builder.
+- A 2000-point roster can be created.
+- The roster builder renders the Epic Hero, Character, Battleline, Infantry, Beast, Vehicle and Fortification accordions, plus an **Allies: Legiones Daemonica** accordion.
+- Defiler can be added to the roster.
+- The shown Defiler base cost is 300 points. The selected loadout has two Heavy Reaper Autocannons; the saved roster shows the selected option as 30 points and the total as 330. The displayed arithmetic is internally consistent: 300 + 30 = 330.
+
+### Confirmed failures / regressions
+
+1. **Chaos Knights are not isolated into their own ally section.** Chaos Acastus Knight Asterius, Porphyrion and Chaos Cerastus Knight entries appear in the ordinary **Character** list. Chaos Knight vehicles also appear under the ordinary **Vehicle** list (the screenshots show Chaos Land Raider, Chaos Predator Annihilator/Destructor). The dedicated **Allied Chaos Knights** accordion is absent. This is consistent with the client exposing cached ally candidates from the primary JSON as ordinary Death Guard entries instead of resolving ally provenance and the `IsIncludedInPrimaryRoster: false` contract.
+2. **Dedicated Transport is absent as a top-level category.** The Chaos Rhino appears in **Vehicle** at 85 points. Its dataset record has the exact `Dedicated Transport` keyword, and `DataSetDefinition.CategoryKeywords` includes that category. This is a client category-routing/rendering failure, not a missing keyword in the JSON.
+3. **Defiler finished-roster weapon presentation remains incorrect.** The unit detail screen shows literal `#` rows for weapon-set headings, including unselected/empty alternatives such as Heavy missile launcher, Hades lascannon, Ectoplasma destructor, Heavy baleflamer, Magma cutter and Electroscourge. The selected profiles visible for this loadout are two Heavy Reaper Autocannons, Hades Battle Cannon, Excruciator Cannon and Shearing Claws (strike and sweep). The saved roster summary correctly shows the two Heavy Reaper Autocannons and +30 points, but the detail card still leaks empty/unselected headings.
+4. **Ranged/melee separation is not implemented.** The Defiler card displays the weapon sets in source grouping order, not as the required two sections with Ranged Weapons first and Melee Weapons second.
+5. **Stat layout remains incorrect.** Defiler's main stat row is displayed as M, T, SV, W, LD, OC, INSV. Invulnerable Save is still on the main row instead of a secondary line beneath SV. This screenshot has no FNP value for Defiler, so it does not validate the FNP placement requirement.
+6. **Category routing must preserve explicit overrides.** Epic Hero is present as a category but this screenshot set does not expand it, so it does not prove Mortarion/Typhus placement. Beast is present, but Chaos Spawn was not expanded; its exact placement is not yet verified by this screenshot set.
+7. **Secondary Missions is not shown in these screenshots.** Its presence and read-only behaviour remain unverified on-device.
+
+### Source payload cross-check against the screenshots
+
+The exact imported 1.7.0.0 JSON was inspected:
+- Chaos Rhino has `Vehicle`, `Transport` and `Dedicated Transport` keywords; `Dedicated Transport` is also in `DataSetDefinition.CategoryKeywords`.
+- Chaos Knights units retain `FactionKeywords: ["Chaos Knights"]`. The Death Guard faction ally descriptor identifies Chaos Knights with `IsIncludedInPrimaryRoster: false` and an explicit 19-unit allowlist.
+- The Death Guard primary JSON intentionally contains cached Chaos Knights candidates, while `Chaos Knights.json` is the separate ally roster alias. The app must use faction/ally provenance to keep these units out of ordinary Death Guard categories.
+- Defiler weapon groups and profiles exist in the JSON; the visible empty `#` rows are not evidence of missing source profiles. They are a client rendering/filtering issue.
+- Defiler's source statline includes an Invulnerable Save value; the client is placing it in the wrong row.
+
+### Required next client test
+
+Repeat the exact same screens after the client is updated:
+- Chaos Knights appears only under a distinct **Allied Chaos Knights** group, with no Knight duplicates under Character or Vehicle.
+- Chaos Rhino appears only under **Dedicated Transport**.
+- Defiler shows only equipped profiles, no `#` markers or empty weapon headings, and two groups: **Ranged Weapons** then **Melee Weapons**.
+- Defiler main stats are M, T, SV, W, LD, OC; InSv is directly below SV. For a unit with FNP (e.g. Lord of Contagion), FNP is shown on that same secondary line.
+- Open a saved roster and confirm a separate read-only **Secondary Missions** entry with all 18 missions and complete descriptions; no tracking controls.
+
+These issues remain client-side acceptance blockers. The converter repository and shared-model repository do not contain the WarOrgan iOS UI source, so no client fix is claimed here.
+
+
+## Converter-side regression correction — 13 December 2026
+
+The next dataset build now addresses two issues that can be corrected without changing the iOS app:
+
+1. **Non-primary ally isolation:** explicitly imported allies with `IsIncludedInPrimaryRoster: false` are moved out of the primary faction roster after MFM pricing is applied and are emitted only through their dedicated ally roster JSON alias. The Death Guard primary roster therefore no longer contains the 19 Chaos Knights or the six Legiones Daemonica units. Their faction keywords and rules are preserved in the ally roster. This removes the source of the observed Knight/Daemon leakage into Death Guard Character/Vehicle categories, provided the app resolves the ally roster alias correctly.
+2. **Dedicated Transport display routing:** the serialized top-level category order remains exactly as confirmed by the user (`Vehicle` before `Dedicated Transport`). The client must explicitly prioritize the exact `Dedicated Transport` keyword over the broader `Vehicle` keyword for the Rhino; relying on category-array order is insufficient.
+
+Regression test `Explicit_non_primary_ally_units_are_moved_to_registered_ally_roster` now asserts the ally datasheet is absent from the primary roster and present exactly once in the separate ally roster.
+
+These are converter/data-shape fixes, not a claim that the iOS rendering defects are all solved. The next on-device import must verify:
+- [ ] None of the 19 Chaos Knights appear under Death Guard Character/Vehicle.
+- [ ] All 19 appear under Allied Chaos Knights.
+- [ ] Chaos Rhino appears under Dedicated Transport, not Vehicle.
+- [ ] No allowed ally unit was lost from its ally selection.
+- [ ] Existing roster editing and point totals still work.
+
+Weapon heading cleanup, selected-wargear filtering, Ranged/Melee grouping and stat-cell placement still require iOS client code.
+
+
+### Duplicate identical wargear selections — Chaos Rhino regression, 2026-12-13
+
+The generated Death Guard datasheet for **Chaos Rhino** contains two independent wargear choice groups:
+
+- Slot 1: choose either **Combi-bolter** or **Combi-weapon**.
+- Slot 2: choose **Combi-bolter**.
+
+Therefore the legal combined loadout **two Combi-bolters** must be selectable and preserved. The editor must not deduplicate identical weapon names across independent option slots, enforce a global “one copy per weapon name” rule, or treat the two slots as mutually exclusive with each other. Selection identity must preserve the option/slot being filled, even when both selected item IDs resolve to the same weapon profile.
+
+The same general rule applies to any datasheet with repeated identical choices in distinct slots. An audit of the current generated files also found repeated option names across independent choice groups on Helbrute, Blightlord Terminators, Defiler and Knight Despoiler; those cases should be handled by slot identity rather than name-based deduplication.
+
+Acceptance tests:
+- [ ] Chaos Rhino allows Combi-bolter in slot 1 and Combi-bolter in slot 2 simultaneously.
+- [ ] Chaos Rhino allows Combi-weapon in slot 1 while retaining the fixed Combi-bolter choice in slot 2.
+- [ ] Chaos Rhino does not offer Combi-weapon in slot 2.
+- [ ] The saved roster preserves both Combi-bolter selections and renders the selected profile correctly without dropping one as a duplicate.
+- [ ] Other repeated choices in independent slots are not incorrectly collapsed by weapon-name deduplication.
+
+This is a client-side selection/rendering acceptance case. The converter JSON already represents the two Rhino slots separately; no converter-side data rewrite should be used to conceal a client-side deduplication defect.
+
+
+## Explicit roster category precedence — reconciled with converter output
+
+The category order above is authoritative and matches the current converter's `CategoryOrder`:
+`Epic Hero → Character → Battleline → Infantry → Swarm → Beast → Vehicle → Dedicated Transport → Fortification → Allied Chaos Knights`.
+
+Routing precedence is not the same as keyword order: allied-roster provenance is evaluated first for Chaos Knights; otherwise Epic Hero takes precedence over Character; otherwise exact Dedicated Transport takes precedence over Vehicle. Preserve all original datasheet keywords while rendering each unit once only. Chaos Rhino remains in Dedicated Transport even though it also has Vehicle. Mortarion and Typhus remain in Epic Hero, not Character.
+
+## Official mission-deck errata/FAQ cross-check — 2026-12-13
+
+The current official Warhammer Event Companion v1.4 is an additional authoritative source for the Chapter Approved Mission Deck 2026-27. It includes mission-specific clarifications that are not present in the base Wahapedia mission-card text:
+
+- **Plunder:** the phrase “not within your territory” refers to the terrain area, not the unit.
+- **Beacon:** if the selected Beacon unit is destroyed before the mission is achieved, a replacement unit cannot be selected.
+
+Official source: https://assets.warhammer-community.com/eng_09-12_warhammer40k_event_companion-nhuujbdwr1-bkjc4crzf4.pdf (Chapter Approved Mission Deck Errata and FAQs, page 4).
+
+The dataset currently contains all 18 mission cards and their base descriptions/scoring with 2026-27 provenance, but the mission model has no dedicated FAQ/rules-note field. These two official clarifications are therefore a tracked data-model/content gap; do not claim the mission reference is fully reconciled with current official event FAQs until they can be represented in the shared model and displayed in the read-only reference. This does not add gameplay tracking or state.
+
+
+### Secondary Mission official FAQ note presentation
+
+- [ ] Render each `RuleNotes` entry within the corresponding expanded mission detail, after the base card description/scoring. Clearly label it as an official FAQ/erratum note and display its source version/date; preserve the distinction between event-only clarifications and generally applicable card text.
+- [ ] Keep FAQ notes informational and read-only. They must not add mission completion, selection, progress, scoring input, or roster/game-state controls.
+- [ ] If a client encounters a dataset with no `RuleNotes` property, render the mission normally; absence of notes must remain backward-compatible.
+- [ ] If a note has an unavailable source URL or empty text, do not fabricate replacement text. Surface only valid note content and retain the base mission card.
+
+The shared model now includes `SecondaryMission.RuleNotes` and `SecondaryMissionRuleNote`. The Death Guard mission deck populates official Warhammer Event Companion v1.4 clarifications for Plunder and Beacon. These fields are present in the successful 1.7.0.0 dataset build, but actual on-device rendering remains unverified until the iOS client source is available.
+
+
+### Finished roster: hide faction Army Rule rows — user screenshot, 2026-12-13
+
+The finished/saved roster viewer must not display the two faction Army Rule rows shown above the detachment/disposition sections:
+- `Army Rule: Deadly Demise`
+- `Army Rule: Nurgle's Gift (aura)`
+
+This is a presentation-only exclusion. Do not delete the Army Rule definitions from the dataset or alter their rules text; they may remain available in the underlying rules data and other appropriate reference surfaces. Hide these rows in the finished-roster viewer so the roster begins with the detachment/disposition information, without the two Army Rule accordions.
+
+Acceptance:
+- [ ] Neither `Army Rule: Deadly Demise` nor `Army Rule: Nurgle's Gift (aura)` is displayed in the finished/saved roster view.
+- [ ] No duplicate/empty Army Rule row is left behind after hiding them.
+- [ ] The underlying Army Rule data remains intact; this is not a dataset deletion.
+- [ ] Detachment, disposition and Stratagem sections remain visible and unchanged.
+
+Implementation note: the shared `WarOrgan.Model.Settings.Settings` model currently exposes `ShowArmyRulesInViewer` (default `true`). Verify how the installed client applies this preference. If disabling that existing viewer setting hides exactly these rows without affecting other required content, use the existing mechanism; otherwise implement a roster-view-specific exclusion. Do not change the default for all factions/datasets without confirming the app-wide impact.
+
+- [ ] On current WarOrgan 3.1 / 1.3.1.0, verify that custom dataset ID `40K 11th Death Guard` still activates the generic army-validation rules and `ArmyListLimits`: copy limits, Epic Hero uniqueness, enhancement limits/uniqueness, Warlord/leader legality and ally restrictions. Do not rely solely on the older Windows 1.3.0 reverse-engineering notes; do not switch to a built-in dataset ID without checking unrelated faction-specific validation side effects.

@@ -10,8 +10,8 @@ public static class Scope
 
     /// <summary>Legends and Crucible entries are recognised by their name suffix.</summary>
     public static bool IsExcludedUnitName(string? name) =>
-        name is not null && (name.Contains("[Legends]", StringComparison.OrdinalIgnoreCase) ||
-                             name.Contains("[Crucible]", StringComparison.OrdinalIgnoreCase));
+        name is not null && (name.Contains("[Crucible]", StringComparison.OrdinalIgnoreCase) ||
+                             name.Contains("[Legends]", StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// Subtrees below a unit that are not datasheet content: Crusade, enhancements, weapon modifications, warlord

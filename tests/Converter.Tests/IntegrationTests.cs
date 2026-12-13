@@ -53,6 +53,71 @@ public class IntegrationTests
             Assert.NotNull(resolver.Resolve(file));
     }
 
+    [IntegrationFact]
+    public void Death_Guard_Chaos_Knights_ally_candidates_match_WarOrgan_unit_ids()
+    {
+        var db = Database.Value;
+        var deathGuard = RosterExtractor.Extract(db, "Chaos - Death Guard.json", []);
+        Assert.NotNull(deathGuard.ImportedByFaction);
+        Assert.True(deathGuard.ImportedByFaction!.TryGetValue("Chaos Knights", out var ids));
+        Assert.Equal(19, ids!.Count);
+        Assert.Equal(ids.Count, ids.Distinct(StringComparer.Ordinal).Count());
+
+        var chaosKnights = RosterExtractor.Extract(db, "Chaos - Chaos Knights.json", []);
+        var chaosKnightUnitIds = chaosKnights.Units.Select(unit => unit.Id).ToHashSet(StringComparer.Ordinal);
+        Assert.All(ids, id => Assert.Contains(id, chaosKnightUnitIds));
+
+        var candidateNames = ids.Select(id => chaosKnights.Units.Single(unit => unit.Id == id).DisplayName)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // Magaera has no "Faction: Chaos Knights" category link in this BSData revision;
+        // Knight Ruinator does and is one of the 19 candidates exposed to Death Guard.
+        Assert.Contains("Knight Ruinator", candidateNames);
+        Assert.DoesNotContain("Chaos Questoris Knight Magaera", candidateNames);
+    }
+
+    [IntegrationFact]
+    public void Death_Guard_Legends_datasheets_are_excluded_from_the_playable_roster()
+    {
+        var db = Database.Value;
+        const string catalogue = "Chaos - Death Guard.json";
+        var sourceLegends = BsdDatabase.Arr(db.Roots[catalogue], "sharedSelectionEntries")
+            .Select(entry => BsdDatabase.Str(entry, "name"))
+            .Where(name => name is not null && name.EndsWith("[Legends]", StringComparison.OrdinalIgnoreCase))
+            .Select(name => name!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var expectedLegends = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Death Guard Chaos Lord [Legends]",
+            "Death Guard Chaos Lord in Terminator Armour [Legends]",
+            "Death Guard Sorcerer in Terminator Armour [Legends]",
+            "Death Guard Cultists [Legends]",
+            "Chaos Lord on Palanquin of Nurgle [Legends]",
+            "Gellerpox Infected [Legends]",
+            "Hellblade [Legends]",
+            "Hell Talon [Legends]",
+            "Mutoid Vermin [Legends]",
+            "Sorcerer on Palanquin of Nurgle [Legends]",
+            "Death Guard Possessed [Legends]"
+        };
+        Assert.True(expectedLegends.SetEquals(sourceLegends));
+
+        var extracted = RosterExtractor.Extract(db, catalogue, []);
+        Assert.DoesNotContain(extracted.Units, unit => sourceLegends.Contains(unit.DisplayName ?? string.Empty));
+
+        var report = new WarOrganConverter.Emit.BuildReport();
+        var settings = new WarOrganConverter.Emit.BuildSettings(
+            "Death Guard Legends Exclusion",
+            new Version(1, 0, 0, 0),
+            Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")),
+            ["Death Guard"]);
+        var model = WarOrganConverter.Emit.DatasetBuilder.Build(db, settings, report);
+        Assert.DoesNotContain(model.Rosters, entry =>
+            (entry.NameOverride?.Invoke(entry.Roster) ?? string.Empty).Contains("Legends", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(model.Rosters.SelectMany(entry => entry.Roster.Units),
+            unit => sourceLegends.Contains(unit.DisplayName ?? string.Empty));
+        Assert.Equal(model.Rosters.Sum(entry => entry.Roster.Units.Count), report.Units);
+    }
+
     [IntegrationTheory]
     [MemberData(nameof(AllFactions))]
     public void Roster_has_a_plausible_size_and_no_out_of_scope_entries(string file)
@@ -314,6 +379,144 @@ public class IntegrationTests
         foreach (var rule in custodes.Allies!.SelectMany(a => a.UnitIncludeRules ?? []))
             Assert.All(rule.AffectedUnitsFilter!, id => Assert.Contains(id, rosterIds));
     }
+
+    [IntegrationFact]
+    public void Death_Guard_ally_provenance_detachment_colors_and_army_limits_survive_json_round_trip()
+    {
+        var settings = new WarOrganConverter.Emit.BuildSettings(
+            "Death Guard Model Contract Test",
+            new Version(1, 0, 0, 0),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Chaos - Death Guard.json"]);
+        var model = WarOrganConverter.Emit.DatasetBuilder.Build(Database.Value, settings, new WarOrganConverter.Emit.BuildReport());
+        var faction = Assert.Single(model.Definition.Factions, f => f.Name == "Death Guard");
+
+        var daemonAlly = Assert.Single(faction.Allies!, a => a.FactionKeyword == "Legiones Daemonica");
+        Assert.False(daemonAlly.IsIncludedInPrimaryRoster);
+        Assert.Equal(["Tallyband Summoners"], daemonAlly.AllowedDetachments);
+
+        var knightAlly = Assert.Single(faction.Allies!, a => a.FactionKeyword == "Chaos Knights");
+        Assert.False(knightAlly.IsIncludedInPrimaryRoster);
+        Assert.Equal(19, Assert.Single(knightAlly.UnitIncludeRules!).AffectedUnitsFilter!.Count);
+
+        var roster = model.Rosters.Single(r => r.Roster.Name == "Death Guard").Roster;
+        Assert.Contains(roster.ArmyListLimits, limit => limit.UnitId == "POXWALKERS" && limit.MaxUnits == 3);
+        var shamblerot = Assert.Single(roster.Detachments, d => d.Name == "Shamblerot Vectorium");
+        Assert.Matches("^#[0-9a-fA-F]{6}$", shamblerot.Color!);
+        Assert.Contains(shamblerot.ArmyListLimits, limit => limit.UnitId == "POXWALKERS" && limit.MaxUnits == 6);
+
+        var options = new System.Text.Json.JsonSerializerOptions { PropertyNameCaseInsensitive = true };
+        var definitionJson = System.Text.Json.JsonSerializer.Serialize(model.Definition);
+        var rosterJson = System.Text.Json.JsonSerializer.Serialize(roster);
+        var reloadedDefinition = System.Text.Json.JsonSerializer.Deserialize<WarOrgan.Model.DataSet.DataSetDefinition>(definitionJson, options)!;
+        var reloadedRoster = System.Text.Json.JsonSerializer.Deserialize<WarOrgan.Model.Faction.FactionRoster>(rosterJson, options)!;
+
+        var reloadedDaemon = Assert.Single(reloadedDefinition.Factions.Single().Allies!, a => a.FactionKeyword == "Legiones Daemonica");
+        Assert.False(reloadedDaemon.IsIncludedInPrimaryRoster);
+        Assert.Equal(["Tallyband Summoners"], reloadedDaemon.AllowedDetachments);
+        var reloadedKnights = Assert.Single(reloadedDefinition.Factions.Single().Allies!, a => a.FactionKeyword == "Chaos Knights");
+        Assert.Equal(19, Assert.Single(reloadedKnights.UnitIncludeRules!).AffectedUnitsFilter!.Count);
+
+        Assert.Contains(reloadedRoster.ArmyListLimits, limit => limit.UnitId == "POXWALKERS" && limit.MaxUnits == 3);
+        var reloadedShamblerot = Assert.Single(reloadedRoster.Detachments, d => d.Name == "Shamblerot Vectorium");
+        Assert.Equal("#9A7138", reloadedShamblerot.Color);
+        Assert.Contains(reloadedShamblerot.ArmyListLimits, limit => limit.UnitId == "POXWALKERS" && limit.MaxUnits == 6);
+    }
+
+    [IntegrationFact]
+    public void Death_Guard_dataset_exposes_Epic_Hero_before_Character_without_mutating_source_keywords()
+    {
+        var settings = new WarOrganConverter.Emit.BuildSettings(
+            "Death Guard Category Test",
+            new Version(1, 0, 0, 0),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Chaos - Death Guard.json"]);
+        var model = WarOrganConverter.Emit.DatasetBuilder.Build(Database.Value, settings, new WarOrganConverter.Emit.BuildReport());
+
+        var categories = model.Definition.CategoryKeywords.Select(c => c.Keyword).ToList();
+        var epicHeroIndex = categories.IndexOf("Epic Hero");
+        var characterIndex = categories.IndexOf("Character");
+        Assert.True(epicHeroIndex >= 0, "Epic Hero must be emitted as a top-level roster category.");
+        Assert.True(characterIndex >= 0, "Character must remain a top-level roster category.");
+        Assert.True(epicHeroIndex < characterIndex, "Epic Hero must precede Character in the category order.");
+
+        var units = model.Rosters.Single(r => r.Roster.Name == "Death Guard").Roster.Units;
+        foreach (var name in new[] { "Mortarion", "Typhus" })
+        {
+            var unit = Assert.Single(units, u => string.Equals(u.DisplayName, name, StringComparison.OrdinalIgnoreCase));
+            Assert.Contains("Epic Hero", unit.Keywords);
+            Assert.Contains("Character", unit.Keywords);
+        }
+    }
+
+
+    [IntegrationFact]
+    public void Chaos_Knight_Atrapos_lascutter_preserves_each_mixed_range_profile()
+    {
+        var (units, _) = ExtractAll("Chaos - Chaos Knights.json");
+        var atrapos = Assert.Single(units, unit =>
+            string.Equals(unit.DisplayName, "Chaos Cerastus Knight Atrapos", StringComparison.OrdinalIgnoreCase));
+        var profiles = atrapos.Weapons.SelectMany(set => set.Weapons)
+            .Where(profile => string.Equals(profile.Id, "atrapos lascutter", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+        Assert.Equal(2, profiles.Count);
+        var ranged = Assert.Single(atrapos.Weapons, set => set.Id == "RANGED WEAPONS");
+        var melee = Assert.Single(atrapos.Weapons, set => set.Id == "MELEE WEAPONS");
+        Assert.Contains(ranged.Weapons, profile => profile.Id == "atrapos lascutter"
+            && profile.Stats.Any(stat => stat.Id == "Range" && stat.Value == "24\"" ));
+        Assert.Contains(melee.Weapons, profile => profile.Id == "atrapos lascutter"
+            && profile.Stats.Any(stat => stat.Id == "Range" && stat.Value == "Melee"));
+        Assert.All(profiles, profile => Assert.False(string.IsNullOrWhiteSpace(profile.DisplayName)));
+    }
+
+    [IntegrationFact]
+    public void Chaos_Knight_Despoiler_preserves_all_weapon_options_and_profile_references()
+    {
+        var (units, _) = ExtractAll("Chaos - Chaos Knights.json");
+        var despoiler = Assert.Single(units, unit =>
+            string.Equals(unit.DisplayName, "Knight Despoiler", StringComparison.OrdinalIgnoreCase));
+        var profiles = despoiler.Weapons.SelectMany(set => set.Weapons).ToList();
+        Assert.NotEmpty(profiles);
+        Assert.All(despoiler.Weapons, set => Assert.NotEmpty(set.Weapons));
+        Assert.All(profiles, profile =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(profile.DisplayName));
+            Assert.Contains(profile.Stats, stat => stat.Id == "Range" && !string.IsNullOrWhiteSpace(stat.Value));
+        });
+        var profileIds = profiles.Select(profile => profile.Id).ToHashSet(StringComparer.Ordinal);
+        var definitions = despoiler.UnitComposition.WargearDefinitions;
+        Assert.True(definitions.Count >= 8, $"Expected the Despoiler's multiple loadout options; found {definitions.Count}.");
+        foreach (var grantedWeapon in definitions.SelectMany(definition => definition.GrantsWeapons ?? []))
+            Assert.Contains(grantedWeapon, profileIds);
+    }
+
+    [IntegrationFact]
+    public void Death_Guard_Defiler_wargear_options_resolve_to_real_weapon_profiles()
+    {
+        var (units, _) = ExtractAll("Chaos - Death Guard.json");
+        var defiler = Assert.Single(units, unit =>
+            string.Equals(unit.DisplayName, "Defiler", StringComparison.OrdinalIgnoreCase));
+
+        var profiles = defiler.Weapons.SelectMany(set => set.Weapons).ToList();
+        Assert.NotEmpty(profiles);
+        Assert.All(defiler.Weapons, set =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(set.DisplayName));
+            Assert.NotEmpty(set.Weapons);
+        });
+        Assert.All(profiles, profile =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(profile.DisplayName));
+            Assert.Contains(profile.Stats, stat => stat.Id == "Range" && !string.IsNullOrWhiteSpace(stat.Value));
+        });
+
+        var weaponIds = profiles.Select(profile => profile.Id).ToHashSet(StringComparer.Ordinal);
+        Assert.NotEmpty(defiler.UnitComposition.WargearDefinitions);
+        foreach (var grantedWeapon in defiler.UnitComposition.WargearDefinitions
+                     .SelectMany(definition => definition.GrantsWeapons ?? []))
+            Assert.Contains(grantedWeapon, weaponIds);
+    }
+
 }
 
 public class IntegrationTheoryAttribute : TheoryAttribute

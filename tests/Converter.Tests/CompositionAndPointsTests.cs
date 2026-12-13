@@ -150,4 +150,37 @@ public class CompositionAndPointsTests
         Assert.Equal(50, Assert.Single(r.Points).Cost);
         Assert.NotEmpty(r.Unsupported);
     }
+    [Theory]
+    [InlineData("death-guard", 70, 140)]
+    [InlineData("chaos-daemons", 80, 150)]
+    public void Primary_catalogue_point_modifiers_apply_only_to_the_matching_army(string primaryCatalogueId, int oneModelCost, int twoModelCost)
+    {
+        var db = Fixtures.Db(("C.json", """
+            { "catalogue": { "id": "death-guard", "name": "Death Guard", "type": "catalogue",
+              "sharedSelectionEntries": [
+                { "id": "u-beasts", "name": "Beasts of Nurgle", "type": "unit",
+                  "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 70 } ],
+                  "modifiers": [
+                    { "field": "51b2-306e-1021-d207", "type": "set", "value": 140,
+                      "conditions": [ { "type": "atLeast", "value": 2, "field": "selections", "scope": "u-beasts", "childId": "model" } ] },
+                    { "field": "51b2-306e-1021-d207", "type": "set", "value": 80,
+                      "conditions": [ { "type": "instanceOf", "value": 1, "field": "selections", "scope": "primary-catalogue", "childId": "chaos-daemons" } ] },
+                    { "field": "51b2-306e-1021-d207", "type": "set", "value": 150,
+                      "conditions": [
+                        { "type": "instanceOf", "value": 1, "field": "selections", "scope": "primary-catalogue", "childId": "chaos-daemons" },
+                        { "type": "atLeast", "value": 2, "field": "selections", "scope": "u-beasts", "childId": "model" }
+                      ] }
+                  ] }
+              ] } }
+            """));
+        var entry = Fixtures.Entry(db, "u-beasts");
+        var context = new PointsExtractor.Context(_ => null, new HashSet<string>(), null, primaryCatalogueId);
+
+        var result = new PointsExtractor().Extract(entry, "Beasts of Nurgle", 1, 2, context);
+
+        Assert.Empty(result.Unsupported);
+        Assert.All(result.Points, p => Assert.Null(p.UnitCount));
+        Assert.Equal(new[] { (1, oneModelCost), (2, twoModelCost) }, result.Points.Select(p => (p.ModelCount, p.Cost)));
+    }
+
 }

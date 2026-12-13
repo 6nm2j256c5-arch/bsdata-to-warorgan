@@ -1,0 +1,126 @@
+{
+  "schemaVersion": "1.0",
+  "faction": "Death Guard",
+  "rulesetVersion": "Death Guard 11th edition",
+  "effectiveDate": "2026-12-12",
+  "sources": [
+    {
+      "id": "wahapedia-death-guard-11e-2026-12-12",
+      "title": "Wahapedia — Death Guard (Warhammer 40,000 11th edition), current page",
+      "url": "https://www.wahapedia.ru/wh40k11ed/factions/death-guard/",
+      "version": "Faction Pack 1.4; accessed 12 December 2026",
+      "publicationDate": "2026-12-12"
+    },
+    {
+      "id": "gw-death-guard-faction-pack-v1.4",
+      "title": "Warhammer 40,000 Death Guard Faction Pack: Version 1.4",
+      "url": "https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf",
+      "version": "v1.4, Rules Updates page 7",
+      "publicationDate": "2026-12-09"
+    }
+  ],
+  "coreStratagems": [],
+  "detachments": [
+    {
+      "name": "Mortarion's Hammer",
+      "stratagems": [
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current Death Guard 11th-edition page, Faction Pack 1.4; Stinking Mire Target/Effect superseded by official v1.4",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Blighted Land",
+            "Category": "Mortarion's Hammer",
+            "CPCost": 2,
+            "Phase": "Movement phase",
+            "When": "End of your Movement phase.",
+            "Target": "One DEATH GUARD VEHICLE unit from your army.",
+            "Effect": "Select one terrain feature within 24 inches of and visible to your unit. Until the start of your next turn, enemy units are Afflicted while they are within 3 inches of that terrain feature.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current Death Guard 11th-edition page, Faction Pack 1.4; Stinking Mire Target/Effect superseded by official v1.4",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Relentless Grind",
+            "Category": "Mortarion's Hammer",
+            "CPCost": 1,
+            "Phase": "Movement phase or Charge phase",
+            "When": "Your Movement phase or your Charge phase.",
+            "Target": "One DEATH GUARD VEHICLE unit from your army that has not been selected to move or charge this phase.",
+            "Effect": "Until the end of the phase, each time your unit makes a Normal, Advance or Charge move, it can move horizontally through terrain features.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current Death Guard 11th-edition page, Faction Pack 1.4; Stinking Mire Target/Effect superseded by official v1.4",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Drawn to Despair",
+            "Category": "Mortarion's Hammer",
+            "CPCost": 1,
+            "Phase": "Shooting phase",
+            "When": "Your Shooting phase.",
+            "Target": "One DEATH GUARD unit from your army that has not been selected to shoot this phase.",
+            "Effect": "Until the end of the phase, each time a model in your unit makes an attack that targets a visible enemy unit (excluding AIRCRAFT) within your opponent's deployment zone, you can re-roll the Hit roll.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current Death Guard 11th-edition page, Faction Pack 1.4; Stinking Mire Target/Effect superseded by official v1.4",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Font of Filth",
+            "Category": "Mortarion's Hammer",
+            "CPCost": 1,
+            "Phase": "Shooting phase",
+            "When": "Your Shooting phase.",
+            "Target": "One DEATH GUARD VEHICLE unit from your army that has not been selected to shoot this phase.",
+            "Effect": "Until the end of the phase, ranged weapons equipped by models in your unit have the [ASSAULT] ability.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current Death Guard 11th-edition page, Faction Pack 1.4; Stinking Mire Target/Effect superseded by official v1.4",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Eyestinger Storm",
+            "Category": "Mortarion's Hammer",
+            "CPCost": 1,
+            "Phase": "Opponent's Command phase",
+            "When": "Your opponent's Command phase.",
+            "Target": "One DEATH GUARD VEHICLE unit from your army.",
+            "Effect": "Select one objective marker visible to one or more models in your unit. Each Afflicted enemy unit within range of that objective marker must take a Battle-shock test. Enemy units affected by this Stratagem do not need to take any other Battle-shock tests in the same phase.",
+            "Restrictions": ""
+          }
+        },
+        {
+          "sourceId": "wahapedia-death-guard-11e-2026-12-12",
+          "sourceVersion": "Current Death Guard 11th-edition page, Faction Pack 1.4; Stinking Mire Target/Effect superseded by official v1.4",
+          "effectiveDate": "2026-12-12",
+          "verificationStatus": "secondary-verified",
+          "data": {
+            "Name": "Stinking Mire",
+            "Category": "Mortarion's Hammer",
+            "CPCost": 1,
+            "Phase": "Opponent's Charge phase",
+            "When": "Start of your opponent's Charge phase.",
+            "Target": "One friendly unengaged DEATH GUARD VEHICLE unit.",
+            "Effect": "Select one visible enemy unit within 12 inches of your unit. When that enemy unit declares a charge, that enemy unit has -1 to charge rolls.",
+            "Restrictions": ""
+          }
+        }
+      ]
+    }
+  ]
+}

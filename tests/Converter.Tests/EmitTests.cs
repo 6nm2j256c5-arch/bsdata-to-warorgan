@@ -113,6 +113,79 @@ public class EmitTests
         Assert.Equal(DataSetFeatures.ArmyRules, d.Features);
     }
 
+
+    [Fact]
+    public void Army_rule_records_and_text_are_preserved_when_the_optional_viewer_feature_is_disabled()
+    {
+        var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Orks.json", Fixtures.Orks));
+        var settings = new BuildSettings(
+            "Test Dataset",
+            new Version(1, 2, 3, 4),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Orks"],
+            IncludeArmyRulesFeature: false);
+        var model = DatasetBuilder.Build(db, settings, new BuildReport());
+
+        Assert.False(model.Definition.Features.HasFlag(DataSetFeatures.ArmyRules));
+        var roster = Assert.Single(model.Rosters).Roster;
+        var armyRule = Assert.Single(roster.ArmyRules.Where(r => r.Title == "Waaagh!"));
+        Assert.Equal("Army rule.", armyRule.Text);
+
+        // Verify the exact JSON boundary: feature gate off, full source record still present.
+        var definitionJson = JsonSerializer.Serialize(model.Definition);
+        var rosterJson = JsonSerializer.Serialize(roster);
+        var reloadedDefinition = JsonSerializer.Deserialize<DataSetDefinition>(definitionJson)!;
+        var reloadedRoster = JsonSerializer.Deserialize<FactionRoster>(rosterJson)!;
+        Assert.False(reloadedDefinition.Features.HasFlag(DataSetFeatures.ArmyRules));
+        var reloadedArmyRule = Assert.Single(reloadedRoster.ArmyRules.Where(r => r.Title == "Waaagh!"));
+        Assert.Equal("Army rule.", reloadedArmyRule.Text);
+        DatasetBuilder.Validate(model);
+    }
+
+    [Fact]
+    public void The_2026_27_secondary_mission_deck_is_embedded_in_the_dataset_definition()
+    {
+        var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Orks.json", Fixtures.Orks));
+        var deckPath = Path.Combine(AppContext.BaseDirectory, "mission-deck-2026-27.json");
+        Assert.True(File.Exists(deckPath), $"Expected copied secondary mission deck at {deckPath}");
+
+        var settings = new BuildSettings(
+            "Test Dataset",
+            new Version(1, 2, 3, 4),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Orks"],
+            SecondaryMissionsPath: deckPath);
+        var model = DatasetBuilder.Build(db, settings, new BuildReport());
+
+        Assert.True(model.Definition.Features.HasFlag(DataSetFeatures.SecondaryMissions));
+        Assert.Equal(18, model.Definition.SecondaryMissions.Count);
+        Assert.All(model.Definition.SecondaryMissions, mission =>
+        {
+            Assert.True(mission.AttackerEligible);
+            Assert.True(mission.DefenderEligible);
+            Assert.False(string.IsNullOrWhiteSpace(mission.Description));
+            Assert.False(string.IsNullOrWhiteSpace(mission.Scoring));
+        });
+        Assert.Equal(
+            new[] { "A Grievous Blow", "Assassination", "Bring It Down", "Engage on All Fronts" }.Order(),
+            model.Definition.SecondaryMissions.Where(m => m.FixedEligible).Select(m => m.Name).Order());
+
+        // The converter and the app share this model. Exercise the same JSON round-trip
+        // boundary so a populated dataset property cannot silently disappear on load.
+        var json = JsonSerializer.Serialize(model.Definition);
+        var reloaded = JsonSerializer.Deserialize<DataSetDefinition>(json)!;
+        Assert.True(reloaded.Features.HasFlag(DataSetFeatures.SecondaryMissions));
+        Assert.Equal(18, reloaded.SecondaryMissions.Count);
+        Assert.Equal(model.Definition.SecondaryMissions.Select(m => m.Name),
+            reloaded.SecondaryMissions.Select(m => m.Name));
+        Assert.All(reloaded.SecondaryMissions, mission =>
+        {
+            Assert.False(string.IsNullOrWhiteSpace(mission.Description));
+            Assert.False(string.IsNullOrWhiteSpace(mission.Scoring));
+            Assert.False(string.IsNullOrWhiteSpace(mission.SourceUrl));
+        });
+    }
+
     [Fact]
     public void Ability_lists_cover_every_ability_the_units_use()
     {

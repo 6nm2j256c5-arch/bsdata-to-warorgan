@@ -36,6 +36,7 @@ public sealed class DetachmentEffectExtractor
         public List<WeaponStatAdjustment> Weapons { get; } = [];
         public List<StatAdjustment> Stats { get; } = [];
         public List<UnitInfoSection> Abilities { get; } = [];
+        public List<UnitInfoSection> InfoSections { get; } = [];
         public List<string> Keywords { get; } = [];
         public int PointsDelta { get; set; }
     }
@@ -56,6 +57,7 @@ public sealed class DetachmentEffectExtractor
             if (weapons.Count > 0) effect.WeaponStatAdjustments = weapons;
             if (e.Stats.Count > 0) effect.StatAdjustments = e.Stats;
             if (e.Abilities.Count > 0) effect.AddedAbilities = e.Abilities;
+            if (e.InfoSections.Count > 0) effect.AddedInfoSections = e.InfoSections;
             if (e.PointsDelta > 0)
                 effect.PointsOverride = units[unitIndex].Points.Select(p => new PointsDefinition { UnitCount = p.UnitCount, ModelCount = p.ModelCount, Cost = p.Cost + e.PointsDelta }).ToList();
             if (e.Keywords.Count > 0)
@@ -64,7 +66,12 @@ public sealed class DetachmentEffectExtractor
         }
 
         foreach (var (reason, where) in unsupported.OrderBy(k => k.Key, StringComparer.Ordinal))
-            warnings.Add($"detachment effect not converted ({reason}): {string.Join(", ", where.Order().Take(6))}{(where.Count > 6 ? $" and {where.Count - 6} more" : "")}");
+        {
+            var prefix = reason.StartsWith("list-building limit", StringComparison.OrdinalIgnoreCase)
+                ? "detachment list-building limit is informational only"
+                : "detachment effect not converted";
+            warnings.Add($"{prefix} ({reason}): {string.Join(", ", where.Order())}");
+        }
     }
 
     /// <summary>One effect for all the units that get exactly the same change (an ability a detachment gives several units).</summary>
@@ -88,25 +95,44 @@ public sealed class DetachmentEffectExtractor
         Dictionary<(string, int), Effect> effects, Dictionary<string, HashSet<string>> unsupported, HashSet<JsonObject> seen, bool isRoot)
     {
         if (!seen.Add(node)) return;
-        if (!isRoot && Scope.IsSkippedEntry(BsdDatabase.Str(node, "name"))) return;
+        var nodeName = BsdDatabase.Str(node, "name");
+        if (!isRoot && (Scope.IsSkippedEntry(nodeName) || IsDetachmentEnhancementContainer(node))) return;
         Modifiers(node, node, unitIndex, unit, byId, effects, unsupported);
         foreach (var key in new[] { "selectionEntries", "selectionEntryGroups" })
             foreach (var child in BsdDatabase.Arr(node, key))
                 Walk(child, root, unitIndex, unit, byId, effects, unsupported, seen, isRoot: false);
         foreach (var l in BsdDatabase.Arr(node, "entryLinks"))
         {
-            if (BsdDatabase.Str(l, "targetId") is not { } id || !_db.ById.TryGetValue(id, out var t) || Scope.IsSkippedEntry(BsdDatabase.Str(t.Node, "name"))) continue;
+            if (BsdDatabase.Str(l, "targetId") is not { } id || _db.Resolve(id, node) is not { } t
+                || Scope.IsSkippedEntry(BsdDatabase.Str(t.Node, "name"))
+                || IsDetachmentEnhancementContainer(l)
+                || IsDetachmentEnhancementContainer(t.Node)) continue;
             Modifiers(l, t.Node, unitIndex, unit, byId, effects, unsupported);   // a modifier on a weapon link affects that weapon
             Walk(t.Node, root, unitIndex, unit, byId, effects, unsupported, seen, isRoot: false);
         }
         foreach (var l in BsdDatabase.Arr(node, "infoLinks"))
         {
             Modifiers(l, node, unitIndex, unit, byId, effects, unsupported);
-            if (BsdDatabase.Str(l, "targetId") is { } tid && _db.ById.TryGetValue(tid, out var info))
+            if (BsdDatabase.Str(l, "targetId") is { } tid && _db.Resolve(tid, node) is { } info)
                 AbilityOfDetachment(info.Node, BsdDatabase.Str(l, "name"), unitIndex, byId, effects);
         }
         foreach (var p in BsdDatabase.Arr(node, "profiles").Where(p => BsdDatabase.Str(p, "typeName") == "Abilities"))
             AbilityOfDetachment(p, null, unitIndex, byId, effects);
+    }
+
+    // Enhancement eligibility and visibility are emitted through Detachment.Enhancements. Their
+    // hidden modifiers are selection UI filters, not conditional changes to the datasheet itself.
+    private static bool IsDetachmentEnhancementContainer(JsonObject node)
+    {
+        var name = BsdDatabase.Str(node, "name")?.Trim();
+        if (string.Equals(name, "Enhancements", StringComparison.OrdinalIgnoreCase)) return true;
+
+        // Some BSData catalogues place each detachment's enhancement choices under an
+        // "Upgrades" wrapper with child groups named "<detachment> Upgrades".
+        // These are already emitted as Detachment.Enhancements, not datasheet effects.
+        return string.Equals(name, "Upgrades", StringComparison.OrdinalIgnoreCase)
+            && BsdDatabase.Arr(node, "selectionEntryGroups").Any(group =>
+                BsdDatabase.Str(group, "name")?.Trim().EndsWith(" Upgrades", StringComparison.OrdinalIgnoreCase) == true);
     }
 
     /// <summary>
@@ -165,6 +191,47 @@ public sealed class DetachmentEffectExtractor
             }
             if (conditions.Any(c => BsdDatabase.Str(c, "childId") is { } cid && unlocked.Contains(cid)) && !_characteristics.ContainsKey(field)
                 && field is not ("add-info" or "category" or "hidden")) continue;       // min/max limits of an unlocked option
+            // BSData models the Poxwalkers army cap as an OR: Shamblerot Vectorium is selected,
+            // or the roster is a Crusade Force. WarOrgan's current model cannot enforce unit-count
+            // limits, but AddedInfoSections can surface the exact rule for the selected detachment.
+            var limit = BsdDatabase.Arr(scope, "constraints").FirstOrDefault(c => BsdDatabase.Str(c, "id") == field);
+            var otherConditions = conditions.Where(c => !detachmentConditions.Contains(c)).ToList();
+            var isCrusadeForceAlternative = otherConditions.Count == 1
+                && BsdDatabase.Str(otherConditions[0], "type") == "instanceOf"
+                && BsdDatabase.Str(otherConditions[0], "field") == "selections"
+                && BsdDatabase.Str(otherConditions[0], "scope") == "force"
+                && _db.Name(BsdDatabase.Str(otherConditions[0], "childId"), _db.OwnerOf(scope)) == "Crusade Force";
+            var isDetachmentOrCrusade = BsdDatabase.Arr(m, "conditionGroups").Any(g => BsdDatabase.Str(g, "type") == "or");
+            if (type == "set" && limit is not null
+                && BsdDatabase.Str(limit, "type") == "max"
+                && BsdDatabase.Str(limit, "field") == "selections"
+                && BsdDatabase.Str(limit, "scope") == "force"
+                && int.TryParse(limit["value"]?.ToString(), out var oldLimit)
+                && int.TryParse(m["value"]?.ToString(), out var newLimit)
+                && newLimit > oldLimit
+                && detachmentConditions.Count == 1
+                && isCrusadeForceAlternative && isDetachmentOrCrusade)
+            {
+                var detachmentIds = detachmentConditions.Select(c => BsdDatabase.Str(c, "childId")!).Distinct().ToList();
+                // Poxwalkers 3/6 is emitted as FactionRoster.ArmyListLimits plus the
+                // Shamblerot Vectorium Detachment.ArmyListLimits override by DatasetBuilder.
+                // Do not also expose it as a prose-only effect or report it as unsupported.
+                if (unit.Id == "POXWALKERS" && detachmentIds.All(id => byId[id].Name == "Shamblerot Vectorium"))
+                    continue;
+
+                foreach (var detId in detachmentIds)
+                {
+                    if (!effects.TryGetValue((detId, unitIndex), out var limitEffect)) effects[(detId, unitIndex)] = limitEffect = new Effect();
+                    var detachmentName = byId[detId].Name;
+                    const string title = "Army composition limit";
+                    var text = $"When using {detachmentName}, your army can include up to {newLimit} {unit.DisplayName ?? unit.Id} units instead of {oldLimit}. The same limit increase also applies to Crusade Force armies.";
+                    if (!limitEffect.InfoSections.Any(section => section.Title == title && section.Text == text))
+                        limitEffect.InfoSections.Add(new UnitInfoSection { Title = title, Text = text });
+                }
+                Report($"list-building limit {oldLimit}->{newLimit} is displayed as information only; current WarOrgan model cannot enforce unit-count limits");
+                continue;
+            }
+
             var simple = conditions.Count == detachmentConditions.Count
                          && detachmentConditions.All(c => BsdDatabase.Str(c, "type") is "atLeast" or "instanceOf" or "greaterThan");
             if (!simple) { Report($"{FieldLabel(field)} {type} only under extra conditions or when the detachment is not selected"); continue; }
@@ -248,7 +315,7 @@ public sealed class DetachmentEffectExtractor
             return false;
         }
 
-        if (field == "add-info" && type == "add" && _db.ById.TryGetValue(value, out var info))
+        if (field == "add-info" && type == "add" && _db.Resolve(value, scope) is { } info)
         {
             var title = BsdDatabase.Str(info.Node, "name")?.Trim();
             var text = BsdDatabase.Arr(info.Node, "characteristics").Select(c => BsdDatabase.Str(c, "$text")).FirstOrDefault(t => !string.IsNullOrWhiteSpace(t))
@@ -259,7 +326,7 @@ public sealed class DetachmentEffectExtractor
         }
         if (field == "category" && type is "add" or "set-primary")
         {
-            var name = _db.Name(value)?.Trim();
+            var name = _db.Name(value, _db.OwnerOf(scope))?.Trim();
             if (string.IsNullOrEmpty(name) || name.StartsWith("Faction: ", StringComparison.Ordinal)) return false;
             if (!effect.Keywords.Contains(name)) effect.Keywords.Add(name);
             return true;

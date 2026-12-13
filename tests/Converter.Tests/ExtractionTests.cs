@@ -40,24 +40,29 @@ public class ExtractionTests
     }
 
     [Fact]
-    public void Weapons_are_grouped_by_the_entry_that_owns_the_profiles()
+    public void Weapon_profiles_are_grouped_by_range_not_by_each_unselected_option()
     {
         var (u, _) = Extract("Boyz");
-        Assert.Equal(["Big Shoota", "Choppa", "Power Klaw", "Twin Killsaw"], u.Weapons.Select(w => w.DisplayName).Order());
-        Assert.Equal(["BIG SHOOTA", "CHOPPA", "POWER KLAW", "TWIN KILLSAW"], u.Weapons.Select(w => w.Id).Order());
+        Assert.Equal(["RANGED WEAPONS", "MELEE WEAPONS"], u.Weapons.Select(w => w.Id));
+        Assert.Equal(["Ranged Weapons", "Melee Weapons"], u.Weapons.Select(w => w.DisplayName));
+        Assert.Contains(u.Weapons[0].Weapons, w => w.Id == "big shoota");
+        Assert.Contains(u.Weapons[1].Weapons, w => w.Id == "choppa");
+        Assert.Contains(u.Weapons.SelectMany(s => s.Weapons), w => w.Id == "big shoota");
+        Assert.Contains(u.Weapons.SelectMany(s => s.Weapons), w => w.Id == "twin killsaw");
     }
 
     [Fact]
     public void Firing_modes_share_one_weapon_id_and_keywords_are_split_from_stats()
     {
         var (u, _) = Extract("Boyz");
-        var bigShoota = u.Weapons.Single(w => w.DisplayName == "Big Shoota");
-        Assert.Equal(["big shoota", "big shoota"], bigShoota.Weapons.Select(w => w.Id));
-        Assert.Equal(["Big Shoota - Aimed", "Big Shoota - Burst"], bigShoota.Weapons.Select(w => w.DisplayName));
-        Assert.Equal("RAPID FIRE 2", bigShoota.Weapons[0].Keywords);
-        Assert.Null(bigShoota.Weapons[1].Keywords);                       // empty keywords become null
-        Assert.DoesNotContain(bigShoota.Weapons[0].Stats, c => c.Id == "Keywords");
-        Assert.Equal(["Range", "A", "BS"], bigShoota.Weapons[0].Stats.Select(c => c.Id));
+        var bigShoota = u.Weapons.Single(w => w.Id == "RANGED WEAPONS");
+        var profiles = bigShoota.Weapons.Where(w => w.Id == "big shoota").ToList();
+        Assert.Equal(["big shoota", "big shoota"], profiles.Select(w => w.Id));
+        Assert.Equal(["Big Shoota - Aimed", "Big Shoota - Burst"], profiles.Select(w => w.DisplayName));
+        Assert.Equal("RAPID FIRE 2", profiles[0].Keywords);
+        Assert.Null(profiles[1].Keywords);                                  // empty keywords become null
+        Assert.DoesNotContain(profiles[0].Stats, c => c.Id == "Keywords");
+        Assert.Equal(["Range", "A", "BS"], profiles[0].Stats.Select(c => c.Id));
     }
 
     [Fact]
