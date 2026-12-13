@@ -167,7 +167,8 @@ public static class DatasetBuilder
         if (!settings.IncludeExtendedFeatureFlags
             && (allRosters.Any(r => r.ArmyListLimits.Count > 0 || r.Detachments.Any(d => d.ArmyListLimits.Count > 0))
                 || !string.IsNullOrWhiteSpace(settings.SecondaryMissionsPath)
-                || rosters.Any(r => r.Detachments.Any(d => !string.IsNullOrWhiteSpace(d.Color)))))
+                || rosters.Any(r => r.Detachments.Any(d => !string.IsNullOrWhiteSpace(d.Color)))
+                || allRosters.SelectMany(r => r.Units).Any(unit => !string.IsNullOrWhiteSpace(unit.CategoryOverride))))
             report.Notes.Add("Legacy WarOrgan package mode is active: extended SecondaryMissions, ArmyListLimits and Detachment.Color fields are omitted from the ZIP because the released client schema may reject unknown JSON members. Use --enable-extended-feature-flags only with a client build that supports the extended schema.");
         foreach (var roster in rosters.Where(r => string.Equals(r.Name, "Death Guard", StringComparison.OrdinalIgnoreCase)))
             DetachmentAccentPalette.Apply(roster.Detachments);
@@ -431,12 +432,17 @@ public static class DatasetBuilder
     private static void RemoveExtendedFieldsForLegacyClient(DatasetBuildModel model)
     {
         // The records were validated before Publish; nulls are omitted by the shared serializer.
-        model.Definition.Features &= ~(DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits);
+        model.Definition.Features &= ~(
+            DataSetFeatures.SecondaryMissions
+            | DataSetFeatures.ArmyListLimits
+            | DataSetFeatures.UnitCategoryOverrides);
         model.Definition.SecondaryMissions = null!;
         foreach (var entry in model.Rosters)
         {
             var roster = entry.Roster;
             roster.ArmyListLimits = null!;
+            foreach (var unit in roster.Units)
+                unit.CategoryOverride = null;
             foreach (var detachment in roster.Detachments)
             {
                 detachment.Color = null;
