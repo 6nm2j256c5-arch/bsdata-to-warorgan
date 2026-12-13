@@ -398,3 +398,26 @@ Acceptance:
 
 Implementation boundary:
 The converter already serializes the primary characteristics followed by `InSv` and `FNP`; the 13 December static audit checked all 55 datasheets and found no primary-order failures. The shared model stores characteristics as generic ID/value pairs and does not define the visual marker or stat-cell layout. Therefore these remaining changes must be implemented and visually verified in the iOS client; do not claim them complete from a converter build or ZIP audit.
+
+## Official Death Guard stratagem-source coverage cross-check — 13 December 2026
+
+The generated 1.7.1.0 build report records 10 Core Stratagems and 45 Detachment Stratagems. Its provenance summary marks 19 records as official-verified and 36 as secondary-verified; the roster reconciliation also says the stratagem rules text is supplied by the external Wahapedia cache, not by the Munitorum Field Manual override.
+
+A fresh check of the current public Games Workshop source found:
+
+- The official Death Guard Faction Pack **version 1.4**, legal for matched play from **9 December 2026**, is the latest public pack linked from the Warhammer Community rules/downloads area checked for this build.
+- Its contents list only three additional detachment sections: **Contagion Engines**, **Flyblown Host**, and **Paragons of Putrescence**, plus the Defiler datasheet and rules updates.
+- The three pack detachments each publish three Stratagems (nine total): Fresh Vectors, Bloodrust Deluge, Soulrot Flux; Nauseating Paroxysms, Droning Horror, Eye of the Swarm; Territorial Infection, Agravus Spasms, Simultaneous Contamination.
+- The other six detachment groups in the current dataset (Virulent Vectorium, Shamblerot Vectorium, Death Lord's Chosen, Mortarion's Hammer, Champions of Contagion, and Tallyband Summoners) each contain six Stratagems in the generated data. Their full text is not present in the public Faction Pack v1.4 inspected here; the current converter overlay therefore continues to classify these records as secondary-source verified unless independently checked against the official Codex source.
+
+Primary source references:
+- [Games Workshop: Death Guard Faction Pack v1.4 (9 December 2026)](https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_death_guard-htbogv6ded-qlv3ptlitn.pdf)
+- [Warhammer Community: The Warhammer 40,000 Balance Update (9 December 2026)](https://www.warhammer-community.com/en-gb/articles/hinyh1uu/update-to-the-warhammer-40000-rules-site/)
+
+Source-quality decision:
+- Keep the 19 officially verified records distinguished from the 36 secondary-verified records in provenance.
+- Do not silently relabel the 36 Wahapedia-cache records as official or claim that all 55 Stratagem records have been independently confirmed against primary Codex text.
+- The current public Faction Pack confirms the latest three additional detachments and their nine Stratagems, but it does not replace the Codex as the primary source for the six older detachment groups.
+- No email or support request is part of this workstream.
+
+This is a provenance audit only; it does not change any Stratagem text, CP cost, detachment assignment or the already validated 10 Core / 45 Detachment record counts.
