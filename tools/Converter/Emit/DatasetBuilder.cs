@@ -106,7 +106,7 @@ public static class DatasetBuilder
             report.Units += roster.Units.Count;
         }
         if (rosters.Count == 0) throw new InvalidOperationException("No catalogues matched; nothing to convert.");
-        report.Rosters = rosters.Count;
+        // Normalize card stats: M, T, Sv, W, LD, OC, then InSv and FNP.\n        StatlineNormalizer.Normalize(rosters.SelectMany(r => r.Units));\n        report.Rosters = rosters.Count;
         var explicitAllyRosterEntries = new List<FactionRosterEntry>();
         if (!string.IsNullOrWhiteSpace(settings.MfmOverridesPath))
         {
