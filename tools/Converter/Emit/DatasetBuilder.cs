@@ -16,7 +16,7 @@ public sealed record BuildSettings(
     Version Version,
     string OutputPath,
     IReadOnlyList<string> Catalogues,
-    string? OfficialStratagemOverlayPath = null, string? MfmOverridesPath = null, string? MfmAllyOverridesPath = null, string? SecondaryMissionsPath = null);
+    string? OfficialStratagemOverlayPath = null, string? MfmOverridesPath = null, string? MfmAllyOverridesPath = null, string? SecondaryMissionsPath = null, bool IncludeArmyRulesFeature = true);
 
 public sealed class BuildReport
 {
@@ -136,7 +136,7 @@ public static class DatasetBuilder
         var unmatched = new List<string>();
         var definition = new DataSetDefinition
         {
-            Features = DataSetFeatures.ArmyRules
+            Features = (settings.IncludeArmyRulesFeature ? DataSetFeatures.ArmyRules : 0)
                        | (rosters.Any(r => r.Detachments.Count > 0) ? DataSetFeatures.Detachments | DataSetFeatures.Dispositions : 0)
                        | (rosters.Any(r => r.Detachments.Any(d => d.Enhancements.Count > 0)) ? DataSetFeatures.Enhancements : 0)
                        | (rosters.Any(r => r.ArmyListLimits.Count > 0 || r.Detachments.Any(d => d.ArmyListLimits.Count > 0)) ? DataSetFeatures.ArmyListLimits : 0)
@@ -152,6 +152,8 @@ public static class DatasetBuilder
                         .Where(a => a.TargetStatId == "Keywords").SelectMany(a => AbilityDefinitions.SplitKeywords(a.Value))),
                 rules, unmatched),
         };
+        if (!settings.IncludeArmyRulesFeature && allRosters.Any(r => r.ArmyRules.Count > 0))
+            report.Notes.Add("Army Rule records and full text are preserved in roster JSON; the optional ArmyRules dataset feature flag is disabled for viewer presentation.");
         foreach (var roster in rosters.Where(r => string.Equals(r.Name, "Death Guard", StringComparison.OrdinalIgnoreCase)))
             DetachmentAccentPalette.Apply(roster.Detachments);
         if (!string.IsNullOrWhiteSpace(settings.OfficialStratagemOverlayPath))
