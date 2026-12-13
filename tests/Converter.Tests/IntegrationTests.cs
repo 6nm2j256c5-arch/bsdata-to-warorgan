@@ -105,23 +105,24 @@ public class IntegrationTests
     [IntegrationFact]
     public void Extended_Death_Guard_category_overrides_route_all_19_allies_without_mutating_rules_keywords()
     {
-        var extracted = RosterExtractor.Extract(Database.Value, "Chaos - Death Guard.json", []);
-        Assert.NotNull(extracted.ImportedByFaction);
-        Assert.True(extracted.ImportedByFaction!.TryGetValue("Chaos Knights", out var ids));
+        var deathGuardSource = RosterExtractor.Extract(Database.Value, "Chaos - Death Guard.json", []);
+        Assert.NotNull(deathGuardSource.ImportedByFaction);
+        Assert.True(deathGuardSource.ImportedByFaction!.TryGetValue("Chaos Knights", out var ids));
         Assert.Equal(19, ids!.Count);
 
-        var primary = new WarOrgan.Model.Faction.FactionRoster
-        {
-            Name = "Death Guard",
-            Units = extracted.Units.ToList()
-        };
-        var knightUnits = primary.Units.Where(unit => ids.Contains(unit.Id)).ToList();
+        var knightsSource = RosterExtractor.Extract(Database.Value, "Chaos - Chaos Knights.json", []);
+        var knightUnits = knightsSource.Units.Where(unit => ids.Contains(unit.Id)).ToList();
         Assert.Equal(19, knightUnits.Count);
 
         var originalKeywords = knightUnits.ToDictionary(
             unit => unit.Id,
             unit => (Keywords: unit.Keywords.ToArray(), FactionKeywords: unit.FactionKeywords.ToArray()),
             StringComparer.Ordinal);
+        var primary = new WarOrgan.Model.Faction.FactionRoster
+        {
+            Name = "Death Guard",
+            Units = deathGuardSource.Units.ToList()
+        };
         var allyRoster = new WarOrgan.Model.Faction.FactionRoster
         {
             Name = "Death Guard",
