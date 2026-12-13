@@ -372,6 +372,7 @@ public static class DatasetBuilder
     private static void RemoveExtendedFieldsForLegacyClient(DatasetBuildModel model)
     {
         // The records were validated before Publish; nulls are omitted by the shared serializer.
+        model.Definition.Features &= ~(DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits);
         model.Definition.SecondaryMissions = null!;
         foreach (var entry in model.Rosters)
         {
