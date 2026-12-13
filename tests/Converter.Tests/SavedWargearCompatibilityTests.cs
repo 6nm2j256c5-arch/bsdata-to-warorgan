@@ -44,8 +44,8 @@ public class SavedWargearCompatibilityTests
             WargearSetIndex = 0,
             OptionSelections =
             [
-                new ModelWargearOptionRef { OptionIndex = 0, ChoiceIndex = 1, Items = ["combi-bolter"] },
-                new ModelWargearOptionRef { OptionIndex = 1, ChoiceIndex = 1, Items = ["combi-bolter"] }
+                new ModelWargearOptionRef { OptionIndex = 0, ChoiceIndex = 0, Items = ["combi-bolter"] },
+                new ModelWargearOptionRef { OptionIndex = 1, ChoiceIndex = 0, Items = ["combi-bolter"] }
             ]
         };
 
@@ -56,6 +56,7 @@ public class SavedWargearCompatibilityTests
         Assert.Equal(0, restored.WargearSetIndex);
         Assert.Equal(2, restored.OptionSelections.Count);
         Assert.Equal([0, 1], restored.OptionSelections.Select(x => x.OptionIndex));
+        Assert.Equal([0, 0], restored.OptionSelections.Select(x => x.ChoiceIndex));
         Assert.Equal(["combi-bolter", "combi-bolter"], restored.OptionSelections.SelectMany(x => x.Items));
         Assert.Equal(["combi-bolter", "combi-bolter"], restored.Wargear);
     }
