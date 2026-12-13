@@ -58,3 +58,41 @@ The screenshot proves the client does not present the requested special ally cat
 1. Locate and document the app's actual iOS category grouping and saved-roster Army Rule rendering contract if an inspectable iOS binary or source becomes available.
 2. Keep the converter's exact-archive regression audit for roster separation, keywords and Army Rule preservation.
 3. Do not treat successful converter CI or JSON structural validation as proof of iOS UI acceptance.
+
+
+## Additional screenshot findings — points and unit-card presentation
+
+The user's three earlier screenshots plus the saved-roster screenshot from 13 December provide these more precise results.
+
+### Point and paid-wargear values — visually confirmed against the committed official MFM v1.7 capture
+
+The official MFM override file `tools/Converter/Overrides/MFM-2026-12-09-v1.7.json` contains:
+- Mortarion: 390 points.
+- Plague Marines: 5 models = 100 points.
+- Chaos Rhino: 85 points for the first three copies (95 for the fourth).
+- Defiler: 300 points for the first copy (350 for the second).
+- Foetid Bloat-Drone: 100 points for the first two copies.
+- Foetid Bloat-Drone with Heavy Blight Launcher: 125 points for the first two copies.
+- Myphitic Blight-hauler: 105 points per single model for the first two copies (two-model tier 190).
+The screenshots show those matching values. The saved-roster screenshot further shows Defiler at 300, plus the selected `2 Heavy Reaper Autocannons` paid-wargear option at 30, producing 330. This is a positive on-device confirmation that at least this paid-wargear cost is included in the unit total.
+
+### Statline layout — confirmed failure
+
+The Mortarion card screenshot places all eight values on one line:
+`M, T, SV, W, LD, OC, INSV, FNP`.
+The accepted presentation contract requires `M, T, Sv, W, LD, OC` on the main line and InSv/FNP on a separate secondary line beneath Save. The iOS client does not meet that requirement in the tested view.
+
+### Weapon grouping — not accepted on-device
+
+The Mortarion card shows separate source headings `Rotwind`, `Lantern`, and `Silence`. It does not show two distinct section headings `Ranged Weapons` and `Melee Weapons`. The current converter groups profiles into two WeaponSets, but the client renders per-source-set headings in the supplied screenshot. Therefore converter-level grouping is not sufficient to satisfy the requested on-screen grouping.
+
+### Category routing — confirmed failures and positives
+
+- Chaos Knights are visible inside the `Character` group in the unit-selection screen, not under the requested exclusive `Allied Chaos Knights` category.
+- The Chaos Rhino appears in `Vehicle`, not in `Dedicated Transport`.
+- Mortarion is correctly listed in `Epic Hero`.
+- Plague Marines are correctly listed in `Battleline`.
+- Defiler is correctly listed in `Vehicle`.
+- The screenshots show a `Beast` category header, but do not show whether Chaos Spawn is inside it; that item remains unverified on-device.
+
+The screenshot evidence indicates that category presentation depends on client-side routing/precedence. The converter's current category-keyword list is generic and cannot safely express a faction-specific ally override while retaining rules keywords without possible duplicate placement. Do not remove the `Character` or `Vehicle` keywords as a visual workaround.
