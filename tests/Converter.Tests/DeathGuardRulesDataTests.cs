@@ -37,7 +37,7 @@ public class DeathGuardRulesDataTests
         var settings = new BuildSettings(
             "Test Dataset", new Version(1, 0, 0, 0),
             Path.Combine(Path.GetTempPath(), "warorgan-mission-test", Guid.NewGuid().ToString("N")),
-            ["Orks"], SecondaryMissionsPath: path);
+            ["Orks"], SecondaryMissionsPath: path, IncludeExtendedFeatureFlags: true);
 
         var model = DatasetBuilder.Build(db, settings, new BuildReport());
 
