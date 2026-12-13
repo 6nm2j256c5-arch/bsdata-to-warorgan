@@ -1,4 +1,4 @@
-> **Update 13 December 2026 — Army Rules:** A converter-level candidate now omits the dataset's optional `DataSetFeatures.ArmyRules` flag while retaining the two full Death Guard Army Rule records. Because these are the only top-level Army Rules in the current Death Guard dataset, this may satisfy the current hide-two-rows requirement without a client change. It remains pending iOS 3.1 device confirmation. The per-entry visibility request below is still a possible future model enhancement, not a blocker for this specific dataset if the feature-gate test succeeds.
+> **Update 13 December 2026 — import compatibility:** Dataset 1.7.0.1 imported but was marked Failed validation. The released WarOrgan.Data schema uses strict unmapped-member handling and does not include the draft SecondaryMissions, ArmyListLimits and Detachment.Color members. The 1.7.1.0 legacy-compatible candidate removes those members and unsupported feature flags while preserving the two full Army Rule records and omitting the ArmyRules viewer feature. The user has now supplied unit-card screenshots from the 1.7.1.0 test and confirms that selected-wargear display is correct. The screenshots do not include the dataset status screen or the saved-roster Army Rule area, so those two results are not marked visually accepted yet. Legacy 1.7.1.0 intentionally cannot show the Secondary Missions section or the new roster-limit/detachment-colour metadata.
 
 # WarOrgan iOS client change request — 13 December 2026
 
@@ -97,3 +97,53 @@ The 13 December import tests confirm:
 The connected project repositories contain the converter and shared data model, but not the WarOrgan iOS application source. The converter cannot implement client rendering changes. A dataset ZIP must not be presented as fixing these items unless an actual supported data contract has been changed and the result is validated in WarOrgan 3.1 on-device.
 
 The client change should be regression-tested in both the editor and saved-roster viewer. Converter CI and JSON archive inspection are not substitutes for that device acceptance test.
+
+
+## Follow-up iOS 3.1 screenshots — 13 December 2026, dataset 1.7.1.0
+
+The user tested the legacy-compatible 1.7.1.0 dataset and supplied four additional unit-card/editor screenshots. The user's explicit acceptance is that **selected-wargear display is now correct and should be left unchanged**. Do not regress the working display while addressing the separate items below.
+
+### Accepted in this test
+
+- The saved Plague Marine card shows its current equipped weapon profiles, separated into Ranged Weapons then Melee Weapons and Melee Weapons below. The user explicitly says the selected-wargear display is good and should remain as shown.
+- Mortarion's own/inherent weapon display is also correctly divided into ranged and melee groups in the screenshots.
+- The Chaos Rhino editor exposes three independent option groups in the current screenshot; the underlying 1.7.1.0 JSON independently confirms the exact structure: (1) Combi-bolter OR Combi-weapon; (2) a separate additional Combi-bolter slot; (3) Havoc launcher. The second Combi-bolter choice is visibly present but appears unselected in the screenshot. Therefore the data option is present; what remains to prove is that the user can select that second slot while retaining the first slot's choice and that both selections persist in the saved roster. Do not add a duplicate fourth option group or change the legal choices.
+
+### Remaining client presentation changes
+
+1. **Hide the # count-column label on selectable-wargear units only.**
+   - In the Plague Marines weapon table, the first column heading is rendered as # and the rows retain numeric counts (for example 2 Boltguns and 5 Plague Knives).
+   - Remove only the visible # heading/marker from cards whose weapon rows are driven by selectable wargear.
+   - Preserve the numeric weapon counts and all weapon data.
+   - Units whose equipment is inherent/fixed do not show this problem in the supplied screenshots; do not alter their current presentation.
+
+2. **Move defensive characteristics to a second line.**
+   - Primary line remains M, T, Sv, W, Ld, OC.
+   - InSv and FNP, when present, must move together to a distinct line directly below the primary line, aligned beneath/starting at the Save area as appropriate to the existing card layout.
+   - Keep the existing FNP callout prominent; do not remove or change its value.
+   - The supplied Mortarion screenshot still places all eight characteristics on one line, so this remains failed on device.
+
+3. **Route Chaos Knights exclusively to Allied Chaos Knights.**
+   - The latest user confirms Chaos Knights still are not in the requested category.
+   - All 19 allied Chaos Knights must appear exactly once in Allied Chaos Knights, never under Character or another normal category.
+   - Preserve their original Character, Vehicle and other game keywords; route by allied-roster provenance, not by deleting rules keywords.
+   - Keep the already-correct category placements for Mortarion/Epic Hero, Plague Marines/Battleline, and Defiler/Vehicle.
+
+4. **Rhino second Combi-bolter slot — selection/persistence acceptance.**
+   - The 1.7.1.0 JSON already has the correct three independent slots; the screenshot visibly shows the additional Combi-bolter-only second slot as a separate group.
+   - The screenshot shows this second slot unselected, while the first Combi-bolter and Havoc launcher are selected.
+   - Verify the second group is enabled and can be selected independently. With Combi-bolter selected in both slots, the saved roster must retain both copies (not collapse them to one by item ID/name) and display the correct two-profile count. Reopening the roster must preserve the two selections.
+   - If the button does not respond or selections do not persist, that is an app editor/serialization defect, not a missing Rhino option in the current dataset.
+
+5. **Add the Secondary Missions reference below Stratagems.**
+   - Insert a separate Secondary Missions section immediately after Stratagems in the saved-roster information area.
+   - Display the 18 mission records as a read-only reference, each with expandable full instructions and scoring text; allow scrolling on iPhone/iPad.
+   - No assignment, mission selection, completion checkboxes, status, progress tracking or state changes.
+   - Important compatibility boundary: legacy dataset 1.7.1.0 deliberately omits the SecondaryMissions JSON property and its feature flag, because the released WarOrgan 3.1 schema strictly rejects unknown members. The earlier extended-model contract/PR #1 contains the 18 records, but the installed app must adopt that contract and implement the viewer section before this can appear. Do not smuggle the mission text into Stratagems or corrupt the old schema to imitate the requested section.
+
+### Verification notes and limits
+
+- Independent inspection of the exact 1.7.1.0 archive confirms one Rhino datasheet and three separate option groups, including the additional Combi-bolter-only group. ZIP integrity passes.
+- The current connector's installed GitHub repositories still contain only bsdata-to-warorgan and WarOrgan.Data; no WarOrgan iOS application repository/source is available to implement native renderer/editor changes here.
+- These screenshots are unit-card/editor views. They do not show the dataset status label, the complete saved-roster Army Rules area, or the new Secondary Missions section. Do not claim those results passed based on these screenshots.
+- Keep the existing correct selected-wargear display unchanged. Do not issue another ZIP as a claim to fix client-only rendering. Keep the final release blocked on the remaining app acceptance items.
