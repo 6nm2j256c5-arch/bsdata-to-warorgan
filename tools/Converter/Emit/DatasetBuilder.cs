@@ -137,7 +137,7 @@ public static class DatasetBuilder
         // model. Game keywords remain untouched so rules targeting Character/Vehicle
         // continue to work. Legacy packages omit the new fields at Publish time.
         if (settings.IncludeExtendedFeatureFlags)
-            ApplyDeathGuardCategoryOverrides(allRosters, explicitAllyRosterEntries);
+            ApplyDeathGuardCategoryOverrides(rosters, explicitAllyRosterEntries);
 
         var hasUnitCategoryOverrides = allRosters.SelectMany(r => r.Units)
             .Any(unit => !string.IsNullOrWhiteSpace(unit.CategoryOverride));
