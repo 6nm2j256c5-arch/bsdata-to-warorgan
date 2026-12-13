@@ -211,4 +211,25 @@ public class DeathGuardWargearScopeTests
         Assert.Subset(reachable, weaponIds);
         Assert.All(weaponIds, id => Assert.Contains(id, reachable));
     }
+
+    [IntegrationFact]
+    public void Knight_Despoiler_keeps_paid_cannon_choices_in_both_independent_replacement_slots()
+    {
+        var warnings = new List<string>();
+        var units = RosterExtractor.Extract(
+            BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Chaos Knights.json", warnings).Units;
+        var despoiler = Assert.Single(units, unit => unit.DisplayName == "Knight Despoiler");
+        var model = Assert.Single(despoiler.UnitComposition.ModelCompositions);
+        var wargear = Assert.Single(model.Wargear);
+
+        var slotsWithGatling = wargear.Options.Count(option =>
+            option.Options.SelectMany(choice => choice.Items).Contains("despoiler gatling cannon"));
+        var slotsWithBattleCannon = wargear.Options.Count(option =>
+            option.Options.SelectMany(choice => choice.Items).Contains("despoiler battle cannon"));
+
+        // The same paid weapon is selectable independently in the chainsword
+        // and warpstrike-claw replacement slots; its MFM price is per cannon.
+        Assert.Equal(2, slotsWithGatling);
+        Assert.Equal(2, slotsWithBattleCannon);
+    }
 }
