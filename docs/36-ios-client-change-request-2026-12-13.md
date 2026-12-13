@@ -200,10 +200,6 @@ The same commit's legacy build and schema audit passed. Its inner ZIP (version 1
 The iOS client gap remains: no connected WarOrgan app source exists in the current GitHub installation. The public Google Play listing identifies `warorgan@gmail.com` as the app support address and Luke Melvin as developer; the App Store listing also names Luke Melvin. This is a possible handoff channel for the client-only requests, not evidence that any client change has been submitted or implemented.
 
 
-## Upstream app handoff channel
+## Workflow preference — 13 December 2026
 
-The connected GitHub installation still exposes only the dataset/converter and shared-model repositories, not the WarOrgan iOS application source. The public Google Play listing for War Organ identifies `warorgan@gmail.com` as the app support email and Luke Melvin as the developer:
-- https://play.google.com/store/apps/details?id=com.zenchovey.warorgan
-- The Apple App Store listing also identifies Luke Melvin as the War Organ developer: https://apps.apple.com/us/app/war-organ/id6737458881
-
-The client-only requirements in this document can be handed to the app developer through the listed support address. Attach the current iOS screenshots and ask whether an iOS source/developer workflow is available for implementing and testing these renderer/editor changes. No message has been sent by this repository workflow.
+The user prefers technical work to continue without emails or correspondence. Do not prepare or send support requests. Keep this file as an internal engineering specification and continue with changes that can be validated in the converter/data repositories. Native iOS implementation remains outside the connected source boundary.
