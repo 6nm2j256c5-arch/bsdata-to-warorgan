@@ -40,3 +40,14 @@ After importing the new dataset ZIP into WarOrgan 3.1:
 ## Acceptance boundary
 
 Passing converter tests validates the package and serialized data only. It does not validate the installed app's renderer, settings UI, saved roster behaviour, or device layout. Those checks require importing this package into WarOrgan 3.1. No app binary or source code is modified by this repository.
+
+
+## Current converter CI checkpoint
+
+The converter workstream PR #7 head `a17a0d9cef739c15ef6c7ccb5cdfc6520db0e409` has four successful GitHub Actions runs:
+- CI — 49078053724
+- Death Guard focused integration — 49078053737
+- BSData source integration — 49078053706
+- Build Death Guard WarOrgan dataset — 49078053726
+
+These runs validate the converter branch at that exact commit. They do not execute or validate the installed iOS/WarOrgan client. The documentation-only PR #15 has no workflow runs reported yet; it must not be described as CI-passed.
