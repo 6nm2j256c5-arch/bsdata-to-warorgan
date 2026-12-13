@@ -54,6 +54,53 @@ public class IntegrationTests
     }
 
     [IntegrationFact]
+    public void Extended_Death_Guard_category_overrides_route_all_19_allies_without_mutating_rules_keywords()
+    {
+        var extracted = RosterExtractor.Extract(Database.Value, "Chaos - Death Guard.json", []);
+        Assert.NotNull(extracted.ImportedByFaction);
+        Assert.True(extracted.ImportedByFaction!.TryGetValue("Chaos Knights", out var ids));
+        Assert.Equal(19, ids!.Count);
+
+        var primary = new WarOrgan.Model.Faction.FactionRoster
+        {
+            Name = "Death Guard",
+            Units = extracted.Units.ToList()
+        };
+        var knightUnits = primary.Units.Where(unit => ids.Contains(unit.Id)).ToList();
+        Assert.Equal(19, knightUnits.Count);
+
+        var originalKeywords = knightUnits.ToDictionary(
+            unit => unit.Id,
+            unit => (Keywords: unit.Keywords.ToArray(), FactionKeywords: unit.FactionKeywords.ToArray()),
+            StringComparer.Ordinal);
+        var allyRoster = new WarOrgan.Model.Faction.FactionRoster
+        {
+            Name = "Death Guard",
+            Units = knightUnits
+        };
+        var allyEntry = new WarOrgan.Model.Faction.FactionRosterEntry(
+            allyRoster,
+            _ => "Chaos Knights.json");
+
+        WarOrganConverter.Emit.DatasetBuilder.ApplyDeathGuardCategoryOverrides(
+            [primary],
+            [allyEntry]);
+
+        Assert.All(knightUnits, unit =>
+        {
+            Assert.Equal("Allied Chaos Knights", unit.CategoryOverride);
+            Assert.Equal(originalKeywords[unit.Id].Keywords, unit.Keywords);
+            Assert.Equal(originalKeywords[unit.Id].FactionKeywords, unit.FactionKeywords);
+            Assert.Contains("Chaos Knights", unit.FactionKeywords);
+        });
+
+        Assert.Equal("Epic Hero", primary.Units.Single(unit => unit.DisplayName == "Mortarion").CategoryOverride);
+        Assert.Equal("Epic Hero", primary.Units.Single(unit => unit.DisplayName == "Typhus").CategoryOverride);
+        Assert.Equal("Beast", primary.Units.Single(unit => unit.DisplayName == "Chaos Spawn").CategoryOverride);
+        Assert.Equal("Dedicated Transport", primary.Units.Single(unit => unit.DisplayName == "Chaos Rhino").CategoryOverride);
+    }
+
+    [IntegrationFact]
     public void Death_Guard_Chaos_Knights_ally_candidates_match_WarOrgan_unit_ids()
     {
         var db = Database.Value;
