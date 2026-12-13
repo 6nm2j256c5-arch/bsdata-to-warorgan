@@ -192,6 +192,7 @@ public class DeathGuardWargearScopeTests
         var model = Assert.Single(helbrute.UnitComposition.ModelCompositions);
         var wargear = Assert.Single(model.Wargear);
 
+        // Keep this test pinned to the current BSData choice/default semantics.
         // BSData defines two independent replacement groups: replace the fist,
         // and replace the multi-melta. Each group's default selection is represented
         // in InitialWargear, so Options contains only the remaining alternatives.
