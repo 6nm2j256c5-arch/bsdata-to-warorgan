@@ -87,12 +87,9 @@ public class DeathGuardRulesDataTests
                 }
             ]
         };
-        var allyEntries = new List<FactionRosterEntry>
-        {
-            new(knights, _ => "Chaos Knights.json")
-        };
+        var sourceRosters = new List<FactionRoster> { deathGuard, knights };
 
-        DatasetBuilder.ApplyDeathGuardCategoryOverrides([deathGuard], allyEntries);
+        DatasetBuilder.ApplyDeathGuardCategoryOverrides(sourceRosters, []);
 
         Assert.Equal(
             ["Epic Hero", "Epic Hero", "Beast", "Dedicated Transport"],
