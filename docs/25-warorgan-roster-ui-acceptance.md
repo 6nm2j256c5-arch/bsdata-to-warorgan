@@ -515,3 +515,18 @@ Independent extended-archive audit confirms:
 This closes the **data-generation and archive-serialization** checks for the extended schema, but not the app compatibility or UI acceptance. The released client source is still not available in the connected repositories, and this extended schema is based on a Draft WarOrgan.Data model PR. **Do not import the extended preview into the currently released WarOrgan 3.1 app.** Use only the separate Legacy-compatible artifact for that client’s import/validation test. The extended ZIP is a diagnostic data package for a client build that has explicitly adopted the matching model and viewer behavior; it is not an app binary and not a final release.
 
 No client-side UI item is marked done by this work: selectable-wargear `#` header only, InSv/FNP second-row rendering, Secondary Missions viewer display, category rendering, selected-detachment colour behavior and saved wargear choice persistence remain separate app-side acceptance checks. PR #16 and WarOrgan.Data PR #1 remain Draft/open; no PR was merged and `main` was not changed.
+
+
+### Latest Legacy 1.7.1.0 import candidate from the dual-output workflow — 13 December 2026
+
+The same successful build run `49127922601` uploaded the current Legacy artifact separately as artifact `16681717095` (`40K-11th-Death-Guard-build-1.7.1.0`). Its outer Actions ZIP SHA-256 is `03b589c6171cdb70d576c1d8c41c010f27ea2f87a3a4d0786ca532c537e5b627`. The extracted WarOrgan dataset ZIP is 44,565 bytes, SHA-256 `fa5a17afa434bfc8552f4a45cf5ed7f5ae27d550ea6c4620c93bb51309b71dae`.
+
+The exact downloaded artifact was independently inspected:
+- ZIP CRC passes; version is `1.7.1.0`, dataset ID remains `40K 11th Death Guard`.
+- Legacy feature flags remain `Detachments, Stratagems, Enhancements, Dispositions`; the extended members are intentionally absent.
+- Roster counts are Death Guard 30, Chaos Knights 19 and Legiones Daemonica 6; no Legends units found.
+- Structural audit passed with zero errors: 131 Death Guard weapon profiles; 10 Core and 45 Detachment Stratagems; eight paid-wargear override mappings.
+- Official MFM reconciliation in the archive reports 55/55 matched unit rows, 9/9 detachments and 30/30 enhancements, with no price, text or weapon-profile mismatches.
+- Converter reports zero warnings and zero errors.
+
+This latest Legacy ZIP is the correct candidate for the released WarOrgan 3.1 **import/validation diagnostic only**. The device must still establish whether 1.7.1.0 imports without `Failed validation` and whether the two Army Rule rows remain hidden while Detachments, Dispositions and Stratagems remain available. No result can be claimed before the installed app is tested.
