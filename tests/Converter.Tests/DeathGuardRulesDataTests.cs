@@ -37,7 +37,7 @@ public class DeathGuardRulesDataTests
         var settings = new BuildSettings(
             "Test Dataset", new Version(1, 0, 0, 0),
             Path.Combine(Path.GetTempPath(), "warorgan-mission-test", Guid.NewGuid().ToString("N")),
-            ["Orks"], SecondaryMissionsPath: path);
+            ["Orks"], SecondaryMissionsPath: path, IncludeExtendedFeatureFlags: true);
 
         var model = DatasetBuilder.Build(db, settings, new BuildReport());
 
@@ -57,6 +57,50 @@ public class DeathGuardRulesDataTests
         var detachments = DetachmentAccentPalette.Colors.Keys.Select(name => new Detachment { Name = name }).ToList();
         DetachmentAccentPalette.Apply(detachments);
         Assert.All(detachments, d => Assert.Equal(DetachmentAccentPalette.Colors[d.Name], d.Color));
+    }
+
+    [Fact]
+    public void Extended_category_overrides_route_units_without_changing_game_keywords()
+    {
+        var deathGuard = new FactionRoster
+        {
+            Name = "Death Guard",
+            Units =
+            [
+                new WarOrgan.Model.Unit.Unit { Id = "MORTARION", DisplayName = "Mortarion", Keywords = ["Character", "Epic Hero"] },
+                new WarOrgan.Model.Unit.Unit { Id = "TYPHUS", DisplayName = "Typhus", Keywords = ["Character", "Epic Hero"] },
+                new WarOrgan.Model.Unit.Unit { Id = "CHAOS SPAWN", DisplayName = "Chaos Spawn", Keywords = ["Beast"] },
+                new WarOrgan.Model.Unit.Unit { Id = "CHAOS RHINO", DisplayName = "Chaos Rhino", Keywords = ["Vehicle", "Dedicated Transport"] },
+            ]
+        };
+        var knights = new FactionRoster
+        {
+            Name = "Death Guard",
+            Units =
+            [
+                new WarOrgan.Model.Unit.Unit
+                {
+                    Id = "KNIGHT DESPOILER",
+                    DisplayName = "Knight Despoiler",
+                    Keywords = ["Character", "Vehicle"],
+                    FactionKeywords = ["Chaos Knights"]
+                }
+            ]
+        };
+        var allyEntries = new List<FactionRosterEntry>
+        {
+            new(knights, _ => "Chaos Knights.json")
+        };
+
+        DatasetBuilder.ApplyDeathGuardCategoryOverrides([deathGuard], allyEntries);
+
+        Assert.Equal(
+            ["Epic Hero", "Epic Hero", "Beast", "Dedicated Transport"],
+            deathGuard.Units.Select(unit => unit.CategoryOverride));
+        var knight = Assert.Single(knights.Units);
+        Assert.Equal("Allied Chaos Knights", knight.CategoryOverride);
+        Assert.Equal(["Character", "Vehicle"], knight.Keywords);
+        Assert.Equal(["Chaos Knights"], knight.FactionKeywords);
     }
 
     [Fact]

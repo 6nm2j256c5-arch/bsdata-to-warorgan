@@ -389,7 +389,7 @@ def audit_paid_wargear(rosters, overrides, errors):
                 errors.append(f"{label}: paid key '{key}' is not selectable in slot '{slot}'")
 
 
-def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=False, allow_missing_stratagems=False):
+def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=False, allow_missing_stratagems=False, legacy_client=False):
     expected_factions = DEATH_GUARD_ONLY if death_guard_only else EXPECTED_FACTIONS
     errors = []
     summary = {"zip": str(zip_path), "factions": {}, "paid_wargear_overrides": 0, "errors": errors}
@@ -411,6 +411,8 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
             except (UnicodeDecodeError, json.JSONDecodeError):
                 continue
             if isinstance(payload, dict) and isinstance(payload.get("Units"), list):
+                if legacy_client and any("CategoryOverride" in unit for unit in payload["Units"]):
+                    errors.append(f"Legacy WarOrgan package must omit Unit.CategoryOverride from {member_name}")
                 legends_units = [
                     unit.get("DisplayName", unit.get("Id", "<unnamed>"))
                     for unit in payload["Units"]
@@ -491,6 +493,15 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                         }
                         if alias_units != allowed_knight_ids or len(ally_roster.get("Units", [])) != len(DEATH_GUARD_CHAOS_KNIGHTS):
                             errors.append("Death Guard/Chaos Knights: alias roster must contain exactly the 19 permitted datasheets")
+                        if legacy_client:
+                            if any("CategoryOverride" in unit for unit in ally_roster.get("Units", [])):
+                                errors.append("Legacy WarOrgan package must omit Unit.CategoryOverride from the Chaos Knights ally roster")
+                        else:
+                            if any(unit.get("CategoryOverride") != "Allied Chaos Knights" for unit in ally_roster.get("Units", [])):
+                                errors.append("Extended Death Guard dataset must route every Chaos Knights ally exactly once to Allied Chaos Knights")
+                            if any("Allied Chaos Knights" in unit.get("Keywords", []) or "Allied Chaos Knights" in unit.get("FactionKeywords", [])
+                                   for unit in ally_roster.get("Units", [])):
+                                errors.append("Allied Chaos Knights is presentation metadata and must not be inserted as a game keyword")
                         if ally_roster.get("Detachments", []):
                             errors.append("Death Guard/Chaos Knights: allied roster must not include Chaos Knights Detachments or Enhancements")
                     except ValueError:
@@ -498,10 +509,16 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 if "Chaos Knights" not in faction_info.get("AdditionalFactionKeywords", []):
                     errors.append("Death Guard: Chaos Knights faction keyword must remain globally available for the Dreadblades ally")
                 category_order = ["Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"]
+                if not legacy_client:
+                    category_order.append("Allied Chaos Knights")
                 actual_categories = [item.get("Keyword") for item in definition.get("CategoryKeywords", [])]
                 expected_present_order = [category for category in category_order if category in actual_categories]
                 if actual_categories != expected_present_order:
                     errors.append(f"Death Guard: roster category order must follow {category_order}, got {actual_categories}")
+                if legacy_client and "Allied Chaos Knights" in actual_categories:
+                    errors.append("Legacy WarOrgan package must not retain an orphaned Allied Chaos Knights display category")
+                if not legacy_client and "Allied Chaos Knights" not in actual_categories:
+                    errors.append("Extended Death Guard dataset must declare the Allied Chaos Knights display category")
                 required_categories = {"Epic Hero", "Character", "Battleline", "Infantry", "Swarm", "Beast", "Vehicle", "Dedicated Transport", "Fortification"}
                 missing_categories = required_categories - set(actual_categories)
                 if missing_categories:
@@ -510,6 +527,21 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 spawn = primary_by_name.get("chaos spawn")
                 if spawn is None or "Beast" not in (spawn or {}).get("Keywords", []):
                     errors.append("Death Guard: Chaos Spawn must retain the Beast keyword for its dedicated display section")
+                expected_overrides = {
+                    "mortarion": "Epic Hero",
+                    "typhus": "Epic Hero",
+                    "chaos spawn": "Beast",
+                    "chaos rhino": "Dedicated Transport",
+                }
+                for unit_name, category in expected_overrides.items():
+                    unit = primary_by_name.get(unit_name)
+                    if unit is None:
+                        errors.append(f"Death Guard: unit required for category route '{unit_name}' is missing")
+                    elif legacy_client:
+                        if "CategoryOverride" in unit:
+                            errors.append(f"Legacy WarOrgan package must omit CategoryOverride for {unit_name}")
+                    elif unit.get("CategoryOverride") != category:
+                        errors.append(f"Extended Death Guard dataset: {unit_name} must have CategoryOverride '{category}'")
                 rhino = primary_by_name.get("chaos rhino")
                 if rhino is None:
                     errors.append("Death Guard: Chaos Rhino datasheet is missing")
@@ -517,15 +549,48 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                     rhino_keywords = set(rhino.get("Keywords", []))
                     if not {"Vehicle", "Transport", "Dedicated Transport"}.issubset(rhino_keywords):
                         errors.append("Death Guard: Chaos Rhino must retain Vehicle, Transport and Dedicated Transport keywords")
+                    compositions = (rhino.get("UnitComposition") or {}).get("ModelCompositions", [])
+                    if len(compositions) != 1:
+                        errors.append(f"Death Guard/Chaos Rhino: expected one model composition, got {len(compositions)}")
+                    else:
+                        gear_sets = compositions[0].get("Wargear", [])
+                        if len(gear_sets) != 1:
+                            errors.append(f"Death Guard/Chaos Rhino: expected one model wargear set, got {len(gear_sets)}")
+                        else:
+                            # Slot order is significant: the two Combi-bolter choices belong to
+                            # different independent option groups and must not be deduplicated.
+                            option_groups = gear_sets[0].get("Options", [])
+                            actual_slots = [
+                                {
+                                    tuple(sorted(norm(item) for item in choice.get("Items", [])))
+                                    for choice in option.get("Options", [])
+                                }
+                                for option in option_groups
+                            ]
+                            expected_slots = [
+                                {("combi-bolter",), ("combi-weapon",)},
+                                {("combi-bolter",)},
+                                {("havoc launcher",)},
+                            ]
+                            if actual_slots != expected_slots:
+                                errors.append(
+                                    "Death Guard/Chaos Rhino: expected three independent wargear slots "
+                                    "(Combi-bolter OR Combi-weapon; additional Combi-bolter; Havoc launcher), "
+                                    f"got {actual_slots}"
+                                )
                 missions = definition.get("SecondaryMissions", [])
-                if len(missions) != 18:
-                    errors.append(f"Death Guard: expected 18 informational Secondary Missions, got {len(missions)}")
+                if legacy_client:
+                    if "SecondaryMissions" in definition or missions:
+                        errors.append("Legacy WarOrgan package must omit the unsupported SecondaryMissions JSON member")
                 else:
-                    mission_names = [mission.get("Name") for mission in missions]
-                    if len(set(mission_names)) != 18 or any(
-                        not mission.get("Description") or not mission.get("Scoring") for mission in missions
-                    ):
-                        errors.append("Death Guard: Secondary Missions must have 18 unique cards with full descriptions and scoring text")
+                    if len(missions) != 18:
+                        errors.append(f"Death Guard: expected 18 informational Secondary Missions, got {len(missions)}")
+                    else:
+                        mission_names = [mission.get("Name") for mission in missions]
+                        if len(set(mission_names)) != 18 or any(
+                            not mission.get("Description") or not mission.get("Scoring") for mission in missions
+                        ):
+                            errors.append("Death Guard: Secondary Missions must have 18 unique cards with full descriptions and scoring text")
                 if len(units) != 30:
                     errors.append(f"Death Guard: expected exactly 30 primary datasheets (allies belong in separate roster files), got {len(units)}")
                 if "Legiones Daemonica" in faction_info.get("AdditionalFactionKeywords", []):
@@ -593,6 +658,10 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                     # Main row follows the iOS card contract. Invulnerable Save and
                     # Feel No Pain are secondary values shown beneath ordinary Save.
                     expected_order = ["M", "T", "Sv", "W", "LD", "OC"]
+                    if "InSv" not in ids or "FNP" not in ids:
+                        errors.append(
+                            f"{faction}/{unit_name}/{line.get('StatName')}: missing normalized InSv/FNP secondary-row fields"
+                        )
                     if "InSv" in ids:
                         expected_order.append("InSv")
                     if "FNP" in ids:
@@ -724,28 +793,42 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 )
                 if not pox_battleline:
                     errors.append("Death Guard/Shamblerot Vectorium: Poxwalkers Battleline effect is missing")
-                roster_pox_limits = [
-                    limit for limit in roster.get("ArmyListLimits", [])
-                    if limit.get("UnitId") == "POXWALKERS"
-                ]
-                if len(roster_pox_limits) != 1 or roster_pox_limits[0].get("MaxUnits") != 3:
-                    errors.append("Death Guard: Poxwalkers roster limit must be exactly 3 units")
-                detachment_pox_limits = [
-                    limit for limit in (shamblerot or {}).get("ArmyListLimits", [])
-                    if limit.get("UnitId") == "POXWALKERS"
-                ]
-                if len(detachment_pox_limits) != 1 or detachment_pox_limits[0].get("MaxUnits") != 6:
-                    errors.append("Death Guard/Shamblerot Vectorium: Poxwalkers limit override must be exactly 6 units")
                 feature_value = definition.get("Features", "")
                 feature_names = {
                     item.strip()
                     for item in str(feature_value).replace("|", ",").split(",")
                     if item.strip()
                 }
-                # DataSetFeatures is a string enum with [Flags]; "All" is a valid
-                # serialized value and includes ArmyListLimits (bit 64).
-                if "All" not in feature_names and "ArmyListLimits" not in feature_names:
-                    errors.append("Death Guard: dataset feature flag ArmyListLimits is not enabled")
+                if legacy_client:
+                    # The released WarOrgan schema has strict unmapped-member handling.
+                    # Prove the legacy ZIP contains none of the fields/flags introduced by
+                    # the draft extended model; the full-model tests cover those separately.
+                    if {"SecondaryMissions", "ArmyListLimits", "UnitCategoryOverrides"} & feature_names or "All" in feature_names:
+                        errors.append("Legacy WarOrgan package contains an unsupported extended DataSetFeatures flag")
+                    if "ArmyListLimits" in roster:
+                        errors.append("Legacy WarOrgan package must omit FactionRoster.ArmyListLimits")
+                    for detachment in roster.get("Detachments", []):
+                        if "ArmyListLimits" in detachment or "Color" in detachment:
+                            errors.append(f"Legacy WarOrgan package must omit extended fields from detachment '{detachment.get('Name')}'")
+                else:
+                    if "All" not in feature_names and "UnitCategoryOverrides" not in feature_names:
+                        errors.append("Extended Death Guard dataset is missing the UnitCategoryOverrides feature flag")
+                    roster_pox_limits = [
+                        limit for limit in roster.get("ArmyListLimits", [])
+                        if limit.get("UnitId") == "POXWALKERS"
+                    ]
+                    if len(roster_pox_limits) != 1 or roster_pox_limits[0].get("MaxUnits") != 3:
+                        errors.append("Death Guard: Poxwalkers roster limit must be exactly 3 units")
+                    detachment_pox_limits = [
+                        limit for limit in (shamblerot or {}).get("ArmyListLimits", [])
+                        if limit.get("UnitId") == "POXWALKERS"
+                    ]
+                    if len(detachment_pox_limits) != 1 or detachment_pox_limits[0].get("MaxUnits") != 6:
+                        errors.append("Death Guard/Shamblerot Vectorium: Poxwalkers limit override must be exactly 6 units")
+                    # DataSetFeatures is a string enum with [Flags]; "All" is a valid
+                    # serialized value and includes ArmyListLimits (bit 64).
+                    if "All" not in feature_names and "ArmyListLimits" not in feature_names:
+                        errors.append("Death Guard: dataset feature flag ArmyListLimits is not enabled")
 
             detachments = roster.get("Detachments", [])
             summary["factions"][faction] = {
@@ -888,8 +971,9 @@ if __name__ == "__main__":
     allow_incomplete = "--allow-incomplete-mfm" in args
     death_guard_only = "--death-guard-only" in args
     allow_missing_stratagems = "--allow-missing-stratagems" in args
-    args = [arg for arg in args if arg not in ("--allow-incomplete-mfm", "--death-guard-only", "--allow-missing-stratagems")]
+    legacy_client = "--legacy-client" in args
+    args = [arg for arg in args if arg not in ("--allow-incomplete-mfm", "--death-guard-only", "--allow-missing-stratagems", "--legacy-client")]
     if len(args) != 2:
-        print("Usage: audit_warorgan_zip.py <dataset.zip> <mfm-overrides.json> [--death-guard-only] [--allow-incomplete-mfm] [--allow-missing-stratagems]", file=sys.stderr)
+        print("Usage: audit_warorgan_zip.py <dataset.zip> <mfm-overrides.json> [--death-guard-only] [--allow-incomplete-mfm] [--allow-missing-stratagems] [--legacy-client]", file=sys.stderr)
         raise SystemExit(2)
-    raise SystemExit(main(Path(args[0]), Path(args[1]), allow_incomplete, death_guard_only, allow_missing_stratagems))
+    raise SystemExit(main(Path(args[0]), Path(args[1]), allow_incomplete, death_guard_only, allow_missing_stratagems, legacy_client))

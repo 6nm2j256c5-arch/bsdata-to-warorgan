@@ -143,7 +143,7 @@ public class EmitTests
     }
 
     [Fact]
-    public void The_2026_27_secondary_mission_deck_is_embedded_in_the_dataset_definition()
+    public void The_2026_27_secondary_mission_deck_is_embedded_without_unknown_feature_flags_by_default()
     {
         var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Orks.json", Fixtures.Orks));
         var deckPath = Path.Combine(AppContext.BaseDirectory, "mission-deck-2026-27.json");
@@ -157,7 +157,7 @@ public class EmitTests
             SecondaryMissionsPath: deckPath);
         var model = DatasetBuilder.Build(db, settings, new BuildReport());
 
-        Assert.True(model.Definition.Features.HasFlag(DataSetFeatures.SecondaryMissions));
+        Assert.False(model.Definition.Features.HasFlag(DataSetFeatures.SecondaryMissions));
         Assert.Equal(18, model.Definition.SecondaryMissions.Count);
         Assert.All(model.Definition.SecondaryMissions, mission =>
         {
@@ -174,7 +174,7 @@ public class EmitTests
         // boundary so a populated dataset property cannot silently disappear on load.
         var json = JsonSerializer.Serialize(model.Definition);
         var reloaded = JsonSerializer.Deserialize<DataSetDefinition>(json)!;
-        Assert.True(reloaded.Features.HasFlag(DataSetFeatures.SecondaryMissions));
+        Assert.False(reloaded.Features.HasFlag(DataSetFeatures.SecondaryMissions));
         Assert.Equal(18, reloaded.SecondaryMissions.Count);
         Assert.Equal(model.Definition.SecondaryMissions.Select(m => m.Name),
             reloaded.SecondaryMissions.Select(m => m.Name));
@@ -184,6 +184,127 @@ public class EmitTests
             Assert.False(string.IsNullOrWhiteSpace(mission.Scoring));
             Assert.False(string.IsNullOrWhiteSpace(mission.SourceUrl));
         });
+    }
+
+    [Fact]
+    public void Extended_feature_flags_are_available_only_when_explicitly_enabled_for_a_newer_client()
+    {
+        var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Orks.json", Fixtures.Orks));
+        var deckPath = Path.Combine(AppContext.BaseDirectory, "mission-deck-2026-27.json");
+        var settings = new BuildSettings(
+            "Test Dataset",
+            new Version(1, 2, 3, 4),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Orks"],
+            SecondaryMissionsPath: deckPath,
+            IncludeExtendedFeatureFlags: true);
+        var model = DatasetBuilder.Build(db, settings, new BuildReport());
+
+        Assert.True(model.Definition.Features.HasFlag(DataSetFeatures.SecondaryMissions));
+        Assert.Equal(18, model.Definition.SecondaryMissions.Count);
+    }
+
+    [Fact]
+    public void Legacy_publish_omits_extended_json_members_from_every_dataset_file()
+    {
+        var (model, _, settings, _) = BuildFixture();
+        var roster = model.Rosters.Single().Roster;
+        var unitId = roster.Units.First().Id;
+        roster.Units.First().CategoryOverride = "Allied Chaos Knights";
+        model.Definition.CategoryKeywords.Add(new CategoryKeyword("Allied Chaos Knights"));
+        model.Definition.Features |= DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits | DataSetFeatures.UnitCategoryOverrides;
+        model.Definition.SecondaryMissions =
+        [
+            new SecondaryMission
+            {
+                Name = "Example mission",
+                TacticalEligible = true,
+                Description = "Example description",
+                SourceId = "example",
+                SourceUrl = "https://example.com/",
+                SourceVersion = "1.0",
+                EffectiveDate = "2026-12-13"
+            }
+        ];
+        roster.ArmyListLimits.Add(new ArmyListLimit { UnitId = unitId, MaxUnits = 1 });
+        roster.Detachments.Add(new Detachment
+        {
+            Name = "Example Detachment",
+            Color = "#123456",
+            ArmyListLimits = [new ArmyListLimit { UnitId = unitId, MaxUnits = 1 }]
+        });
+
+        DatasetBuilder.Publish(model, settings, "test fixtures");
+
+        using var zip = ZipFile.OpenRead(Path.Combine(settings.OutputPath, $"{settings.DataSetId}.zip"));
+        string Read(string name)
+        {
+            using var stream = new StreamReader(zip.GetEntry(name)!.Open());
+            return stream.ReadToEnd();
+        }
+
+        var definition = Read(DataSetDefinition.FileName);
+        var rosterJson = Read("Orks.json");
+        Assert.DoesNotContain("SecondaryMissions", definition);
+        Assert.DoesNotContain("ArmyListLimits", definition);
+        Assert.DoesNotContain("UnitCategoryOverrides", definition);
+        Assert.DoesNotContain("Allied Chaos Knights", definition);
+        Assert.Contains("Character", definition);
+        Assert.DoesNotContain("CategoryOverride", rosterJson);
+        Assert.DoesNotContain("ArmyListLimits", rosterJson);
+        Assert.DoesNotContain("\"Color\"", rosterJson);
+        Assert.DoesNotContain("ArmyListLimits", rosterJson);
+        Assert.DoesNotContain("SecondaryMissions", rosterJson);
+    }
+
+    [Fact]
+    public void Extended_publish_retains_new_data_contract_members_only_when_opted_in()
+    {
+        var (model, _, settings, _) = BuildFixture();
+        var roster = model.Rosters.Single().Roster;
+        var unitId = roster.Units.First().Id;
+        roster.Units.First().CategoryOverride = "Character";
+        model.Definition.CategoryKeywords = [new CategoryKeyword("Character")];
+        model.Definition.Features |= DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits | DataSetFeatures.UnitCategoryOverrides;
+        model.Definition.SecondaryMissions =
+        [
+            new SecondaryMission
+            {
+                Name = "Example mission",
+                TacticalEligible = true,
+                Description = "Example description",
+                SourceId = "example",
+                SourceUrl = "https://example.com/",
+                SourceVersion = "1.0",
+                EffectiveDate = "2026-12-13"
+            }
+        ];
+        roster.ArmyListLimits.Add(new ArmyListLimit { UnitId = unitId, MaxUnits = 1 });
+        roster.Detachments.Add(new Detachment
+        {
+            Name = "Example Detachment",
+            Color = "#123456",
+            ArmyListLimits = [new ArmyListLimit { UnitId = unitId, MaxUnits = 1 }]
+        });
+        var extendedSettings = settings with { IncludeExtendedFeatureFlags = true };
+
+        DatasetBuilder.Publish(model, extendedSettings, "test fixtures");
+
+        using var zip = ZipFile.OpenRead(Path.Combine(extendedSettings.OutputPath, $"{extendedSettings.DataSetId}.zip"));
+        string Read(string name)
+        {
+            using var stream = new StreamReader(zip.GetEntry(name)!.Open());
+            return stream.ReadToEnd();
+        }
+        var definition = Read(DataSetDefinition.FileName);
+        var rosterJson = Read("Orks.json");
+        Assert.Contains("SecondaryMissions", definition);
+        Assert.Contains("ArmyListLimits", definition);
+        Assert.Contains("UnitCategoryOverrides", definition);
+        Assert.Contains("CategoryOverride", rosterJson);
+        Assert.Contains("\"Color\"", rosterJson);
+        Assert.Contains("\"CategoryOverride\": \"Character\"", rosterJson);
+        Assert.Contains("\"Keyword\": \"Character\"", definition);
     }
 
     [Fact]

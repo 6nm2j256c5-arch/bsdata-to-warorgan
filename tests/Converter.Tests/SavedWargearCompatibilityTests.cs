@@ -44,8 +44,10 @@ public class SavedWargearCompatibilityTests
             WargearSetIndex = 0,
             OptionSelections =
             [
-                new ModelWargearOptionRef { OptionIndex = 0, ChoiceIndex = 1, Items = ["combi-bolter"] },
-                new ModelWargearOptionRef { OptionIndex = 1, ChoiceIndex = 1, Items = ["combi-bolter"] }
+                // The first Rhino slot's Combi-bolter is choice 0 (Combi-weapon is choice 1).
+                new ModelWargearOptionRef { OptionIndex = 0, ChoiceIndex = 0, Items = ["combi-bolter"] },
+                // The second Rhino slot contains only Combi-bolter, also choice 0.
+                new ModelWargearOptionRef { OptionIndex = 1, ChoiceIndex = 0, Items = ["combi-bolter"] }
             ]
         };
 
@@ -56,6 +58,7 @@ public class SavedWargearCompatibilityTests
         Assert.Equal(0, restored.WargearSetIndex);
         Assert.Equal(2, restored.OptionSelections.Count);
         Assert.Equal([0, 1], restored.OptionSelections.Select(x => x.OptionIndex));
+        Assert.Equal([0, 0], restored.OptionSelections.Select(x => x.ChoiceIndex));
         Assert.Equal(["combi-bolter", "combi-bolter"], restored.OptionSelections.SelectMany(x => x.Items));
         Assert.Equal(["combi-bolter", "combi-bolter"], restored.Wargear);
     }
