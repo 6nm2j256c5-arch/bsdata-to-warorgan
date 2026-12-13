@@ -345,3 +345,20 @@ The dataset currently contains all 18 mission cards and their base descriptions/
 - [ ] If a note has an unavailable source URL or empty text, do not fabricate replacement text. Surface only valid note content and retain the base mission card.
 
 The shared model now includes `SecondaryMission.RuleNotes` and `SecondaryMissionRuleNote`. The Death Guard mission deck populates official Warhammer Event Companion v1.4 clarifications for Plunder and Beacon. These fields are present in the successful 1.7.0.0 dataset build, but actual on-device rendering remains unverified until the iOS client source is available.
+
+
+### Finished roster: hide faction Army Rule rows — user screenshot, 2026-12-13
+
+The finished/saved roster viewer must not display the two faction Army Rule rows shown above the detachment/disposition sections:
+- `Army Rule: Deadly Demise`
+- `Army Rule: Nurgle's Gift (aura)`
+
+This is a presentation-only exclusion. Do not delete the Army Rule definitions from the dataset or alter their rules text; they may remain available in the underlying rules data and other appropriate reference surfaces. Hide these rows in the finished-roster viewer so the roster begins with the detachment/disposition information, without the two Army Rule accordions.
+
+Acceptance:
+- [ ] Neither `Army Rule: Deadly Demise` nor `Army Rule: Nurgle's Gift (aura)` is displayed in the finished/saved roster view.
+- [ ] No duplicate/empty Army Rule row is left behind after hiding them.
+- [ ] The underlying Army Rule data remains intact; this is not a dataset deletion.
+- [ ] Detachment, disposition and Stratagem sections remain visible and unchanged.
+
+Implementation note: the shared `WarOrgan.Model.Settings.Settings` model currently exposes `ShowArmyRulesInViewer` (default `true`). Verify how the installed client applies this preference. If disabling that existing viewer setting hides exactly these rows without affecting other required content, use the existing mechanism; otherwise implement a roster-view-specific exclusion. Do not change the default for all factions/datasets without confirming the app-wide impact.
