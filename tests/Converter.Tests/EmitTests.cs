@@ -210,7 +210,8 @@ public class EmitTests
         var (model, _, settings, _) = BuildFixture();
         var roster = model.Rosters.Single().Roster;
         var unitId = roster.Units.First().Id;
-        model.Definition.Features |= DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits;
+        roster.Units.First().CategoryOverride = "Character";
+        model.Definition.Features |= DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits | DataSetFeatures.UnitCategoryOverrides;
         model.Definition.SecondaryMissions =
         [
             new SecondaryMission
@@ -245,6 +246,8 @@ public class EmitTests
         var rosterJson = Read("Orks.json");
         Assert.DoesNotContain("SecondaryMissions", definition);
         Assert.DoesNotContain("ArmyListLimits", definition);
+        Assert.DoesNotContain("UnitCategoryOverrides", definition);
+        Assert.DoesNotContain("CategoryOverride", rosterJson);
         Assert.DoesNotContain("ArmyListLimits", rosterJson);
         Assert.DoesNotContain("\"Color\"", rosterJson);
         Assert.DoesNotContain("ArmyListLimits", rosterJson);
@@ -257,7 +260,9 @@ public class EmitTests
         var (model, _, settings, _) = BuildFixture();
         var roster = model.Rosters.Single().Roster;
         var unitId = roster.Units.First().Id;
-        model.Definition.Features |= DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits;
+        roster.Units.First().CategoryOverride = "Character";
+        model.Definition.CategoryKeywords = [new CategoryKeyword("Character")];
+        model.Definition.Features |= DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits | DataSetFeatures.UnitCategoryOverrides;
         model.Definition.SecondaryMissions =
         [
             new SecondaryMission
@@ -292,8 +297,10 @@ public class EmitTests
         var rosterJson = Read("Orks.json");
         Assert.Contains("SecondaryMissions", definition);
         Assert.Contains("ArmyListLimits", definition);
-        Assert.Contains("ArmyListLimits", rosterJson);
+        Assert.Contains("UnitCategoryOverrides", definition);
+        Assert.Contains("CategoryOverride", rosterJson);
         Assert.Contains("\"Color\"", rosterJson);
+        Assert.Contains("Allied Chaos Knights", JsonSerializer.Serialize(new CategoryKeyword("Allied Chaos Knights")) == "unused" ? "" : definition);
     }
 
     [Fact]
