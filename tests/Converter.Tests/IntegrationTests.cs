@@ -44,6 +44,14 @@ public class IntegrationTests
         return (RosterExtractor.Extract(Database.Value, file, warnings).Units, warnings);
     }
 
+    private static string FindRepositoryRoot()
+    {
+        for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
+            if (File.Exists(Path.Combine(directory.FullName, "bsdata-to-warorgan.slnx")))
+                return directory.FullName;
+        throw new DirectoryNotFoundException("Could not locate bsdata-to-warorgan.slnx from the integration-test assembly directory.");
+    }
+
     [IntegrationFact]
     public void Every_catalogue_loads_and_resolves_a_roster()
     {
@@ -56,7 +64,7 @@ public class IntegrationTests
     [IntegrationFact]
     public void Extended_Death_Guard_dataset_emits_all_category_routes_and_the_feature_flag()
     {
-        var root = Directory.GetCurrentDirectory();
+        var root = FindRepositoryRoot();
         var primaryOverrides = Path.Combine(root, "tools/Converter/Overrides/MFM-2026-12-09-v1.7.json");
         var allyOverrides = Path.Combine(root, "tools/Converter/Overrides/MFM-Chaos-Knights-Allies-2026-12-09-v1.7.json");
         var missionDeck = Path.Combine(root, "data/secondary/mission-deck-2026-27.json");
