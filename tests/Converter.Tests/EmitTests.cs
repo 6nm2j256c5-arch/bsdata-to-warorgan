@@ -210,7 +210,8 @@ public class EmitTests
         var (model, _, settings, _) = BuildFixture();
         var roster = model.Rosters.Single().Roster;
         var unitId = roster.Units.First().Id;
-        roster.Units.First().CategoryOverride = "Character";
+        roster.Units.First().CategoryOverride = "Allied Chaos Knights";
+        model.Definition.CategoryKeywords.Add(new CategoryKeyword("Allied Chaos Knights"));
         model.Definition.Features |= DataSetFeatures.SecondaryMissions | DataSetFeatures.ArmyListLimits | DataSetFeatures.UnitCategoryOverrides;
         model.Definition.SecondaryMissions =
         [
@@ -247,6 +248,8 @@ public class EmitTests
         Assert.DoesNotContain("SecondaryMissions", definition);
         Assert.DoesNotContain("ArmyListLimits", definition);
         Assert.DoesNotContain("UnitCategoryOverrides", definition);
+        Assert.DoesNotContain("Allied Chaos Knights", definition);
+        Assert.Contains("Character", definition);
         Assert.DoesNotContain("CategoryOverride", rosterJson);
         Assert.DoesNotContain("ArmyListLimits", rosterJson);
         Assert.DoesNotContain("\"Color\"", rosterJson);
