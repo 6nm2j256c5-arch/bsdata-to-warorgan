@@ -187,3 +187,14 @@ Converter branch PR #16 now pins the extended WarOrgan.Data submodule and its fu
 The exact legacy-compatible output from artifact 16664873441 was independently inspected: inner ZIP 44,565 bytes, SHA-256 `27bf3be4b6ff8ba46a67e6bc775da80ab6681270060f6b03f477d775c7923d61`. It has DataSetInfo version 1.7.1.0, only the legacy feature flags, no CategoryOverride/UnitCategoryOverrides/SecondaryMissions/ArmyListLimits/Detachment.Color fields, and no orphaned Allied Chaos Knights category. Both complete Army Rule records are retained. The Rhino has exactly the three independent option groups described above.
 
 These are converter/data contract and archive checks. They do not prove the installed iOS client has implemented category routing, secondary stats layout, the selectable-wargear # heading suppression, or the Secondary Missions viewer. Those remain native-client acceptance items. The second Rhino Combi-bolter group is present; device acceptance still requires selecting it independently and verifying the two identical selections persist after save/reopen.
+
+
+## Extended ZIP round-trip verification — 13 December 2026
+
+The pinned-BSData integration test was strengthened after the prior checkpoint. It now builds and publishes an extended-mode temporary ZIP, reopens it, and parses the serialized JSON. It passed together with the other selected pinned-source checks (18/18 passed, 0 failed, 0 skipped) on converter head `9a3ee74e18b1a876c36e15fe289aca1fdfd41530`.
+
+The test now proves the extended output archive—not only the in-memory builder objects—contains the UnitCategoryOverrides and SecondaryMissions feature flags, 18 mission records, the Allied Chaos Knights category, all 19 CategoryOverride routes, and the Death Guard routes for Epic Hero/Beast/Dedicated Transport. The rules keywords remain unchanged.
+
+The same commit's legacy build and schema audit passed. Its inner ZIP (version 1.7.1.0) is 44,565 bytes, SHA-256 `4a8c64d7f2f1fd1da7d47669601540566fa7daff314d86b2210b5e8f1a4d2578`; both Army Rule records are retained, and all extended fields/flags/category are omitted.
+
+The iOS client gap remains: no connected WarOrgan app source exists in the current GitHub installation. The public Google Play listing identifies `warorgan@gmail.com` as the app support address and Luke Melvin as developer; the App Store listing also names Luke Melvin. This is a possible handoff channel for the client-only requests, not evidence that any client change has been submitted or implemented.
