@@ -448,3 +448,24 @@ Interpretation:
 - This is a more precise statement than the previous generic note that these features were merely "not confirmed": they are concretely absent from this exact legacy artifact. They must be generated in an extended-schema candidate and loaded only after confirming the installed iOS client accepts that schema.
 
 This audit does not change the ZIP, publish a release or mark any iOS screenshot acceptance item complete.
+
+## Shared-model dependency status — 13 December 2026
+
+The 1.7.1.0 converter build pins `external/WarOrgan.Data` to commit `b492cfe1e1902bd1af62e496d151c24e58a1099d`. That exact commit is the head of **WarOrgan.Data PR #1**, titled `[Draft] Add Secondary Missions and army-list limit data contracts`; PR #1 is still Draft/open and has not been merged into the shared model's `master`.
+
+The inspected model commit adds the C# properties for:
+- `DataSetDefinition.SecondaryMissions`;
+- `Unit.CategoryOverride`;
+- the `UnitCategoryOverrides`, `SecondaryMissions` and `ArmyListLimits` feature flags;
+- faction/detachment army-list limit data.
+
+However:
+- The installed iOS app source is not available in the connected repositories, so there is no evidence that the released WarOrgan 3.1 app embeds this shared-model commit.
+- The converter's `1.7.1.0` build deliberately uses Legacy mode and strips those extended fields from the actual ZIP.
+- Therefore the existence of these C# properties in an unmerged Draft shared-model PR is not proof that the released iOS client can deserialize or render them.
+
+Release decision:
+- Keep `1.7.1.0` classified as a structurally validated **Legacy compatibility build**, not as a package containing the complete requested category/mission/limit UI data.
+- Keep the extended model PR and the converter's extended-mode tests as candidate work only.
+- Do not switch the user's deliverable to extended mode until the app's dependency version is established or the user performs the explicit import/visual test on the installed client.
+- Do not merge the shared-model PR or converter PR merely to make the extended fields appear in a generated ZIP; app-side deserialization and rendering are separate requirements.
