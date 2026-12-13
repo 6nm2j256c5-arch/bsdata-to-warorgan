@@ -488,3 +488,30 @@ The public iOS App Store listing identifies War Organ version 3.1 (21 November) 
 The public release notes do **not** document support for this converter's draft-only `Unit.CategoryOverride`, dataset-level `SecondaryMissions`, per-detachment `Color`, or `ArmyListLimits` members. They also do not document the requested roster-view rendering changes. Therefore the 3.1 generic-format release note cannot be used as proof that the current app accepts the extended model commit `b492cfe1e1902bd1af62e496d151c24e58a1099d` or implements the user's screenshot requirements.
 
 Reference checked: [War Organ — Apple App Store, version history](https://apps.apple.com/ru/app/war-organ/id6737458881).
+
+
+## Independent build and audit of the separate extended-schema preview — 13 December 2026
+
+PR #16 now produces two distinct outputs in one successful workflow. The legacy-compatible 1.7.1.0 artifact remains unchanged for the released WarOrgan 3.1 import test. A second ZIP is built only with the explicit `--enable-extended-feature-flags` option and uploaded as a separate diagnostic artifact. It is labelled **NOT FOR THE RELEASED WARORGAN 3.1 CLIENT**.
+
+Successful GitHub Actions for PR #16 head `7e3231fbfa5bca823e6831df86a31889d68f9d89`:
+- CI run `49127922367`: success; converter unit suite 174 passed, 39 unrelated integration tests skipped because they require the pinned BSData source, 0 failed.
+- Death Guard build run `49127922601`: success. Pinned-BSData integration suite: 18 passed, 0 failed, 0 skipped. Python audit suite, deployment checks, MFM reconciliation, legacy ZIP build/audit and extended ZIP build/audit all passed.
+- Official MFM roster reconciliation: 55/55 unit rows matched, 9 detachments and 30 enhancements reconciled, no mismatches.
+- Extended artifact ID `16682390367`, name `40K-11th-Death-Guard-extended-schema-preview-1.7.1.0`, outer Actions ZIP SHA-256 `83b0755b4c0584088ebbde87cd7b1440766028ca14d372ba8ac975b77a8bb3c1`.
+- Extracted dataset ZIP: 47,769 bytes, SHA-256 `f96f57a69e39343ba6d98226e9a4efb4d0086a3e9e75a6e1e3b9cff29745f8ee`. Both outer and inner ZIP integrity checks passed. The inner archive was independently opened and its JSON audited after download, not only accepted from the workflow log.
+
+Independent extended-archive audit confirms:
+- Dataset ID `40K 11th DG Extended`, version `1.7.1.0`; 55 units across three roster JSON files: Death Guard 30, Chaos Knights 19, Legiones Daemonica 6.
+- The seven feature declarations include the four existing features plus `SecondaryMissions`, `ArmyListLimits`, and `UnitCategoryOverrides`.
+- All 18 mission records are serialized with unique names, description and scoring text. They remain informational data; no completion/tracking state is added.
+- Category list exactly matches the agreed ten-category order, ending in `Allied Chaos Knights`.
+- Category routes: Mortarion and Typhus → Epic Hero; Chaos Spawn → Beast; Chaos Rhino → Dedicated Transport; all 19 separate Chaos Knights ally-roster units → Allied Chaos Knights. Their original `Chaos Knights` faction keyword remains intact.
+- Poxwalkers limit: maximum three units by default and six in Shamblerot Vectorium.
+- All nine Death Guard detachments have valid colour values.
+- No Legends units are present. Both full Death Guard Army Rule records are retained while the optional ArmyRules viewer feature remains disabled.
+- The extended ZIP build completed with zero converter warnings and zero errors.
+
+This closes the **data-generation and archive-serialization** checks for the extended schema, but not the app compatibility or UI acceptance. The released client source is still not available in the connected repositories, and this extended schema is based on a Draft WarOrgan.Data model PR. **Do not import the extended preview into the currently released WarOrgan 3.1 app.** Use only the separate Legacy-compatible artifact for that client’s import/validation test. The extended ZIP is a diagnostic data package for a client build that has explicitly adopted the matching model and viewer behavior; it is not an app binary and not a final release.
+
+No client-side UI item is marked done by this work: selectable-wargear `#` header only, InSv/FNP second-row rendering, Secondary Missions viewer display, category rendering, selected-detachment colour behavior and saved wargear choice persistence remain separate app-side acceptance checks. PR #16 and WarOrgan.Data PR #1 remain Draft/open; no PR was merged and `main` was not changed.
