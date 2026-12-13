@@ -78,7 +78,7 @@ public class IntegrationTests
             Name = "Death Guard",
             Units = knightUnits
         };
-        var allyEntry = new WarOrgan.Model.Faction.FactionRosterEntry(
+        var allyEntry = new WarOrgan.Model.DataSet.FactionRosterEntry(
             allyRoster,
             _ => "Chaos Knights.json");
 
