@@ -105,3 +105,29 @@ The Mortarion card shows separate source headings `Rotwind`, `Lantern`, and `Sil
 - The screenshots show a `Beast` category header, but do not show whether Chaos Spawn is inside it; that item remains unverified on-device.
 
 The screenshot evidence indicates that category presentation depends on client-side routing/precedence. The converter's current category-keyword list is generic and cannot safely express a faction-specific ally override while retaining rules keywords without possible duplicate placement. Do not remove the `Character` or `Vehicle` keywords as a visual workaround.
+
+
+## Follow-up import result — dataset 1.7.0.1, 13 December 2026
+
+The user supplied two additional WarOrgan 3.1 screenshots after importing the ArmyRules feature-gate candidate:
+
+- The Data Sets screen confirms that `40K 11th Death Guard 1.7.0.1` was imported.
+- The home screen shows dataset version `7.0 (13.12.2026)` and status `Failed validation`.
+- The version label `7.0` is consistent with the shared-model README: the app displays the Version minor/build components, not all four components. Therefore `1.7.0.1` appears as `7.0`; it is not evidence that the wrong ZIP was imported.
+- This screenshot does not establish whether the two Army Rule accordions disappeared, because no saved-roster viewer is shown.
+
+### Compatibility hypothesis opened
+
+The candidate was compiled against the draft extended WarOrgan.Data model. Its `DataSetDefinition.Features` includes the newer `SecondaryMissions` and `ArmyListLimits` enum names, and the archive contains newer `SecondaryMissions`, `ArmyListLimits` and `Detachment.Color` JSON members. The base/released model source has only the original five feature enum values, and its shared JSON loader configures unmapped members as errors.
+
+If WarOrgan 3.1 uses that released schema, the new enum names and/or JSON members can explain the observed failed-validation status. This remains a hypothesis: the iOS client source is not available, and no diagnostic error detail is exposed by the screenshot.
+
+### Corrective test candidate
+
+Draft PR #16 adds a legacy-package projection:
+- removes the two extended feature bits;
+- omits `SecondaryMissions`, `ArmyListLimits` and `Detachment.Color` from the ZIP;
+- leaves extended output available only through explicit opt-in for a client that supports the new schema;
+- advances the app-visible version to `1.7.1.0`, which should display as `7.1`.
+
+Do not claim the compatibility issue is fixed until CI succeeds and the user imports 1.7.1.0. The expected limitation is that legacy mode cannot expose the Secondary Missions section, army-list-limit enforcement or detachment colour metadata until the client schema supports them.
