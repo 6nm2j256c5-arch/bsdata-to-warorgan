@@ -123,6 +123,28 @@ public class StatlineNormalizerTests
         Assert.DoesNotContain(line.Stats, s => s.Id == "FNP");
     }
 
+
+    [Fact]
+    public void Inv_and_FNP_are_preserved_as_the_two_sources_for_one_defensive_row()
+    {
+        var line = Stats(
+            ("M", "10"), ("T", "12"), ("Sv", "2+"), ("InSv", "4+"), ("FNP", "5+"),
+            ("W", "16"), ("LD", "5+"), ("OC", "6"));
+        var unit = new Unit
+        {
+            DisplayName = "Mortarion",
+            StatLines = [line],
+            CoreAbilities = ["Invulnerable Save", "Feel No Pain 5+"]
+        };
+
+        StatlineNormalizer.Normalize([unit]);
+
+        Assert.Equal("4+", Value(line, "Inv"));
+        Assert.Contains("Feel No Pain 5+", unit.CoreAbilities);
+        Assert.DoesNotContain(line.Stats, s => s.Id is "InSv" or "FNP");
+        Assert.Equal(["M", "T", "Sv", "Inv", "W", "LD", "OC"], line.Stats.Select(s => s.Id));
+    }
+
     [Fact]
     public void Model_specific_invulnerable_save_is_not_copied_to_every_profile_in_a_multi_model_unit()
     {
