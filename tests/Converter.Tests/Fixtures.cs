@@ -69,6 +69,8 @@ public static class Fixtures
               "selectionEntries": [
                 { "id": "m-boy", "name": "Boy", "type": "model",
                   "constraints": [ { "type": "max", "value": 18, "field": "selections", "scope": "parent" } ],
+                  "infoLinks": [ { "type": "rule", "targetId": "r-fnp", "name": "Feel No Pain",
+                    "modifiers": [ { "field": "name", "type": "append", "value": "5+" } ] } ],
                   "profiles": [ { "id": "p-boy", "name": "Boy", "typeName": "Unit", "characteristics": [
                     { "name": "M", "$text": "6\"" }, { "name": "T", "$text": "5" }, { "name": "Sv", "$text": "5+" }, { "name": "InSv", "$text": "4+" }, { "name": "Base", "$text": "32mm" } ] } ],
                   "entryLinks": [ { "id": "l-choppa", "targetId": "w-choppa", "type": "selectionEntry",
