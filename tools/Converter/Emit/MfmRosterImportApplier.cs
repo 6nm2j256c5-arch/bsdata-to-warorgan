@@ -103,7 +103,14 @@ public static class MfmRosterImportApplier
                 extractionWarnings,
                 primaryCatalogueId);
 
-            if (!import.PreserveFactionKeywords)
+            if (import.FactionKeywordsOverride.Count > 0)
+            {
+                unit.FactionKeywords = import.FactionKeywordsOverride
+                    .Where(keyword => !string.IsNullOrWhiteSpace(keyword))
+                    .Distinct(StringComparer.Ordinal)
+                    .ToList();
+            }
+            else if (!import.PreserveFactionKeywords)
             {
                 var targetFactionKeyword = roster.Units
                     .SelectMany(u => u.FactionKeywords)
@@ -216,6 +223,7 @@ public static class MfmRosterImportApplier
         public string SourceFile { get; set; } = "";
         public string UnitName { get; set; } = "";
         public bool PreserveFactionKeywords { get; set; }
+        public List<string> FactionKeywordsOverride { get; set; } = [];
         public List<string> AdditionalKeywords { get; set; } = [];
     }
 

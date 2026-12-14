@@ -67,3 +67,17 @@ The roster UI also needs to enforce the agreed Dreadblades selection constraints
 ## Release status
 
 **Capture and Death Guard ally-roster integration complete and validated; app-side Dreadblades legality checks remain outstanding.**
+
+
+## Correction and expanded Death Guard ally eligibility — 14 December 2026
+
+A follow-up review reconciled the official Chaos Knights Faction Pack v1.3 with the official MFM v1.7 capture and the pinned Chaos Knights Library. The prior 12 December conclusion that Chaos Questoris Knight Magaera should be excluded was too restrictive: its library entry lacks the `Faction: Chaos Knights` category link, but the official datasheet lists `Chaos Knights` as its Faction Keyword and `Titanic` among its keywords. This is a source-catalogue relationship omission, not an official faction-eligibility exclusion.
+
+Magaera is therefore explicitly imported into the Death Guard Dreadblades ally roster from `Chaos - Chaos Knights Library.json`. Its faction keyword is normalized to the official value `Chaos Knights`; it is not changed to `Death Guard`. The current official MFM v1.7 capture records 375 points for the first one-model unit and 390 points for the second and subsequent one-model units.
+
+The corrected allowlist contains **20 Chaos Knights allies and 35 official point tiers**. The build preflight, integration test and independent ZIP audit now require Magaera, its explicit faction keyword, and both MFM price tiers. The earlier 19-unit totals in this dated report describe the previous candidate only and are superseded for the current candidate by this correction.
+
+Official source references:
+- Chaos Knights Faction Pack v1.3 (effective 9 December 2026): https://assets.warhammer-community.com/eng_09-12_warhammer_40000_faction_pack_chaos_knights-bhrr78q4tc-a8ipwgohad.pdf
+- Official Chaos Knights MFM v1.7 page: https://40k-rules.warhammer-community.com/en/chaos-knights
+- Captured MFM source evidence: `mfm-captures/chaos-knights.json`, captured 12 December 2026; source SHA-256 `5ac2828eafa5be5cfc8a30ce054ea0636d229aabc712af04278631a9b03d9d53`.

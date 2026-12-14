@@ -40,6 +40,7 @@ DEATH_GUARD_CHAOS_KNIGHTS = {
     "chaos cerastus knight castigator",
     "chaos cerastus knight lancer",
     "knight ruinator",
+    "chaos questoris knight magaera",
     "chaos questoris knight styrix",
     "knight abominant",
     "knight desecrator",
@@ -499,14 +500,14 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                             and "Chaos Knights" in unit.get("FactionKeywords", [])
                         }
                         if len(knight_units) != len(DEATH_GUARD_CHAOS_KNIGHTS) or allowed_knight_ids != knight_units:
-                            errors.append("Death Guard/Chaos Knights: expected exactly the 19 permitted ally datasheets and matching include IDs")
+                            errors.append("Death Guard/Chaos Knights: expected exactly the 20 permitted ally datasheets and matching include IDs")
                         alias_units = {
                             unit.get("Id") for unit in ally_roster.get("Units", [])
                             if norm(unit.get("DisplayName")) in DEATH_GUARD_CHAOS_KNIGHTS
                             and "Chaos Knights" in unit.get("FactionKeywords", [])
                         }
                         if alias_units != allowed_knight_ids or len(ally_roster.get("Units", [])) != len(DEATH_GUARD_CHAOS_KNIGHTS):
-                            errors.append("Death Guard/Chaos Knights: alias roster must contain exactly the 19 permitted datasheets")
+                            errors.append("Death Guard/Chaos Knights: alias roster must contain exactly the 20 permitted datasheets")
                         if legacy_client:
                             if any("CategoryOverride" in unit for unit in ally_roster.get("Units", [])):
                                 errors.append("Legacy WarOrgan package must omit Unit.CategoryOverride from the Chaos Knights ally roster")
