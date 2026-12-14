@@ -8,7 +8,7 @@ The upstream importer establishes the standard representation:
 
 - Primary model values are written in order `M, T, Sv, W, LD, OC`.
 - When the source profile includes `InSv`, the importer writes the corresponding WarOrgan characteristic as `Inv`, immediately after `Sv` in the same `StatLine`.
-- `Feel No Pain N+` remains a `CoreAbilities` entry (and ability text where applicable), not a `FNP` characteristic in the statline.
+- `Feel No Pain N+` remains a `CoreAbilities` entry (and ability text where applicable), not a `FNP` characteristic in the statline. For card presentation, its numeric value must be shown beside `Inv` on the same lower defensive row.
 - No second empty/anonymous statline is created to hold defensive characteristics.
 
 ## Defect found in internal dataset v1.7.2.0
@@ -32,4 +32,4 @@ All 55 records contained a second, blank-named defensive StatLine. These anonymo
 
 ## Verification boundary
 
-The branch's source files and test cases have been reviewed, but a successful CI/test run has not yet been observed. The installed WarOrgan iOS client has not been modified in this repository and visual device verification has not yet been performed. Do not release a replacement dataset until the branch tests pass, all three in-scope rosters are audited, and an imported sample card is visually checked.
+The branch's source files and test cases have been reviewed, but a successful CI/test run has not yet been observed. The required visual behavior is `Inv` and `FNP` side by side on the same lower defensive row. The installed WarOrgan iOS client has not been modified in this repository and visual device verification has not yet been performed. Do not release a replacement dataset until the branch tests pass, all three in-scope rosters are audited, and an imported sample card is visually checked.
