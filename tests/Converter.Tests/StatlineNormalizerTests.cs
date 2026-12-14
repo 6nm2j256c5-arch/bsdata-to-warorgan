@@ -19,7 +19,7 @@ public class StatlineNormalizerTests
     public void Legacy_InSv_is_migrated_to_the_standard_WarOrgan_Inv_identifier()
     {
         var line = Stats(
-            ("M", "5\\""), ("T", "7"), ("Sv", "2+"), ("W", "4"),
+            ("M", "5"), ("T", "7"), ("Sv", "2+"), ("W", "4"),
             ("LD", "6+"), ("OC", "1"), ("InSv", "4+"), ("FNP", "—"));
         var unit = new Unit { DisplayName = "Test", StatLines = [line] };
 
@@ -36,7 +36,7 @@ public class StatlineNormalizerTests
     public void FNP_remains_a_CoreAbility_and_is_not_written_as_a_statline_cell()
     {
         var line = Stats(
-            ("M", "10\\""), ("T", "12"), ("Sv", "2+"), ("W", "16"),
+            ("M", "10"), ("T", "12"), ("Sv", "2+"), ("W", "16"),
             ("LD", "5+"), ("OC", "6"));
         var unit = new Unit
         {
@@ -56,7 +56,7 @@ public class StatlineNormalizerTests
     public void Unit_wide_invulnerable_save_text_is_written_as_Inv()
     {
         var line = Stats(
-            ("M", "5\\""), ("T", "7"), ("Sv", "2+"), ("W", "4"),
+            ("M", "5"), ("T", "7"), ("Sv", "2+"), ("W", "4"),
             ("LD", "6+"), ("OC", "1"));
         var unit = new Unit
         {
@@ -82,7 +82,7 @@ public class StatlineNormalizerTests
     public void Missing_defensive_characteristics_are_not_fabricated()
     {
         var line = Stats(
-            ("M", "6\\""), ("T", "5"), ("Sv", "3+"), ("W", "5"),
+            ("M", "6"), ("T", "5"), ("Sv", "3+"), ("W", "5"),
             ("LD", "6+"), ("OC", "1"));
         var unit = new Unit { DisplayName = "Test unit", StatLines = [line] };
 
@@ -96,7 +96,7 @@ public class StatlineNormalizerTests
     public void Conditional_leader_only_FNP_is_not_added_as_a_unit_stat()
     {
         var line = Stats(
-            ("M", "5\\""), ("T", "7"), ("Sv", "2+"), ("W", "4"),
+            ("M", "5"), ("T", "7"), ("Sv", "2+"), ("W", "4"),
             ("LD", "6+"), ("OC", "1"), ("InSv", "4+"), ("FNP", "4+"));
         var unit = new Unit
         {
@@ -127,10 +127,10 @@ public class StatlineNormalizerTests
     public void Model_specific_invulnerable_save_is_not_copied_to_every_profile_in_a_multi_model_unit()
     {
         var champion = Stats(
-            ("M", "5\\""), ("T", "5"), ("Sv", "3+"), ("W", "4"),
+            ("M", "5"), ("T", "5"), ("Sv", "3+"), ("W", "4"),
             ("LD", "6+"), ("OC", "1"));
         var trooper = Stats(
-            ("M", "5\\""), ("T", "5"), ("Sv", "3+"), ("W", "2"),
+            ("M", "5"), ("T", "5"), ("Sv", "3+"), ("W", "2"),
             ("LD", "6+"), ("OC", "1"));
         var unit = new Unit
         {
