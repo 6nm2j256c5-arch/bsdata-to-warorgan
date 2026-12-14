@@ -26,10 +26,27 @@ public class StatlineNormalizerTests
         StatlineNormalizer.Normalize([unit]);
 
         Assert.Equal("4+", Value(line, "Inv"));
+        Assert.Contains("Invulnerable Save", unit.CoreAbilities);
+        Assert.Contains(unit.UnitAbilities, section =>
+            section.Title == "Invulnerable Save" && section.Text!.Contains("4+ invulnerable save"));
         Assert.Equal(
             ["M", "T", "Sv", "Inv", "W", "LD", "OC"],
             line.Stats.Select(s => s.Id));
         Assert.DoesNotContain(line.Stats, s => s.Id is "InSv" or "FNP");
+    }
+
+    [Fact]
+    public void Inv_from_the_model_profile_adds_the_standard_Invulnerable_Save_CoreAbility()
+    {
+        var line = Stats(
+            ("M", "10"), ("T", "12"), ("Sv", "2+"), ("Inv", "4+"),
+            ("W", "16"), ("LD", "5+"), ("OC", "6"));
+        var unit = new Unit { DisplayName = "Mortarion", StatLines = [line] };
+
+        StatlineNormalizer.Normalize([unit]);
+
+        Assert.Contains("Invulnerable Save", unit.CoreAbilities);
+        Assert.Contains(unit.UnitAbilities, section => section.Title == "Invulnerable Save");
     }
 
     [Fact]
