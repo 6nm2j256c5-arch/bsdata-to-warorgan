@@ -28,14 +28,17 @@ public class ExtractionTests
     public void Statlines_come_from_unit_profiles_of_every_model_once()
     {
         var (u, _) = Extract("Boyz");
-        Assert.Equal(["Boy", "Nob"], u.StatLines.Select(s => s.StatName));   // the second "Boy" profile is deduplicated
+        Assert.Equal(["Boy", "Nob"], u.StatLines.Select(s => s.StatName));   // duplicate and blank-named profiles are excluded
+        Assert.DoesNotContain(u.StatLines, s => string.IsNullOrWhiteSpace(s.StatName));
     }
 
     [Fact]
     public void Empty_characteristics_and_base_size_are_not_statline_values()
     {
         var (u, _) = Extract("Boyz");
-        Assert.Equal(["M", "T", "Sv"], u.StatLines.Single(s => s.StatName == "Boy").Stats.Select(c => c.Id));
+        var boy = u.StatLines.Single(s => s.StatName == "Boy");
+        Assert.Equal(["M", "T", "Sv", "Inv"], boy.Stats.Select(c => c.Id));
+        Assert.Equal("4+", boy.Stats.Single(c => c.Id == "Inv").Value);
         Assert.Equal("6\"", u.StatLines[0].Stats[0].Value);
     }
 
