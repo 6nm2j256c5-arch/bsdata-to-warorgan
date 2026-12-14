@@ -142,16 +142,20 @@ public class DeathGuardWargearScopeTests
     }
 
     [IntegrationFact]
-    public void Death_guard_main_statline_order_is_move_toughness_save_wounds_leadership_objective_control()
+    public void Death_guard_statline_uses_standard_WarOrgan_Inv_identifier_after_armour_save()
     {
         var warnings = new List<string>();
         var units = RosterExtractor.Extract(BsdDatabase.Load(IntegrationTests.Source!), "Chaos - Death Guard.json", warnings).Units;
         var lord = Assert.Single(units, unit => unit.DisplayName == "Lord of Contagion");
         var statline = Assert.Single(lord.StatLines);
 
+        // Serialized source order puts Inv after Sv; the WarOrgan client renders Inv
+        // on the separate defensive row beneath the six primary characteristics.
         Assert.Equal(
-            new[] { "M", "T", "Sv", "W", "LD", "OC", "InSv" },
+            new[] { "M", "T", "Sv", "Inv", "W", "LD", "OC" },
             statline.Stats.Select(stat => stat.Id));
+        Assert.Equal("4+", statline.Stats.Single(stat => stat.Id == "Inv").Value);
+        Assert.DoesNotContain(statline.Stats, stat => stat.Id is "InSv" or "FNP");
     }
 
 

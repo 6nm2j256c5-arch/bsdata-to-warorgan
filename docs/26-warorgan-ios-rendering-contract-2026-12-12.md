@@ -101,32 +101,32 @@ Client integration regression checks:
 The connected repositories contain the converter and shared data model, but not the WarOrgan iOS application source. The converter can preserve the fields and provide ordering/tests; only the iOS client can implement the visual grouping, selected-wargear filtering, removal of `#`, stat-cell placement and roster category routing. These cases must remain open until an updated app is imported and the same screenshots are rechecked.
 
 
-### Ally roster provenance and duplicate cache entries — verified against build 1.7.0.0
+### Ally roster provenance and duplicate cache entries — verified against build 1.7.3.1
 
-The generated package intentionally contains the 19 eligible Chaos Knights in both the primary Death Guard JSON (for dataset/cache materialisation) and the separate `Chaos Knights.json` ally roster alias. The Death Guard `DataSetDefinition.Factions[].Allies` entry marks Chaos Knights with `IsIncludedInPrimaryRoster: false`; the separate alias is the selectable ally roster. Therefore, seeing the same UnitId in both JSON files is not permission to display two selectable copies.
+The verified 1.7.3.1 package emits the Death Guard roster, the separate `Chaos Knights.json` ally roster, and the separate `Legiones Daemonica.json` ally roster. The Chaos Knights roster contains 20 eligible datasheets; the Death Guard roster does not contain Knight copies. The separate Chaos Knights file is the selectable ally roster, not a second Death Guard copy.
 
-The serialized ownership fields in the verified 1.7.0.0 package are:
-- `DataSetDefinition.Factions[Death Guard].Allies[]` contains two ally descriptors.
-- The Chaos Knights descriptor has `FactionKeyword: "Chaos Knights"`, `IsIncludedInPrimaryRoster: false` and an explicit `UnitIncludeRules[].AffectedUnitsFilter` listing the 19 eligible unit IDs.
+The serialized ownership fields in the verified 1.7.3.1 package are:
+- `DataSetDefinition.Factions[Death Guard].Allies[]` contains the Chaos Knights and Legiones Daemonica ally descriptors.
+- The Chaos Knights descriptor has `FactionKeyword: "Chaos Knights"`, `IsIncludedInPrimaryRoster: false` and an explicit `UnitIncludeRules[].AffectedUnitsFilter` listing all 20 eligible unit IDs.
 - The Legiones Daemonica descriptor has `FactionKeyword: "Legiones Daemonica"`, `IsIncludedInPrimaryRoster: false`, `AllowedDetachments: ["Tallyband Summoners"]` and its six-unit include filter.
 - Each unit record retains its own `FactionKeywords`; for example, Knight Abominant has `["Chaos Knights"]`, while Typhus has `["Death Guard"]`.
-- The main Death Guard JSON intentionally contains the 19 Knight records as cached candidate data. The separate Chaos Knights JSON is the ally roster alias. Use the `DataSetDefinition.Factions[].Allies` descriptor plus the active roster selection as the authoritative relationship; never rely on the filename alone or on `Keywords: Character` to infer ownership.
+- The roster files are authoritative for ownership; do not infer a unit's section from `Keywords: Character`.
 
-The 19-unit ally alias contains 13 datasheets with the `Character` keyword. The client must use the active roster/ally provenance and `IsIncludedInPrimaryRoster` contract to resolve ownership, then render the unit once in `Allied Chaos Knights`. Do not infer the section from `Character`, and do not expose the cached primary-roster copy as a second Death Guard choice.
+The 20-unit ally roster includes datasheets with the `Character` keyword. The client must resolve ally-roster provenance before applying ordinary role categories, then render each Knight once in `Allied Chaos Knights`, never in the Death Guard `Character` section.
 
 The six Legiones Daemonica units are also a separate ally alias with `IsIncludedInPrimaryRoster: false` and `AllowedDetachments: [Tallyband Summoners]`. They must not be offered for other Death Guard detachments.
 
 Client regression checks:
 - [ ] A Chaos Knight UnitId present in the primary JSON cache and ally alias is exposed as one selectable ally entry, not two.
-- [ ] All 19 Chaos Knights are rendered once in `Allied Chaos Knights`; 13 Character-keyword examples are not routed to Character.
+- [ ] All 20 Chaos Knights are rendered once in `Allied Chaos Knights`; 13 Character-keyword examples are not routed to Character.
 - [ ] The six Legiones Daemonica units are selectable only while Tallyband Summoners is active.
 
 ### Category routing precedence: allied faction before datasheet role
 
-Resolve the owning roster/faction before applying category keywords. For a unit originating from the separate **Chaos Knights** ally roster, route it directly to **Allied Chaos Knights** and stop ordinary Death Guard category classification. This rule applies to all 19 Chaos Knights allies, including any with the `Character` keyword. Do not show an allied Knight in Death Guard **Character**, do not duplicate it in another standard category, and do not strip or rewrite its `Character` keyword in the underlying data. The keyword remains available for rules; it simply does not determine the UI section when ally provenance identifies a different owning group.
+Resolve the owning roster/faction before applying category keywords. For a unit originating from the separate **Chaos Knights** ally roster, route it directly to **Allied Chaos Knights** and stop ordinary Death Guard category classification. This rule applies to all 20 Chaos Knights allies, including any with the `Character` keyword. Do not show an allied Knight in Death Guard **Character**, do not duplicate it in another standard category, and do not strip or rewrite its `Character` keyword in the underlying data. The keyword remains available for rules; it simply does not determine the UI section when ally provenance identifies a different owning group.
 
 Regression assertions for the client:
-- [ ] All 19 Chaos Knights ally datasheets appear exactly once in **Allied Chaos Knights**.
+- [ ] All 20 Chaos Knights ally datasheets appear exactly once in **Allied Chaos Knights**.
 - [ ] No Chaos Knights ally datasheet appears in Death Guard **Character**.
 - [ ] Ally/faction provenance is evaluated before `Character`, `Vehicle` or other role keywords.
 
@@ -156,7 +156,7 @@ Resolve display ownership/category before rendering the accordion:
 Client regression checks:
 - [ ] Assert exact category order and labels as listed above.
 - [ ] Mortarion and Typhus each appear once under Epic Hero and never under Character.
-- [ ] All 19 Chaos Knights allies appear once under Allied Chaos Knights, including Character-keyword units.
+- [ ] All 20 Chaos Knights allies appear once under Allied Chaos Knights, including Character-keyword units.
 - [ ] No changes to source keywords are made to achieve the display grouping.
 
 
@@ -173,10 +173,10 @@ Client regression checks:
 
 ## Correction: allied cache vs emitted roster files — 13 December 2026
 
-A prior paragraph above says the primary `Death Guard.json` contains 19 Chaos Knights as cached candidate data. That statement is incorrect for the verified generated artifact and is superseded by this correction. Direct inspection of the ZIP's actual roster members shows:
+A prior paragraph above says the primary `Death Guard.json` contains 20 Chaos Knights as cached candidate data. That statement is incorrect for the verified generated artifact and is superseded by this correction. Direct inspection of the ZIP's actual roster members shows:
 
 - `Death Guard.json`: 30 units, each with `FactionKeywords: ["Death Guard"]`; no Chaos Knights or Legiones Daemonica units.
-- `Chaos Knights.json`: 19 units, each with `FactionKeywords: ["Chaos Knights"]`.
+- `Chaos Knights.json`: 20 units, each with `FactionKeywords: ["Chaos Knights"]`.
 - `Legiones Daemonica.json`: six units, each with `FactionKeywords: ["Legiones Daemonica"]`.
 
 The dataset-level `Factions[].Allies` descriptors and separate roster aliases are the relationship contract. The client must expose the separate ally choices according to those descriptors and must not merge them into Death Guard standard categories. Do not rely on the superseded claim that Knight records are duplicated in the primary roster JSON.
@@ -202,3 +202,20 @@ Client acceptance checks:
 - [ ] Army Rule data remains present in the dataset and is not modified.
 - [ ] Detachment, disposition and Stratagem rows remain visible and correctly ordered.
 - [ ] No blank spacer/empty accordion remains where the hidden Army Rule rows were.
+
+
+## Defensive statline serialization correction — 2026-12-14
+
+The accepted data representation is now explicitly aligned with the standard WH40K 11e WarOrgan dataset:
+
+- Source `InSv` is mapped to `Inv` in the model's normal StatLine, immediately after `Sv`. The client renders the recognized `Inv` characteristic on the defensive row.
+- `Feel No Pain N+` remains in `CoreAbilities`; it is not an `FNP` StatLine characteristic.
+- Blank-named Unit profiles must be excluded; do not create an anonymous StatLine to carry defensive values.
+- This serialization rule applies across Death Guard, Chaos Knights and Legiones Daemonica allies.
+
+The converter branch includes regression tests for these cases. A passing build and on-device confirmation remain release gates.
+
+
+## Defensive row composition clarification — 2026-12-14
+
+The user's explicit card requirement is that **Inv and FNP appear side by side on the same lower defensive row**, directly beneath the primary characteristics. Data must remain in standard WarOrgan form: `Inv` is a StatLine characteristic; `Feel No Pain N+` remains in `CoreAbilities`. The client must compose the single defensive row from these two sources. Do not write an `FNP` statline field and do not render FNP as a separate row.

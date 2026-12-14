@@ -66,29 +66,34 @@ public class MfmRosterImportIntegrationTests
         var knightAlly = Assert.Single(deathGuardFaction.Allies, item => item.FactionKeyword == "Chaos Knights");
 
         Assert.Equal(30, deathGuard.Units.Count);
-        Assert.Equal(55, report.Units);
+        Assert.Equal(56, report.Units);
         Assert.Equal(6, daemons.Units.Count);
-        Assert.Equal(19, chaosKnights.Units.Count);
+        Assert.Equal(20, chaosKnights.Units.Count);
         Assert.DoesNotContain(deathGuard.Units, unit => (unit.DisplayName ?? string.Empty).EndsWith("[Legends]", StringComparison.OrdinalIgnoreCase));
         Assert.All(daemons.Units, unit => Assert.DoesNotContain(unit.Id, deathGuard.Units.Select(primary => primary.Id)));
         Assert.All(chaosKnights.Units, unit => Assert.DoesNotContain(unit.Id, deathGuard.Units.Select(primary => primary.Id)));
         Assert.Equal(6, daemons.Units.Select(unit => unit.Id).Distinct(StringComparer.Ordinal).Count());
-        Assert.Equal(19, chaosKnights.Units.Select(unit => unit.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(20, chaosKnights.Units.Select(unit => unit.Id).Distinct(StringComparer.Ordinal).Count());
         var knightNames = chaosKnights.Units.Select(unit => unit.DisplayName).ToHashSet(StringComparer.OrdinalIgnoreCase);
         Assert.Contains("Knight Ruinator", knightNames);
-        Assert.DoesNotContain("Chaos Questoris Knight Magaera", knightNames);
+        Assert.Contains("Chaos Questoris Knight Magaera", knightNames);
 
         Assert.False(daemonAlly.IsIncludedInPrimaryRoster);
         Assert.Equal(new[] { "Tallyband Summoners" }, daemonAlly.AllowedDetachments);
         Assert.Equal(6, Assert.Single(daemonAlly.UnitIncludeRules!).AffectedUnitsFilter!.Count);
         Assert.False(knightAlly.IsIncludedInPrimaryRoster);
         Assert.Null(knightAlly.AllowedDetachments);
-        Assert.Equal(19, Assert.Single(knightAlly.UnitIncludeRules!).AffectedUnitsFilter!.Count);
+        Assert.Equal(20, Assert.Single(knightAlly.UnitIncludeRules!).AffectedUnitsFilter!.Count);
 
         Assert.DoesNotContain("Legiones Daemonica", deathGuardFaction.AdditionalFactionKeywords ?? []);
         Assert.Contains("Chaos Knights", deathGuardFaction.AdditionalFactionKeywords ?? []);
         Assert.Contains("Legiones Daemonica",
             Assert.Single(deathGuard.Detachments, detachment => detachment.Name == "Tallyband Summoners").AdditionalFactionKeywords ?? []);
+
+        var magaera = Assert.Single(chaosKnights.Units, unit => unit.DisplayName == "Chaos Questoris Knight Magaera");
+        Assert.Equal(new[] { "Chaos Knights" }, magaera.FactionKeywords);
+        Assert.Equal(375, magaera.Points.Single(point => point.UnitCount == 1).Cost);
+        Assert.Equal(390, magaera.Points.Single(point => point.UnitCount == 2).Cost);
 
         var despoiler = Assert.Single(chaosKnights.Units, unit => unit.DisplayName == "Knight Despoiler");
         Assert.Equal(360, despoiler.Points.Single(point => point.UnitCount == 1).Cost);

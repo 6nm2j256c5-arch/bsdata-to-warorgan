@@ -54,7 +54,7 @@ Beast is a distinct section. Character is not a hard-coded 0/1 section: it conta
 
 ### Chaos Knights — Dreadblades
 
-- The ally group contains the 19 Chaos Knights datasheets exposed by the pinned Death Guard BSData catalogue. Knight Ruinator is included; Chaos Questoris Knight Magaera is excluded.
+- The ally group contains 20 eligible Chaos Knights datasheets, including Knight Ruinator and Chaos Questoris Knight Magaera. Eligibility follows the official `Chaos Knights` faction keyword; a missing BSData category link must not exclude an officially eligible datasheet.
 - If the army includes Dreadblades, allow either one TITANIC Chaos Knights model or up to three WAR DOG models. Do not allow a mixture of the two groups.
 - An allied Dreadblade cannot be the army's Warlord and cannot receive an Enhancement.
 - Classify the two groups using the datasheet keywords: TITANIC for the large Knights and WAR DOG for War Dogs.
@@ -183,12 +183,12 @@ Implementation-level rendering contract: see docs/26-warorgan-ios-rendering-cont
 ### Explicit Chaos Knights category override — user reconfirmation, 2026-12-12
 
 - Every datasheet whose source is the **Chaos Knights allied roster** must be routed to **Allied Chaos Knights** before evaluating datasheet role keywords.
-- This override applies to **all 19 allied Chaos Knights datasheets**, including every datasheet carrying the `Character` keyword. None of those units may appear in the Death Guard **Character** category or be duplicated in any ordinary Death Guard category.
+- This override applies to **all 20 allied Chaos Knights datasheets**, including every datasheet carrying the `Character` keyword. None of those units may appear in the Death Guard **Character** category or be duplicated in any ordinary Death Guard category.
 - Do not use the `Character` keyword to decide the display section for an allied Chaos Knight. Determine ownership from the ally-roster/faction provenance first; only use role keywords to categorise units inside their owning faction/roster.
-- The dedicated **Allied Chaos Knights** section is the sole selectable/display location for these 19 units. Their Character keyword and datasheet rules remain intact for rules purposes; only the UI category is overridden.
+- The dedicated **Allied Chaos Knights** section is the sole selectable/display location for these 20 units. Their Character keyword and datasheet rules remain intact for rules purposes; only the UI category is overridden.
 
 Additional acceptance cases:
-- [ ] Iterate all 19 Chaos Knights ally datasheets: every one appears exactly once in **Allied Chaos Knights**.
+- [ ] Iterate all 20 Chaos Knights ally datasheets: every one appears exactly once in **Allied Chaos Knights**.
 - [ ] Zero Chaos Knights ally datasheets appear in Death Guard **Character**, including all Character-keyword Knight datasheets.
 - [ ] Category routing uses ally/faction provenance before `Character` keyword classification.
 
@@ -212,7 +212,7 @@ Category routing requirements:
 - **Mortarion** and **Typhus** must be listed under `Epic Hero`.
 - They must not also be listed under `Character`; `Epic Hero` is a distinct top-level category, not a subcategory or visual alias for `Character`.
 - Preserve the source datasheet keywords/rules. The UI category takes precedence for display and must avoid duplicate entries.
-- Keep `Allied Chaos Knights` as its own final top-level section. All 19 Chaos Knights ally datasheets, including those with the `Character` keyword, belong only there.
+- Keep `Allied Chaos Knights` as its own final top-level section. All 20 Chaos Knights ally datasheets, including those with the `Character` keyword, belong only there.
 - `Beast` remains a separate top-level category.
 
 Additional acceptance cases:
@@ -261,7 +261,7 @@ The user successfully imported dataset `1.7.0.0` into WarOrgan 3.1 on iOS and su
 
 The exact imported 1.7.0.0 JSON was inspected:
 - Chaos Rhino has `Vehicle`, `Transport` and `Dedicated Transport` keywords; `Dedicated Transport` is also in `DataSetDefinition.CategoryKeywords`.
-- Chaos Knights units retain `FactionKeywords: ["Chaos Knights"]`. The Death Guard faction ally descriptor identifies Chaos Knights with `IsIncludedInPrimaryRoster: false` and an explicit 19-unit allowlist.
+- Chaos Knights units retain `FactionKeywords: ["Chaos Knights"]`. The Death Guard faction ally descriptor identifies Chaos Knights with `IsIncludedInPrimaryRoster: false` and an explicit 20-unit allowlist.
 - The Death Guard primary JSON intentionally contains cached Chaos Knights candidates, while `Chaos Knights.json` is the separate ally roster alias. The app must use faction/ally provenance to keep these units out of ordinary Death Guard categories.
 - Defiler weapon groups and profiles exist in the JSON; the visible empty `#` rows are not evidence of missing source profiles. They are a client rendering/filtering issue.
 - Defiler's source statline includes an Invulnerable Save value; the client is placing it in the wrong row.
@@ -282,14 +282,14 @@ These issues remain client-side acceptance blockers. The converter repository an
 
 The next dataset build now addresses two issues that can be corrected without changing the iOS app:
 
-1. **Non-primary ally isolation:** explicitly imported allies with `IsIncludedInPrimaryRoster: false` are moved out of the primary faction roster after MFM pricing is applied and are emitted only through their dedicated ally roster JSON alias. The Death Guard primary roster therefore no longer contains the 19 Chaos Knights or the six Legiones Daemonica units. Their faction keywords and rules are preserved in the ally roster. This removes the source of the observed Knight/Daemon leakage into Death Guard Character/Vehicle categories, provided the app resolves the ally roster alias correctly.
+1. **Non-primary ally isolation:** explicitly imported allies with `IsIncludedInPrimaryRoster: false` are moved out of the primary faction roster after MFM pricing is applied and are emitted only through their dedicated ally roster JSON alias. The Death Guard primary roster therefore no longer contains the 20 Chaos Knights or the six Legiones Daemonica units. Their faction keywords and rules are preserved in the ally roster. This removes the source of the observed Knight/Daemon leakage into Death Guard Character/Vehicle categories, provided the app resolves the ally roster alias correctly.
 2. **Dedicated Transport display routing:** the serialized top-level category order remains exactly as confirmed by the user (`Vehicle` before `Dedicated Transport`). The client must explicitly prioritize the exact `Dedicated Transport` keyword over the broader `Vehicle` keyword for the Rhino; relying on category-array order is insufficient.
 
 Regression test `Explicit_non_primary_ally_units_are_moved_to_registered_ally_roster` now asserts the ally datasheet is absent from the primary roster and present exactly once in the separate ally roster.
 
 These are converter/data-shape fixes, not a claim that the iOS rendering defects are all solved. The next on-device import must verify:
-- [ ] None of the 19 Chaos Knights appear under Death Guard Character/Vehicle.
-- [ ] All 19 appear under Allied Chaos Knights.
+- [ ] None of the 20 Chaos Knights appear under Death Guard Character/Vehicle.
+- [ ] All 20 appear under Allied Chaos Knights.
 - [ ] Chaos Rhino appears under Dedicated Transport, not Vehicle.
 - [ ] No allowed ally unit was lost from its ally selection.
 - [ ] Existing roster editing and point totals still work.

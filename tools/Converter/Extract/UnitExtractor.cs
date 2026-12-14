@@ -112,10 +112,19 @@ public sealed class UnitExtractor(BsdDatabase db)
     /// </summary>
     private void Abilities(JsonObject entry, Unit unit, ISet<string> armyRuleIds)
     {
-        foreach (var l in BsdDatabase.Arr(entry, "infoLinks"))
+        // WarOrgan stores baseline game-system rules as CoreAbilities. BSData may
+        // attach these links either to the datasheet or directly to a model/group.
+        // Include model and group holders so model-level rules such as Feel No Pain
+        // are not lost when the datasheet is flattened into one WarOrgan unit card.
+        var ruleHolders = _walker.Entries(entry)
+            .Where(holder => ReferenceEquals(holder, entry)
+                || BsdDatabase.Str(holder, "type") is "model" or "selectionEntryGroup");
+
+        foreach (var holder in ruleHolders)
+        foreach (var l in BsdDatabase.Arr(holder, "infoLinks"))
         {
             var tid = BsdDatabase.Str(l, "targetId");
-            if (tid is null || db.Resolve(tid, entry) is not { } t) continue;
+            if (tid is null || db.Resolve(tid, holder) is not { } t) continue;
             var type = BsdDatabase.Str(l, "type");
             if (IsHiddenByDefault(l) || IsHiddenByDefault(t.Node)) continue;
             if (type == "rule")
@@ -136,8 +145,11 @@ public sealed class UnitExtractor(BsdDatabase db)
             else if (type == "profile" && BsdDatabase.Str(t.Node, "typeName") == "Abilities")
                 AddInfo(unit.UnitAbilities, BsdDatabase.Str(t.Node, "name"), ProfileText(t.Node));
         }
-        foreach (var p in BsdDatabase.Arr(entry, "profiles").Where(p => BsdDatabase.Str(p, "typeName") == "Abilities" && !IsHiddenByDefault(p)))
-            AddInfo(unit.UnitAbilities, BsdDatabase.Str(p, "name"), ProfileText(p));
+
+        // Ability profiles can likewise belong to an individual model or model group.
+        foreach (var found in _walker.Profiles(entry, "Abilities"))
+            if (!IsHiddenByDefault(found.Profile))
+                AddInfo(unit.UnitAbilities, BsdDatabase.Str(found.Profile, "name"), ProfileText(found.Profile));
     }
 
     /// <summary>
@@ -164,24 +176,50 @@ public sealed class UnitExtractor(BsdDatabase db)
         foreach (var f in _walker.Profiles(entry, "Unit"))
         {
             var profileName = BsdDatabase.Str(f.Profile, "name") ?? "";
-            if (!seen.Add(profileName)) continue;
-            var line = new StatLine { StatName = profileName };
-            var statOrder = new Dictionary<string, int>(StringComparer.Ordinal)
+            // Blank-named Unit profiles are not usable WarOrgan statlines. In the previous
+            // build they were retained and later filled with synthetic Inv/FNP placeholders,
+            // producing an extra empty row on every unit card.
+            if (string.IsNullOrWhiteSpace(profileName) || !seen.Add(profileName))
+                continue;
+
+            var characteristics = Characteristics(f.Profile)
+                .Where(c => !string.Equals(c.Id, "Base", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+
+            // BSData calls the source field "InSv"; standard WarOrgan JSON calls it "Inv".
+            // Keep the invulnerable save in the model's actual statline, immediately after Sv.
+            var sourceInvulnerable = characteristics.FirstOrDefault(c =>
+                string.Equals(c.Id, "InSv", StringComparison.OrdinalIgnoreCase));
+            characteristics.RemoveAll(c =>
+                string.Equals(c.Id, "InSv", StringComparison.OrdinalIgnoreCase));
+
+            if (sourceInvulnerable is not null && IsUsableInvulnerableValue(sourceInvulnerable.Value)
+                && !characteristics.Any(c => string.Equals(c.Id, "Inv", StringComparison.OrdinalIgnoreCase)))
             {
-                // The first six values are the main stat row. Invulnerable Save and FNP
-                // follow as secondary stats; the iOS client must render them beneath SV.
-                ["M"] = 0, ["T"] = 1, ["Sv"] = 2, ["W"] = 3,
-                ["LD"] = 4, ["OC"] = 5, ["InSv"] = 6, ["FNP"] = 7,
+                characteristics.Add(new Characteristic { Id = "Inv", Value = sourceInvulnerable.Value });
+            }
+
+            var statOrder = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
+            {
+                ["M"] = 0, ["T"] = 1, ["Sv"] = 2, ["Inv"] = 3,
+                ["W"] = 4, ["LD"] = 5, ["OC"] = 6,
             };
-            line.Stats.AddRange(Characteristics(f.Profile)
-                .Where(c => c.Id != "Base") // base size: BaseInfo is handled separately
+            var ordered = characteristics
                 .Select((stat, index) => (stat, index))
-                .OrderBy(item => statOrder.TryGetValue(item.stat.Id, out var order) ? order : int.MaxValue)
+                .OrderBy(item => statOrder.TryGetValue(item.stat.Id ?? string.Empty, out var order)
+                    ? order
+                    : int.MaxValue)
                 .ThenBy(item => item.index)
-                .Select(item => item.stat));
+                .Select(item => item.stat);
+
+            var line = new StatLine { StatName = profileName };
+            line.Stats.AddRange(ordered);
             yield return line;
         }
     }
+
+    private static bool IsUsableInvulnerableValue(string? value) =>
+        !string.IsNullOrWhiteSpace(value) && value != "-" && value != "—";
 
     private IEnumerable<WeaponSet> Weapons(JsonObject entry)
     {

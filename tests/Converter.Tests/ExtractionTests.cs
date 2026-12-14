@@ -28,15 +28,25 @@ public class ExtractionTests
     public void Statlines_come_from_unit_profiles_of_every_model_once()
     {
         var (u, _) = Extract("Boyz");
-        Assert.Equal(["Boy", "Nob"], u.StatLines.Select(s => s.StatName));   // the second "Boy" profile is deduplicated
+        Assert.Equal(["Boy", "Nob"], u.StatLines.Select(s => s.StatName));   // duplicate and blank-named profiles are excluded
+        Assert.DoesNotContain(u.StatLines, s => string.IsNullOrWhiteSpace(s.StatName));
     }
 
     [Fact]
     public void Empty_characteristics_and_base_size_are_not_statline_values()
     {
         var (u, _) = Extract("Boyz");
-        Assert.Equal(["M", "T", "Sv"], u.StatLines.Single(s => s.StatName == "Boy").Stats.Select(c => c.Id));
+        var boy = u.StatLines.Single(s => s.StatName == "Boy");
+        Assert.Equal(["M", "T", "Sv", "Inv"], boy.Stats.Select(c => c.Id));
+        Assert.Equal("4+", boy.Stats.Single(c => c.Id == "Inv").Value);
         Assert.Equal("6\"", u.StatLines[0].Stats[0].Value);
+    }
+
+    [Fact]
+    public void Model_level_FNP_game_system_rule_is_preserved_as_a_CoreAbility()
+    {
+        var (unit, _) = Extract("Boyz");
+        Assert.Contains("Feel No Pain 5+", unit.CoreAbilities);
     }
 
     [Fact]
@@ -84,7 +94,8 @@ public class ExtractionTests
     public void Game_system_rules_are_core_abilities_with_the_unconditional_appended_value()
     {
         var (u, _) = Extract("Boyz", "r-waaagh");
-        Assert.Equal(["Deadly Demise D3"], u.CoreAbilities);
+        Assert.Contains("Deadly Demise D3", u.CoreAbilities);
+        Assert.Contains("Feel No Pain 5+", u.CoreAbilities);
     }
 
     [Fact]

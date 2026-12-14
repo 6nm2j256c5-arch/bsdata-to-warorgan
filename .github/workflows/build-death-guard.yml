@@ -46,7 +46,7 @@ on:
       dataset_version:
         description: WarOrgan dataset version (a.b.c.d)
         required: true
-        default: "1.7.1.0"
+        default: "1.7.3.1"
         type: string
       stratagem_overlay_url:
         description: Optional HTTPS URL to a complete external overlay with 10 Core and 45 Death Guard stratagems; summary-only entries are rejected. Leave blank for a no-stratagem preview.
@@ -178,25 +178,28 @@ jobs:
               "Chaos Acastus Knight Asterius", "Chaos Acastus Knight Porphyrion",
               "Chaos Cerastus Knight Acheron", "Chaos Cerastus Knight Atrapos",
               "Chaos Cerastus Knight Castigator", "Chaos Cerastus Knight Lancer",
-              "Chaos Questoris Knight Styrix",
+              "Chaos Questoris Knight Magaera", "Chaos Questoris Knight Styrix",
               "Knight Abominant", "Knight Desecrator", "Knight Despoiler",
               "Knight Rampager", "Knight Ruinator", "Knight Tyrant", "War Dog Brigand",
               "War Dog Executioner", "War Dog Huntsman", "War Dog Karnivore",
               "War Dog Moirax", "War Dog Stalker",
           }
           points = faction.get("UnitPoints", [])
-          if len(data.get("Factions", [])) != 1 or len(points) != 19 or {row.get("Unit") for row in points} != expected:
-              raise SystemExit("Release blocked: expected all 19 Death Guard-eligible Chaos Knights datasheets.")
-          if sum(len(row.get("Points", [])) for row in points) != 33:
-              raise SystemExit("Release blocked: expected all 33 official point tiers for the 19 eligible Chaos Knights.")
+          if len(data.get("Factions", [])) != 1 or len(points) != 20 or {row.get("Unit") for row in points} != expected:
+              raise SystemExit("Release blocked: expected all 20 Death Guard-eligible Chaos Knights datasheets.")
+          if sum(len(row.get("Points", [])) for row in points) != 35:
+              raise SystemExit("Release blocked: expected all 35 official point tiers for the 20 eligible Chaos Knights.")
           imports = data.get("UnitImports", [])
-          if len(imports) != 19 or {row.get("UnitName") for row in imports} != expected:
-              raise SystemExit("Release blocked: all 19 approved Chaos Knights allies must be imported.")
+          if len(imports) != 20 or {row.get("UnitName") for row in imports} != expected:
+              raise SystemExit("Release blocked: all 20 approved Chaos Knights allies must be imported.")
           if any(row.get("Faction") != "Death Guard" or row.get("SourceFile") != "Chaos - Chaos Knights Library.json" or row.get("PreserveFactionKeywords") is not True for row in imports):
               raise SystemExit("Release blocked: Chaos Knights imports must preserve their faction keyword from the official library.")
+          magaera_import = next((row for row in imports if row.get("UnitName") == "Chaos Questoris Knight Magaera"), None)
+          if magaera_import is None or magaera_import.get("FactionKeywordsOverride") != ["Chaos Knights"]:
+              raise SystemExit("Release blocked: Magaera must be explicitly normalized to the official Chaos Knights faction keyword.")
           allies = data.get("FactionAllies", [])
           if len(allies) != 1 or allies[0].get("FactionKeyword") != "Chaos Knights" or set(allies[0].get("UnitNames", [])) != expected or allies[0].get("AllowedDetachments", []) != []:
-              raise SystemExit("Release blocked: the Chaos Knights ally must expose exactly the 19 permitted datasheets without a detachment restriction.")
+              raise SystemExit("Release blocked: the Chaos Knights ally must expose exactly the 20 permitted datasheets without a detachment restriction.")
           wargear = faction.get("Wargear", [])
           expected_wargear = {
               ("reaper chainsword", "despoiler gatling cannon", 25),
@@ -303,7 +306,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dataset_version="${{ inputs.dataset_version || '1.7.1.0' }}"
+          dataset_version="${{ inputs.dataset_version || '1.7.3.1' }}"
           args=(
             --bsdata ./bsdata
             --output ./output
@@ -362,7 +365,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          dataset_version="${{ inputs.dataset_version || '1.7.1.0' }}"
+          dataset_version="${{ inputs.dataset_version || '1.7.3.1' }}"
           args=(
             --bsdata ./bsdata
             --output ./output/extended
@@ -399,7 +402,7 @@ jobs:
       - name: Upload extended-schema diagnostic preview (not for released WarOrgan 3.1)
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ format('40K-11th-Death-Guard-extended-schema-preview-{0}', inputs.dataset_version || '1.7.1.0') }}
+          name: ${{ format('40K-11th-Death-Guard-extended-schema-preview-{0}', inputs.dataset_version || '1.7.3.1') }}
           path: |
             output/extended/40K 11th DG Extended.zip
             output/extended/README.md
@@ -422,7 +425,7 @@ jobs:
       - name: Upload Death Guard dataset artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ format('40K-11th-Death-Guard-build-{0}', inputs.dataset_version || '1.7.1.0') }}
+          name: ${{ format('40K-11th-Death-Guard-build-{0}', inputs.dataset_version || '1.7.3.1') }}
           path: |
             output/40K 11th Death Guard.zip
             output/40K-11th-Death-Guard.zip

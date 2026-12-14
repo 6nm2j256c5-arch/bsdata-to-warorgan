@@ -48,7 +48,7 @@ def valid_payloads():
                 "CategoryOverride": "Allied Chaos Knights",
                 "FactionKeywords": ["Chaos Knights"],
             }
-            for i in range(19)
+            for i in range(20)
         ]
     }
     daemons = {"Units": [{"Id": f"DAEMON-{i}", "DisplayName": f"Daemon {i}"} for i in range(6)]}

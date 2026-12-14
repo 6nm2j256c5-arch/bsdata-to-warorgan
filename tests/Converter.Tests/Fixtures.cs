@@ -49,7 +49,10 @@ public static class Fixtures
             { "type": "rule", "targetId": "r-waaagh", "name": "Waaagh!" },
             { "type": "rule", "targetId": "r-dd", "name": "Deadly Demise", "modifiers": [ { "field": "name", "type": "append", "value": "D3" } ] }
           ],
-          "profiles": [ { "id": "p-ab", "name": "Ammo Runts", "typeName": "Abilities", "characteristics": [ { "name": "Description", "$text": "Plus one to hit." } ] } ],
+          "profiles": [
+            { "id": "p-empty-unit", "name": "", "typeName": "Unit", "characteristics": [] },
+            { "id": "p-ab", "name": "Ammo Runts", "typeName": "Abilities", "characteristics": [ { "name": "Description", "$text": "Plus one to hit." } ] }
+          ],
           "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 85 } ],
           "modifiers": [
             { "field": "51b2-306e-1021-d207", "type": "set", "value": 170,
@@ -66,8 +69,10 @@ public static class Fixtures
               "selectionEntries": [
                 { "id": "m-boy", "name": "Boy", "type": "model",
                   "constraints": [ { "type": "max", "value": 18, "field": "selections", "scope": "parent" } ],
+                  "infoLinks": [ { "type": "rule", "targetId": "r-fnp", "name": "Feel No Pain",
+                    "modifiers": [ { "field": "name", "type": "append", "value": "5+" } ] } ],
                   "profiles": [ { "id": "p-boy", "name": "Boy", "typeName": "Unit", "characteristics": [
-                    { "name": "M", "$text": "6\"" }, { "name": "T", "$text": "5" }, { "name": "Sv", "$text": "5+" }, { "name": "InSv", "$text": "" }, { "name": "Base", "$text": "32mm" } ] } ],
+                    { "name": "M", "$text": "6\"" }, { "name": "T", "$text": "5" }, { "name": "Sv", "$text": "5+" }, { "name": "InSv", "$text": "4+" }, { "name": "Base", "$text": "32mm" } ] } ],
                   "entryLinks": [ { "id": "l-choppa", "targetId": "w-choppa", "type": "selectionEntry",
                                     "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" }, { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ] } ] },
                 { "id": "g-special", "name": "Special Weapons",

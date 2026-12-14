@@ -528,6 +528,12 @@ public static class DatasetBuilder
                     if (BsdDatabase.Str(rule, "name")?.Trim() is { Length: > 0 } name
                         && BsdDatabase.Str(rule, "description") is { Length: > 0 } description)
                         rules.TryAdd(name, description.Trim());
+
+        // Invulnerable Save is a standard WarOrgan CoreAbility generated from the
+        // Inv characteristic; BSData does not publish it as a separate shared rule.
+        rules.TryAdd("Invulnerable Save",
+            "This unit has an invulnerable save; see its datasheet for the value.");
+
         return rules;
     }
 

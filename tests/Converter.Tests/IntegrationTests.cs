@@ -94,7 +94,7 @@ public class IntegrationTests
             (entry.NameOverride?.Invoke(entry.Roster) ?? $"{entry.Roster.Name}.json") == "Death Guard.json").Roster;
         var knights = model.Rosters.Single(entry =>
             (entry.NameOverride?.Invoke(entry.Roster) ?? $"{entry.Roster.Name}.json") == "Chaos Knights.json").Roster;
-        Assert.Equal(19, knights.Units.Count);
+        Assert.Equal(20, knights.Units.Count);
         Assert.All(knights.Units, unit => Assert.Equal("Allied Chaos Knights", unit.CategoryOverride));
         Assert.Equal("Epic Hero", primary.Units.Single(unit => unit.DisplayName == "Mortarion").CategoryOverride);
         Assert.Equal("Epic Hero", primary.Units.Single(unit => unit.DisplayName == "Typhus").CategoryOverride);
@@ -120,7 +120,7 @@ public class IntegrationTests
         using var serializedKnightsStream = archive.GetEntry("Chaos Knights.json")!.Open();
         using var serializedKnights = System.Text.Json.JsonDocument.Parse(serializedKnightsStream);
         var serializedKnightUnits = serializedKnights.RootElement.GetProperty("Units").EnumerateArray().ToList();
-        Assert.Equal(19, serializedKnightUnits.Count);
+        Assert.Equal(20, serializedKnightUnits.Count);
         Assert.All(serializedKnightUnits, unit =>
             Assert.Equal("Allied Chaos Knights", unit.GetProperty("CategoryOverride").GetString()));
 
