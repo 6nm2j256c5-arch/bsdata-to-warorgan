@@ -49,20 +49,29 @@ public static class OfficialStratagemOverlay
 
         var detachmentRecords = root["detachments"]?.AsArray() ?? throw new InvalidDataException("Overlay 'detachments' array is required.");
         var seenDetachments = new HashSet<string>(StringComparer.Ordinal);
+        var matchedDetachmentCount = 0;
+        var skippedDetachments = new List<string>();
         foreach (var node in detachmentRecords)
         {
             var item = node?.AsObject() ?? throw new InvalidDataException("Each detachment overlay entry must be an object.");
             var name = Require(item, "name");
             if (!seenDetachments.Add(name)) throw new InvalidDataException("Duplicate detachment entry in official overlay: " + name);
             var matches = rosters.SelectMany(r => r.Detachments).Where(d => d.Name == name).ToList();
+            if (matches.Count == 0)
+            {
+                skippedDetachments.Add(name);
+                report.Warnings.Add($"Official overlay detachment '{name}' is not present in the selected BSData catalogues; its stratagems were skipped.");
+                continue;
+            }
             if (matches.Count != 1)
                 throw new InvalidDataException($"Overlay detachment '{name}' matched {matches.Count} dataset detachments; exactly one is required.");
             var records = item["stratagems"]?.AsArray() ?? throw new InvalidDataException($"Detachment '{name}' needs a stratagems array.");
             var loaded = records.Select(n => ReadRecord(n, sourceIds, name)).ToList();
             matches[0].Stratagems = loaded;
+            matchedDetachmentCount++;
         }
 
-        report.Notes.Add($"Official stratagem overlay applied: {loadedCore.Count} Core Stratagem(s), {detachmentRecords.Count} detachment record(s); source provenance recorded in overlay.");
+        report.Notes.Add($"Official stratagem overlay applied: {loadedCore.Count} Core Stratagem(s), {matchedDetachmentCount} matching detachment(s); {skippedDetachments.Count} unmatched detachment(s) skipped. Source provenance recorded in overlay.");
     }
 
     private static Stratagem ReadRecord(JsonNode? node, HashSet<string> sourceIds, string category)
