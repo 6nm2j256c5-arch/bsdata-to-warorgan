@@ -202,3 +202,15 @@ Client acceptance checks:
 - [ ] Army Rule data remains present in the dataset and is not modified.
 - [ ] Detachment, disposition and Stratagem rows remain visible and correctly ordered.
 - [ ] No blank spacer/empty accordion remains where the hidden Army Rule rows were.
+
+
+## Defensive statline serialization correction — 2026-12-14
+
+The accepted data representation is now explicitly aligned with the standard WH40K 11e WarOrgan dataset:
+
+- Source `InSv` is mapped to `Inv` in the model's normal StatLine, immediately after `Sv`. The client renders the recognized `Inv` characteristic on the defensive row.
+- `Feel No Pain N+` remains in `CoreAbilities`; it is not an `FNP` StatLine characteristic.
+- Blank-named Unit profiles must be excluded; do not create an anonymous StatLine to carry defensive values.
+- This serialization rule applies across Death Guard, Chaos Knights and Legiones Daemonica allies.
+
+The converter branch includes regression tests for these cases. A passing build and on-device confirmation remain release gates.
