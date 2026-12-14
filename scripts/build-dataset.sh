@@ -49,6 +49,8 @@ mkdir -p "$OUTPUT_DIR"
 rm -f "$ZIP_PATH"
 
 dotnet test "$ROOT/bsdata-to-warorgan.slnx"
+BSDATA_SRC="$BSDATA_DIR" dotnet test "$ROOT/tests/Converter.Tests/Converter.Tests.csproj" \
+  --filter "FullyQualifiedName~Death_Guard_and_Chaos_Knights_are_separate_rosters_with_an_allied_category_only"
 
 dotnet run --configuration Release --project "$ROOT/tools/Converter" -- convert \
   --bsdata "$BSDATA_DIR" \
@@ -123,8 +125,25 @@ with zipfile.ZipFile(archive_path) as archive:
         raise SystemExit("Death Guard does not have a Chaos Knights ally entry.")
 
     death_guard_roster = json.loads(archive.read("Death Guard.json"))
-    print(f"ZIP verified: {len(get(death_guard_roster, 'Units', []))} Death Guard units; "
+    death_guard_units = get(death_guard_roster, "Units", []) or []
+    for unit in death_guard_units:
+        faction_keywords = set(get(unit, "FactionKeywords", []) or [])
+        if "Chaos Knights" in faction_keywords:
+            raise SystemExit(f"{get(unit, 'DisplayName', '<unnamed>')} is duplicated in the primary Death Guard roster.")
+
+    for unit in knights_units:
+        faction_keywords = set(get(unit, "FactionKeywords", []) or [])
+        if "Chaos Daemons" in faction_keywords:
+            raise SystemExit(f"{get(unit, 'DisplayName', '<unnamed>')} is a Daemon, not a Chaos Knight.")
+
+    roster_files = {name for name in names if name.endswith(".json")
+                    and name not in {"DataSetDefinition.json", "DataSetInfo.json"}}
+    if roster_files != {"Death Guard.json", "Chaos Knights.json"}:
+        raise SystemExit(f"Unexpected primary roster files: {sorted(roster_files)}")
+
+    print(f"ZIP verified: {len(death_guard_units)} Death Guard units; "
           f"{len(knights_units)} Chaos Knights ally-source units.")
+    print("No Chaos Knights are duplicated in Death Guard's primary roster.")
     print("Every Chaos Knights datasheet is categorized only as Allied Chaos Knights.")
     print("Death Guard ally link to Chaos Knights is present.")
 PY
