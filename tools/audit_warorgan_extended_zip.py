@@ -18,7 +18,7 @@ CATEGORY_ORDER = (
 )
 EXPECTED_ROSTERS = {
     "Death Guard.json": 30,
-    "Chaos Knights.json": 19,
+    "Chaos Knights.json": 20,
     "Legiones Daemonica.json": 6,
 }
 REQUIRED_FEATURES = {
@@ -108,8 +108,8 @@ def audit(path):
                 )
 
         knight_units = rosters["Chaos Knights.json"].get("Units", [])
-        if len(knight_units) != 19 or any(u.get("CategoryOverride") != "Allied Chaos Knights" for u in knight_units):
-            errors.append("All 19 Chaos Knights ally units must use CategoryOverride='Allied Chaos Knights'")
+        if len(knight_units) != 20 or any(u.get("CategoryOverride") != "Allied Chaos Knights" for u in knight_units):
+            errors.append("All 20 Chaos Knights ally units must use CategoryOverride='Allied Chaos Knights'")
         if any("Chaos Knights" not in (u.get("FactionKeywords") or []) for u in knight_units):
             errors.append("An allied Chaos Knight lost its original Chaos Knights faction keyword")
 
