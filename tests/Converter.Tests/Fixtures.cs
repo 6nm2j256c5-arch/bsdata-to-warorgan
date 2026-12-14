@@ -45,6 +45,7 @@ public static class Fixtures
       "sharedSelectionEntries": [
         { "id": "u-boyz", "name": "Boyz", "type": "unit", "hidden": false,
           "categoryLinks": [ { "targetId": "c-inf" }, { "targetId": "c-boyz" }, { "targetId": "c-fac" } ],
+          "profiles": [ { "id": "p-empty-unit", "name": "", "typeName": "Unit", "characteristics": [] } ],
           "infoLinks": [
             { "type": "rule", "targetId": "r-waaagh", "name": "Waaagh!" },
             { "type": "rule", "targetId": "r-dd", "name": "Deadly Demise", "modifiers": [ { "field": "name", "type": "append", "value": "D3" } ] }
@@ -67,7 +68,7 @@ public static class Fixtures
                 { "id": "m-boy", "name": "Boy", "type": "model",
                   "constraints": [ { "type": "max", "value": 18, "field": "selections", "scope": "parent" } ],
                   "profiles": [ { "id": "p-boy", "name": "Boy", "typeName": "Unit", "characteristics": [
-                    { "name": "M", "$text": "6\"" }, { "name": "T", "$text": "5" }, { "name": "Sv", "$text": "5+" }, { "name": "InSv", "$text": "" }, { "name": "Base", "$text": "32mm" } ] } ],
+                    { "name": "M", "$text": "6\"" }, { "name": "T", "$text": "5" }, { "name": "Sv", "$text": "5+" }, { "name": "InSv", "$text": "4+" }, { "name": "Base", "$text": "32mm" } ] } ],
                   "entryLinks": [ { "id": "l-choppa", "targetId": "w-choppa", "type": "selectionEntry",
                                     "constraints": [ { "type": "min", "value": 1, "field": "selections", "scope": "parent" }, { "type": "max", "value": 1, "field": "selections", "scope": "parent" } ] } ] },
                 { "id": "g-special", "name": "Special Weapons",
