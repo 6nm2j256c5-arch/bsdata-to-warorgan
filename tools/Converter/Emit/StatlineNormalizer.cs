@@ -34,7 +34,48 @@ public static class StatlineNormalizer
 
                 PlaceCharacteristicsInStandardOrder(statline);
             }
+
+            // Match the standard WarOrgan importer: an Inv characteristic is paired
+            // with the "Invulnerable Save" CoreAbility. FNP remains its own CoreAbility
+            // (for example "Feel No Pain 5+") so the card can place both side by side.
+            EnsureInvulnerableSaveAbility(unit);
         }
+    }
+
+    private static void EnsureInvulnerableSaveAbility(Unit unit)
+    {
+        var invulnerableValues = unit.StatLines
+            .SelectMany(line => line.Stats)
+            .Where(stat => string.Equals(stat.Id, "Inv", StringComparison.OrdinalIgnoreCase)
+                && IsUsableSaveValue(stat.Value))
+            .Select(stat => stat.Value!)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        if (invulnerableValues.Count == 0)
+            return;
+
+        if (!unit.CoreAbilities.Any(ability =>
+            string.Equals(ability, "Invulnerable Save", StringComparison.OrdinalIgnoreCase)))
+            unit.CoreAbilities.Add("Invulnerable Save");
+
+        // Emit explanatory text only when all model profiles share one Inv value.
+        // Mixed profiles keep the value on their own StatLine without inventing a
+        // unit-wide save description.
+        if (invulnerableValues.Count != 1
+            || unit.UnitAbilities.Any(section =>
+                string.Equals(section.Title, "Invulnerable Save", StringComparison.OrdinalIgnoreCase)))
+            return;
+
+        var value = invulnerableValues[0];
+        var isSingleModelUnit = unit.UnitComposition.ModelCompositions.Count == 1
+            && unit.UnitComposition.ModelCompositions[0].Limit?.Max == 1;
+        var subject = isSingleModelUnit ? "This model has" : "Models in this unit have";
+        unit.UnitAbilities.Add(new UnitInfoSection
+        {
+            Title = "Invulnerable Save",
+            Text = $"{subject} a {value} invulnerable save."
+        });
     }
 
     private static string? FindInvulnerableSave(IReadOnlyList<string> texts, int statlineCount)
