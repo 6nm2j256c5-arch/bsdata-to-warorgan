@@ -11,7 +11,7 @@ namespace WarOrganConverter.Emit;
 public static class StatlineNormalizer
 {
     private static readonly Regex InvulnerableSave = new(
-        @"\\b(?<value>\\d+\\+)\\s+invulnerable save\\b",
+        @"\b(?<value>\d+\+)\s+invulnerable save\b",
         RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
     public static void Normalize(IEnumerable<Unit> units)
@@ -43,10 +43,10 @@ public static class StatlineNormalizer
         {
             var appliesToAll = Regex.IsMatch(
                 text,
-                @"^\\s*(?:Models in this unit|This unit|Each model in this unit)\\b",
+                @"^\s*(?:Models in this unit|This unit|Each model in this unit)\b",
                 RegexOptions.IgnoreCase);
             var appliesToSingleModel = statlineCount == 1
-                && Regex.IsMatch(text, @"^\\s*This model\\b", RegexOptions.IgnoreCase);
+                && Regex.IsMatch(text, @"^\s*This model\b", RegexOptions.IgnoreCase);
 
             if (!appliesToAll && !appliesToSingleModel)
                 continue;
