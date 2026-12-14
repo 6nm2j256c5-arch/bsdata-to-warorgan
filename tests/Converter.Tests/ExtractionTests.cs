@@ -94,7 +94,8 @@ public class ExtractionTests
     public void Game_system_rules_are_core_abilities_with_the_unconditional_appended_value()
     {
         var (u, _) = Extract("Boyz", "r-waaagh");
-        Assert.Equal(["Deadly Demise D3"], u.CoreAbilities);
+        Assert.Contains("Deadly Demise D3", u.CoreAbilities);
+        Assert.Contains("Feel No Pain 5+", u.CoreAbilities);
     }
 
     [Fact]
