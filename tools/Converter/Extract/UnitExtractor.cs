@@ -112,10 +112,19 @@ public sealed class UnitExtractor(BsdDatabase db)
     /// </summary>
     private void Abilities(JsonObject entry, Unit unit, ISet<string> armyRuleIds)
     {
-        foreach (var l in BsdDatabase.Arr(entry, "infoLinks"))
+        // WarOrgan stores baseline game-system rules as CoreAbilities. BSData may
+        // attach these links either to the datasheet or directly to a model/group.
+        // Include model and group holders so model-level rules such as Feel No Pain
+        // are not lost when the datasheet is flattened into one WarOrgan unit card.
+        var ruleHolders = _walker.Entries(entry)
+            .Where(holder => ReferenceEquals(holder, entry)
+                || BsdDatabase.Str(holder, "type") is "model" or "selectionEntryGroup");
+
+        foreach (var holder in ruleHolders)
+        foreach (var l in BsdDatabase.Arr(holder, "infoLinks"))
         {
             var tid = BsdDatabase.Str(l, "targetId");
-            if (tid is null || db.Resolve(tid, entry) is not { } t) continue;
+            if (tid is null || db.Resolve(tid, holder) is not { } t) continue;
             var type = BsdDatabase.Str(l, "type");
             if (IsHiddenByDefault(l) || IsHiddenByDefault(t.Node)) continue;
             if (type == "rule")
@@ -136,8 +145,11 @@ public sealed class UnitExtractor(BsdDatabase db)
             else if (type == "profile" && BsdDatabase.Str(t.Node, "typeName") == "Abilities")
                 AddInfo(unit.UnitAbilities, BsdDatabase.Str(t.Node, "name"), ProfileText(t.Node));
         }
-        foreach (var p in BsdDatabase.Arr(entry, "profiles").Where(p => BsdDatabase.Str(p, "typeName") == "Abilities" && !IsHiddenByDefault(p)))
-            AddInfo(unit.UnitAbilities, BsdDatabase.Str(p, "name"), ProfileText(p));
+
+        // Ability profiles can likewise belong to an individual model or model group.
+        foreach (var found in _walker.Profiles(entry, "Abilities"))
+            if (!IsHiddenByDefault(found.Profile))
+                AddInfo(unit.UnitAbilities, BsdDatabase.Str(found.Profile, "name"), ProfileText(found.Profile));
     }
 
     /// <summary>
