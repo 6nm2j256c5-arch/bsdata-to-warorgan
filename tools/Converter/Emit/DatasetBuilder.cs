@@ -70,11 +70,10 @@ public static class DatasetBuilder
             var roster = new FactionRoster { Name = DisplayName(catalogueName) };
             foreach (var unit in extracted.Units)
             {
-                // Death Guard allied Chaos Knights must never appear in the Characters section.
-                // Give them their own explicit category; the faction relationship is still
-                // handled by AddAllies below.
-                if (roster.Name.Equals("Death Guard", StringComparison.OrdinalIgnoreCase)
-                    && unit.FactionKeywords.Contains("Chaos Knights", StringComparer.OrdinalIgnoreCase))
+                // Chaos Knights are represented by their own catalogue so AddAllies can
+                // link Death Guard to the permitted units. Their cards must use the explicit
+                // Allied Chaos Knights category rather than the generic Characters category.
+                if (roster.Name.Equals("Chaos Knights", StringComparison.OrdinalIgnoreCase))
                 {
                     unit.Keywords.RemoveAll(k => k.Equals("Character", StringComparison.OrdinalIgnoreCase));
                     if (!unit.Keywords.Contains("Allied Chaos Knights", StringComparer.OrdinalIgnoreCase))
