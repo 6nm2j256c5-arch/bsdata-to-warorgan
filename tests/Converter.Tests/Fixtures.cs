@@ -45,12 +45,14 @@ public static class Fixtures
       "sharedSelectionEntries": [
         { "id": "u-boyz", "name": "Boyz", "type": "unit", "hidden": false,
           "categoryLinks": [ { "targetId": "c-inf" }, { "targetId": "c-boyz" }, { "targetId": "c-fac" } ],
-          "profiles": [ { "id": "p-empty-unit", "name": "", "typeName": "Unit", "characteristics": [] } ],
           "infoLinks": [
             { "type": "rule", "targetId": "r-waaagh", "name": "Waaagh!" },
             { "type": "rule", "targetId": "r-dd", "name": "Deadly Demise", "modifiers": [ { "field": "name", "type": "append", "value": "D3" } ] }
           ],
-          "profiles": [ { "id": "p-ab", "name": "Ammo Runts", "typeName": "Abilities", "characteristics": [ { "name": "Description", "$text": "Plus one to hit." } ] } ],
+          "profiles": [
+            { "id": "p-empty-unit", "name": "", "typeName": "Unit", "characteristics": [] },
+            { "id": "p-ab", "name": "Ammo Runts", "typeName": "Abilities", "characteristics": [ { "name": "Description", "$text": "Plus one to hit." } ] }
+          ],
           "costs": [ { "typeId": "51b2-306e-1021-d207", "name": "pts", "value": 85 } ],
           "modifiers": [
             { "field": "51b2-306e-1021-d207", "type": "set", "value": 170,
