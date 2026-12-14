@@ -308,6 +308,17 @@ public class EmitTests
     }
 
     [Fact]
+    public void Invulnerable_Save_has_the_standard_WarOrgan_CoreAbility_description()
+    {
+        var (model, _, _, _) = BuildFixture();
+        var ability = Assert.Single(model.Definition.CoreAbilities, item =>
+            item.Regex == "^Invulnerable Save$");
+        Assert.Equal(
+            "This unit has an invulnerable save; see its datasheet for the value.",
+            ability.Description);
+    }
+
+    [Fact]
     public void Ability_lists_cover_every_ability_the_units_use()
     {
         var (model, _, _, _) = BuildFixture();
