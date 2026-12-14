@@ -214,3 +214,8 @@ The accepted data representation is now explicitly aligned with the standard WH4
 - This serialization rule applies across Death Guard, Chaos Knights and Legiones Daemonica allies.
 
 The converter branch includes regression tests for these cases. A passing build and on-device confirmation remain release gates.
+
+
+## Defensive row composition clarification — 2026-12-14
+
+The user's explicit card requirement is that **Inv and FNP appear side by side on the same lower defensive row**, directly beneath the primary characteristics. Data must remain in standard WarOrgan form: `Inv` is a StatLine characteristic; `Feel No Pain N+` remains in `CoreAbilities`. The client must compose the single defensive row from these two sources. Do not write an `FNP` statline field and do not render FNP as a separate row.
