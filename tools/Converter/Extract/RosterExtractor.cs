@@ -26,6 +26,8 @@ public static class RosterExtractor
             ?? LibraryKeyword(db, all, shortName)
             ?? all.Where(r => !r.Imported).SelectMany(r => FactionKeywords(db, r.Entry)).GroupBy(k => k)
                 .OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
+        var isFullFactionCatalogue = shortName.Equals("Death Guard", StringComparison.OrdinalIgnoreCase)
+            || shortName.Equals("Chaos Knights", StringComparison.OrdinalIgnoreCase);
         // A sub-faction (a chapter of a parent army): most of its own datasheets carry another faction's keyword next to its own, and the
         // catalogue imports the parent's units. The parent's units are then part of its roster.
         var own = all.Where(r => !r.Imported).ToList();
@@ -35,8 +37,21 @@ public static class RosterExtractor
             // or most of the roster is another faction's units (a sub-faction with few datasheets of its own)
             ?? all.Where(r => r.Imported).SelectMany(r => FactionKeywords(db, r.Entry).Take(1)).Where(k => k != ownKeyword).GroupBy(k => k)
                 .Where(g => g.Count() * 2 >= all.Count).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
-        var resolved = all.Where(r => !r.Imported || includeImported || (ownKeyword is not null && FactionKeywords(db, r.Entry).Contains(ownKeyword))
-                                      || (parentKeyword is not null && FactionKeywords(db, r.Entry).Contains(parentKeyword))).ToList();
+        // Death Guard and Chaos Knights are complete faction catalogues, not chapter/sub-faction rosters.
+        // BSData links both to shared Chaos libraries; treating one imported faction as their parent would
+        // incorrectly pull Daemons or allied Knights into the primary roster.
+        if (isFullFactionCatalogue)
+            parentKeyword = null;
+
+        // For full faction catalogues, keep only their own faction-keyword entries (and direct entries
+        // without a faction key). Other imports from shared Chaos libraries are allied/foreign content,
+        // not part of the faction's primary roster.
+        var resolved = isFullFactionCatalogue
+            ? all.Where(r => includeImported
+                || (ownKeyword is not null && FactionKeywords(db, r.Entry).Contains(ownKeyword))
+                || (!r.Imported && FactionKeywords(db, r.Entry).Count == 0)).ToList()
+            : all.Where(r => !r.Imported || includeImported || (ownKeyword is not null && FactionKeywords(db, r.Entry).Contains(ownKeyword))
+                || (parentKeyword is not null && FactionKeywords(db, r.Entry).Contains(parentKeyword))).ToList();
         var imported = new Dictionary<string, List<string>>(StringComparer.Ordinal);
         foreach (var r in all.Except(resolved))
             if (FactionKeywords(db, r.Entry).FirstOrDefault() is { } keyword)

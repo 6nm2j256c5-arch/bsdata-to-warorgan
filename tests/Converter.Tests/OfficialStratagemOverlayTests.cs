@@ -108,13 +108,18 @@ public class OfficialStratagemOverlayTests
     }
 
     [Fact]
-    public void Rejects_unknown_detachment_names()
+    public void Skips_unmatched_detachments_and_reports_them()
     {
         var path = WriteOverlay(detachment: "Not a real detachment");
         try
         {
             var (definition, rosters, report) = Model();
-            Assert.Throws<InvalidDataException>(() => OfficialStratagemOverlay.Apply(path, definition, rosters, report));
+            OfficialStratagemOverlay.Apply(path, definition, rosters, report);
+
+            Assert.Contains(report.Warnings, w => w.Contains("Not a real detachment", StringComparison.Ordinal));
+            Assert.DoesNotContain(rosters.SelectMany(r => r.Detachments).SelectMany(d => d.Stratagems),
+                s => s.Name == "Detachment Test");
+            Assert.Contains(definition.CoreStratagems, s => s.Name == "Core Test");
         }
         finally { File.Delete(path); }
     }

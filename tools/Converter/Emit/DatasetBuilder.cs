@@ -32,7 +32,7 @@ public static class DatasetBuilder
 {
     /// <summary>Unit keywords the app groups units by; only those present in the data are emitted (the builder requires a match).</summary>
     private static readonly string[] CategoryOrder =
-        ["Epic Hero", "Character", "Battleline", "Infantry", "Mounted", "Beast", "Monster", "Vehicle", "Swarm", "Dedicated Transport", "Fortification"];
+        ["Epic Hero", "Character", "Battleline", "Infantry", "Mounted", "Beast", "Monster", "Swarm", "Dedicated Transport", "Vehicle", "Fortification", "Allied Chaos Knights"];
 
     private static readonly Dictionary<string, (string Main, string Dark)> FactionColors = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -70,6 +70,30 @@ public static class DatasetBuilder
             var roster = new FactionRoster { Name = DisplayName(catalogueName) };
             foreach (var unit in extracted.Units)
             {
+                // Chaos Knights are represented by their own catalogue so AddAllies can
+                // link Death Guard to the permitted units. Their cards must use the explicit
+                // Allied Chaos Knights category rather than the generic Characters category.
+                if (roster.Name.Equals("Chaos Knights", StringComparison.OrdinalIgnoreCase))
+                {
+                    // Allied Chaos Knights is the only catalogue category for these datasheets.
+                    unit.Keywords.RemoveAll(k =>
+                        !k.Equals("Allied Chaos Knights", StringComparison.OrdinalIgnoreCase)
+                        && CategoryOrder.Any(category => category != "Allied Chaos Knights"
+                            && k.Equals(category, StringComparison.OrdinalIgnoreCase)));
+                    if (!unit.Keywords.Contains("Allied Chaos Knights", StringComparer.OrdinalIgnoreCase))
+                        unit.Keywords.Add("Allied Chaos Knights");
+                }
+
+                // Dedicated transports take precedence over the generic Vehicle category.
+                if (roster.Name.Equals("Death Guard", StringComparison.OrdinalIgnoreCase)
+                    && (unit.DisplayName.Equals("Chaos Rhino", StringComparison.OrdinalIgnoreCase)
+                        || unit.DisplayName.Equals("Rhino", StringComparison.OrdinalIgnoreCase)))
+                {
+                    unit.Keywords.RemoveAll(k => k.Equals("Vehicle", StringComparison.OrdinalIgnoreCase));
+                    if (!unit.Keywords.Contains("Dedicated Transport", StringComparer.OrdinalIgnoreCase))
+                        unit.Keywords.Add("Dedicated Transport");
+                }
+
                 foreach (var set in unit.Weapons)
                     foreach (var w in set.Weapons)
                         w.Keywords = NullIfEmpty(AbilityDefinitions.NormaliseKeywords(w.Keywords));

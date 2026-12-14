@@ -45,6 +45,52 @@ public class IntegrationTests
     }
 
     [IntegrationFact]
+    public void Death_Guard_and_Chaos_Knights_are_separate_rosters_with_an_allied_category_only()
+    {
+        var db = Database.Value;
+        var deathGuardExtraction = RosterExtractor.Extract(db, "Chaos - Death Guard.json", []);
+        var knightsExtraction = RosterExtractor.Extract(db, "Chaos - Chaos Knights.json", []);
+
+        Assert.Null(deathGuardExtraction.ParentKeyword);
+        Assert.Null(knightsExtraction.ParentKeyword);
+        Assert.Contains("Chaos Knights", deathGuardExtraction.ImportedByFaction!.Keys);
+        Assert.DoesNotContain(deathGuardExtraction.Units,
+            unit => unit.FactionKeywords.Contains("Chaos Knights", StringComparer.OrdinalIgnoreCase));
+        Assert.DoesNotContain(knightsExtraction.Units,
+            unit => unit.FactionKeywords.Contains("Chaos Daemons", StringComparer.OrdinalIgnoreCase));
+
+        var settings = new WarOrganConverter.Emit.BuildSettings(
+            "Death Guard Ally Test",
+            new Version(1, 0, 0, 0),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Chaos - Death Guard", "Chaos - Chaos Knights"]);
+        var model = WarOrganConverter.Emit.DatasetBuilder.Build(db, settings, new WarOrganConverter.Emit.BuildReport());
+        WarOrganConverter.Emit.DatasetBuilder.Validate(model);
+
+        var deathGuardFaction = model.Definition.Factions.Single(f => f.Name == "Death Guard");
+        Assert.Contains(deathGuardFaction.Allies ?? [], ally => ally.FactionKeyword == "Chaos Knights");
+
+        var deathGuardRoster = model.Rosters.Single(r => r.Roster.Name == "Death Guard").Roster;
+        Assert.DoesNotContain(deathGuardRoster.Units,
+            unit => unit.FactionKeywords.Contains("Chaos Knights", StringComparer.OrdinalIgnoreCase));
+
+        var knightsRoster = model.Rosters.Single(r => r.Roster.Name == "Chaos Knights").Roster;
+        Assert.NotEmpty(knightsRoster.Units);
+        var standardRoles = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Epic Hero", "Character", "Battleline", "Infantry", "Mounted", "Beast",
+            "Monster", "Swarm", "Dedicated Transport", "Vehicle", "Fortification"
+        };
+        Assert.All(knightsRoster.Units, unit =>
+        {
+            Assert.Contains("Chaos Knights", unit.FactionKeywords);
+            Assert.Contains("Allied Chaos Knights", unit.Keywords);
+            Assert.DoesNotContain(unit.Keywords, standardRoles.Contains);
+            Assert.DoesNotContain("Chaos Daemons", unit.FactionKeywords);
+        });
+    }
+
+    [IntegrationFact]
     public void Every_catalogue_loads_and_resolves_a_roster()
     {
         var db = Database.Value;
