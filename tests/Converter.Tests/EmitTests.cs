@@ -80,6 +80,33 @@ public class EmitTests
         Assert.Equal("Necrons", DatasetBuilder.DisplayName("Necrons"));
     }
 
+    [Fact]
+    public void Chaos_Knights_catalogue_units_use_only_the_Allied_Chaos_Knights_role_category()
+    {
+        var chaosKnights = Fixtures.Orks
+            .Replace("Test - Orks", "Chaos - Chaos Knights")
+            .Replace("Faction: Orks", "Faction: Chaos Knights");
+        var db = Fixtures.Db(("Game.json", Fixtures.GameSystem), ("Chaos Knights.json", chaosKnights));
+        var settings = new BuildSettings("Test Dataset", new Version(1, 2, 3, 4),
+            Path.Combine(Path.GetTempPath(), "bsdata-to-warorgan-tests", Guid.NewGuid().ToString("N")),
+            ["Chaos Knights"]);
+        var model = DatasetBuilder.Build(db, settings, new BuildReport());
+        var roster = Assert.Single(model.Rosters).Roster;
+        var standardRoleCategories = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "Epic Hero", "Character", "Battleline", "Infantry", "Mounted", "Beast",
+            "Monster", "Swarm", "Dedicated Transport", "Vehicle", "Fortification"
+        };
+
+        Assert.NotEmpty(roster.Units);
+        Assert.All(roster.Units, unit =>
+        {
+            Assert.Contains("Allied Chaos Knights", unit.Keywords);
+            Assert.DoesNotContain(unit.Keywords, standardRoleCategories.Contains);
+        });
+        Assert.Equal(["Allied Chaos Knights"], model.Definition.CategoryKeywords.Select(x => x.Keyword));
+    }
+
     // ---- whole dataset ----
 
     private static (DatasetBuildModel Model, BuildReport Report, BuildSettings Settings, BsdDatabase Db) BuildFixture(params string[] catalogues)
