@@ -10,7 +10,6 @@ from pathlib import Path
 EXPECTED_FACTIONS = {"Death Guard"}
 DEATH_GUARD_ONLY = EXPECTED_FACTIONS
 REQUIRED_STATS = {"M", "T", "W", "Sv", "LD", "OC"}
-OPTIONAL_STATS = {"InSv", "FNP"}
 # Any datasheet marked [Legends] in the upstream catalogue must be excluded from all generated output.
 DEATH_GUARD_LEGENDS = {
     "death guard possessed [legends]",
@@ -426,6 +425,21 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 f"Faction set mismatch: expected {sorted(expected_factions)}, got {sorted(actual_factions)}"
             )
 
+        # A Death Guard package may contain only the primary roster and the two
+        # WarOrgan JSON aliases that expose the specifically permitted allied units.
+        allowed_roster_files = {"Death Guard.json", "Chaos Knights.json", "Legiones Daemonica.json"}
+        actual_roster_files = {
+            Path(name).name
+            for name in archive.namelist()
+            if name.lower().endswith(".json")
+            and isinstance(json.loads(archive.read(name)), dict)
+            and isinstance(json.loads(archive.read(name)).get("Units"), list)
+        }
+        if actual_roster_files != allowed_roster_files:
+            errors.append(
+                f"Roster file set mismatch: expected only primary Death Guard and its two permitted ally aliases {sorted(allowed_roster_files)}, got {sorted(actual_roster_files)}"
+            )
+
         rosters = {}
         for faction in sorted(expected_factions):
             roster = find_member(archive, f"{faction}.json")
@@ -655,17 +669,21 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                             errors.append(f"{faction}/{unit_name}/{line.get('StatName')}: empty {stat.get('Id')} value")
                     ordered_ids = [stat.get("Id") for stat in line.get("Stats", [])]
                     ids = set(ordered_ids)
-                    # Main row follows the iOS card contract. Invulnerable Save and
-                    # Feel No Pain are secondary values shown beneath ordinary Save.
-                    expected_order = ["M", "T", "Sv", "W", "LD", "OC"]
-                    if "InSv" not in ids or "FNP" not in ids:
+                    # Standard WarOrgan serialization: Inv is part of the same
+                    # model StatLine immediately after Sv. The client places it on the
+                    # lower defensive row; FNP is sourced from CoreAbilities, not Stats.
+                    expected_order = ["M", "T", "Sv"]
+                    if "Inv" in ids:
+                        expected_order.append("Inv")
+                    expected_order.extend(["W", "LD", "OC"])
+                    if "InSv" in ids or "FNP" in ids:
                         errors.append(
-                            f"{faction}/{unit_name}/{line.get('StatName')}: missing normalized InSv/FNP secondary-row fields"
+                            f"{faction}/{unit_name}/{line.get('StatName')}: nonstandard InSv/FNP stat fields must not be emitted"
                         )
-                    if "InSv" in ids:
-                        expected_order.append("InSv")
-                    if "FNP" in ids:
-                        expected_order.append("FNP")
+                    if not line.get("StatName"):
+                        errors.append(
+                            f"{faction}/{unit_name}: blank-named StatLine must not be emitted"
+                        )
                     if ordered_ids != expected_order:
                         errors.append(
                             f"{faction}/{unit_name}/{line.get('StatName')}: stat order must be {expected_order}, got {ordered_ids}"
@@ -740,16 +758,17 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 for required_unit, expected_fnp in (("Mortarion", "5+"), ("Poxwalkers", "5+")):
                     unit = next((u for u in units if norm(u.get("DisplayName")) == norm(required_unit)), None)
                     if unit is None:
-                        errors.append(f"Death Guard: required statline check unit missing: {required_unit}")
+                        errors.append(f"Death Guard: required FNP check unit missing: {required_unit}")
                         continue
-                    values = {
-                        stat.get("Id"): stat.get("Value")
-                        for line in unit.get("StatLines", []) for stat in line.get("Stats", [])
-                    }
-                    if values.get("FNP") != expected_fnp:
+                    abilities = [norm(value) for value in unit.get("CoreAbilities", [])]
+                    expected_label = norm(f"Feel No Pain {expected_fnp}")
+                    if expected_label not in abilities:
                         errors.append(
-                            f"Death Guard/{required_unit}: expected FNP {expected_fnp}, got {values.get('FNP')}"
+                            f"Death Guard/{required_unit}: expected CoreAbilities to contain Feel No Pain {expected_fnp}, got {unit.get('CoreAbilities', [])}"
                         )
+                    if any(stat.get("Id") == "FNP"
+                           for line in unit.get("StatLines", []) for stat in line.get("Stats", [])):
+                        errors.append(f"Death Guard/{required_unit}: FNP must not be a synthetic StatLine characteristic")
 
                 plague_marines = next((u for u in units if norm(u.get("DisplayName")) == norm("Plague Marines")), None)
                 marine_model = next((m for m in (plague_marines or {}).get("UnitComposition", {}).get("ModelCompositions", [])
