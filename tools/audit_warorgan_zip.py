@@ -662,6 +662,14 @@ def main(zip_path, overrides_path, allow_incomplete=False, death_guard_only=Fals
                 lines = unit.get("StatLines", [])
                 if not lines:
                     errors.append(f"{faction}/{unit_name}: no statlines")
+                has_inv = any(
+                    stat.get("Id") == "Inv"
+                    for line in lines for stat in line.get("Stats", [])
+                )
+                if has_inv and "Invulnerable Save" not in unit.get("CoreAbilities", []):
+                    errors.append(
+                        f"{faction}/{unit_name}: Inv characteristic requires the standard Invulnerable Save CoreAbility"
+                    )
                 for line in lines:
                     statlines += 1
                     for stat in line.get("Stats", []):
