@@ -32,7 +32,7 @@ jobs:
       - name: Check out converter and WarOrgan.Data submodule
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_ref || github.ref_name }}
+          ref: ${{ inputs.source_ref || github.sha }}
           submodules: recursive
           fetch-depth: 0
 
