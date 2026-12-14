@@ -1,6 +1,9 @@
 name: Build personal WarOrgan dataset
 
 on:
+  push:
+    branches:
+      - "fix/death-guard-allied-knights-rhino-categories-2026-12-14"
   workflow_dispatch:
     inputs:
       dataset_id:
@@ -11,7 +14,7 @@ on:
       source_ref:
         description: Converter branch to build
         required: true
-        default: wahapedia-integration
+        default: fix/death-guard-allied-knights-rhino-categories-2026-12-14
         type: string
 
 permissions:
@@ -29,7 +32,7 @@ jobs:
       - name: Check out converter and WarOrgan.Data submodule
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_ref }}
+          ref: ${{ inputs.source_ref || github.ref_name }}
           submodules: recursive
           fetch-depth: 0
 
@@ -38,23 +41,23 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Build and validate dataset
+      - name: Build, validate and inspect Death Guard + allied Chaos Knights ZIP
         env:
           WARORGAN_OUTPUT_DIR: ${{ runner.temp }}/warorgan-output
-          WAHAPEDIA_CACHE_DIR: ${{ runner.temp }}/wahapedia-cache
+          DATASET_VERSION: "1.1.0.0"
         run: |
           chmod +x scripts/build-dataset.sh
-          ./scripts/build-dataset.sh "${{ inputs.dataset_id }}"
+          ./scripts/build-dataset.sh "${{ inputs.dataset_id || 'WH40K-11E' }}"
 
       - name: Verify ZIP exists
         run: |
-          test -n "$(find "${{ runner.temp }}/warorgan-output" -maxdepth 1 -type f -name '*.zip' -print -quit)"
-          ls -lh "${{ runner.temp }}/warorgan-output"/*.zip
+          test -s "${{ runner.temp }}/warorgan-output/WH40K-11E.zip"
+          ls -lh "${{ runner.temp }}/warorgan-output/WH40K-11E.zip"
 
-      - name: Upload temporary build artifact
+      - name: Upload validated dataset artifact
         uses: actions/upload-artifact@v4
         with:
-          name: WH40K-11E-dataset
-          path: ${{ runner.temp }}/warorgan-output/*.zip
+          name: WH40K-11E-DeathGuard-AlliedKnights
+          path: ${{ runner.temp }}/warorgan-output/WH40K-11E.zip
           if-no-files-found: error
-          retention-days: 1
+          retention-days: 7
