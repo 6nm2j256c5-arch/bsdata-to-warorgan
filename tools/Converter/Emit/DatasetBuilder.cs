@@ -82,8 +82,9 @@ public static class DatasetBuilder
                 }
 
                 // Dedicated transports take precedence over the generic Vehicle category.
-                if (unit.DisplayName.Equals("Chaos Rhino", StringComparison.OrdinalIgnoreCase)
-                    || unit.DisplayName.Equals("Rhino", StringComparison.OrdinalIgnoreCase))
+                if (roster.Name.Equals("Death Guard", StringComparison.OrdinalIgnoreCase)
+                    && (unit.DisplayName.Equals("Chaos Rhino", StringComparison.OrdinalIgnoreCase)
+                        || unit.DisplayName.Equals("Rhino", StringComparison.OrdinalIgnoreCase)))
                 {
                     unit.Keywords.RemoveAll(k => k.Equals("Vehicle", StringComparison.OrdinalIgnoreCase));
                     if (!unit.Keywords.Contains("Dedicated Transport", StringComparer.OrdinalIgnoreCase))
