@@ -35,6 +35,13 @@ public static class RosterExtractor
             // or most of the roster is another faction's units (a sub-faction with few datasheets of its own)
             ?? all.Where(r => r.Imported).SelectMany(r => FactionKeywords(db, r.Entry).Take(1)).Where(k => k != ownKeyword).GroupBy(k => k)
                 .Where(g => g.Count() * 2 >= all.Count).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
+        // Death Guard and Chaos Knights are complete faction catalogues, not chapter/sub-faction rosters.
+        // BSData links both to shared Chaos libraries; treating one imported faction as their parent would
+        // incorrectly pull Daemons or allied Knights into the primary roster.
+        if (shortName.Equals("Death Guard", StringComparison.OrdinalIgnoreCase)
+            || shortName.Equals("Chaos Knights", StringComparison.OrdinalIgnoreCase))
+            parentKeyword = null;
+
         var resolved = all.Where(r => !r.Imported || includeImported || (ownKeyword is not null && FactionKeywords(db, r.Entry).Contains(ownKeyword))
                                       || (parentKeyword is not null && FactionKeywords(db, r.Entry).Contains(parentKeyword))).ToList();
         var imported = new Dictionary<string, List<string>>(StringComparer.Ordinal);
