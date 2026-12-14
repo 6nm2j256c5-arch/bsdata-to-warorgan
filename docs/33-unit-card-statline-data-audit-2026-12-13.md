@@ -1,63 +1,35 @@
-# Unit-card statline data audit — 13 December 2026
+# Unit-card defensive characteristic audit — 14 December 2026
 
-## Scope
+## Reference comparison
 
-Independent inspection of the three roster JSON members extracted from the internal WarOrgan dataset build 1.7.0.0:
+The ordinary WH40K 11th-edition rosters in the upstream `WarOrgan.Data` repository were inspected directly, including Death Guard and Chaos Knights, along with `WarOrgan.Data.BsdataImport/UnitImporter.cs`.
 
-- `Death Guard.json`: 30 datasheets / 30 statlines.
-- `Chaos Knights.json`: 19 datasheets / 19 statlines.
-- `Legiones Daemonica.json`: 6 datasheets / 6 statlines.
+The upstream importer establishes the standard representation:
 
-Total: 55 datasheets and 55 statlines.
+- Primary model values are written in order `M, T, Sv, W, LD, OC`.
+- When the source profile includes `InSv`, the importer writes the corresponding WarOrgan characteristic as `Inv`, immediately after `Sv` in the same `StatLine`.
+- `Feel No Pain N+` remains a `CoreAbilities` entry (and ability text where applicable), not a `FNP` characteristic in the statline.
+- No second empty/anonymous statline is created to hold defensive characteristics.
 
-## Results
+## Defect found in internal dataset v1.7.2.0
 
-Every statline begins with the exact six primary characteristic IDs in this order:
+Inspection of `WarOrgan_DeathGuard_Invul_FNP_v172.zip` found 55 unit records across:
 
-`M, T, Sv, W, LD, OC`
+- Death Guard: 30 units.
+- Chaos Knights: 19 units.
+- Legiones Daemonica: 6 units.
 
-No statline failed this primary-order check. No unexpected characteristic IDs were found.
+All 55 records contained a second, blank-named defensive StatLine. These anonymous lines were not how the ordinary WarOrgan data represented Inv or FNP. The experimental normalizer also emitted the nonstandard IDs `InSv` and `FNP`, which diverged from the upstream contract. The previous dataset audit incorrectly interpreted the existence of these lines as evidence of correct row handling; that conclusion is withdrawn.
 
-Defensive characteristics are present as optional values:
-- `InSv`: 39 statlines.
-- `FNP`: 2 statlines.
+## Converter changes in the dedicated fix branch
 
-The two FNP-bearing Death Guard records are:
-- Poxwalkers — FNP 5+.
-- Mortarion — InSv 4+ and FNP 5+.
-
-The data supports the agreed two-row presentation without inventing missing values. InSv and FNP are represented as separate characteristic IDs after the six primary stats.
-
-## Rendering implication
-
-The shared model's `StatLine.Stats` is a collection of generic `Characteristic` objects with `Id`, `Value`, and optional `Description`; it does not expose typed properties for each stat. The client should therefore resolve by `Characteristic.Id` and explicitly lay out the agreed cells. It must not depend on incidental array indexes as the only mapping rule, nor allow an unknown future characteristic to shift the six primary cells.
-
-The agreed UI remains:
-- Primary row: M, T, Sv, W, Ld, OC.
-- Secondary defensive row directly beneath: InSv and FNP, omitting absent values.
-- Preserve the prominent FNP callout at the top of the card where that established card layout supports it; the defensive-row value remains present as well.
-
-## Latest CI verification
-
-The latest converter PR head at this checkpoint is `fd4186a2b56bd4e5149a0cefb2b436aa6deb4fd8`. All four GitHub Actions workflows completed successfully for that exact commit:
-
-- CI: run `49077341064`.
-- Death Guard focused integration: run `49077341065`.
-- BSData source integration: run `49077341066`.
-- Build Death Guard WarOrgan dataset: run `49077341045`.
-
-The dataset build job completed all listed steps successfully, including converter tests, pinned BSData integration tests, MFM audit scripts, Nginx deployment-package tests, official MFM reconciliation, dataset build, and artifact upload. The optional external stratagem-overlay download was skipped; the committed complete overlay path succeeded.
-
-The shared-model PR head `7f533db48764cac0a31d5a8852ec769ae6765651` also has a successful model build workflow run `49030163944`.
-
-These CI results validate the converter and shared-model repository builds. They do not execute or validate the installed WarOrgan iOS client.
-
-## Client source availability check
-
-A fresh listing of repositories visible to the linked GitHub account returned only the converter repository and the shared data-model repository. No WarOrgan iOS application repository was visible in that account listing. The app-side rendering and device acceptance gate therefore remains blocked on access to the actual iOS client source.
+- Map BSData source characteristic `InSv` to standard WarOrgan ID `Inv`.
+- Preserve the value in the same named model StatLine and place it immediately after `Sv`.
+- Keep existing `Feel No Pain N+` CoreAbilities and ability text; remove the synthetic `FNP` statline value.
+- Drop blank-named Unit profiles before creating StatLines.
+- Never fabricate missing Inv/FNP values or copy model-specific saves to unrelated profiles.
+- Add regression tests for migration of old InSv/FNP cells, standard Inv serialization, FNP CoreAbility retention, missing values, conditional leader FNP and blank profile filtering.
 
 ## Verification boundary
 
-This is a static audit of the internal dataset artifact plus CI evidence, not a test of the installed WarOrgan iOS renderer. It does not prove that the app maps IDs correctly, positions the rows correctly, or displays the FNP callout. Those checks remain open until the iOS client source is available and the updated app is imported and visually checked on device.
-
-The artifact remains an internal validation build, not the final user ZIP.
+The branch's source files and test cases have been reviewed, but a successful CI/test run has not yet been observed. The installed WarOrgan iOS client has not been modified in this repository and visual device verification has not yet been performed. Do not release a replacement dataset until the branch tests pass, all three in-scope rosters are audited, and an imported sample card is visually checked.
