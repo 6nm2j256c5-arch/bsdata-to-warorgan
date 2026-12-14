@@ -43,6 +43,13 @@ public class ExtractionTests
     }
 
     [Fact]
+    public void Model_level_FNP_game_system_rule_is_preserved_as_a_CoreAbility()
+    {
+        var (unit, _) = Extract("Boyz");
+        Assert.Contains("Feel No Pain 5+", unit.CoreAbilities);
+    }
+
+    [Fact]
     public void Weapon_profiles_are_grouped_by_range_not_by_each_unselected_option()
     {
         var (u, _) = Extract("Boyz");
