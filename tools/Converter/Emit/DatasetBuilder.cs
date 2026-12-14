@@ -75,7 +75,11 @@ public static class DatasetBuilder
                 // Allied Chaos Knights category rather than the generic Characters category.
                 if (roster.Name.Equals("Chaos Knights", StringComparison.OrdinalIgnoreCase))
                 {
-                    unit.Keywords.RemoveAll(k => k.Equals("Character", StringComparison.OrdinalIgnoreCase));
+                    // Allied Chaos Knights is the only catalogue category for these datasheets.
+                    unit.Keywords.RemoveAll(k =>
+                        !k.Equals("Allied Chaos Knights", StringComparison.OrdinalIgnoreCase)
+                        && CategoryOrder.Any(category => category != "Allied Chaos Knights"
+                            && k.Equals(category, StringComparison.OrdinalIgnoreCase)));
                     if (!unit.Keywords.Contains("Allied Chaos Knights", StringComparer.OrdinalIgnoreCase))
                         unit.Keywords.Add("Allied Chaos Knights");
                 }
